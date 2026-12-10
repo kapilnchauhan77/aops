@@ -78,6 +78,14 @@ Keep the config and audit data private and out of version control. Send only bri
 
 ## Install the distribute skill
 
+If you use the Skills CLI, install the agent instructions in your project with:
+
+```sh
+npx skills add https://github.com/kapilnchauhan77/aops --skill distribute
+```
+
+Set up the `aops` executable and operator config as described above. For a manual skill install, use the steps below.
+
 From the checkout root, copy the skill into a new directory. For Claude Code, use `$HOME/.claude/skills/distribute` in place of the Codex path below. [Codex skill install paths](https://developers.openai.com/api/reference/cli#use-the-cli-from-a-coding-agent), [Claude Code skill install paths](https://code.claude.com/docs/en/skills#where-skills-live).
 
 ```sh

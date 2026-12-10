@@ -2,6 +2,8 @@
 
 aops routes tasks across agent CLIs such as Codex and Claude Code. Give it a brief, a task type, and a working directory. It tries operators in order, passes failure context to the next worker when available, and records each attempt. Its review command excludes the builder and checks for a reviewer verdict.
 
+[![The real aops router hands a task from one local mock operator to another](docs/fallback-demo.gif)](https://github.com/kapilnchauhan77/aops/releases/tag/v0.1.0)
+
 ## Try it offline
 
 Run the demo from the checkout root.

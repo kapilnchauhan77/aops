@@ -1,0 +1,42 @@
+# Enable only the CLIs you have installed and signed in to.
+operators:
+  codex:
+    enabled: false
+    cli: codex
+    invoke:
+      prefix: ["--ask-for-approval", "never", "exec"]
+      argv: ["--skip-git-repo-check", "--json", "--output-last-message", "{out_file}", "-"]
+      stdin: prompt
+      access:
+        read: ["--sandbox", "read-only"]
+        write: ["--sandbox", "workspace-write"]
+    output:
+      format: jsonl
+      answer_file: true
+      tokens_in: ["usage.input_tokens"]
+      tokens_out: ["usage.output_tokens"]
+    models:
+      - id: default
+    accounts:
+      - name: default
+
+  claude:
+    enabled: false
+    cli: claude
+    invoke:
+      prefix: ["-p"]
+      argv: ["--model", "{model}", "--output-format", "json"]
+      stdin: prompt
+      access:
+        read: ["--tools", "Read,Glob,Grep", "--strict-mcp-config", "--setting-sources", ""]
+        write: ["--permission-mode", "acceptEdits"]
+    output:
+      format: json
+      answer: result
+      error_field: is_error
+      tokens_in: ["usage.input_tokens"]
+      tokens_out: ["usage.output_tokens"]
+    models:
+      - id: sonnet
+    accounts:
+      - name: default

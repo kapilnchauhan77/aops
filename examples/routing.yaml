@@ -1,0 +1,22 @@
+task_types:
+  quick-lookup:
+    access: read
+    route:
+      - operator: codex
+        model: default
+      - operator: claude
+        model: sonnet
+  backend-build:
+    access: write
+    route:
+      - operator: codex
+        model: default
+      - operator: claude
+        model: sonnet
+  code-review:
+    access: read
+    route:
+      - operator: claude
+        model: sonnet
+      - operator: codex
+        model: default

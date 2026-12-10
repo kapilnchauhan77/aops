@@ -2,7 +2,7 @@
 
 aops routes tasks across agent CLIs such as Codex and Claude Code. Give it a brief, a task type, and a working directory. It tries operators in order, passes failure context to the next worker when available, and records each attempt. Its review command excludes the builder and checks for a reviewer verdict.
 
-[![The real aops router hands a task from one local mock operator to another](docs/fallback-demo.gif)](https://github.com/kapilnchauhan77/aops/releases/tag/v0.1.0)
+[![The real aops router hands a task from one local mock operator to another](docs/fallback-demo.gif)](https://youtu.be/xWbYDPRttZw)
 
 ## Try it offline
 
@@ -22,7 +22,7 @@ The demo runs the real `bin/aops` with two local mock operators in a temporary d
 
 The router targets macOS and Linux, including Linux under WSL, and uses Python 3.10+ with its standard library. Native Windows is unsupported. The demo uses Bash. Git is required for reviews that collect a Git diff.
 
-[Watch the walkthrough or download the short demo](https://github.com/kapilnchauhan77/aops/releases/tag/v0.1.0).
+[Watch the 52-second walkthrough on YouTube](https://youtu.be/xWbYDPRttZw) or [download both demo videos](https://github.com/kapilnchauhan77/aops/releases/tag/v0.1.0).
 
 ## Configure your CLIs
 

@@ -1,0 +1,104 @@
+* { box-sizing: border-box }
+:root {
+  --ink: #182032;
+  --muted: #515b71;
+  --blue: #2148cd;
+  --line: #cccfda;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+}
+body {
+  margin: auto;
+  padding: 0 5vw;
+  max-width: 1280px;
+  color: var(--ink);
+  font: 17px/1.5 system-ui, sans-serif;
+  background: #f7f8fc;
+}
+a { color: var(--blue); text-underline-offset: 3px }
+button { cursor: pointer; font: inherit; color: inherit }
+button:focus-visible, a:focus-visible { outline: 3px solid #b64900; outline-offset: 4px }
+header, nav, .logo, .star, .bar, footer { display: flex; align-items: center }
+header { padding: 22px 0; border-bottom: 1px solid var(--line); justify-content: space-between }
+header a { text-decoration: none; font-weight: 600 }
+.logo { gap: 10px; color: var(--ink); font-size: 29px; font-weight: 780; letter-spacing: -1.6px }
+nav { gap: 28px; font-size: 15px }
+.star { gap: 8px; background: var(--ink); color: white; padding: 11px 17px; border-radius: 7px }
+.star:hover { background: var(--blue) }
+.intro { margin: clamp(36px,5vw,68px) 0 36px }
+.tag, dt { font: 600 13px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase }
+.tag { color: var(--blue) }
+h1, h2, p, ol, dl, dd, pre { margin: 0 }
+h1 { font-size: clamp(38px,4.85vw,68px); letter-spacing: -.045em; line-height: 1.08; margin: 14px 0 18px; font-weight: 740 }
+h2 { font-size: 25px; letter-spacing: -.035em; line-height: 1.2 }
+p { color: var(--muted); max-width: 68ch }
+.intro p:last-child { font-size: clamp(17px,1.5vw,21px) }
+.choices { display: flex; border-bottom: 1px solid var(--line) }
+.choices button {
+  flex: 1;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 15px 8px;
+  font-weight: 650;
+  color: var(--muted);
+  background: transparent;
+}
+.choices span { font: 14px var(--mono); padding-right: 12px }
+.choices button:hover { background: #eef1fd }
+.choices [aria-pressed=true] { background: #e6ecff; color: var(--blue); border-color: var(--blue) }
+.sheet, .reproduce { display: grid; grid-template-columns: 45fr 55fr }
+.sheet { background: white; border: 1px solid var(--line); border-top: 0 }
+.route, .payload { padding: clamp(22px,3.2vw,44px); min-width: 0 }
+.route p { font-size: 16px; margin: 16px 0 25px }
+.route .receipt { font: 600 14px/1.4 var(--mono); color: var(--blue); margin: 0 0 10px }
+ol { list-style: none; padding: 0 }
+li { position: relative; display: grid; grid-template-columns: 1fr 2fr; align-items: baseline; gap: 10px; padding: 8px 0 8px 32px }
+li span { font: 16px var(--mono) }
+li strong { font-size: 15px; font-weight: 600; color: #9c430d }
+.middle strong { color: var(--blue) }
+.done strong { color: #006d4f }
+li::before, li:not(:last-child)::after { content: ""; position: absolute; left: 0; top: 14px }
+li::before { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #b95213; background: #fff0d2; z-index: 1 }
+.middle::before { border-color: var(--blue); background: #e4ebff; border-radius: 2px }
+.done::before { border-color: #047255; background: #bdf4e4 }
+li:not(:last-child)::after { height: 100%; left: 6px; border-left: 2px solid var(--line) }
+.payload { color: white; background: #131d38; border-top: 1px solid #131d38 }
+.bar { justify-content: space-between; gap: 16px }
+.bar h2 { font-size: 21px; letter-spacing: -.02em }
+.bar button, .command button { padding: 9px 13px; font: 600 14px var(--mono); border: 1px solid; border-radius: 6px; background: transparent }
+.bar button { color: #ccdaff; border-color: #7187bb }
+.bar button:hover, .bar button[aria-pressed=true] { background: #d4e1ff; color: #131d38 }
+.bar button:focus-visible { outline-color: #ffcc78 }
+dt { margin: 20px 0 5px; color: #aabbec; font-size: 12px }
+dd, pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 15px/1.55 var(--mono) }
+#note { word-break: normal; color: #8bf1d4 }
+#raw { margin-top: 22px; font-size: 14px; color: #acffe5 }
+.caption { color: var(--muted); margin: 14px 0; font-size: 14px }
+.caption a { white-space: nowrap }
+.reproduce { padding: 38px 0; align-items: center }
+.reproduce p { margin-top: 12px; font-size: 16px; max-width: 42ch; padding-right: 28px }
+.command { min-width: 0; padding: 20px; border: 1px solid var(--line); background: white; display: flex; align-items: flex-start; justify-content: space-between; gap: 15px }
+.command pre, code { font: 14px/1.6 var(--mono); min-width: 0 }
+.command button { color: var(--blue); border-color: var(--line) }
+.command button:hover { background: #e6ecff }
+footer { font-size: 14px; gap: 22px; flex-wrap: wrap; padding: 24px 0 34px; border-top: 1px solid var(--line) }
+@media (max-width: 840px) {
+  .sheet, .reproduce { grid-template-columns: 1fr }
+  .reproduce { gap: 18px }
+  .reproduce p { max-width: 65ch }
+  .choices span { display: none }
+  .choices button { font-size: 16px }
+}
+@media (max-width: 560px) {
+  header { padding: 14px 0 }
+  .logo { font-size: 24px; gap: 7px }
+  .logo svg { width: 29px }
+  nav { font-size: 14px; gap: 13px }
+  .star { padding: 10px; gap: 6px }
+  .intro { margin-bottom: 22px }
+  .choices button { font-size: 14px; padding: 12px 7px; line-height: 1.3 }
+  .command { flex-direction: column; padding: 15px }
+  .bar h2 { font-size: 18px }
+  .route h2, .reproduce h2 { font-size: 23px }
+  li { grid-template-columns: 30% 1fr }
+  footer { gap: 14px }
+}

@@ -1,0 +1,83 @@
+{
+  "quota": {
+    "attempts": [
+      {
+        "account": "alpha",
+        "outcome": "quota"
+      },
+      {
+        "account": "beta",
+        "outcome": "ok"
+      }
+    ],
+    "runs": 1,
+    "task_key": "parser",
+    "brief": "Check the pending change in fixture-817.",
+    "checkpoint": {
+      "status": "quota",
+      "history": [
+        {
+          "operator": "mock",
+          "outcome": "quota"
+        }
+      ],
+      "files": [
+        "result.py"
+      ],
+      "note": "Finished parser. Next run tests. token=<redacted> password=<redacted>"
+    }
+  },
+  "auth": {
+    "attempts": [
+      {
+        "account": "alpha",
+        "outcome": "auth"
+      },
+      {
+        "account": "beta",
+        "outcome": "ok"
+      }
+    ],
+    "runs": 1,
+    "task_key": null,
+    "brief": "Check the pending change in fixture-817.",
+    "checkpoint": {
+      "status": "auth",
+      "history": [
+        {
+          "operator": "mock",
+          "outcome": "auth"
+        }
+      ],
+      "note": "Finished parser. Next run tests. token=<redacted> password=<redacted>"
+    }
+  },
+  "timeout": {
+    "attempts": [
+      {
+        "account": "alpha",
+        "outcome": "timeout"
+      },
+      {
+        "account": "beta",
+        "outcome": "ok"
+      }
+    ],
+    "runs": 2,
+    "task_key": "parser",
+    "brief": "Check the pending change in fixture-817.",
+    "checkpoint": {
+      "status": "timeout",
+      "history": [
+        {
+          "operator": "mock",
+          "outcome": "timeout"
+        }
+      ],
+      "files": [
+        "result.py"
+      ],
+      "note": "Finished parser. Next run tests. token=<redacted> password=<redacted>"
+    }
+  }
+}

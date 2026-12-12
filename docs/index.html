@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>aops | What survives an account switch?</title>
+  <meta name="description" content="Inspect three recorded aops handoffs. See which notes and Git paths reach the next coding agent after a rate limit, expired login or timeout.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="logo" href="https://github.com/kapilnchauhan77/aops">
+    <svg aria-hidden="true" viewBox="0 0 40 40" width="38" height="38">
+      <path fill="#2148cd" d="M0 0h40v40H0z"/>
+      <path d="M7 13h9c7 0 5 14 13 14h4m-6-6 6 6-6 6M7 27h5m10-14h10m-5-6 6 6-6 6" stroke="white" stroke-width="3" fill="none"/>
+    </svg>aops
+  </a>
+  <nav aria-label="Project">
+    <a href="https://github.com/kapilnchauhan77/aops#configure-accounts">Setup</a>
+    <a class="star" href="https://github.com/kapilnchauhan77/aops"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="m12 2 3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5 1.2-7-5-5 7-1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/></svg>Star on GitHub</a>
+  </nav>
+</header>
+<main>
+  <div class="intro">
+    <p class="tag">Interactive demo &nbsp; / &nbsp; aops v0.2.0</p>
+    <h1>What survives an account switch?</h1>
+    <p>aops routes work between coding agents like Claude Code and Codex. Pick a failure to see what the next worker received in an offline test.</p>
+  </div>
+  <p id="notice" hidden>Loading recorded results…</p>
+  <noscript><p>Enable JavaScript to switch examples or <a href="handoffs.json">read the captured data</a>.</p></noscript>
+  <section id="demo" hidden aria-label="Handoff explorer">
+    <div class="choices" role="group" aria-label="Choose a failure">
+      <button data-key="quota" aria-pressed="true"><span aria-hidden="true">01</span>Quota reached</button>
+      <button data-key="auth" aria-pressed="false"><span aria-hidden="true">02</span>Login expired</button>
+      <button data-key="timeout" aria-pressed="false"><span aria-hidden="true">03</span>Timed out</button>
+    </div>
+    <div class="sheet" aria-live="polite" aria-atomic="true">
+      <section class="route">
+        <h2 id="title"></h2>
+        <p id="explanation"></p>
+        <p class="receipt" id="receipt"></p>
+        <ol>
+          <li><span id="first"></span><strong id="stop"></strong></li>
+          <li class="middle"><span>aops</span><strong id="action"></strong></li>
+          <li class="done"><span id="last"></span><strong>Completed</strong></li>
+        </ol>
+      </section>
+      <section class="payload">
+        <div class="bar"><h2 id="received"></h2><button id="toggle" aria-pressed="false">JSON</button></div>
+        <dl id="summary">
+          <dt>Original brief</dt><dd id="brief"></dd>
+          <dt>Progress note</dt><dd id="note"></dd>
+          <dt>Changed paths</dt><dd id="files"></dd>
+        </dl>
+        <pre id="raw" hidden></pre>
+      </section>
+    </div>
+    <div class="caption">Recorded with the real router and two mock logins. The test uses a fake password and token to check redaction. <a href="handoffs.json">View all data</a></div>
+  </section>
+  <section class="reproduce">
+    <div>
+      <h2>Reproduce the handoffs</h2>
+      <p>Use Git and Python 3.10+ on macOS, Linux or WSL. After cloning, the tests run offline without API keys. Add <code>--check</code> to compare results with this page. <a href="https://github.com/kapilnchauhan77/aops/blob/main/examples/handoff.py">Read the script</a></p>
+    </div>
+    <div class="command">
+      <pre><code id="command">git clone https://github.com/kapilnchauhan77/aops.git
+cd aops
+python3 examples/handoff.py</code></pre>
+      <button id="copy" aria-live="polite">Copy</button>
+    </div>
+  </section>
+</main>
+<footer><a href="https://github.com/kapilnchauhan77/aops#resume-after-an-account-switch">Checkpoint guide</a><a href="https://github.com/kapilnchauhan77/aops/issues">Report an issue</a><a href="https://github.com/kapilnchauhan77/aops/blob/main/LICENSE">MIT license</a></footer>
+</body>
+</html>

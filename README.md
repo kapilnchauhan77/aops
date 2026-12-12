@@ -6,6 +6,8 @@ Give aops a brief and a working directory. It chooses an available login for the
 
 **[Explore a handoff in your browser](https://kapilnchauhan77.github.io/aops/)** · See what the next worker received after a quota limit, an expired login, or a timeout. These recordings use the real router and mock accounts.
 
+[Run the experiment in Google Colab](https://colab.research.google.com/github/kapilnchauhan77/aops/blob/main/examples/agent-handoff.ipynb) or [read the notebook on GitHub](examples/agent-handoff.ipynb). Compare a quota failure with and without a task key, then resume a timed-out task. The notebook uses mock workers and needs no API keys.
+
 | Goal | What aops does | What you control |
 | --- | --- | --- |
 | Keep work moving | Spreads concurrent runs across available accounts and skips those in cooldown. | Which accounts can run and how many tasks each can handle. |

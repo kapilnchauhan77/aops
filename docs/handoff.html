@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Hand off a task between Codex and Claude Code | aops</title>
+  <meta name="description" content="Create a handoff note for Claude Code or Codex. Capture the failing test, the decision it changed and the next check. Copy it or save an aops checkpoint.">
+  <link rel="canonical" href="https://kapilnchauhan77.github.io/aops/handoff.html">
+  <meta property="og:title" content="Hand off a task between Codex and Claude Code">
+  <meta property="og:description" content="Try a real debugging example, then write a note for your next session. Works in the browser without signing in.">
+  <meta property="og:image" content="https://kapilnchauhan77.github.io/aops/account-handoff.png">
+  <meta property="og:url" content="https://kapilnchauhan77.github.io/aops/handoff.html">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="handoff.css">
+  <script src="handoff.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="logo" href="./"><img src="icon.svg" alt="" width="38" height="38">aops</a>
+  <nav aria-label="Project">
+    <a href="https://github.com/kapilnchauhan77/aops#install-aops">Install</a>
+    <a class="star" href="https://github.com/kapilnchauhan77/aops">Star on GitHub</a>
+  </nav>
+</header>
+<main>
+  <div class="intro">
+    <p class="tag">Codex &amp; Claude Code</p>
+    <h1>Where did you leave off?</h1>
+    <p>Give your next session the test that failed, the reason you changed course and one thing to verify. Edit this <a href="#case">debugging example</a> or start with a blank note.</p>
+  </div>
+  <noscript><p>Enable JavaScript to edit the example, or use the checkpoint instructions below.</p></noscript>
+  <div class="sheet" hidden id="builder">
+    <section class="route">
+      <div class="bar">
+        <h2>Task details</h2>
+        <button type="button" id="clear">Start blank</button>
+      </div>
+      <label for="key">Task key</label>
+      <input id="key" autocomplete="off" spellcheck="false" value="patch-handoff" maxlength="128" placeholder="parser-fix" aria-describedby="status">
+      <label for="task">What are you trying to finish?</label>
+      <textarea id="task" rows="2" autocomplete="off" spellcheck="false">Keep changed file paths when switching from Codex to Claude Code.</textarea>
+      <label for="failure">What failed?</label>
+      <textarea id="failure" rows="2" autocomplete="off" spellcheck="false">The test saved only notes.md. All four paths from the Codex patch were missing.</textarea>
+      <label for="decision">What changed your mind?</label>
+      <textarea id="decision" rows="3" autocomplete="off" spellcheck="false">The hook matched Edit but received apply_patch. Read file headers from tool_input.command and keep patch text out of the checkpoint.</textarea>
+      <label for="next">What should the next session verify?</label>
+      <textarea id="next" rows="3" autocomplete="off" spellcheck="false">Run python3 -m unittest discover -s tests -p test_checkpoints.py -k codex. Expect two passing tests, including both paths of a move.</textarea>
+    </section>
+    <section class="payload">
+      <div class="bar"><h2>Handoff note</h2><span id="count"></span></div>
+      <pre id="preview"></pre>
+      <div class="actions">
+        <button type="button" id="copy-note">Copy note</button>
+        <button type="button" id="download">Download .txt</button>
+      </div>
+      <p id="status" role="status"></p>
+      <p class="privacy">This page keeps edits in memory and sends no notes to a server. Copy or download before leaving. Remove secrets before sharing a note with another provider.</p>
+    </section>
+  </div>
+  <section class="reproduce">
+    <div>
+      <h2>Pick it up in another session</h2>
+      <p>Paste the note into a new chat, or <a href="https://github.com/kapilnchauhan77/aops#install-aops">install aops</a> and save the downloaded file from your project directory. Check the filename first. Use a separate key from routed tasks. Saving replaces any previous interactive note for that key.</p>
+      <p>Use the same directory and private <code>AOPS_HOME</code> in the next profile. Run <code>aops checkpoint list</code> in each project to find saved tasks. Check the diff before acting on an old note.</p>
+    </div>
+    <div>
+      <div class="command"><pre id="commands">aops checkpoint save patch-handoff --file "$HOME/Downloads/patch-handoff.txt"
+aops checkpoint show patch-handoff
+git status --short</pre></div>
+      <p>For automatic loading at session start, <a href="https://github.com/kapilnchauhan77/aops#continue-a-codex-patch-in-claude-code">set up the plugins</a> and use the same task key in both sessions.</p>
+    </div>
+  </section>
+  <section id="case">
+    <h2>Why the four paths went missing</h2>
+    <p>In an offline <a href="https://github.com/kapilnchauhan77/aops/blob/v0.3.2/tests/test_checkpoints.py#L195">regression test</a>, a Claude edit made it through, so the checkpoint could store paths. The missing paths all came from one Codex patch. That narrowed the search to the event handler.</p>
+    <p>Codex can match an <code>Edit</code> hook and still <a href="https://learn.chatgpt.com/docs/hooks#posttooluse">report the tool as <code>apply_patch</code></a>. The <a href="https://github.com/kapilnchauhan77/aops/releases/tag/v0.3.2">v0.3.2 fix</a> reads patch headers, filters the paths and discards the body. The test now passes. A note that only said “fix handoff” would have lost that clue.</p>
+  </section>
+</main>
+<footer><a href="./">Explore account handoffs</a><a href="https://github.com/kapilnchauhan77/aops">Source on GitHub</a><a href="https://github.com/kapilnchauhan77/aops/issues">Report an issue</a></footer>
+</body>
+</html>

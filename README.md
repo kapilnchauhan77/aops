@@ -141,6 +141,8 @@ For write access, use `backend-build` with a task brief in a separate checkout. 
 
 Suppose Claude has edited the parser and its login expires before it runs the tests. The next account gets the original brief, the outcome of the previous attempt, and any progress note the worker saved. With a task key, aops also checks which Git paths changed during a failed write attempt. The next worker can inspect those edits and run the tests.
 
+[Write a handoff note for Codex or Claude Code](https://kapilnchauhan77.github.io/aops/handoff.html). Edit a real debugging example in your browser, then copy the note or download it for `aops checkpoint save`.
+
 ### Routed work
 
 Give long tasks a unique key. Keep the brief so you can supply it again.

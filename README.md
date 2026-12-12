@@ -15,7 +15,7 @@ Give aops a brief and a working directory. It chooses an available login for the
 | Catch mistakes | Excludes the builder from review and requires an explicit verdict. | The acceptance criteria, tests, and changes the reviewer sees. |
 | Control cost | Records retries, time, tokens, and available USD list prices. | Which model runs first for each task type and when to allow fallback. |
 
-[Install aops](#install-aops) · [Try the offline demo](#try-the-offline-demo) · [Configure accounts](#configure-accounts) · [Resume work](#resume-after-an-account-switch) · [Review a change](#review-a-change) · [Compare costs](#compare-costs)
+[Install aops](#install-aops) · [Try the offline demo](#try-the-offline-demo) · [Claude Code plugin](#claude-code-plugin) · [Configure accounts](#configure-accounts) · [Resume work](#resume-after-an-account-switch) · [Review a change](#review-a-change) · [Compare costs](#compare-costs)
 
 ## Install aops
 
@@ -170,15 +170,30 @@ For routed work, the note time comes from the progress file’s modification tim
 
 Without a key, progress travels only between attempts in that run. Write workers can leave a note of up to 4,096 UTF-8 bytes in `$AOPS_CHECKPOINT_FILE`. A sandbox may prevent that write, or a worker may stop before saving. File paths are hints and can include concurrent edits. Raw prompts and independent reviews skip checkpoints.
 
+### Claude Code plugin
+
+The plugin bundles the CLI, the [distribute skill](skills/distribute/SKILL.md) and two checkpoint hooks. It runs in Claude Code on macOS, Linux or WSL with Python 3.10+. The bundled executable makes it incompatible with claude.ai.
+
+From a trusted project, install it for your local checkout. Repeat for each profile with its own Claude configuration.
+
+```sh
+claude plugin marketplace add kapilnchauhan77/aops --scope local
+claude plugin install aops@aops-tools --scope local
+```
+
+For checkpoint hooks alone, start a fresh session with a [task key](#claude-code-in-orca). The plugin provides `aops` inside Claude Code. To set up routing from your terminal, [install and initialize the CLI](#install-aops), then [configure accounts](#configure-accounts). Use `/aops:distribute` in Claude Code to route a task or request independent review.
+
 ### Claude Code in Orca
 
-To carry progress between interactive profiles, merge the [example hooks](examples/claude-checkpoints.json) into a trusted project's `.claude/settings.local.json`. Keep existing hooks. Both profiles need `aops` on their path, the same private `AOPS_HOME`, and the same project directory. Set `AOPS_CHECKPOINT_KEY` for each session you want to connect. For example, start Claude from each profile's shell with the same key.
+Use the plugin above **or** merge the [example hooks](examples/claude-checkpoints.json) into a trusted project's `.claude/settings.local.json`. Manual hooks require `aops` on your path. Keep unrelated hooks.
+
+Give both profiles the same project directory and private `AOPS_HOME`. Set `AOPS_CHECKPOINT_KEY` only for sessions you want to connect. For example, start Claude from each profile's shell with the same key.
 
 ```sh
 AOPS_CHECKPOINT_KEY=release-notes claude
 ```
 
-The [Claude Code hooks](https://code.claude.com/docs/en/hooks) record relative paths after supported edits. At session start, aops provides the saved paths and note and asks Claude to update the note at milestones. Use a different key for every unrelated thread. With no key, the example hooks do nothing.
+The [Claude Code hooks](https://code.claude.com/docs/en/hooks) record relative paths after supported edits. At session start, aops provides the saved paths and note and asks Claude to update the note at milestones. Use a different key for every unrelated thread. Without a key, the hooks skip checkpointing.
 
 If Orca switches accounts inside an existing session, the startup hook may never run. You can save a note before switching and read it from the next profile, even with hooks disabled.
 
@@ -248,7 +263,7 @@ aops writes state even for read tasks. `$AOPS_HOME/logs/` contains per-attempt o
 
 ## Use aops from a coding agent
 
-Install the [distribute skill](skills/distribute/SKILL.md) with the Skills CLI.
+For the skill alone, install the [distribute skill](skills/distribute/SKILL.md) with the Skills CLI. Skip this if you installed the [Claude Code plugin](#claude-code-plugin).
 
 ```sh
 npx skills add https://github.com/kapilnchauhan77/aops --skill distribute

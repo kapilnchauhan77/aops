@@ -1,0 +1,14 @@
+{
+  "name": "aops-tools",
+  "description": "Claude Code tools for agent routing and account handoffs with aops.",
+  "owner": {
+    "name": "Kapil Chauhan"
+  },
+  "plugins": [
+    {
+      "name": "aops",
+      "source": "./",
+      "description": "Save progress across Claude Code profiles, route work to another CLI and request independent code review."
+    }
+  ]
+}

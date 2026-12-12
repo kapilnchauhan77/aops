@@ -730,6 +730,12 @@ def changed_files(cwd):
         return None
 
 
+def checkpoint_time(mtime=None):
+    utc = datetime.timezone.utc
+    when = datetime.datetime.now(utc) if mtime is None else datetime.datetime.fromtimestamp(mtime, utc)
+    return when.isoformat(timespec="milliseconds")
+
+
 class Checkpoint:
     def __init__(self, cwd, key, ephemeral=None):
         if not _CLAIM_ID.fullmatch(key or ""):
@@ -789,9 +795,11 @@ class Checkpoint:
                     raise ValueError()
                 text = f.read(NOTE_LIMIT + 1)
             if text.strip():
-                self.data["note"] = checkpoint_note(text.decode("utf-8"))
+                # A note recovered after an interruption can predate this attempt by hours.
+                self.data.update(note=checkpoint_note(text.decode("utf-8")),
+                                 note_updated_at=checkpoint_time(st.st_mtime))
                 self.data.pop("note_warning", None)
-        except (OSError, UnicodeError, ValueError, AopsError):
+        except (OSError, UnicodeError, ValueError, OverflowError, AopsError):
             self.data["note_warning"] = "Could not read the latest note. Verify progress in the workspace."
 
     def clear(self):
@@ -822,7 +830,7 @@ class Checkpoint:
 
     def context(self):
         # Keep untrusted worker text inside one JSON value and out of the original brief.
-        facts = {k: self.data[k] for k in ("status", "history", "files", "note", "note_warning")
+        facts = {k: self.data[k] for k in ("status", "history", "files", "note", "note_updated_at", "note_warning")
                  if self.data.get(k) and self.data[k] != "new"}
         if not facts:
             return ""
@@ -849,7 +857,7 @@ class Checkpoint:
                 self.add_files([n for n in after if after[n] != self.before.get(n)])
         self.data["status"] = outcome
         self.data["history"] = (self.data.get("history", []) + [
-            {"operator": op, "outcome": outcome}])[-6:]
+            {"operator": op, "outcome": outcome, "recorded_at": checkpoint_time()}])[-6:]
         self.save()
         if path:
             path.unlink(missing_ok=True)
@@ -937,7 +945,7 @@ def cmd_checkpoint(args):
                         text = f.read(NOTE_LIMIT + 1)
             except UnicodeError as exc:
                 raise AopsError("progress note must be UTF-8 text") from exc
-            cp.data.update(note=checkpoint_note(text), status="interactive")
+            cp.data.update(note=checkpoint_note(text), note_updated_at=checkpoint_time(), status="interactive")
             cp.save()
     print("%s: %s" % (args.action, cp.key))
     return 0

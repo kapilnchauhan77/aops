@@ -23,6 +23,11 @@ const scenarios = {
   }
 };
 
+function displayTime(value) {
+  if (!value) return "Time unknown";
+  return new Date(value).toISOString().replace("T", " ").replace("Z", " UTC");
+}
+
 function render(data) {
   const key = location.hash.slice(1);
   const selected = Object.hasOwn(scenarios, key) ? key : "quota";
@@ -41,6 +46,8 @@ function render(data) {
   byId("received").textContent = "What " + last.account[0].toUpperCase() + last.account.slice(1) + " received";
   byId("brief").textContent = result.brief;
   byId("note").textContent = result.checkpoint.note.replace(" token=", "\ntoken=");
+  byId("note-time").textContent = displayTime(result.checkpoint.note_updated_at);
+  byId("attempt-time").textContent = displayTime(result.checkpoint.history?.at(-1)?.recorded_at);
   byId("files").textContent = result.checkpoint.files?.join(", ") || "No paths recorded";
   byId("raw").textContent = JSON.stringify({brief: result.brief, checkpoint: result.checkpoint}, null, 2);
 }

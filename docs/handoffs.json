@@ -18,13 +18,15 @@
       "history": [
         {
           "operator": "mock",
-          "outcome": "quota"
+          "outcome": "quota",
+          "recorded_at": "2026-12-12T17:22:29.564+00:00"
         }
       ],
       "files": [
         "result.py"
       ],
-      "note": "Finished parser. Next run tests. token=<redacted> password=<redacted>"
+      "note": "Finished parser. Next run tests. token=<redacted> password=<redacted>",
+      "note_updated_at": "2026-12-12T17:22:29.470+00:00"
     }
   },
   "auth": {
@@ -46,10 +48,12 @@
       "history": [
         {
           "operator": "mock",
-          "outcome": "auth"
+          "outcome": "auth",
+          "recorded_at": "2026-12-12T17:22:30.300+00:00"
         }
       ],
-      "note": "Finished parser. Next run tests. token=<redacted> password=<redacted>"
+      "note": "Finished parser. Next run tests. token=<redacted> password=<redacted>",
+      "note_updated_at": "2026-12-12T17:22:30.292+00:00"
     }
   },
   "timeout": {
@@ -71,13 +75,15 @@
       "history": [
         {
           "operator": "mock",
-          "outcome": "timeout"
+          "outcome": "timeout",
+          "recorded_at": "2026-12-12T17:22:31.658+00:00"
         }
       ],
       "files": [
         "result.py"
       ],
-      "note": "Finished parser. Next run tests. token=<redacted> password=<redacted>"
+      "note": "Finished parser. Next run tests. token=<redacted> password=<redacted>",
+      "note_updated_at": "2026-12-12T17:22:30.698+00:00"
     }
   }
 }

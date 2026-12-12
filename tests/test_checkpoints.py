@@ -1,3 +1,4 @@
+import datetime
 import json
 import os
 from pathlib import Path
@@ -109,7 +110,11 @@ class CheckpointTests(unittest.TestCase):
         self.assertEqual([(a["account"], a["outcome"]) for a in out["attempts"]],
                          [("alpha", "quota"), ("beta", "ok")])
         self.assertFalse(out["resume_available"])
-        self.assertIn("result.py", self.assert_handoff())
+        prompt = self.assert_handoff()
+        self.assertIn("result.py", prompt)
+        facts = json.loads(prompt.split("[checkpoint]", 1)[1].splitlines()[1])
+        for stamp in (facts["note_updated_at"], facts["history"][0]["recorded_at"]):
+            self.assertEqual(datetime.datetime.fromisoformat(stamp).utcoffset(), datetime.timedelta(0))
         path, = (self.root / "checkpoints").glob("*/parser.json")
         self.assertEqual(path.stat().st_mode & 0o777, 0o600)
         self.assertEqual(path.parent.stat().st_mode & 0o777, 0o700)
@@ -169,11 +174,13 @@ class CheckpointTests(unittest.TestCase):
         self.env["AOPS_CHECKPOINT_KEY"] = "release-notes"
         self.assertIn("checkpoint save release-notes", hook("SessionStart"))
         self.cli("checkpoint", "save", "release-notes", text="Check the links")
+        saved = json.loads(self.cli("checkpoint", "show", "release-notes"))
         for path in ("guide.md", ".env", "../outside.md", "credentials.txt"):
             hook("PostToolUse", tool_name="Edit", tool_input={"file_path": path, "content": "private"})
         ctx = json.loads(hook("SessionStart"))["hookSpecificOutput"]["additionalContext"]
         self.assertIn("Check the links", ctx)
         self.assertIn("guide.md", ctx)
+        self.assertIn(saved["note_updated_at"], ctx)
         for secret in ("outside.md", "credentials.txt", "private", ".env"):
             self.assertNotIn(secret, ctx)
         self.env["AOPS_DEPTH"] = "1"

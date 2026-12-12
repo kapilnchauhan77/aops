@@ -20,11 +20,11 @@ Give aops a brief and a working directory. It chooses an available login for the
 Use Python 3.10+ on macOS, Linux or WSL. If you have Git and [uv](https://docs.astral.sh/uv/), install the CLI in an isolated environment.
 
 ```sh
-uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.3.0
+uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.3.1
 aops init
 ```
 
-If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.3.0/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.3.0), make it executable and put it on your `PATH`.
+If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.3.1/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.3.1), make it executable and put it on your `PATH`.
 
 `aops init` creates two configuration files in `~/.agent-ops`. It leaves an existing pair alone and stops if one file is missing. Both providers and automatic discovery start disabled. [Choose your CLIs](#configure-accounts) when you're ready.
 
@@ -159,6 +159,12 @@ aops run --task-type backend-build --task-key parser-fix \
 ```
 
 Resume requires an unfinished task with the same key, workspace, task type, access mode, and brief. Check the branch and any external actions yourself. A checkpoint cannot undo an edit or tell you whether a deployment finished. Run `aops checkpoint clear parser-fix` when you no longer need the record.
+
+### Check how old a note is
+
+Run `aops checkpoint show parser-fix` to compare `note_updated_at` with `recorded_at` on each of the last six attempts. Both use UTC. The next worker sees these times too. For example, if a worker saved a note at 10:05 and a later attempt timed out at 10:20 without writing a note, the note still says 10:05. Check what changed in the meantime.
+
+For routed work, the note time comes from the progress file’s modification time. For interactive Claude sessions, it comes from `aops checkpoint save`. A missing time in an older checkpoint means the age is unknown. A timestamp alone cannot verify the work.
 
 Without a key, progress travels only between attempts in that run. Write workers can leave a note of up to 4,096 UTF-8 bytes in `$AOPS_CHECKPOINT_FILE`. A sandbox may prevent that write, or a worker may stop before saving. File paths are hints and can include concurrent edits. Raw prompts and independent reviews skip checkpoints.
 

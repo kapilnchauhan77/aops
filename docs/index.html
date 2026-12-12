@@ -40,7 +40,7 @@
 </header>
 <main>
   <div class="intro">
-    <p class="tag">Interactive demo &nbsp; / &nbsp; aops v0.3.0</p>
+    <p class="tag">Interactive demo &nbsp; / &nbsp; aops v0.3.1</p>
     <h1>What survives an account switch?</h1>
     <p>aops routes work between coding agents like Claude Code and Codex. Pick a failure to see what the next worker received in an offline test.</p>
   </div>
@@ -68,6 +68,8 @@
         <dl id="summary">
           <dt>Original brief</dt><dd id="brief"></dd>
           <dt>Progress note</dt><dd id="note"></dd>
+          <dt>Note saved</dt><dd id="note-time"></dd>
+          <dt>Attempt recorded</dt><dd id="attempt-time"></dd>
           <dt>Changed paths</dt><dd id="files"></dd>
         </dl>
         <pre id="raw" hidden></pre>
@@ -78,7 +80,7 @@
   <section class="reproduce">
     <div>
       <h2>Reproduce the handoffs</h2>
-      <p>Use Git and Python 3.10+ on macOS, Linux or WSL. After cloning, the tests run offline without API keys. Add <code>--check</code> to compare results with this page. <a href="https://github.com/kapilnchauhan77/aops/blob/main/examples/handoff.py">Read the script</a></p>
+      <p>Use Git and Python 3.10+ on macOS, Linux or WSL. After cloning, the tests run offline without API keys. Add <code>--check</code> to check the timestamps and compare the other fields with this page. <a href="https://github.com/kapilnchauhan77/aops/blob/main/examples/handoff.py">Read the script</a></p>
     </div>
     <div class="command">
       <pre><code id="command">git clone https://github.com/kapilnchauhan77/aops.git

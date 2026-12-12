@@ -4,6 +4,8 @@
 
 Give aops a brief and a working directory. It chooses an available login for the task, passes progress to the next eligible CLI when a worker stops, and records each attempt.
 
+**[Explore a handoff in your browser](https://kapilnchauhan77.github.io/aops/)** · See what the next worker received after a quota limit, an expired login, or a timeout. These recordings use the real router and mock accounts.
+
 | Goal | What aops does | What you control |
 | --- | --- | --- |
 | Keep work moving | Spreads concurrent runs across available accounts and skips those in cooldown. | Which accounts can run and how many tasks each can handle. |
@@ -60,6 +62,8 @@ The demo runs the real router with two local mock operators. The first deliberat
 [Watch the 52-second walkthrough](https://youtu.be/xWbYDPRttZw) · [Download the demos](https://github.com/kapilnchauhan77/aops/releases/tag/v0.1.0)
 
 </details>
+
+To reproduce the [browser examples](https://kapilnchauhan77.github.io/aops/), run `python3 examples/handoff.py` from this checkout. Add `--check` to compare all three runs with the published data.
 
 ## Configure accounts
 

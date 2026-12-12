@@ -279,6 +279,8 @@ A missing price is **unknown**, never zero. List prices can differ from your bil
 
 Compare **cost per verified result**. Try a cheaper model first for routine lookups, then compare both routes on the same tasks with the same acceptance checks. Include retries and reviews. For example, a $0.02 failed attempt followed by a $0.08 success costs $0.10 before review. A model that gets it right on the first try for $0.07 would cost less.
 
+[How an outdated test directory led to a second review](examples/review-cost.md). The two reviews took 67 seconds and reported $1.52 in list prices. The example includes a local Git check that would have caught the mismatch.
+
 ## Permissions and privacy
 
 Only send work that every eligible provider may receive. Keep credentials in the CLI's login store or use a private `env_file` for an account. Keep your registry, logs, and ledger out of version control.

@@ -1,14 +1,26 @@
 # aops
 
-aops routes tasks across agent CLIs such as Codex and Claude Code. Give it a brief, a task type, and a working directory. It tries operators in order, passes failure context to the next worker when available, and records each attempt. Its review command excludes the builder and checks for a reviewer verdict.
+**Automatically route coding tasks across multiple AI providers, models, and accounts.**
 
-[![The real aops router hands a task from one local mock operator to another](docs/fallback-demo.gif)](https://youtu.be/xWbYDPRttZw)
+Give aops a brief and a working directory. It chooses an available login for the task, passes failure context to the next eligible CLI, and records each attempt.
 
-## Try it offline
+Say you have two Codex accounts and Claude Code. One account is at capacity. The other takes the task but replies `CANNOT: missing the required tool`. If Claude Code is next in your route, it gets the original brief and the reason Codex stopped.
 
-Run the demo from the checkout root.
+| Goal | What aops does | What you control |
+| --- | --- | --- |
+| Keep work moving | Spreads concurrent runs across available accounts and skips those in cooldown. | Which accounts can run and how many tasks each can handle. |
+| Catch mistakes | Excludes the builder from review and requires an explicit verdict. | The acceptance criteria, tests, and changes the reviewer sees. |
+| Control cost | Records retries, time, tokens, and available USD list prices. | Which model runs first for each task type and when to allow fallback. |
+
+[Try the offline demo](#try-the-offline-demo) · [Configure accounts](#configure-accounts) · [Review a change](#review-a-change) · [Compare costs](#compare-costs)
+
+## Try the offline demo
+
+You need Bash and Python 3.10+ on macOS, Linux, or WSL. The router uses the Python standard library. Once you have the checkout, the demo runs offline without API keys or agent subscriptions.
 
 ```sh
+git clone https://github.com/kapilnchauhan77/aops.git
+cd aops
 bash examples/demo.sh
 ```
 
@@ -18,15 +30,17 @@ second-mock: ok
 HELLO FROM AOPS
 ```
 
-The demo runs the real `bin/aops` with two local mock operators in a temporary directory. The first exits with a `CANNOT:` handoff. The second checks that it received the reason and returns the uppercase sample. The demo cleans up its config and logs on exit. It needs no network, credentials, or agent CLI.
+The demo runs the real router with two local mock operators. The first deliberately declines the task. The second checks that it received the reason before returning the answer. The script removes its temporary configuration and logs on exit.
 
-The router targets macOS and Linux, including Linux under WSL, and uses Python 3.10+ with its standard library. Native Windows is unsupported. The demo uses Bash. Git is required for reviews that collect a Git diff.
+[![Terminal recording of the offline handoff between two mock workers](docs/fallback-demo.gif)](https://youtu.be/xWbYDPRttZw)
 
-[Watch the 52-second walkthrough on YouTube](https://youtu.be/xWbYDPRttZw) or [download both demo videos](https://github.com/kapilnchauhan77/aops/releases/tag/v0.1.0).
+[Watch the 52-second walkthrough](https://youtu.be/xWbYDPRttZw) · [Download the demos](https://github.com/kapilnchauhan77/aops/releases/tag/v0.1.0)
 
-## Configure your CLIs
+## Configure accounts
 
-From the checkout root, add `bin` to your shell's `PATH` and copy the starter files into a fresh private directory. This leaves any existing aops setup intact.
+An **operator** is a CLI such as Codex or Claude Code. An **account** selects a login for that CLI. A **route** lists the operators and models to try for a task type.
+
+From the checkout root, create an isolated configuration for this shell. The [example configuration](examples/operators.yaml) disables both operators by default, so validation may warn about inactive routes.
 
 ```sh
 export PATH="$PWD/bin:$PATH"
@@ -37,9 +51,7 @@ aops_config="$(mktemp -d "${TMPDIR:-/tmp}/aops-config.XXXXXXXX")" &&
   aops routes
 ```
 
-`AOPS_HOME` selects the active config and state directory. When unset, aops uses `~/.agent-ops`. For a persistent setup, move the temporary directory to a new path outside the checkout. In new shells, export that path as `AOPS_HOME` along with `AOPS_NO_DISCOVER=1`.
-
-The [operator examples](examples/operators.yaml) start disabled, so validation warns about inactive routes. Install and authenticate each CLI you want to use, then run its enable command. Codex uses the CLI's configured model and `default` is a routing label. Claude Code uses the `sonnet` alias. Both use the CLI's own login. [Codex CLI reference](https://learn.chatgpt.com/docs/developer-commands?surface=cli), [Claude Code CLI reference](https://code.claude.com/docs/en/cli-reference).
+Install and sign in to the CLIs you want to use. Enable only those operators. The starter routes use Codex's configured model and Claude Code's `sonnet` alias.
 
 ```sh
 aops operator enable codex
@@ -47,46 +59,98 @@ aops operator enable claude
 aops health --quick
 ```
 
-`health --quick` checks CLI availability without making a model call. The next examples may use your provider account. Run the review example with both operators enabled.
+The quick check looks for the CLI executables without calling a model. For a second Codex login, point `CODEX_HOME` at a separate profile you've already authenticated. Replace the example path with yours.
+
+```sh
+aops account add codex work --env "CODEX_HOME=$HOME/.codex-work"
+aops accounts
+```
+
+This adds a profile alongside the default login. For Claude Code, use `CLAUDE_CONFIG_DIR`. Only pool accounts authorized for the same work. If two profiles share a login, give them the same `account_key` under that operator in `operators.yaml` so they share a concurrency limit and cooldown.
+
+<details>
+<summary>Keep your configuration and manage discovery</summary>
+
+Move the temporary configuration to a new private directory outside the checkout. In future shells, add the checkout's `bin` directory to `PATH` and export `AOPS_HOME` with the new path. The default location is `~/.agent-ops`.
+
+Keep `AOPS_NO_DISCOVER=1` for a manual registry. Automatic discovery can inspect local profiles and update the registry. Preview changes with `aops discover --dry-run` and keep that output private.
+
+</details>
+
+## Run a task
+
+The following examples can use your provider accounts. Start with a read-only lookup.
 
 ```sh
 printf '%s\n' 'What license is this project released under?' |
   aops run --task-type quick-lookup --prompt-file - --cwd "$PWD" --max-wait 0 --json
-
-aops review --builder codex --artifact LICENSE --cwd "$PWD" --max-wait 0 --json
 ```
 
-Use `backend-build` with a brief and a working directory when the operator may edit files. For code review, pass the original request with `--task-file` and use `--diff-file`, `--working-tree`, or `--git-range` to supply changes. Check `ok`, `attempts`, and the answer. For review, check `verdict` too. Exit code 4 means no attempt finished successfully. A failed write attempt can leave edits in the working directory used by the next operator.
+The [starter routes](examples/routing.yaml) try Codex first for `quick-lookup` and `backend-build`, and Claude Code first for `code-review`. Edit `$AOPS_HOME/routing.yaml` to change the order. Run `aops validate` after edits.
 
-Edit `$AOPS_HOME/routing.yaml` to change the order or add task types. The registry parser accepts a YAML subset with maps, lists, and scalar flow lists. Use `aops validate` after edits. aops may try other eligible enabled operators after the listed route. Use `--exclude` to rule out specific operators or `--no-fallback` to try only the first route entry. [Sample routing table](examples/routing.yaml).
+Within an operator, aops prefers the account with the fewest active runs. Ties go to the least recently used login. If a provider reports a quota or authentication failure, aops puts that account in cooldown and tries another eligible account. A worker that replies `CANNOT: <reason>` sends the task to the next eligible operator.
 
-`AOPS_NO_DISCOVER=1` keeps runs on your manual registry by disabling automatic discovery. If you opt into discovery, it can inspect local CLI profiles and update the registry. `aops discover --dry-run` previews changes without a live check. Treat its output as private.
+**A route sets the order of preference.** After the listed steps, aops can try other enabled operators with suitable access. Use `--exclude` to rule out an operator. To restrict a run to one login, combine `--operator codex --account work --no-fallback`. Use `--max-wait 0` to skip waiting for capacity.
 
-## Read and write access
+For write access, use `backend-build` with a task brief in a separate checkout. A failed attempt can leave edits that the next worker will see.
 
-`access: read` adds a read-only instruction to the prompt. The Codex example also requests its `read-only` sandbox. The Claude Code example limits built-in tools to `Read`, `Glob`, and `Grep`, skips regular MCP configs, and omits user, project, and local settings. These controls come from the agent CLIs. aops still writes its own state and logs.
+## Review a change
 
-Generic adapters can run with the operator's normal permissions. aops checks for read flags or a guard when selecting additional fallback operators. Explicit routes and operator pins can still launch generic adapters without either. For those adapters, configure and verify the CLI's read controls or run the worker in a sandbox that blocks writes. The optional `invoke.read_guard: sandbox-exec` requires macOS and protects the working directory and Git root from writes, subject to `read_guard_allow` exceptions. Its write restrictions apply only inside those roots.
+If Codex built the change, give another operator the original requirement and the diff. Run this from the target Git checkout with your requirement saved in `brief.txt`.
 
-`access: write` asks the agent to edit only task files in the working directory. The Codex example requests `workspace-write`. The Claude Code example uses its `acceptEdits` permission mode. Workspace and tool restrictions depend on the adapter and its configuration. A prompt alone does not restrict filesystem access.
+```sh
+aops review --builder codex --task-file brief.txt --working-tree --cwd "$PWD" --json
+```
 
-## Audit data and privacy
+After fallback, use the final `operator` from the run as the builder. Review excludes that operator and aliases pointing to the same executable. You can also pass `--diff-file`, `--git-range`, or `--artifact` instead of `--working-tree`.
 
-`$AOPS_HOME/logs/` holds per-attempt stdout, stderr, and metadata. `$AOPS_HOME/ledger.jsonl` records operator and account labels, working paths, outcomes, and reported usage. Redaction is best effort. Workers can echo prompts, file contents, or secrets into logs, and the returned answer or `--out` file can include sensitive text. Agent CLIs and their providers may keep separate records.
+Check **both** `ok` and `verdict`. A completed review can return `ok: true` with `REQUEST_CHANGES`. A missing verdict fails the attempt. Even with `APPROVE`, run the tests that establish correctness. Exit code 4 means no attempt completed successfully.
 
-Keep the config and audit data private and out of version control. Send only briefs, diffs, and files that every eligible operator may receive. Keep credentials in the CLI's login store or a private file referenced by an account's `env_file`.
+## Compare costs
 
-## Install the distribute skill
+```sh
+aops usage --days 7 --json
+```
 
-If you use the Skills CLI, install the agent instructions in your project with:
+Usage groups attempts by operator, routed model, and task type. For a single run, read `attempts` in the JSON response. It includes failed attempts as well as the successful one. `elapsed_s` includes time waiting for capacity.
+
+| Field | Meaning |
+| --- | --- |
+| `list_cost_usd` | The provider's reported list price for one attempt, when available. |
+| `list_cost_reported_attempts` | How many attempts supplied a price. |
+| `total_list_cost_usd` | The sum when every attempt has a price. A missing price makes the total `null`. |
+
+A missing price is **unknown**, never zero. List prices can differ from your bill. aops follows your route order without comparing live prices.
+
+Compare **cost per verified result**. Try a cheaper model first for routine lookups, then compare both routes on the same tasks with the same acceptance checks. Include retries and reviews. For example, a $0.02 failed attempt followed by a $0.08 success costs $0.10 before review. A model that gets it right on the first try for $0.07 would cost less.
+
+## Permissions and privacy
+
+Only send work that every eligible provider may receive. Keep credentials in the CLI's login store or use a private `env_file` for an account. Keep your registry, logs, and ledger out of version control.
+
+<details>
+<summary>What can each CLI read or change?</summary>
+
+The starter configuration asks Codex for its `read-only` sandbox and limits Claude Code to `Read`, `Glob`, and `Grep` for read tasks. For writes, it requests Codex's `workspace-write` or Claude Code's `acceptEdits` mode. The CLI enforces these controls. A prompt alone cannot restrict file access.
+
+For generic adapters, verify the read restrictions before routing sensitive tasks. Explicit routes and operator pins can launch an adapter without read flags or a guard. The optional macOS `invoke.read_guard: sandbox-exec` blocks writes within the working directory and Git root, subject to `read_guard_allow` exceptions. Other paths remain outside that protection.
+
+aops writes state even for read tasks. `$AOPS_HOME/logs/` contains per-attempt output and metadata. `$AOPS_HOME/ledger.jsonl` contains account labels, working paths, usage, and outcomes. Redaction can miss sensitive text in logs, answers, and `--out` files. Providers can also retain their own records.
+
+</details>
+
+## Use aops from a coding agent
+
+Install the [distribute skill](skills/distribute/SKILL.md) with the Skills CLI.
 
 ```sh
 npx skills add https://github.com/kapilnchauhan77/aops --skill distribute
 ```
 
-Set up the `aops` executable and operator config as described above. For a manual skill install, use the steps below.
+<details>
+<summary>Install the skill manually</summary>
 
-From the checkout root, copy the skill into a new directory. For Claude Code, use `$HOME/.claude/skills/distribute` in place of the Codex path below. [Codex skill install paths](https://developers.openai.com/api/reference/cli#use-the-cli-from-a-coding-agent), [Claude Code skill install paths](https://code.claude.com/docs/en/skills#where-skills-live).
+From the checkout root, copy the skill into a new directory. For Claude Code, use `$HOME/.claude/skills/distribute` instead.
 
 ```sh
 skill_dir="$HOME/.agents/skills/distribute"
@@ -94,6 +158,8 @@ mkdir -p "${skill_dir%/*}" &&
   mkdir "$skill_dir" &&
   cp skills/distribute/SKILL.md "$skill_dir/"
 ```
+
+</details>
 
 Start an agent session with `aops` on `PATH` and the configured `AOPS_HOME` in its environment. Ask it to use the [distribute skill](skills/distribute/SKILL.md) for routing or independent review.
 

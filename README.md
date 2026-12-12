@@ -2,17 +2,16 @@
 
 **Automatically route coding tasks across multiple AI providers, models, and accounts.**
 
-Give aops a brief and a working directory. It chooses an available login for the task, passes failure context to the next eligible CLI, and records each attempt.
-
-Say you have two Codex accounts and Claude Code. One account is at capacity. The other takes the task but replies `CANNOT: missing the required tool`. If Claude Code is next in your route, it gets the original brief and the reason Codex stopped.
+Give aops a brief and a working directory. It chooses an available login for the task, passes progress to the next eligible CLI when a worker stops, and records each attempt.
 
 | Goal | What aops does | What you control |
 | --- | --- | --- |
 | Keep work moving | Spreads concurrent runs across available accounts and skips those in cooldown. | Which accounts can run and how many tasks each can handle. |
+| Resume interrupted work | Saves task checkpoints and shares progress across account switches. | Which tasks to retain and which Claude sessions can share notes. |
 | Catch mistakes | Excludes the builder from review and requires an explicit verdict. | The acceptance criteria, tests, and changes the reviewer sees. |
 | Control cost | Records retries, time, tokens, and available USD list prices. | Which model runs first for each task type and when to allow fallback. |
 
-[Try the offline demo](#try-the-offline-demo) · [Configure accounts](#configure-accounts) · [Review a change](#review-a-change) · [Compare costs](#compare-costs)
+[Try the offline demo](#try-the-offline-demo) · [Configure accounts](#configure-accounts) · [Resume work](#resume-after-an-account-switch) · [Review a change](#review-a-change) · [Compare costs](#compare-costs)
 
 ## Try the offline demo
 
@@ -21,6 +20,30 @@ You need Bash and Python 3.10+ on macOS, Linux, or WSL. The router uses the Pyth
 ```sh
 git clone https://github.com/kapilnchauhan77/aops.git
 cd aops
+bash examples/accounts.sh
+```
+
+The [account demo](examples/accounts.sh) sends the same task through the real router twice. Both providers and all three logins are local stand-ins.
+
+```text
+Run 1
+  alpha-one  quota
+  alpha-two  cannot (jq is unavailable)
+  beta-one   ok
+  Result: test_login, test_logout
+Run 2
+  alpha-one  skipped (quota cooldown)
+  alpha-two  cannot (jq is unavailable)
+  beta-one   ok
+  Result: test_login, test_logout
+```
+
+**Why did the second run take one fewer attempt?** The first login hit its quota, so aops skipped it during cooldown. A missing tool calls for a different response. When the second login reports `CANNOT`, aops passes the task and the reason to the next CLI.
+
+<details>
+<summary>Try a single handoff and watch the terminal recording</summary>
+
+```sh
 bash examples/demo.sh
 ```
 
@@ -35,6 +58,8 @@ The demo runs the real router with two local mock operators. The first deliberat
 [![Terminal recording of the offline handoff between two mock workers](docs/fallback-demo.gif)](https://youtu.be/xWbYDPRttZw)
 
 [Watch the 52-second walkthrough](https://youtu.be/xWbYDPRttZw) · [Download the demos](https://github.com/kapilnchauhan77/aops/releases/tag/v0.1.0)
+
+</details>
 
 ## Configure accounts
 
@@ -93,6 +118,64 @@ Within an operator, aops prefers the account with the fewest active runs. Ties g
 **A route sets the order of preference.** After the listed steps, aops can try other enabled operators with suitable access. Use `--exclude` to rule out an operator. To restrict a run to one login, combine `--operator codex --account work --no-fallback`. Use `--max-wait 0` to skip waiting for capacity.
 
 For write access, use `backend-build` with a task brief in a separate checkout. A failed attempt can leave edits that the next worker will see.
+
+## Resume after an account switch
+
+Suppose Claude has edited the parser and its login expires before it runs the tests. The next account gets the original brief, the outcome of the previous attempt, and any progress note the worker saved. With a task key, aops also checks which Git paths changed during a failed write attempt. The next worker can inspect those edits and run the tests.
+
+### Routed work
+
+Give long tasks a unique key. Keep the brief so you can supply it again.
+
+```sh
+aops run --task-type backend-build --task-key parser-fix \
+  --prompt-file brief.txt --cwd "$PWD" --json
+```
+
+Retries within the same run happen automatically while eligible accounts remain. If the entire run stops, inspect the checkpoint and the workspace before resuming.
+
+```sh
+aops checkpoint list
+aops checkpoint show parser-fix
+git status --short
+aops run --task-type backend-build --task-key parser-fix \
+  --prompt-file brief.txt --cwd "$PWD" --resume --json
+```
+
+Resume requires an unfinished task with the same key, workspace, task type, access mode, and brief. Check the branch and any external actions yourself. A checkpoint cannot undo an edit or tell you whether a deployment finished. Run `aops checkpoint clear parser-fix` when you no longer need the record.
+
+Without a key, progress travels only between attempts in that run. Write workers can leave a note of up to 4,096 UTF-8 bytes in `$AOPS_CHECKPOINT_FILE`. A sandbox may prevent that write, or a worker may stop before saving. File paths are hints and can include concurrent edits. Raw prompts and independent reviews skip checkpoints.
+
+### Claude Code in Orca
+
+To carry progress between interactive profiles, merge the [example hooks](examples/claude-checkpoints.json) into a trusted project's `.claude/settings.local.json`. Keep existing hooks. Both profiles need `aops` on their path, the same private `AOPS_HOME`, and the same project directory. Set `AOPS_CHECKPOINT_KEY` for each session you want to connect. For example, start Claude from each profile's shell with the same key.
+
+```sh
+AOPS_CHECKPOINT_KEY=release-notes claude
+```
+
+The [Claude Code hooks](https://code.claude.com/docs/en/hooks) record relative paths after supported edits. At session start, aops provides the saved paths and note and asks Claude to update the note at milestones. Use a different key for every unrelated thread. With no key, the example hooks do nothing.
+
+If Orca switches accounts inside an existing session, the startup hook may never run. You can save a note before switching and read it from the next profile, even with hooks disabled.
+
+```sh
+printf '%s\n' 'Draft saved in CHANGELOG.md. Next check the links.' |
+  aops checkpoint save release-notes
+aops checkpoint show release-notes
+```
+
+Keyed records live under `$AOPS_HOME/checkpoints/`. They store selected progress and, for routed tasks, a hash of the brief and task settings. aops does not import chat transcripts or restore a running process. Keep sensitive data out of notes. Any eligible provider for the task may see them.
+
+### When a run stops
+
+| Symptom | What to do |
+| --- | --- |
+| Quota reached or Claude login expired | aops puts that account on cooldown and tries another eligible login. Sign in again on the affected profile if authentication expired. |
+| Claude cannot reach its API | Check network connectivity and service availability. Changing logins alone may leave the problem in place. |
+| Empty reply | Run the CLI directly to check its output. Inspect the checkpoint before retrying. |
+| Timeout or interruption | Look at the last saved milestone. For a large task, split the remaining work or set a longer `--timeout` in seconds per attempt. |
+| Missing or conflicting review verdict | Ask for a single line containing `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES`. aops rejects ambiguous verdicts. |
+
 
 ## Review a change
 

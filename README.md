@@ -15,18 +15,18 @@ Give aops a brief and a working directory. It chooses an available login for the
 | Catch mistakes | Excludes the builder from review and requires an explicit verdict. | The acceptance criteria, tests, and changes the reviewer sees. |
 | Control cost | Records retries, time, tokens, and available USD list prices. | Which model runs first for each task type and when to allow fallback. |
 
-[Install aops](#install-aops) · [Try the offline demo](#try-the-offline-demo) · [Claude Code plugin](#claude-code-plugin) · [Configure accounts](#configure-accounts) · [Resume work](#resume-after-an-account-switch) · [Review a change](#review-a-change) · [Compare costs](#compare-costs)
+[Install aops](#install-aops) · [Try the offline demo](#try-the-offline-demo) · [Codex plugin](#codex-plugin) · [Claude Code plugin](#claude-code-plugin) · [Configure accounts](#configure-accounts) · [Resume work](#resume-after-an-account-switch) · [Review a change](#review-a-change) · [Compare costs](#compare-costs)
 
 ## Install aops
 
 Use Python 3.10+ on macOS, Linux or WSL. If you have Git and [uv](https://docs.astral.sh/uv/), install the CLI in an isolated environment.
 
 ```sh
-uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.3.1
+uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.3.2
 aops init
 ```
 
-If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.3.1/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.3.1), make it executable and put it on your `PATH`.
+If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.3.2/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.3.2), make it executable and put it on your `PATH`.
 
 `aops init` creates two configuration files in `~/.agent-ops`. It leaves an existing pair alone and stops if one file is missing. Both providers and automatic discovery start disabled. [Choose your CLIs](#configure-accounts) when you're ready.
 
@@ -166,9 +166,40 @@ Resume requires an unfinished task with the same key, workspace, task type, acce
 
 Run `aops checkpoint show parser-fix` to compare `note_updated_at` with `recorded_at` on each of the last six attempts. Both use UTC. The next worker sees these times too. For example, if a worker saved a note at 10:05 and a later attempt timed out at 10:20 without writing a note, the note still says 10:05. Check what changed in the meantime.
 
-For routed work, the note time comes from the progress file’s modification time. For interactive Claude sessions, it comes from `aops checkpoint save`. A missing time in an older checkpoint means the age is unknown. A timestamp alone cannot verify the work.
+For routed work, the note time comes from the progress file’s modification time. For interactive sessions, it comes from `aops checkpoint save`. A missing time in an older checkpoint means the age is unknown. A timestamp alone cannot verify the work.
 
 Without a key, progress travels only between attempts in that run. Write workers can leave a note of up to 4,096 UTF-8 bytes in `$AOPS_CHECKPOINT_FILE`. A sandbox may prevent that write, or a worker may stop before saving. File paths are hints and can include concurrent edits. Raw prompts and independent reviews skip checkpoints.
+
+### Codex plugin
+
+Install the [aops marketplace](.claude-plugin/marketplace.json) from GitHub. The same repository supports Codex and Claude Code. These commands were tested with Codex CLI 0.175.0.
+
+```sh
+codex plugin marketplace add kapilnchauhan77/aops
+codex plugin add aops@aops-tools
+codex plugin list
+```
+
+Start a new Codex session in a trusted project. Open `/hooks` and [review the commands](https://learn.chatgpt.com/docs/hooks) before trusting the [aops hooks](hooks/hooks.json). For routing and manual notes, [install the CLI](#install-aops) on your path. [Configure accounts](#configure-accounts) before asking Codex to use the distribute skill.
+
+#### Continue a Codex patch in Claude Code
+
+Install the [Claude Code plugin](#claude-code-plugin) in the same project. Both sessions need enabled hooks, a shared private `AOPS_HOME` and the same task key. Use a fresh key for each unrelated task.
+
+```sh
+# In the project directory, start Codex and make your edit.
+AOPS_CHECKPOINT_KEY=parser-fix codex
+
+# After leaving Codex, save a note describing the actual work.
+printf '%s\n' 'Moved the parser. Check the imports and run tests next.' |
+  aops checkpoint save parser-fix
+aops checkpoint show parser-fix
+
+# Start Claude Code from the same directory.
+AOPS_CHECKPOINT_KEY=parser-fix claude
+```
+
+The [Codex hook](https://learn.chatgpt.com/docs/hooks#posttooluse) reads file headers from `apply_patch`, including both paths of a move. It saves relative path hints, omitting patch bodies. Edits through shell commands are outside its scope. Verify the current diff before continuing. The next session can see the saved note and paths, so keep sensitive details out of notes.
 
 ### Claude Code plugin
 
@@ -263,7 +294,7 @@ aops writes state even for read tasks. `$AOPS_HOME/logs/` contains per-attempt o
 
 ## Use aops from a coding agent
 
-For the skill alone, install the [distribute skill](skills/distribute/SKILL.md) with the Skills CLI. Skip this if you installed the [Claude Code plugin](#claude-code-plugin).
+For the skill alone, install the [distribute skill](skills/distribute/SKILL.md) with the Skills CLI. Skip this if you installed the [Codex plugin](#codex-plugin) or [Claude Code plugin](#claude-code-plugin).
 
 ```sh
 npx skills add https://github.com/kapilnchauhan77/aops --skill distribute

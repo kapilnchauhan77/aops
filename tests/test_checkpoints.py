@@ -192,6 +192,55 @@ class CheckpointTests(unittest.TestCase):
         self.cli("checkpoint", "clear", "release-notes")
         self.assertNotIn("Check the links", hook("SessionStart"))
 
+    def test_codex_patch_handoff_to_claude(self):
+        hooks = json.loads((ROOT / "hooks/hooks.json").read_text())["hooks"]
+        self.env.update(CLAUDE_PLUGIN_ROOT=str(ROOT), AOPS_CHECKPOINT_KEY="parser")
+        (self.work / "out").symlink_to(self.root)
+        patch = """*** Begin Patch
+*** Add File: new file.py
++private content
++*** Update File: fake.py
+*** Update File: old.py
+*** Move to: src/moved.py
+@@
+-some text
++more text
+*** Delete File: gone.py
+*** Add File: .env
++hidden
+*** Update File: out/outside.py
+*** Update File: ../other.py
+*** Update File: credentials.txt
+*** End Patch"""
+        def invoke(kind, **fields):
+            command = hooks[kind][0]["hooks"][0]["command"]
+            payload = dict(cwd=str(self.work), hook_event_name=kind, **fields)
+            return subprocess.run(["sh", "-c", command], cwd=self.work, env=self.env,
+                                  input=json.dumps(payload), capture_output=True, text=True,
+                                  timeout=10, check=True).stdout
+
+        self.cli("checkpoint", "save", "parser", text="Test the parser next.")
+        invoke("PostToolUse", tool_name="apply_patch", tool_input={"command": patch})
+        invoke("PostToolUse", tool_name="Edit", tool_input={"file_path": "notes.md"})
+        saved = self.cli("checkpoint", "show", "parser")
+        self.assertEqual(json.loads(saved)["files"],
+                         ["new file.py", "old.py", "src/moved.py", "gone.py", "notes.md"])
+        ctx = json.loads(invoke("SessionStart"))["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("src/moved.py", ctx)
+        self.assertIn("Test the parser next.", ctx)
+        for excluded in ("private content", "fake.py", ".env", "outside.py", "credentials.txt"):
+            self.assertNotIn(excluded, saved + ctx)
+        self.env["AOPS_CHECKPOINT_KEY"] = "separate"
+        self.assertNotIn("src/moved.py", invoke("SessionStart"))
+
+    def test_codex_ignores_unrelated_input(self):
+        for tool, command in (("apply_patch", 42), ("apply_patch", "*** Update File: incomplete"),
+                              ("Bash", "*** Begin Patch\n*** Add File: nope\n*** End Patch")):
+            event = dict(cwd=str(self.work), hook_event_name="PostToolUse",
+                         tool_name=tool, tool_input={"command": command})
+            self.assertFalse(self.cli("checkpoint", "hook", "demo", text=json.dumps(event)))
+        self.assertFalse(self.cli("checkpoint", "list"))
+
     def test_unreadable_record_does_not_block_claude(self):
         self.cli("checkpoint", "save", "test", text="progress")
         path, = (self.root / "checkpoints").glob("*/test.json")

@@ -866,14 +866,33 @@ class Checkpoint:
         self.data["files"] = list(dict.fromkeys(self.data.get("files", []) + names))[-20:]
 
 
+def hook_edit_paths(event):
+    """Extract path hints only. Never persist tool inputs or patch text."""
+    fields = event.get("tool_input")
+    if not isinstance(fields, dict):
+        return []
+    tool = event.get("tool_name")
+    if tool in ("Edit", "Write", "MultiEdit"):
+        return [fields.get("file_path")]
+    patch = fields.get("command")
+    if tool != "apply_patch" or not isinstance(patch, str):
+        return []
+    # Codex also matches Edit/Write hooks, but reports the canonical tool name.
+    # Anchor to literal newlines so a patch body cannot masquerade as a header.
+    patch = patch.replace("\r\n", "\n").strip()
+    if not patch.startswith("*** Begin Patch\n") or not patch.endswith("\n*** End Patch"):
+        return []
+    return re.findall(r"^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+)$", patch, re.M)
+
+
 def checkpoint_hook(args):
-    """Optional Claude Code hooks, scoped to one project and explicit shared key."""
+    """Optional Codex and Claude Code hooks, scoped to one project and explicit shared key."""
     key = args.key or os.environ.get("AOPS_CHECKPOINT_KEY")
     if current_depth() or not key:
         return 0
     event = json.load(sys.stdin)
     if not isinstance(event, dict):
-        raise AopsError("expected a Claude hook object")
+        raise AopsError("expected a hook object")
     cwd, kind = event.get("cwd"), event.get("hook_event_name")
     if not isinstance(cwd, str) or not os.path.isabs(cwd) or not os.path.isdir(cwd):
         return 0
@@ -882,13 +901,10 @@ def checkpoint_hook(args):
         cp.load()
         if cp.data.get("signature"):
             return 0
-        if kind == "PostToolUse" and event.get("tool_name") in ("Edit", "Write", "MultiEdit"):
-            fields = event.get("tool_input")
-            if not isinstance(fields, dict):
-                return 0
-            path = progress_path(cwd, fields.get("file_path"))
-            if path:
-                cp.add_files([path])
+        if kind == "PostToolUse":
+            paths = [path for name in hook_edit_paths(event) if (path := progress_path(cwd, name))]
+            if paths:
+                cp.add_files(paths)
                 cp.data["status"] = "interactive"
                 cp.save()
         if kind == "SessionStart":

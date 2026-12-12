@@ -13,7 +13,20 @@ Give aops a brief and a working directory. It chooses an available login for the
 | Catch mistakes | Excludes the builder from review and requires an explicit verdict. | The acceptance criteria, tests, and changes the reviewer sees. |
 | Control cost | Records retries, time, tokens, and available USD list prices. | Which model runs first for each task type and when to allow fallback. |
 
-[Try the offline demo](#try-the-offline-demo) · [Configure accounts](#configure-accounts) · [Resume work](#resume-after-an-account-switch) · [Review a change](#review-a-change) · [Compare costs](#compare-costs)
+[Install aops](#install-aops) · [Try the offline demo](#try-the-offline-demo) · [Configure accounts](#configure-accounts) · [Resume work](#resume-after-an-account-switch) · [Review a change](#review-a-change) · [Compare costs](#compare-costs)
+
+## Install aops
+
+Use Python 3.10+ on macOS, Linux or WSL. If you have Git and [uv](https://docs.astral.sh/uv/), install the CLI in an isolated environment.
+
+```sh
+uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.3.0
+aops init
+```
+
+If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.3.0/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.3.0), make it executable and put it on your `PATH`.
+
+`aops init` creates two configuration files in `~/.agent-ops`. It leaves an existing pair alone and stops if one file is missing. Both providers and automatic discovery start disabled. [Choose your CLIs](#configure-accounts) when you're ready.
 
 ## Try the offline demo
 
@@ -69,18 +82,9 @@ To reproduce the [browser examples](https://kapilnchauhan77.github.io/aops/), ru
 
 An **operator** is a CLI such as Codex or Claude Code. An **account** selects a login for that CLI. A **route** lists the operators and models to try for a task type.
 
-From the checkout root, create an isolated configuration for this shell. The [example configuration](examples/operators.yaml) disables both operators by default, so validation may warn about inactive routes.
+If you cloned the repository for the demo, run `export PATH="$PWD/bin:$PATH"` from the checkout root and then `aops init`. Skip this step if you already installed and initialized aops.
 
-```sh
-export PATH="$PWD/bin:$PATH"
-aops_config="$(mktemp -d "${TMPDIR:-/tmp}/aops-config.XXXXXXXX")" &&
-  cp examples/operators.yaml examples/routing.yaml "$aops_config/" &&
-  export AOPS_HOME="$aops_config" AOPS_NO_DISCOVER=1 &&
-  aops validate &&
-  aops routes
-```
-
-Install and sign in to the CLIs you want to use. Enable only those operators. The starter routes use Codex's configured model and Claude Code's `sonnet` alias.
+Sign in to the CLIs you want to use. Run only the enable commands for those CLIs, then check your setup.
 
 ```sh
 aops operator enable codex
@@ -98,11 +102,19 @@ aops accounts
 This adds a profile alongside the default login. For Claude Code, use `CLAUDE_CONFIG_DIR`. Only pool accounts authorized for the same work. If two profiles share a login, give them the same `account_key` under that operator in `operators.yaml` so they share a concurrency limit and cooldown.
 
 <details>
-<summary>Keep your configuration and manage discovery</summary>
+<summary>Use a separate configuration or change discovery settings</summary>
 
-Move the temporary configuration to a new private directory outside the checkout. In future shells, add the checkout's `bin` directory to `PATH` and export `AOPS_HOME` with the new path. The default location is `~/.agent-ops`.
+To try the starter configuration without touching your existing one, run these commands in a fresh shell.
 
-Keep `AOPS_NO_DISCOVER=1` for a manual registry. Automatic discovery can inspect local profiles and update the registry. Preview changes with `aops discover --dry-run` and keep that output private.
+```sh
+aops_config="$(mktemp -d)" &&
+  export AOPS_HOME="$aops_config" &&
+  aops init &&
+  aops validate &&
+  aops routes
+```
+
+Warnings about disabled routes are expected until you enable providers. The [starter configuration](examples/operators.yaml) uses `auto_discover: false`. Older configurations without this field retain automatic discovery. To prevent automatic discovery for a shell, set `AOPS_NO_DISCOVER=1`. To preview which local profiles aops can discover, run `aops discover --dry-run` and keep its output private.
 
 </details>
 

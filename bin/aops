@@ -387,7 +387,8 @@ class locked(object):
 
 def load_yaml_file(path):
     if not os.path.exists(path):
-        raise AopsError("missing registry file: %s" % path)
+        hint = " Run 'aops init' for first-time setup." if path in (OPERATORS_FILE, ROUTING_FILE) else ""
+        raise AopsError("missing registry file: %s.%s" % (path, hint))
     with open(path) as f:
         text = f.read()
     try:
@@ -405,12 +406,15 @@ def save_yaml_file(path, data, header):
     if os.path.exists(path):
         stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
         shutil.copy2(path, os.path.join(BACKUP_DIR, "%s.%s" % (os.path.basename(path), stamp)))
-    tmp = "%s.tmp.%d" % (path, os.getpid())
-    with open(tmp, "w") as f:
-        f.write(text)
-        f.flush()
-        os.fsync(f.fileno())
-    os.replace(tmp, path)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".registry-")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    finally:
+        Path(tmp).unlink(missing_ok=True)
 
 
 # --------------------------------------------------------------------------
@@ -548,6 +552,8 @@ def resolve_cli(cli):
 def validate(reg):
     """Return (errors, warnings)."""
     errors, warnings = [], []
+    if not isinstance(reg.ops_doc.get("auto_discover", True), bool):
+        errors.append("auto_discover must be true or false")
     if "last_discovered" in reg.ops_doc and not isinstance(reg.ops_doc["last_discovered"], str):
         errors.append("last_discovered must be a timestamp")
     for key in DEFAULTS:
@@ -2008,7 +2014,8 @@ def usable_for_route(reg, state, name, required_account):
 
 
 def auto_discover(reg, task_key, task, pin_op, pin_account, pin_model, pin_effort, exclude, no_fallback):
-    if "AOPS_DEPTH" in os.environ or os.environ.get("AOPS_NO_DISCOVER") == "1":
+    if ("AOPS_DEPTH" in os.environ or os.environ.get("AOPS_NO_DISCOVER") == "1"
+            or reg.ops_doc.get("auto_discover", True) is not True):
         return reg, task
     pinned = reg.operators.get(pin_op)
     refresh_pin = pin_op and (pinned is None or (not pinned.get("enabled") and pinned.get("disabled_by") == "discover"))
@@ -2384,6 +2391,131 @@ def emit(args, obj, text):
         with open(args.out, "w") as f:
             f.write(payload + ("\n" if not payload.endswith("\n") else ""))
     print(payload)
+
+
+# The release also ships as a standalone script. Tests keep these in sync with examples/.
+STARTER_OPERATORS = """# Enable only the CLIs you have installed and signed in to.
+auto_discover: false
+operators:
+  codex:
+    enabled: false
+    cli: codex
+    invoke:
+      prefix: ["--ask-for-approval", "never", "exec"]
+      argv: ["--skip-git-repo-check", "--json", "--output-last-message", "{out_file}", "-"]
+      stdin: prompt
+      access:
+        read: ["--sandbox", "read-only"]
+        write: ["--sandbox", "workspace-write"]
+    output:
+      format: jsonl
+      answer_file: true
+      tokens_in: ["usage.input_tokens"]
+      tokens_out: ["usage.output_tokens"]
+    models:
+      - id: default
+    accounts:
+      - name: default
+
+  claude:
+    enabled: false
+    cli: claude
+    invoke:
+      prefix: ["-p"]
+      argv: ["--model", "{model}", "--output-format", "json"]
+      stdin: prompt
+      access:
+        read: ["--tools", "Read,Glob,Grep", "--strict-mcp-config", "--setting-sources", ""]
+        write: ["--permission-mode", "acceptEdits"]
+    output:
+      format: json
+      answer: result
+      error_field: is_error
+      tokens_in: ["usage.input_tokens"]
+      tokens_out: ["usage.output_tokens"]
+    models:
+      - id: sonnet
+    accounts:
+      - name: default
+"""
+STARTER_ROUTING = """task_types:
+  quick-lookup:
+    access: read
+    route:
+      - operator: codex
+        model: default
+      - operator: claude
+        model: sonnet
+  backend-build:
+    access: write
+    route:
+      - operator: codex
+        model: default
+      - operator: claude
+        model: sonnet
+  code-review:
+    access: read
+    route:
+      - operator: claude
+        model: sonnet
+      - operator: codex
+        model: default
+"""
+
+
+def cmd_init(args):
+    """Initialize an empty registry, leaving existing installations alone."""
+    root = Path(HOME)
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    st = root.lstat()
+    if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid() or st.st_mode & 0o022:
+        raise AopsError("choose an owned directory without group or public write access for AOPS_HOME")
+    entries = ((Path(OPERATORS_FILE), STARTER_OPERATORS), (Path(ROUTING_FILE), STARTER_ROUTING))
+    # Serialize two initializers without adding a third file to the configuration.
+    fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        present = []
+        for path, _ in entries:
+            try:
+                entry = os.stat(path.name, dir_fd=fd, follow_symlinks=False)
+            except FileNotFoundError:
+                present.append(False)
+                continue
+            if not stat.S_ISREG(entry.st_mode) or entry.st_nlink != 1:
+                raise AopsError("refusing a link or non-regular file at " + str(path))
+            present.append(True)
+        if any(present) and not all(present):
+            raise AopsError("incomplete registry in %s. Restore the missing file or select a fresh "
+                            "AOPS_HOME. No files changed." % root)
+        created = not any(present)
+        if created:
+            written = []
+            try:
+                for path, content in entries:
+                    out = os.open(path.name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=fd)
+                    with os.fdopen(out, "w", encoding="utf-8") as stream:
+                        written.append((path.name, os.fstat(stream.fileno())))
+                        stream.write(content)
+            except BaseException:
+                for name, original in written:
+                    try:
+                        if os.path.samestat(original, os.stat(name, dir_fd=fd, follow_symlinks=False)):
+                            os.unlink(name, dir_fd=fd)
+                    except FileNotFoundError:
+                        pass
+                raise
+    finally:
+        os.close(fd)
+    if created:
+        text = ("Created operators.yaml and routing.yaml in %s.\n"
+                "Automatic discovery and both providers are disabled. After signing in, enable each "
+                "CLI you want to use.\n  aops operator enable codex\n  aops operator enable claude\n"
+                "Check your setup with 'aops health --quick'." % root)
+    else:
+        text = "Kept existing configuration in %s. Run 'aops validate' to check it." % root
+    emit(args, {"home": str(root), "created": created}, text)
+    return 0
 
 
 def account_rows(reg, state, only_operator=None, include_disabled=False):
@@ -3501,6 +3633,10 @@ def cmd_usage(args):
 def build_parser():
     p = argparse.ArgumentParser(prog="aops", description="Route work across agent CLIs. AOPS_HOME selects the registry, logs and state directory (default ~/.agent-ops). Documentation: https://github.com/kapilnchauhan77/aops")
     sub = p.add_subparsers(dest="cmd")
+
+    s = sub.add_parser("init", help="create a starter configuration without calling any providers")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=cmd_init)
 
     s = sub.add_parser("list", help="show operators, models, accounts")
     s.add_argument("--json", action="store_true")

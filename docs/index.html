@@ -4,7 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>aops | What survives an account switch?</title>
-  <meta name="description" content="Inspect three recorded aops handoffs. See which notes and Git paths reach the next coding agent after a rate limit, expired login or timeout.">
+  <meta name="description" content="Follow a task between mock accounts in aops. Inspect the progress note and see which Git paths reach the next agent after a quota limit or timeout.">
+  <link rel="canonical" href="https://kapilnchauhan77.github.io/aops/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kapilnchauhan77.github.io/aops/">
+  <meta property="og:site_name" content="aops">
+  <meta property="og:title" content="What does aops pass to the next coding agent?">
+  <meta property="og:description" content="Follow a task between mock accounts in aops. Inspect the progress note and see which Git paths reach the next agent after a quota limit or timeout.">
+  <meta property="og:image" content="https://kapilnchauhan77.github.io/aops/account-handoff.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="aops routes a task to a second account after the first reaches its quota. The second account resumes the task.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="What does aops pass to the next coding agent?">
+  <meta name="twitter:description" content="Follow a task between mock accounts in aops. Inspect the progress note and see which Git paths reach the next agent after a quota limit or timeout.">
+  <meta name="twitter:image" content="https://kapilnchauhan77.github.io/aops/account-handoff.png">
+  <meta name="twitter:image:alt" content="aops routes a task to a second account after the first reaches its quota. The second account resumes the task.">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="demo.js" defer></script>
@@ -18,13 +34,13 @@
     </svg>aops
   </a>
   <nav aria-label="Project">
-    <a href="https://github.com/kapilnchauhan77/aops#configure-accounts">Setup</a>
+    <a href="https://github.com/kapilnchauhan77/aops#install-aops">Install</a>
     <a class="star" href="https://github.com/kapilnchauhan77/aops"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="m12 2 3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5 1.2-7-5-5 7-1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/></svg>Star on GitHub</a>
   </nav>
 </header>
 <main>
   <div class="intro">
-    <p class="tag">Interactive demo &nbsp; / &nbsp; aops v0.2.0</p>
+    <p class="tag">Interactive demo &nbsp; / &nbsp; aops v0.3.0</p>
     <h1>What survives an account switch?</h1>
     <p>aops routes work between coding agents like Claude Code and Codex. Pick a failure to see what the next worker received in an offline test.</p>
   </div>

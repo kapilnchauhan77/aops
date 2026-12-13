@@ -11,7 +11,7 @@ Give aops a brief and a working directory. It chooses an available login for the
 | Goal | What aops does | What you control |
 | --- | --- | --- |
 | Keep work moving | Spreads concurrent runs across available accounts and skips those in cooldown. | Which accounts can run and how many tasks each can handle. |
-| Resume interrupted work | Passes progress between accounts. [Save failed runs automatically](#save-progress-automatically-on-failed-writes) for selected write tasks. | Which tasks to retain and which Claude sessions can share notes. |
+| Resume interrupted work | [Continue a Claude conversation](#continue-a-claude-code-conversation) or pass a progress note to the next worker. [Save failed runs automatically](#save-progress-automatically-on-failed-writes) for selected write tasks. | Which tasks to retain and which Claude sessions can share notes. |
 | Catch mistakes | Excludes the builder from review and requires an explicit verdict. | The acceptance criteria, tests, and changes the reviewer sees. |
 | Control cost | Records retries, time, tokens, and available USD list prices. [Explore a sample failure report](https://kapilnchauhan77.github.io/aops/friction.html). | Which model runs first for each task type and when to allow fallback. |
 
@@ -22,11 +22,11 @@ Give aops a brief and a working directory. It chooses an available login for the
 Use Python 3.10+ on macOS, Linux or WSL. If you have Git and [uv](https://docs.astral.sh/uv/), install the CLI in an isolated environment.
 
 ```sh
-uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.7.0
+uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.8.0
 aops init
 ```
 
-If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.7.0/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.7.0), make it executable and put it on your `PATH`.
+If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.8.0/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.8.0), make it executable and put it on your `PATH`.
 
 `aops init` creates two configuration files in `~/.agent-ops`. It leaves an existing pair alone and stops if one file is missing. Both providers and automatic discovery start disabled. [Choose your CLIs](#configure-accounts) when you're ready.
 
@@ -142,6 +142,26 @@ For write access, use `backend-build` with a task brief in a separate checkout. 
 Suppose Claude has edited the parser and its login expires before it runs the tests. The next account gets the original brief, the outcome of the previous attempt, and any progress note the worker saved. With a task key you supply, aops also checks which Git paths changed during a failed write attempt. The next worker can inspect those edits and run the tests.
 
 [Write a handoff note for Codex or Claude Code](https://kapilnchauhan77.github.io/aops/handoff.html). Edit a real debugging example in your browser, then copy the note or download it for `aops checkpoint save`.
+
+### Continue a Claude Code conversation
+
+Use `--claude-session` when you have the original [Claude Code session ID](https://code.claude.com/docs/en/cli-reference) and want to send a new message in that conversation. Use `--task-key` and `--resume` for an interrupted aops task, including work that may move to another provider.
+
+Suppose Claude edited a parser, then you switched profiles. To ask which tests are still missing, run this from the original project with Claude Code 2.1.341 or later. Replace the example UUID with yours.
+
+```sh
+printf '%s\n' 'Which parser cases are still untested? Read the tests without editing them.' > follow-up.txt
+aops run --claude-session 123e4567-e89b-42d3-a456-426614174000 \
+  --task-type quick-lookup --cwd "$PWD" --prompt-file follow-up.txt --json
+```
+
+The starter Claude configuration uses JSON without `--verbose`. If you use streaming output, set the CLI flags to `--output-format stream-json --verbose` and the aops output format to `jsonl`.
+
+**Choose who can receive the conversation.** Only use this option when the selected accounts may access its history. Add `--account NAME` to limit the follow-up to one registered Claude profile. Otherwise aops can choose among enabled profiles that share the same saved conversation. It asks Claude Code to resume with `--allow-account-switch`. It does not copy transcripts between profiles or send the request to another provider.
+
+aops checks the saved session ID and working directory before starting Claude. Missing history, conflicting copies, and an unverified project stop the run. Keep the original chat idle while sending the follow-up. Two aops runs using the same `AOPS_HOME` cannot claim the same session at once. A separate Claude process is outside that lock.
+
+**If the command times out, check the conversation and any side effects before retrying.** aops sends the message once. It requires a successful receipt for that session before reporting success. A missing receipt can mean the action already happened.
 
 ### Routed work
 

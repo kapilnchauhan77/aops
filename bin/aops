@@ -1731,6 +1731,174 @@ def load_env_file(path):
     return env
 
 
+def account_env(op, acc):
+    env = dict(os.environ)
+    for name in (op.get("env_unset") or []) + (acc.get("env_unset") or []):
+        env.pop(name, None)
+    for k, v in (acc.get("env") or {}).items():
+        env[str(k)] = os.path.expanduser(str(v))
+    if acc.get("env_file"):
+        env.update(load_env_file(acc["env_file"]))
+    return env
+
+
+CLAUDE_RESUME_RETRY = "Inspect the conversation before retrying. Claude may have received the follow-up."
+CLAUDE_SESSION_FLAGS = {
+    "--", "--resume", "--continue", "--allow-account-switch", "--session-id", "--fork-session",
+    "--no-session-persistence", "--dangerously-skip-permissions", "--allow-dangerously-skip-permissions",
+    "--worktree", "--tmux", "--from-pr", "--remote", "--teleport", "--settings",
+}
+
+
+def claude_session_arg_conflict(args):
+    for i, arg in enumerate(args):
+        flag, _, value = arg.partition("=")
+        if flag in CLAUDE_SESSION_FLAGS or re.match(r"^-[A-Za-z]*[crw]", flag):
+            return True
+        if flag == "--permission-mode" and (value or (args[i + 1] if i + 1 < len(args) else "")) == "bypassPermissions":
+            return True
+    return False
+
+
+def claude_json_output(args, output_format):
+    formats = []
+    for i, arg in enumerate(args):
+        flag, equal, value = arg.partition("=")
+        if flag == "--output-format":
+            formats.append(value if equal else (args[i + 1] if i + 1 < len(args) else ""))
+    return ((formats == ["json"] and output_format == "json" and "--verbose" not in args) or
+            (formats == ["stream-json"] and output_format == "jsonl" and "--verbose" in args))
+
+
+class ClaudeSession:
+    """One native follow-up, using only registered profiles that share a verified transcript."""
+
+    def __init__(self, session_id, cwd):
+        self.id = session_id
+        self.cwd = cwd
+        self.project = re.sub(r"[^a-zA-Z0-9]", "-", cwd)
+        self.filename = session_id + ".jsonl"
+        self.claim = "claude-session-" + hashlib.sha256(session_id.encode("ascii")).hexdigest()
+        self.profiles = {}
+        self.attempted = False
+
+    def transcript(self, env):
+        selector = "CLAUDE_CONFIG_DIR" if "CLAUDE_CONFIG_DIR" in env else "HOME"
+        root = env.get(selector, "")
+        if not os.path.isabs(root) or "\0" in root:
+            return None
+        config = Path(root) if selector == "CLAUDE_CONFIG_DIR" else Path(root) / ".claude"
+        try:
+            projects = (config / "projects").resolve(strict=True)
+            candidate = projects / self.project / self.filename
+            if not stat.S_ISREG(candidate.lstat().st_mode):
+                return None
+        except (FileNotFoundError, NotADirectoryError):
+            return None
+        path = candidate.parent.resolve(strict=True) / self.filename
+        with _open_manifest_file(path) as stream:
+            info = os.fstat(stream.fileno())
+            if not info.st_size or not self.matches_project(stream):
+                raise AopsError("Claude transcript lacks matching original session and working directory metadata")
+        # Native resume locates a UUID in projects. Refuse duplicate files even if one matches --cwd.
+        with os.scandir(projects) as entries:
+            for i, entry in enumerate(entries):
+                if i >= 4096:
+                    raise AopsError("too many Claude project directories to verify session uniqueness")
+                if not entry.is_dir():
+                    continue
+                other = Path(entry.path) / self.filename
+                try:
+                    mode = other.lstat().st_mode
+                except FileNotFoundError:
+                    continue
+                if not stat.S_ISREG(mode) or other.parent.resolve(strict=True) / self.filename != path:
+                    raise AopsError("Claude session is ambiguous within a registered profile")
+        return path, info.st_dev, info.st_ino
+
+    def matches_project(self, stream):
+        # Read only a bounded prefix. A copied turn, sidechain, or nested message cannot establish ownership.
+        remaining = 2 * 1024 * 1024
+        matched = False
+        for _ in range(256):
+            line = stream.readline(remaining + 1)
+            if not line or len(line) >= remaining:
+                break
+            remaining -= len(line)
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line, object_pairs_hook=_unique_json_keys)
+            except (ValueError, RecursionError):
+                return False
+            if not isinstance(row, dict):
+                return False
+            if (row.get("type") in ("fork", "fork-session", "session-fork") or
+                    any(row.get(key) for key in ("forkedFrom", "forkedFromSessionId", "isFork", "isForked"))):
+                return False
+            if (row.get("type") not in ("user", "assistant") or row.get("isSidechain", False) is not False
+                    or any(row.get(key) for key in ("isMeta", "isCompactSummary", "isVisibleInTranscriptOnly"))):
+                continue
+            saved_cwd = row.get("cwd")
+            if (row.get("sessionId") != self.id or not isinstance(saved_cwd, str) or not os.path.isabs(saved_cwd)
+                    or "\0" in saved_cwd or os.path.realpath(saved_cwd) != self.cwd):
+                return False
+            matched = True
+        return matched
+
+    def registry(self, reg, account):
+        op = reg.operators.get("claude")
+        if not isinstance(op, dict) or op.get("enabled") is not True:
+            raise AopsError("--claude-session requires an enabled claude operator")
+        accounts = op.get("accounts") or []
+        if not isinstance(accounts, list) or any(not isinstance(acc, dict) for acc in accounts):
+            raise AopsError("invalid Claude account registry")
+        identities = set()
+        names = set()
+        for acc in accounts:
+            name = acc.get("name")
+            if not isinstance(name, str) or not name or (account is not None and name != account):
+                continue
+            if name in names:
+                raise AopsError("duplicate account name in the Claude registry")
+            names.add(name)
+            args = acc.get("args") or []
+            if (acc.get("enabled", True) is not True or acc.get("logged_in") is False or not isinstance(args, list)
+                    or claude_session_arg_conflict(list(map(str, args)))):
+                continue
+            try:
+                env = account_env(op, acc)
+                identity = self.transcript(env)
+            except (OSError, TypeError, ValueError, AttributeError, RuntimeError):
+                continue
+            if identity is not None:
+                identities.add(identity)
+                self.profiles[name] = env, identity
+        if len(identities) > 1:
+            raise AopsError("registered Claude profiles have different transcripts for this session")
+        if not identities:
+            raise AopsError("no eligible registered Claude profile has a verified transcript for this session and --cwd")
+        private = copy.copy(reg)
+        # Preserve disabled siblings for shared account-key cooldowns. Only eligible accounts can be picked.
+        private.operators = {"claude": {**op, "accounts": [
+            acc if acc.get("name") in self.profiles else {**acc, "enabled": False}
+            for acc in accounts if isinstance(acc.get("name"), str)]}}
+        private.ops_doc = {**reg.ops_doc, "operators": private.operators}
+        return private
+
+    def receipt_problem(self, stdout):
+        receipts = _json_objects(stdout)
+        receipt = receipts[-1] if receipts else None
+        if not isinstance(receipt, dict) or receipt.get("type") != "result" or type(receipt.get("is_error")) is not bool:
+            return "Claude returned no valid session receipt."
+        sid = receipt.get("session_id")
+        if not isinstance(sid, str) or sid.lower() != self.id:
+            return "Claude did not confirm the requested session."
+        if receipt["is_error"]:
+            return "Claude reported a failed follow-up."
+        return ""
+
+
 def find_account(op, name):
     for acc in op.get("accounts") or []:
         if acc.get("name") == name:
@@ -1784,7 +1952,7 @@ def read_guard_argv(kind, cwd, allow):
 
 
 def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeout, run_dir, attempt, meta,
-           check=None, progress_file=None):
+           check=None, progress_file=None, claude_session=None):
     """Run one operator once. Returns a result dict and writes a ledger row.
 
     check(answer) may return a reason that turns an answered attempt into a failed one.
@@ -1802,6 +1970,8 @@ def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeo
               "list_cost_usd": None, "duration_s": 0, "log": log_path}
 
     def finish():
+        if claude_session and claude_session.attempted and result["outcome"] != "ok":
+            result["reason"] = f'{result["reason"]} {CLAUDE_RESUME_RETRY}'
         result["duration_s"] = round(time.time() - started, 1)
         row = {k: result[k] for k in ("operator", "account", "model", "outcome", "reason",
                                       "tokens_in", "tokens_out", "list_cost_usd", "duration_s", "log")}
@@ -1879,14 +2049,22 @@ def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeo
         argv = leading + fill(argv_t)
         shown = leading + shown_args
 
-        env = dict(os.environ)
-        for name in (op.get("env_unset") or []) + (acc.get("env_unset") or []):
-            env.pop(name, None)
-        for k, v in (acc.get("env") or {}).items():
-            env[str(k)] = os.path.expanduser(str(v))
-        if acc.get("env_file"):
+        if claude_session:
+            cli_args = shown[len(guard) + 1:]
+            if (not {"-p", "--print"}.intersection(cli_args) or claude_session_arg_conflict(cli_args)
+                    or not claude_json_output(cli_args, output.get("format"))
+                    or (inv.get("stdin") != "prompt" and not any(
+                        "{prompt}" in arg or "{prompt_file}" in arg for arg in argv_t))):
+                result["reason"] = "Native resume needs Claude -p with JSON and no --verbose, or --verbose --output-format stream-json with jsonl."
+                return finish()
+            env, identity = claude_session.profiles[account_name]
+            env = {k: v for k, v in env.items() if not k.startswith("AOPS_CHECKPOINT_")}
+            index = len(guard) + 1
+            argv[index:index] = ["--resume", claude_session.id, "--allow-account-switch"]
+            shown[index:index] = ["--resume", "<session>", "--allow-account-switch"]
+        else:
             try:
-                env.update(load_env_file(acc["env_file"]))
+                env = account_env(op, acc)
             except IOError as e:
                 result["outcome"], result["reason"] = "auth", "env_file not readable: %s" % e.strerror
                 return finish()
@@ -1911,14 +2089,27 @@ def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeo
         log.flush()
 
         stdin_mode = inv.get("stdin", "none")
+        if claude_session:
+            try:
+                current = claude_session.transcript(env)
+            except (AopsError, OSError, ValueError, RuntimeError):
+                current = None
+            if current != identity:
+                result["reason"] = "The Claude transcript changed before launch."
+                log.close()
+                return finish()
+            # Even a failed launch is treated as an attempt. The request must never be replayed.
+            claude_session.attempted = True
         try:
             proc = subprocess.Popen(
                 argv, cwd=cwd, env=env,
                 stdin=subprocess.PIPE if stdin_mode == "prompt" else subprocess.DEVNULL,
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
-        except OSError as e:
-            result["reason"] = "could not start: %s" % e
-            log.write("# failed to start: %s\n" % e)
+        except (OSError, ValueError) as e:
+            if not claude_session and not isinstance(e, OSError):
+                raise
+            result["reason"] = "Could not launch Claude." if claude_session else "could not start: %s" % e
+            log.write("# %s\n" % (result["reason"] if claude_session else "failed to start: %s" % e))
             log.close()
             return finish()
         _LIVE.add(proc.pid)
@@ -1929,6 +2120,8 @@ def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeo
             for raw in iter(stream.readline, b""):
                 line = raw.decode("utf-8", "replace")
                 bufs[tag].append(line)
+                if claude_session:
+                    continue  # Claude can print conversation turns or profile diagnostics.
                 clean = scrubber.line(line if line.endswith("\n") else line + "\n")
                 if clean is None:
                     continue
@@ -1985,12 +2178,33 @@ def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeo
         for t in threads:
             t.join(timeout=10)
         stdout, stderr = "".join(bufs["out"]), "".join(bufs["err"])
-        answer, tin, tout, failed, errmsg, list_cost_usd = parse_output(op, stdout, out_file)
+        try:
+            answer, tin, tout, failed, errmsg, list_cost_usd = parse_output(op, stdout, out_file)
+        except (ValueError, OverflowError, RecursionError):
+            if not claude_session:
+                raise
+            result["reason"] = "Claude returned an invalid reply."
+            log.close()
+            return finish()
         if timed_out and answer:
             result["timeout_with_output"] = True
         review_answer = claude_review_answer(stdout, answer) if structured_review and not timed_out else ""
         outcome, reason = classify(proc.returncode, timed_out, failed, answer or review_answer,
                                    stdout, stderr, errmsg, output.get("format", "text") == "text")
+        if claude_session:
+            if outcome == "ok":
+                reason = claude_session.receipt_problem(stdout)
+                if reason:
+                    outcome = "error"
+            else:
+                reason = {
+                    "auth": "Claude reported an authentication failure.",
+                    "cannot": "Claude reported that it could not finish the follow-up.",
+                    "quota": ("Claude reported a weekly quota limit." if "weekly" in reason.lower()
+                              else "Claude reported a quota limit."),
+                    "model_error": "Claude rejected the requested model.",
+                    "timeout": "Claude did not finish within the time limit.",
+                }.get(outcome, "Claude returned an unsuccessful reply.")
         if outcome == "ok":
             problem = None
             if structured_review:
@@ -2212,7 +2426,8 @@ def quota_free_times(reg, state, op_names, skip=()):
 
 def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None, pin_model=None,
              pin_effort=None, exclude=(), no_fallback=False, timeout=None, raw=False, quiet=False, check=None,
-             max_wait=DEFAULT_MAX_WAIT, checkpoint_key=None, resume=False, auto_checkpoint=False):
+             max_wait=DEFAULT_MAX_WAIT, checkpoint_key=None, resume=False, auto_checkpoint=False,
+             claude_session=None):
     dispatch_started = time.monotonic()
     depth = current_depth()
     if depth >= int(reg.defaults["max_depth"]):
@@ -2227,7 +2442,11 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
     checkpoint = None
     if role == "build" and not raw and checkpoint_key:
         checkpoint = Checkpoint(cwd, checkpoint_key)
-    reg, task = auto_discover(reg, task_key, task, pin_op, pin_account, pin_model, pin_effort, exclude, no_fallback)
+    if claude_session:
+        reg = claude_session.registry(reg, pin_account)
+        pin_op, no_fallback = "claude", True
+    else:
+        reg, task = auto_discover(reg, task_key, task, pin_op, pin_account, pin_model, pin_effort, exclude, no_fallback)
     if pin_account and not pin_op:
         pin_op = account_owner(reg, task_key, task, exclude, pin_account)
         if not pin_op:
@@ -2252,7 +2471,7 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
                 checkpoint.start(task_key, access, body, resume)
                 if not checkpoint.automatic:
                     checkpoint.save()
-    elif role == "build" and not raw:
+    elif role == "build" and not raw and not claude_session:
         checkpoint = Checkpoint(cwd, run_id, ephemeral=run_dir)
     attempts, failures = [], []
     counted = [0]  # attempts that did real work. Limit, login and busy failures are quick and free.
@@ -2274,7 +2493,7 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
     while not final and counted[0] < budget and len(attempts) < 500:
         busy_ops = set()  # operators that had no free slot in this pass
         for step in steps:
-            if final or counted[0] >= budget:
+            if final or counted[0] >= budget or (claude_session and claude_session.attempted):
                 break
             op_name = step["operator"]
             if op_name in dead_ops or (pass_idx and op_name in soft_failed):
@@ -2289,6 +2508,9 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
                 if not pass_idx:
                     say("skip %s: disabled" % op_name)
                 continue
+            if claude_session and (access not in ACCESS_RULES or not op_allows(op, access)):
+                say("skip claude: configured access does not support this task")
+                continue
             accounts = [a for a in (op.get("accounts") or []) if a.get("enabled", True)]
             if pinned and pin_account:
                 acc = find_account(op, pin_account)
@@ -2298,7 +2520,7 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
                     raise AopsError("account %s on %s is disabled. Enable it with `aops account enable %s %s`" % (
                         pin_account, op_name, op_name, pin_account))
                 accounts = [acc]
-            pinned_acc = bool(pinned and pin_account)
+            pinned_acc = bool(pinned and pin_account and not claude_session)
             tried = set()
 
             def skip_reason(acc, st, op_name=op_name, op=op, pinned_acc=pinned_acc):
@@ -2364,7 +2586,7 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
                     prompt = build_prompt(op_name, task_key, access, body, failures, raw, role, context)
                     try:
                         res = invoke(reg, op_name, an, step["model"], step.get("effort"), access, prompt, cwd, timeout,
-                                     run_dir, len(attempts) + 1, meta, check, progress_file)
+                                     run_dir, len(attempts) + 1, meta, check, progress_file, claude_session)
                     except KeyboardInterrupt:
                         if checkpoint:
                             checkpoint.record(op_name, "interrupted")
@@ -2382,6 +2604,9 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
                 if res["outcome"] in ("quota", "auth"):
                     set_cooldown(op_name, an, res["outcome"], cooldown_minutes(reg, res["outcome"], res["reason"]),
                                  acc.get("account_key"))
+                if claude_session and claude_session.attempted:
+                    break
+                if res["outcome"] in ("quota", "auth"):
                     switch_from[0] = (label, res["outcome"])
                     last_cap = res
                     continue  # next account of the same operator
@@ -2400,7 +2625,7 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
             if last_cap and not pass_idx and not final:
                 failures.append(last_cap)  # the operator ran out of accounts: tell the next one why
 
-        if final or counted[0] >= budget:
+        if final or counted[0] >= budget or (claude_session and claude_session.attempted):
             break
         # Nothing finished the task. Wait for capacity while any account is only out of usage or busy.
         live_ops = [st["operator"] for st in steps if st["operator"] not in dead_ops
@@ -2465,9 +2690,11 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
         if out["resume_available"]:
             say("progress saved: repeat the same task with --task-key %s --resume" % checkpoint.key)
     out.update(summarize_list_costs(a["list_cost_usd"] for a in attempts))
-    left = [] if final else quota_free_times(reg, read_state(), [
+    left = [] if final or (claude_session and claude_session.attempted) else quota_free_times(reg, read_state(), [
         st["operator"] for st in steps if st["operator"] not in dead_ops and st["operator"] not in soft_failed])
-    if left:
+    if claude_session and claude_session.attempted and not final:
+        out["reason"] = attempts[-1]["reason"]
+    elif left:
         label, until = min(left, key=lambda q: q[1])
         out["reason"] = "every account is out of usage or busy. First free: %s at %s%s" % (
             label, time.strftime("%H:%M", time.localtime(until)),
@@ -3364,6 +3591,19 @@ def _finish_run(args, out, text):
 
 
 def cmd_run(args):
+    session_id = args.claude_session
+    if session_id is not None:
+        if (args.task_key is not None or args.resume or args.raw or args.operator not in (None, "claude")
+                or "claude" in (args.exclude or [])):
+            raise AopsError("--claude-session conflicts with --task-key, --resume, --raw, or a non-Claude route")
+        if not args.cwd:
+            raise AopsError("--claude-session requires an explicit existing --cwd")
+        try:
+            if str(uuid.UUID(session_id)) != session_id.lower():
+                raise ValueError
+        except ValueError:
+            raise AopsError("--claude-session requires a UUID in hyphenated form") from None
+        session_id = session_id.lower()
     if args.resume and (not args.task_key or args.raw):
         raise AopsError("--resume needs --task-key and a non-raw prompt")
     reg = Registry()
@@ -3374,17 +3614,32 @@ def cmd_run(args):
     cwd = os.path.abspath(os.path.expanduser(args.cwd or os.getcwd()))
     if not os.path.isdir(cwd):
         raise AopsError("--cwd is not a directory: %s" % cwd)
+    if session_id:
+        cwd = os.path.realpath(cwd)
+    claude_session = ClaudeSession(session_id, cwd) if session_id else None
     max_wait = parse_duration(args.max_wait)
-    auto_checkpoint = (args.task_key is None and not args.raw and task.get("access", "write") == "write"
-                       and task.get("auto_checkpoint") is True)
+    auto_checkpoint = (not claude_session and args.task_key is None and not args.raw
+                       and task.get("access", "write") == "write" and task.get("auto_checkpoint") is True)
     checkpoint_key = "auto-" + uuid.uuid4().hex if auto_checkpoint else args.task_key
-    with task_claim(checkpoint_key, int(reg.defaults["max_depth"]), args.quiet):
-        out = run_task(reg, key, task, body, cwd, "build", pin_op=args.operator, pin_account=args.account,
-                       pin_model=args.model, pin_effort=args.effort, exclude=args.exclude or [],
-                       no_fallback=args.no_fallback, timeout=args.timeout, raw=args.raw, quiet=args.quiet,
-                       max_wait=max_wait, checkpoint_key=checkpoint_key, resume=args.resume,
-                       auto_checkpoint=auto_checkpoint)
-    return _finish_run(args, out, out["answer"])
+    claim_key = claude_session.claim if claude_session else checkpoint_key
+    try:
+        with task_claim(claim_key, int(reg.defaults["max_depth"]), args.quiet):
+            out = run_task(reg, key, task, body, cwd, "build", pin_op=args.operator, pin_account=args.account,
+                           pin_model=args.model, pin_effort=args.effort, exclude=args.exclude or [],
+                           no_fallback=args.no_fallback, timeout=args.timeout, raw=args.raw, quiet=args.quiet,
+                           max_wait=max_wait, checkpoint_key=checkpoint_key, resume=args.resume,
+                           auto_checkpoint=auto_checkpoint, claude_session=claude_session)
+        return _finish_run(args, out, out["answer"])
+    except KeyboardInterrupt:
+        if not claude_session or not claude_session.attempted:
+            raise
+        _kill_live()
+        print(f"aops: interrupted. {CLAUDE_RESUME_RETRY}", file=sys.stderr)
+        return 130
+    except (AopsError, OSError) as exc:
+        if not claude_session or not claude_session.attempted:
+            raise
+        raise AopsError(f"Could not report the Claude follow-up result. {CLAUDE_RESUME_RETRY}") from exc
 
 
 REVIEW_TEXT_FORMAT = """Start your final answer with exactly one standalone verdict line. Choose either `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES` and write it as plain text. Include it in your final answer even if a tool writes a report.
@@ -3489,17 +3744,17 @@ def review_verdict(answer):
     return None
 
 
-def _unique_review_keys(pairs):
+def _unique_json_keys(pairs):
     obj = dict(pairs)
     if len(obj) != len(pairs):
-        raise ValueError("duplicate key in review JSON")
+        raise ValueError("duplicate key in JSON")
     return obj
 
 
 def claude_review_answer(stdout, answer):
     """Validate Claude's JSON envelope and render the existing review answer format."""
     try:
-        envelope = json.loads(stdout, object_pairs_hook=_unique_review_keys)
+        envelope = json.loads(stdout, object_pairs_hook=_unique_json_keys)
     except ValueError:
         return ""
     if (not isinstance(envelope, dict) or envelope.get("is_error") is not False
@@ -3670,7 +3925,7 @@ def _verify_review_manifest(cwd, reference):
         if not stat.S_ISREG(path.lstat().st_mode):
             raise AopsError("--expect-manifest requires a regular local file outside the export")
         with _open_manifest_file(path) as stream:
-            expected = json.load(stream, object_pairs_hook=_unique_review_keys)
+            expected = json.load(stream, object_pairs_hook=_unique_json_keys)
     except (ValueError, RecursionError) as exc:
         raise AopsError("--expect-manifest requires a valid JSON object with unique paths") from exc
     except (OSError, RuntimeError) as exc:
@@ -4153,6 +4408,8 @@ def build_parser():
     s.add_argument("--quiet", action="store_true")
     s.add_argument("--task-key", help="claim this id and retain a private checkpoint (except --raw)")
     s.add_argument("--resume", action="store_true", help="resume the same unfinished task with its checkpoint")
+    s.add_argument("--claude-session", metavar="UUID",
+                   help="send one follow-up to a saved conversation in the explicit --cwd (Claude Code 2.1.341+)")
     s.add_argument("--max-wait", help="when every account is out of usage or busy, wait up to this long for "
                    "capacity (seconds, or 90s, 30m, 2h; default 2h; 0 = do not wait)")
     s.set_defaults(fn=cmd_run)

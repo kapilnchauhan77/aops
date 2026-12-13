@@ -1,0 +1,30 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_100x.OptionalTests.test_without_setup_legacy_run_needs_no_node_or_network
+# defect: bin/aops:3157 edit: Treat an uninstalled suite as installed
+# exit: 1
+# digest: 417767f340d55f29
+FAIL  suite-state. a planted defect made the check fail at bin/aops:3157: edit: Treat an uninstalled suite as installed (exit 1)
+F
+======================================================================
+FAIL: test_without_setup_legacy_run_needs_no_node_or_network (test_100x.OptionalTests.test_without_setup_legacy_run_needs_no_node_or_network)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_100x.py", line 96, in test_without_setup_legacy_run_needs_no_node_or_network
+    result = self.route()
+  File "<project>/tests/test_100x.py", line 89, in route
+    return json.loads(self.call("run", "--task-type", task, "--prompt", prompt, "--max-wait", "0",
+                      ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                "--json", "--cwd", self.project, *flags, **options))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_100x.py", line 34, in call
+    self.assertEqual(code, proc.returncode, proc.stderr or proc.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 4 : aops: attempt 1: codex/test key=- model=fixture
+aops: tools before: 100x error (Could not inspect 100x evidence (ValueError). Check the installation and project ledger.)
+aops:   -> error: The CLI returned no answer (exit code 1). Run the CLI directly to diagnose, then retry. (0s)
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.373s
+
+FAILED (failures=1)

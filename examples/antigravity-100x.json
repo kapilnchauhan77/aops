@@ -1,0 +1,23 @@
+{
+  "aops-100x": {
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "aops tools 100x hook",
+            "timeout": 6
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "aops tools 100x hook",
+        "timeout": 30
+      }
+    ]
+  }
+}

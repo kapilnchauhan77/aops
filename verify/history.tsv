@@ -1,0 +1,21 @@
+ts	id	event	commit	hash	note	result
+2026-12-13T13:48:30Z	suite-state	add	no-commit	5ebe0db2b4a9d8e4	The standalone CLI runs without proof data or downloads before 100x setup.	unchecked
+2026-12-13T13:48:32Z	suite-state	mutate	no-commit	5ebe0db2b4a9d8e4	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/suite-state.txt	killed 1 of 1
+2026-12-13T13:48:33Z	suite-state	run	no-commit	5ebe0db2b4a9d8e4	exit 0, 0.7 s	holds
+2026-12-13T13:48:34Z	software-scope	add	no-commit	703ce7e09e0cc463	Writing, raw tasks and tasks that opt out of tools leave automatic verification off.	unchecked
+2026-12-13T13:48:38Z	software-scope	mutate	no-commit	703ce7e09e0cc463	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/software-scope.txt	killed 1 of 1
+2026-12-13T13:48:41Z	software-scope	run	no-commit	703ce7e09e0cc463	exit 0, 2.2 s	holds
+2026-12-13T13:48:44Z	worker-result	add	no-commit	7d41e43d07f3b558	When evidence cannot be inspected, the worker result is preserved without replay and the caller receives verification_required.	unchecked
+2026-12-13T13:48:45Z	worker-result	mutate	no-commit	7d41e43d07f3b558	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/worker-result.txt	killed 1 of 1
+2026-12-13T13:48:46Z	worker-result	run	no-commit	7d41e43d07f3b558	exit 0, 0.5 s	holds
+2026-12-13T13:48:47Z	checkpoint-resume	add	no-commit	d4a6b9d057999daf	Resuming a failed build retains the first source snapshot and checks earlier edits even if the resumed worker makes no changes.	unchecked
+2026-12-13T13:48:52Z	checkpoint-resume	mutate	no-commit	d4a6b9d057999daf	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/checkpoint-resume.txt	killed 1 of 1
+2026-12-13T13:48:53Z	checkpoint-resume	run	no-commit	d4a6b9d057999daf	exit 0, 2 s	holds
+2026-12-13T13:48:55Z	named-files	add	no-commit	69e297c2adbd7e26	A proof-only follow-up still checks named source files when no source metadata changes.	unchecked
+2026-12-13T13:49:01Z	named-files	mutate	no-commit	69e297c2adbd7e26	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/named-files.txt	killed 1 of 1
+2026-12-13T13:49:01Z	named-files	run	no-commit	69e297c2adbd7e26	exit 0, 3.3 s	holds
+2026-12-13T13:49:05Z	editor-stop	add	no-commit	95d94a2d115c01ad	After one uncovered direct edit, the first idle stop requests evidence and the next stop finishes without a new edit.	unchecked
+2026-12-13T13:49:13Z	editor-stop	mutate	no-commit	95d94a2d115c01ad	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/editor-stop.txt	killed 1 of 1
+2026-12-13T13:49:13Z	editor-stop	run	no-commit	95d94a2d115c01ad	exit 0, 5.8 s	holds
+2026-12-13T13:50:02Z	editor-stop	mutate	no-commit	95d94a2d115c01ad	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/editor-stop.txt	killed 1 of 1
+2026-12-13T13:50:04Z	editor-stop	run	no-commit	95d94a2d115c01ad	exit 0, 9.7 s	holds

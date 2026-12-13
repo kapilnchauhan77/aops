@@ -1,0 +1,63 @@
+# made by 100x verify mutate
+# command: test -n "$AOPS_TEST_100X_CHECKOUT" && cd tests && python3 -B -m unittest test_100x.RealEngineTests.test_direct_edits_prompt_once_without_recording_user_text
+# defect: bin/aops:3096 edit: Leave the first pending edit active across consecutive stops
+# exit: 1
+# digest: e5627cc066480f72
+FAIL  editor-stop. a planted defect made the check fail at bin/aops:3096: edit: Leave the first pending edit active across consecutive stops (exit 1)
+FFF
+======================================================================
+FAIL: test_direct_edits_prompt_once_without_recording_user_text (test_100x.RealEngineTests.test_direct_edits_prompt_once_without_recording_user_text) (app='claude')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_100x.py", line 285, in test_direct_edits_prompt_once_without_recording_user_text
+    self.assertNotEqual(hook(**stop).get("decision"), expected)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'block' == 'block'
+
+======================================================================
+FAIL: test_direct_edits_prompt_once_without_recording_user_text (test_100x.RealEngineTests.test_direct_edits_prompt_once_without_recording_user_text) (app='codex')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_100x.py", line 280, in test_direct_edits_prompt_once_without_recording_user_text
+    self.assertEqual([json.loads(p.read_text()) for p in state], [{str(self.project): ["math.mjs"]}])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [{'/p[36 chars]ath.mjs']}, {'<tmp>/tmpr4jepd00/project': ['math.mjs']}] != [{'/p[36 chars]ath.mjs']}]
+
+First list contains 1 additional elements.
+First extra element 1:
+{'<tmp>/tmpr4jepd00/project': ['math.mjs']}
+
+- [{'<tmp>/tmpr4jepd00/project': ['math.mjs']},
+?                                                    ^
+
++ [{'<tmp>/tmpr4jepd00/project': ['math.mjs']}]
+?                                                    ^
+
+-  {'<tmp>/tmpr4jepd00/project': ['math.mjs']}]
+
+======================================================================
+FAIL: test_direct_edits_prompt_once_without_recording_user_text (test_100x.RealEngineTests.test_direct_edits_prompt_once_without_recording_user_text) (app='antigravity')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_100x.py", line 280, in test_direct_edits_prompt_once_without_recording_user_text
+    self.assertEqual([json.loads(p.read_text()) for p in state], [{str(self.project): ["math.mjs"]}])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [{'/p[41 chars]js']}, {'<tmp>/tmpr4jepd00/project': ['[59 chars]s']}] != [{'/p[41 chars]js']}]
+
+First list contains 2 additional elements.
+First extra element 1:
+{'<tmp>/tmpr4jepd00/project': ['math.mjs']}
+
+- [{'<tmp>/tmpr4jepd00/project': ['math.mjs']},
+?                                                    ^
+
++ [{'<tmp>/tmpr4jepd00/project': ['math.mjs']}]
+?                                                    ^
+
+-  {'<tmp>/tmpr4jepd00/project': ['math.mjs']},
+-  {'<tmp>/tmpr4jepd00/project': ['math.mjs']}]
+
+----------------------------------------------------------------------
+Ran 1 test in 11.615s
+
+FAILED (failures=3)

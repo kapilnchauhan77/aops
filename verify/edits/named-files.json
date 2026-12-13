@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "names = set(self.named).intersection(current) if post else set(self.named)",
+    "replace": "names = set() if post else set(self.named)",
+    "why": "Drop named files from the final evidence check"
+  }
+]

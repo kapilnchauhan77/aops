@@ -1963,7 +1963,7 @@ def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeo
     inv = op.get("invoke") or {}
     output = op.get("output") or {}
     structured_review = meta.get("role") == "review" and "review_schema" in output
-    started = time.time()
+    started = time.monotonic()
     base = os.path.join(run_dir, "%02d-%s" % (attempt, op_name))
     log_path, out_file, prompt_file = base + ".log", base + ".answer", base + ".prompt"
     result = {"operator": op_name, "account": account_name, "model": model, "effort": effort,
@@ -1973,7 +1973,7 @@ def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeo
     def finish():
         if claude_session and claude_session.attempted and result["outcome"] != "ok":
             result["reason"] = f'{result["reason"]} {CLAUDE_RESUME_RETRY}'
-        result["duration_s"] = round(time.time() - started, 1)
+        result["duration_s"] = round(time.monotonic() - started, 1)
         row = {k: result[k] for k in ("operator", "account", "model", "outcome", "reason",
                                       "tokens_in", "tokens_out", "list_cost_usd", "duration_s", "log")}
         row.update(meta)
@@ -2428,7 +2428,7 @@ def quota_free_times(reg, state, op_names, skip=()):
 def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None, pin_model=None,
              pin_effort=None, exclude=(), no_fallback=False, timeout=None, raw=False, quiet=False, check=None,
              max_wait=DEFAULT_MAX_WAIT, checkpoint_key=None, resume=False, auto_checkpoint=False,
-             claude_session=None):
+             claude_session=None, retry_budget=None):
     dispatch_started = time.monotonic()
     depth = current_depth()
     if depth >= int(reg.defaults["max_depth"]):
@@ -2477,6 +2477,8 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
     attempts, failures = [], []
     counted = [0]  # attempts that did real work. Limit, login and busy failures are quick and free.
     budget = int(reg.defaults["max_attempts"])
+    failed_tenths = 0
+    retry_limit_reached = False
     dead_ops = set()   # answered CANNOT: never retried
     soft_failed = set()  # failed for another reason: not retried after a capacity wait
     final = None
@@ -2494,7 +2496,7 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
     while not final and counted[0] < budget and len(attempts) < 500:
         busy_ops = set()  # operators that had no free slot in this pass
         for step in steps:
-            if final or counted[0] >= budget or (claude_session and claude_session.attempted):
+            if final or retry_limit_reached or counted[0] >= budget or (claude_session and claude_session.attempted):
                 break
             op_name = step["operator"]
             if op_name in dead_ops or (pass_idx and op_name in soft_failed):
@@ -2605,7 +2607,10 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
                 if res["outcome"] in ("quota", "auth"):
                     set_cooldown(op_name, an, res["outcome"], cooldown_minutes(reg, res["outcome"], res["reason"]),
                                  acc.get("account_key"))
-                if claude_session and claude_session.attempted:
+                # Match the tenths recorded in the ledger. Finish the attempt before deciding on another.
+                failed_tenths += max(0, round(res["duration_s"] * 10))
+                retry_limit_reached = retry_budget is not None and failed_tenths >= retry_budget * 10
+                if retry_limit_reached or (claude_session and claude_session.attempted):
                     break
                 if res["outcome"] in ("quota", "auth"):
                     switch_from[0] = (label, res["outcome"])
@@ -2626,7 +2631,7 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
             if last_cap and not pass_idx and not final:
                 failures.append(last_cap)  # the operator ran out of accounts: tell the next one why
 
-        if final or counted[0] >= budget or (claude_session and claude_session.attempted):
+        if final or retry_limit_reached or counted[0] >= budget or (claude_session and claude_session.attempted):
             break
         # Nothing finished the task. Wait for capacity while any account is only out of usage or busy.
         live_ops = [st["operator"] for st in steps if st["operator"] not in dead_ops
@@ -2691,10 +2696,17 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
         if out["resume_available"]:
             say("progress saved: repeat the same task with --task-key %s --resume" % checkpoint.key)
     out.update(summarize_list_costs(a["list_cost_usd"] for a in attempts))
-    left = [] if final or (claude_session and claude_session.attempted) else quota_free_times(reg, read_state(), [
+    if retry_budget is not None:
+        out.update(retry_budget_seconds=retry_budget, failed_attempt_seconds=failed_tenths / 10,
+                   retry_budget_reached=retry_limit_reached)
+    stopped = final or retry_limit_reached or (claude_session and claude_session.attempted)
+    left = [] if stopped else quota_free_times(reg, read_state(), [
         st["operator"] for st in steps if st["operator"] not in dead_ops and st["operator"] not in soft_failed])
     if claude_session and claude_session.attempted and not final:
         out["reason"] = attempts[-1]["reason"]
+    elif retry_limit_reached:
+        out["reason"] = (f"Failed attempts took {failed_tenths / 10:.1f}s and reached the "
+                         f"{retry_budget}s retry budget. Check completed work before resuming.")
     elif left:
         label, until = min(left, key=lambda q: q[1])
         out["reason"] = "every account is out of usage or busy. First free: %s at %s%s" % (
@@ -3650,13 +3662,20 @@ def cmd_health(args):
     return 1 if bad else 0
 
 
-def parse_duration(text):
+def parse_duration(text, option="--max-wait"):
     """Seconds from 7200, 90s, 30m or 2h. 0 turns waiting off."""
     raw = str(DEFAULT_MAX_WAIT if text is None else text).strip().lower()
     m = re.match(r"^(\d+)\s*([smh]?)$", raw)
     if not m:
-        raise AopsError("--max-wait must be a number of seconds or a value like 90s, 30m, 2h (got '%s')" % text)
+        raise AopsError(f"{option} must be a number of seconds or a value like 90s, 30m, 2h (got '{text}')")
     return int(m.group(1)) * {"": 1, "s": 1, "m": 60, "h": 3600}[m.group(2)]
+
+
+def retry_budget_seconds(text):
+    try:
+        return parse_duration(text, "--retry-budget")
+    except (AopsError, ValueError):
+        raise argparse.ArgumentTypeError("expected whole seconds or a duration such as 90s, 30m or 2h") from None
 
 
 def cmd_claims(args):
@@ -3732,7 +3751,8 @@ def cmd_run(args):
                            pin_model=args.model, pin_effort=args.effort, exclude=args.exclude or [],
                            no_fallback=args.no_fallback, timeout=args.timeout, raw=args.raw, quiet=args.quiet,
                            max_wait=max_wait, checkpoint_key=checkpoint_key, resume=args.resume,
-                           auto_checkpoint=auto_checkpoint, claude_session=claude_session)
+                           auto_checkpoint=auto_checkpoint, claude_session=claude_session,
+                           retry_budget=args.retry_budget)
         return _finish_run(args, out, out["answer"])
     except KeyboardInterrupt:
         if not claude_session or not claude_session.attempted:
@@ -4125,7 +4145,7 @@ def cmd_review(args):
     with task_claim(args.task_key, int(reg.defaults["max_depth"]), args.quiet):
         out = run_task(reg, key, task, body, cwd, "review", pin_op=args.reviewer, pin_model=args.model,
                        exclude=exclude, timeout=args.timeout, quiet=args.quiet, check=needs_verdict,
-                       max_wait=max_wait)
+                       max_wait=max_wait, retry_budget=args.retry_budget)
     out["builder"] = builder
     out["reviewer"] = out["operator"]
     out["verdict"] = review_verdict(out["answer"]) if out["ok"] else None
@@ -4405,8 +4425,128 @@ def usage_friction(args, rows):
     return 0
 
 
+def retry_impact_run(attempts, budget, task_type, role):
+    failed_tenths = later_failed_tenths = later_failed_attempts = later_ok = 0
+    budget_reached = False
+    for number, row in enumerate(attempts, 1):
+        attempt, duration, outcome = row.get("attempt"), row.get("duration_s"), row.get("outcome")
+        if (type(attempt) is not int or attempt != number
+                or (row.get("task_type"), row.get("role")) != (task_type, role)
+                or type(duration) not in (int, float) or not 0 <= duration < math.inf
+                or outcome not in ("ok",) + OUTCOMES_FAIL
+                or (outcome == "ok" and number != len(attempts))):
+            return None
+        if outcome == "ok":
+            later_ok = int(budget_reached)
+            continue
+
+        # The ledger writer rounds to tenths. Sum those as integers at the cutoff.
+        whole = int(duration)
+        tenths = whole * 10 + round((duration - whole) * 10)
+        if budget_reached:
+            later_failed_attempts += 1
+            later_failed_tenths += tenths
+        else:
+            failed_tenths += tenths
+            budget_reached = failed_tenths >= budget
+    return later_failed_attempts, later_failed_tenths, later_ok
+
+
+def retry_impact_seconds(tenths):
+    whole, fraction = divmod(tenths, 10)
+    # Keep very large totals as integers, where a float would lose whole seconds.
+    return whole + fraction / 10 if fraction and whole < 2**53 else whole
+
+
+def retry_time_label(tenths):
+    minutes, tail = divmod(tenths, 600)
+    hours, minutes = divmod(minutes, 60)
+    seconds = retry_impact_seconds(tail)
+    if hours:
+        return f"{hours}h {minutes}m {seconds}s"
+    if minutes:
+        return f"{minutes}m {seconds}s"
+    return f"{seconds} second" if seconds == 1 else f"{seconds} seconds"
+
+
+def usage_retry_impact(args, rows):
+    budget = args.retry_budget * 10
+    runs, groups = {}, {}
+    excluded_runs = 0
+    for _, row in rows:
+        if row.get("role") == "health" or row.get("outcome") == "fallback":
+            continue
+        run_id = row.get("run_id")
+        if not isinstance(run_id, str) or not run_id:
+            # Without a run ID, this attempt cannot safely be joined to another row.
+            excluded_runs += 1
+            continue
+        runs.setdefault(run_id, []).append(row)
+
+    for attempts in runs.values():
+        task_type, role = attempts[0].get("task_type"), attempts[0].get("role")
+        if not all(isinstance(label, str) and label for label in (task_type, role)):
+            excluded_runs += 1
+            continue
+        replay = retry_impact_run(attempts, budget, task_type, role)
+        if replay is None:
+            excluded_runs += 1
+            continue
+        failed_attempts, failed_tenths, later_ok = replay
+        group = groups.setdefault((task_type, role), dict(
+            task_type=task_type, role=role, runs=0, affected_runs=0,
+            later_failed_attempts=0, later_failed_tenths=0, later_ok_runs=0))
+        group["runs"] += 1
+        group["affected_runs"] += int(bool(failed_attempts or later_ok))
+        group["later_failed_attempts"] += failed_attempts
+        group["later_failed_tenths"] += failed_tenths
+        group["later_ok_runs"] += later_ok
+
+    results = sorted(groups.values(), key=lambda g: (-g["later_failed_tenths"], g["task_type"], g["role"]))
+    failed_time = retry_time_label(sum(g["later_failed_tenths"] for g in results))
+    affected_runs = sum(g["affected_runs"] for g in results)
+    later_ok_runs = sum(g["later_ok_runs"] for g in results)
+    run_label = "run" if affected_runs == 1 else "runs"
+    lines = [f"Later failed attempts took {failed_time}. "
+             f"The limit would affect {affected_runs} {run_label}, including {later_ok_runs} with a later success."]
+    if not results:
+        lines = [f"No valid attempt histories to replay in the last {args.days} days."]
+    columns = "%-18s %-8s %6s %8s %14s %16s %8s"
+    if results:
+        lines.append(columns % ("task type", "role", "runs", "affected", "later failures", "later fail time", "later ok"))
+    for group in results:
+        duration = group.pop("later_failed_tenths")
+        group["later_failed_seconds"] = retry_impact_seconds(duration)
+        lines.append(columns % (group["task_type"], group["role"], group["runs"], group["affected_runs"],
+                                group["later_failed_attempts"], retry_time_label(duration), group["later_ok_runs"]))
+    lines.append(f"Replay with a limit of {retry_time_label(budget)}. Worker time can overlap across runs.")
+    lines.append("Elapsed savings depend on capacity waits and any work you need to repeat. "
+                 "The replay counts neither.")
+    lines.append("This snapshot includes only recorded attempts. An active run can still recover.")
+    excluded_label = "run" if excluded_runs == 1 else "runs"
+    if excluded_runs:
+        lines.append(f"Excluded {excluded_runs} incomplete or invalid {excluded_label}. "
+                     "Each row without a run ID counts as one exclusion.")
+    emit(args, dict(retry_budget_seconds=args.retry_budget, excluded_runs=excluded_runs, groups=results),
+         "\n".join(lines))
+    return 0
+
+
+class UsageRetryBudgetAction(argparse.Action):
+    def __call__(self, parser, namespace, values, option_string=None):
+        if self.dest == "retry_budget":
+            conflict = next((flag for flag in ("friction", "health") if getattr(namespace, flag, False)), None)
+        else:
+            conflict = "retry-budget" if getattr(namespace, "retry_budget", None) is not None else None
+        if conflict:
+            raise argparse.ArgumentError(self, f"not allowed with argument --{conflict}")
+        setattr(namespace, self.dest, True if self.nargs == 0 else values)
+
+
 def cmd_usage(args):
     rows = usage_rows(args)
+    if getattr(args, "retry_budget", None) is not None:
+        return usage_retry_impact(args, rows)
     if getattr(args, "friction", False):
         return usage_friction(args, rows)
     groups = {}
@@ -4529,6 +4669,9 @@ def build_parser(parser_class=argparse.ArgumentParser):
     s.add_argument("--resume", action="store_true", help="resume the same unfinished task with its checkpoint")
     s.add_argument("--claude-session", metavar="UUID",
                    help="send one follow-up to a saved conversation in the explicit --cwd (Claude Code 2.1.341+)")
+    s.add_argument("--retry-budget", type=retry_budget_seconds, metavar="DURATION",
+                   help="stop retries after failed attempts total this time (90s, 30m or 2h). "
+                        "0 stops after one failure. Running attempts finish. No limit by default.")
     s.add_argument("--max-wait", help="when every account is out of usage or busy, wait up to this long for "
                    "capacity (seconds, or 90s, 30m, 2h; default 2h; 0 = do not wait)")
     s.set_defaults(fn=cmd_run)
@@ -4563,6 +4706,9 @@ def build_parser(parser_class=argparse.ArgumentParser):
     s.add_argument("--out")
     s.add_argument("--quiet", action="store_true")
     s.add_argument("--task-key", help="claim this id for the review: a second run with a live claim exits 5")
+    s.add_argument("--retry-budget", type=retry_budget_seconds, metavar="DURATION",
+                   help="stop retries after failed attempts total this time (90s, 30m or 2h). "
+                        "0 stops after one failure. Running attempts finish. No limit by default.")
     s.add_argument("--max-wait", help="wait up to this long when every reviewer is out of usage or busy "
                    "(default 2h; 0 = do not wait)")
     s.set_defaults(fn=cmd_review)
@@ -4624,8 +4770,11 @@ def build_parser(parser_class=argparse.ArgumentParser):
                                    "provider-reported USD list costs, independent of account billing. "
                                    "Totals are null if any attempt lacks a cost receipt.")
     s.add_argument("--days", type=int, default=7)
-    s.add_argument("--health", action="store_true", help="include health checks")
-    s.add_argument("--friction", action="store_true", help="group failed attempts by operator, task type and issue")
+    s.add_argument("--health", action=UsageRetryBudgetAction, nargs=0, default=False, help="include health checks")
+    s.add_argument("--friction", action=UsageRetryBudgetAction, nargs=0, default=False,
+                   help="group failed attempts by operator, task type and issue")
+    s.add_argument("--retry-budget", type=retry_budget_seconds, metavar="DURATION", action=UsageRetryBudgetAction,
+                   help="replay recorded attempts with a retry time limit")
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_usage)
     return p

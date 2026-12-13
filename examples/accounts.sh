@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the real router twice with local stand-ins and a disposable account registry.
+# Run the real router with local stand-ins and a disposable account registry.
 set -euo pipefail
 
 repo_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
@@ -99,12 +99,22 @@ TASK
 run_aops() {
   env -i HOME="$demo_dir/home" PATH="$demo_dir/bin:$PATH" AOPS_HOME="$demo_dir/aops" AOPS_NO_DISCOVER=1 \
     "$repo_dir/bin/aops" run --task-type demo --cwd "$demo_dir/work" \
-    --prompt-file "$demo_dir/task.txt" --max-wait 0 --timeout 10 --json \
+    --prompt-file "$demo_dir/task.txt" --max-wait 0 --timeout 10 --json "${@:2}" \
     > "$demo_dir/$1.json" 2> "$demo_dir/$1.err"
 }
 
 run_aops run1
 run_aops run2
+
+# Compare the observed recoveries with a third run that stops after its first failure.
+env -i HOME="$demo_dir/home" PATH="$demo_dir/bin:$PATH" AOPS_HOME="$demo_dir/aops" AOPS_NO_DISCOVER=1 \
+  "$repo_dir/bin/aops" usage --retry-budget 0 --json > "$demo_dir/replay.json"
+status=0
+run_aops run3 --retry-budget 0 || status=$?
+if [ "$status" -ne 4 ]; then
+  echo "Expected the third run to stop with exit code 4. Got $status." >&2
+  exit 1
+fi
 
 python3 -I - "$demo_dir" <<'PY'
 import json
@@ -116,7 +126,7 @@ steps = [("alpha-mock", "alpha-one", "quota"),
          ("alpha-mock", "alpha-two", "cannot"),
          ("beta-mock", "beta-one", "ok")]
 calls = (root / "bin/calls").read_text().splitlines()
-if calls != [account for _, account, _ in steps + steps[1:]]:
+if calls != [account for _, account, _ in steps + steps[1:] + [steps[1]]]:
     sys.exit(f"Unexpected mock calls: {calls}")
 if "skip alpha-mock/alpha-one: cooling down" not in (root / "run2.err").read_text():
     sys.exit("Missing cooldown for alpha-one")
@@ -135,4 +145,17 @@ for n in (1, 2):
             status += " (" + attempt["reason"] + ")"
         print(f"  {attempt['account']:<10} {status}")
     print("  Result: " + result["answer"])
+
+group, = json.loads((root / "replay.json").read_text())["groups"]
+if (group["runs"], group["affected_runs"], group["later_failed_attempts"], group["later_ok_runs"]) != (2, 2, 1, 2):
+    sys.exit("The replay did not account for both recoveries")
+stopped = json.loads((root / "run3.json").read_text())
+if (stopped["ok"] or not stopped["retry_budget_reached"] or stopped["outcome"] != "cannot"
+        or len(stopped["attempts"]) != 1):
+    sys.exit("The retry limit did not stop the third run after one failure")
+print("Replay with --retry-budget 0")
+print("  Both runs would have stopped before beta-one succeeded.")
+print("Run 3 with --retry-budget 0")
+print("  alpha-two  cannot (jq is unavailable)")
+print("  Stopped after one failure. No call to beta-one.")
 PY

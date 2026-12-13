@@ -13,7 +13,8 @@ Give aops a brief and a working directory. It chooses an available login for the
 | Keep work moving | Spreads concurrent runs across available accounts and skips those in cooldown. | Which accounts can run and how many tasks each can handle. |
 | Resume interrupted work | [Continue a Claude conversation](#continue-a-claude-code-conversation) or pass a progress note to the next worker. [Save failed runs automatically](#save-progress-automatically-on-failed-writes) for selected write tasks. | Which tasks to retain and which Claude sessions can share notes. |
 | Catch mistakes | Excludes the builder from review and requires an explicit verdict. [Check batch results for missing IDs](#check-one-decision-per-id). | The acceptance criteria, tests, and changes the reviewer sees. |
-| Control cost | Records retries, time, tokens, and available USD list prices. [Explore a sample failure report](https://kapilnchauhan77.github.io/aops/friction.html). | Which model runs first for each task type and when to allow fallback. |
+| Limit retry time | [Replay a time limit](#limit-time-spent-on-failed-attempts) to see which failures and recoveries it would skip. | How much time to allow for failed attempts before stopping retries. |
+| Track costs | Records time, tokens, and available USD list prices. [Explore a sample failure report](https://kapilnchauhan77.github.io/aops/friction.html). | Which models to try first and where to reduce repeat work. |
 
 [Install aops](#install-aops) · [Try the offline demo](#try-the-offline-demo) · [Codex plugin](#codex-plugin) · [Claude Code plugin](#claude-code-plugin) · [Configure accounts](#configure-accounts) · [Resume work](#resume-after-an-account-switch) · [Review a change](#review-a-change) · [Find repeated failures](#find-repeated-failures) · [Compare costs](#compare-costs)
 
@@ -22,11 +23,11 @@ Give aops a brief and a working directory. It chooses an available login for the
 Use Python 3.10+ on macOS, Linux or WSL. If you have Git and [uv](https://docs.astral.sh/uv/), install the CLI in an isolated environment.
 
 ```sh
-uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.9.0
+uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.10.0
 aops init
 ```
 
-If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.9.0/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.9.0), make it executable and put it on your `PATH`.
+If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.10.0/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.10.0), make it executable and put it on your `PATH`.
 
 `aops init` creates two configuration files in `~/.agent-ops`. It leaves an existing pair alone and stops if one file is missing. Both providers and automatic discovery start disabled. [Choose your CLIs](#configure-accounts) when you're ready.
 
@@ -40,7 +41,7 @@ cd aops
 bash examples/accounts.sh
 ```
 
-The [account demo](examples/accounts.sh) sends the same task through the real router twice. Both providers and all three logins are local stand-ins.
+The [account demo](examples/accounts.sh) sends the same task through the real router three times. Both providers and all three logins are local stand-ins.
 
 ```text
 Run 1
@@ -53,6 +54,11 @@ Run 2
   alpha-two  cannot (jq is unavailable)
   beta-one   ok
   Result: test_login, test_logout
+Replay with --retry-budget 0
+  Both runs would have stopped before beta-one succeeded.
+Run 3 with --retry-budget 0
+  alpha-two  cannot (jq is unavailable)
+  Stopped after one failure. No call to beta-one.
 ```
 
 **Why did the second run take one fewer attempt?** The first login hit its quota, so aops skipped it during cooldown. A missing tool calls for a different response. When the second login reports `CANNOT`, aops passes the task and the reason to the next CLI.
@@ -429,6 +435,35 @@ Find which tasks spent the most time on unsuccessful attempts. The report reads 
 Each group shows how many failed attempts reported a USD list price. With two receipts for three attempts, the subtotal covers only those two. JSON reports the count in `list_cost_reported_attempts` and the subtotal in `reported_list_cost_usd`. The subtotal is `null` without receipts. The full `total_list_cost_usd` stays `null` until every attempt in the group has a price. Your provider's bill can differ.
 
 For repeated review failures, check the brief for competing output instructions or [try structured verdicts](#get-a-structured-verdict-from-claude-code). For recurring timeouts, split the task and [save a checkpoint](#resume-after-an-account-switch).
+
+## Limit time spent on failed attempts
+
+A retry can finish the job. It can also leave you waiting through a second timeout. Check what a limit would have changed before using it.
+
+```sh
+aops usage --days 7 --retry-budget 40m
+```
+
+This reads your local ledger without contacting a provider. For each task type it shows how much time went to **later failed attempts** and how many runs **later succeeded**. A lower limit can reduce both. The report counts worker time, so parallel runs can overlap. Elapsed savings also depend on capacity waits and the work you have to repeat when a run stops early. It skips histories with missing or inconsistent attempt numbers and reports how many it excluded. The ledger has no end marker. An active run can still recover, and an interrupted run can end with a partial history.
+
+To apply a limit to one run, use the same flag with `run` or `review`.
+
+```sh
+aops run --task-type backend-build --prompt-file task.txt --cwd "$PWD" \
+  --task-key parser-fix --timeout 1800 --retry-budget 40m --max-wait 0 --json
+```
+
+Suppose the first attempt fails after 25 minutes. The next fails after 20 minutes. aops stops there because the failures took 45 minutes in total. If the second attempt had succeeded, you would have received its answer.
+
+| Option | What it controls |
+| --- | --- |
+| `--timeout 1800` | Gives each attempt up to 1,800 seconds to finish. |
+| `--retry-budget 40m` | Checks the total after each failure, including quota and login errors. Once it reaches 40 minutes, aops starts no further attempts or capacity waits. |
+| `--max-wait 0` | Skips waiting when every eligible account is busy or cooling down. |
+
+Omit `--retry-budget` to keep normal routing. Set it to `0` to stop after the first failure. It never cuts off an attempt in progress. The JSON response includes `failed_attempt_seconds`, `retry_budget_seconds` and `retry_budget_reached` when you set a limit.
+
+A stopped run exits with code 4. Check the last attempt and any external actions. If `resume_available` is true, use the same brief and project with `--task-key` and `--resume`. Each invocation starts a fresh budget. A [Claude conversation follow-up](#continue-a-claude-code-conversation) still gets at most one send.
 
 ## Compare costs
 

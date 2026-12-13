@@ -161,6 +161,85 @@ class CheckpointTests(unittest.TestCase):
         self.assertTrue(prompt.endswith(BRIEF))
         return prompt
 
+    def test_retry_budget_zero_stops_account_rotation_and_preserves_checkpoint(self):
+        self.set_auto_checkpoint()
+        self.add_backup_operator()
+        blocked = json.loads(self.route("--retry-budget", "0", "--max-wait", "30m", code=4))
+        self.assertEqual((blocked["outcome"], blocked["retry_budget_seconds"]), ("quota", 0))
+        self.assertTrue(blocked["retry_budget_reached"])
+        self.assertIn("retry budget", blocked["reason"].lower())
+        self.assertTrue(blocked["resume_available"])
+        first, = blocked["attempts"]
+        self.assertEqual(blocked["failed_attempt_seconds"], first["duration_s"])
+        self.assertFalse((self.root / "prompt-1").exists())
+        self.assertIn("mock/alpha", json.loads((self.root / "state.json").read_text())["cooldowns"])
+        ledger = (self.root / "ledger.jsonl").read_text()
+        self.assertNotIn('"fallback"', ledger)
+        resumed = json.loads(self.route("--task-key", blocked["checkpoint_key"], "--resume",
+                                        "--retry-budget", "0"))
+        self.assertTrue(resumed["ok"])
+        self.assertEqual(resumed["failed_attempt_seconds"], 0)
+        self.assertFalse(resumed["retry_budget_reached"])
+        self.assertIn("Finished parser. Next run tests.", (self.root / "prompt-1").read_text())
+
+    def test_retry_budget_does_not_count_success_or_interrupt_an_attempt(self):
+        worker = self.root / "fixture-worker"
+        worker.write_text(FAKE.replace('elif os.environ.get("STOP") == "success":',
+                                       'elif os.environ.get("STOP") == "success":\n    time.sleep(1.1)'))
+        self.env["STOP"] = "success"
+        out = json.loads(self.route("--retry-budget", "1s", "--timeout", "10"))
+        self.assertTrue(out["ok"])
+        self.assertGreaterEqual(out["attempts"][0]["duration_s"], 1)
+        self.assertEqual(out["failed_attempt_seconds"], 0)
+        self.assertFalse(out["retry_budget_reached"])
+
+    def test_retry_budget_keeps_recovery_below_the_limit(self):
+        out = json.loads(self.route("--retry-budget", "3m"))
+        self.assertEqual([a["outcome"] for a in out["attempts"]], ["quota", "ok"])
+        self.assertEqual(out["retry_budget_seconds"], 180)
+        self.assertFalse(out["retry_budget_reached"])
+        self.assertEqual(out["failed_attempt_seconds"], out["attempts"][0]["duration_s"])
+
+    def test_retry_budget_prevents_review_after_timeout_with_output(self):
+        self.add_backup_operator()
+        self.add_route("code-review", "read", ["mock", "backup"])
+        self.env["STOP"] = "timeout-output"
+        proc = self.review_process("--retry-budget", "1s", "--timeout", "1", code=4)
+        out = json.loads(proc.stdout)
+        self.assertEqual(out["outcome"], "timeout")
+        self.assertIsNone(out["verdict"])
+        self.assertTrue(out["retry_budget_reached"])
+        self.assertEqual(len(out["attempts"]), 1)
+        self.assertNotIn(TIMEOUT_REPLY, proc.stdout + proc.stderr)
+        self.assertFalse((self.root / "prompt-1").exists())
+
+    def test_retry_budget_adds_failed_attempts_before_trying_another_provider(self):
+        self.add_backup_operator()
+        self.add_route("cumulative", "write", ["mock", "backup"])
+        fake = self.root / "fixture-worker"
+        fake.write_text(FAKE.replace('elif os.environ.get("STOP") == "fail":',
+                                     'elif os.environ.get("STOP") == "fail":\n    time.sleep(1.05)'))
+        self.env["STOP"] = "fail"
+        out = json.loads(self.route("--retry-budget", "2s", task="cumulative", code=4))
+        failed = out["attempts"]
+        self.assertTrue(out["retry_budget_reached"])
+        self.assertEqual(out["outcome"], "quota")
+        self.assertEqual([a["operator"] for a in failed], ["mock"] * len(failed))
+        self.assertAlmostEqual(out["failed_attempt_seconds"], sum(a["duration_s"] for a in failed))
+        self.assertGreaterEqual(out["failed_attempt_seconds"], 2)
+        # A very slow first process can cross the limit on its own.
+        self.assertEqual(len(failed), 1 if failed[0]["duration_s"] >= 2 else 2)
+        self.assertFalse((self.root / "prompt-2").exists())
+
+    def test_retry_budget_rejects_invalid_durations_before_dispatch(self):
+        for value in ("-1", "1.5", "1d", "5seconds"):
+            with self.subTest(value=value):
+                error = self.route_process("--retry-budget", value, code=2)
+                self.assertIn("--retry-budget", error.stderr)
+                self.assertIn("expected whole seconds", error.stderr)
+        self.assertFalse((self.root / "prompt-0").exists())
+
+
     def test_quota_switch_keeps_note_and_git_paths(self):
         for i in range(201):
             (self.work / f"existing-{i}").touch()

@@ -13,7 +13,7 @@ Give aops a brief and a working directory. It chooses an available login for the
 | Keep work moving | Spreads concurrent runs across available accounts and skips those in cooldown. | Which accounts can run and how many tasks each can handle. |
 | Resume interrupted work | [Continue a Claude conversation](#continue-a-claude-code-conversation) or pass a progress note to the next worker. [Save failed runs automatically](#save-progress-automatically-on-failed-writes) for selected write tasks. | Which tasks to retain and which Claude sessions can share notes. |
 | Catch mistakes | Excludes the builder from review and requires an explicit verdict. [Check batch results for missing IDs](#check-one-decision-per-id). | The acceptance criteria, tests, and changes the reviewer sees. |
-| Limit retry time | [Replay a time limit](#limit-time-spent-on-failed-attempts) to see which failures and recoveries it would skip. | How much time to allow for failed attempts before stopping retries. |
+| Limit retry time | [Compare retry limits](https://kapilnchauhan77.github.io/aops/friction.html#retry) to see which failures and recoveries it would skip. | How much time to allow for failed attempts before stopping retries. |
 | Track costs | Records time, tokens, and available USD list prices. [Explore a sample failure report](https://kapilnchauhan77.github.io/aops/friction.html). | Which models to try first and where to reduce repeat work. |
 
 [Install aops](#install-aops) · [Try the offline demo](#try-the-offline-demo) · [Codex plugin](#codex-plugin) · [Claude Code plugin](#claude-code-plugin) · [Configure accounts](#configure-accounts) · [Resume work](#resume-after-an-account-switch) · [Review a change](#review-a-change) · [Find repeated failures](#find-repeated-failures) · [Compare costs](#compare-costs)
@@ -438,7 +438,9 @@ For repeated review failures, check the brief for competing output instructions 
 
 ## Limit time spent on failed attempts
 
-A retry can finish the job. It can also leave you waiting through a second timeout. Check what a limit would have changed before using it.
+[Try the comparison in your browser](https://kapilnchauhan77.github.io/aops/friction.html#retry). In the sample, a video task times out after 40 minutes. The next attempt takes another 10 minutes and fails. The third returns an answer. A 40-minute limit would skip both the second timeout and the answer.
+
+To see which retries paid off on your machine, replay the past week with aops 0.10.0 or later.
 
 ```sh
 aops usage --days 7 --retry-budget 40m

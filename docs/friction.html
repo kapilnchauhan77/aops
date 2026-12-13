@@ -38,6 +38,7 @@
         <button type="button" id="open">Open report</button>
         <input type="file" id="file" accept=".json,application/json" aria-label="Local aops report" hidden>
         <button type="button" id="reset" hidden>Use sample</button>
+        <a href="#retry" id="retry-jump" hidden>Compare retry limits</a>
         <a href="#export">Export instructions</a>
       </div>
       <div class="controls" id="controls">
@@ -78,10 +79,48 @@
     </div>
     <p class="explain" id="limits">Durations can overlap when workers run in parallel. One run can appear in several groups. List prices may differ from your bill.</p>
   </div>
+  <section class="retry" id="retry" aria-labelledby="retry-title" tabindex="-1" hidden>
+    <div class="retry-heading">
+      <div>
+        <h2 id="retry-title">Compare retry limits</h2>
+        <p><strong id="retry-source"></strong> The comparison includes all operators.</p>
+      </div>
+      <label class="retry-filter" for="retry-task">Task <select id="retry-task"></select></label>
+    </div>
+    <div class="comparison">
+      <fieldset>
+        <legend>Time allowed for failed attempts per run</legend>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Limit</th>
+              <th scope="col">Failed time skipped</th>
+              <th scope="col">Replies missed</th>
+            </tr>
+          </thead>
+          <tbody id="retry-rows"></tbody>
+        </table>
+      </fieldset>
+      <div id="retry-replay">
+        <p class="summary" id="retry-summary" role="status"></p>
+        <p class="exclusions" id="retry-exclusions" hidden></p>
+        <p>aops lets each attempt finish. Once failed attempts reach the limit, it stops retrying. At 0m it stops after the first failure.</p>
+        <h3>Check your last 48 hours</h3>
+        <p>Run this with aops 0.10.0 or later. It reads all tasks locally and leaves your settings unchanged.</p>
+        <div class="command">
+          <pre><code id="retry-command"></code></pre>
+          <button id="retry-copy" type="button" aria-label="Copy replay command">Copy</button>
+        </div>
+        <p class="privacy" id="retry-notice" role="status"></p>
+        <a href="https://github.com/kapilnchauhan77/aops#limit-time-spent-on-failed-attempts">How retry limits work</a>
+      </div>
+    </div>
+    <p class="explain">The table counts failed attempts after the cutoff. Worker times can overlap. A reply means the CLI returned an answer. You still need to check it. Active runs can still recover.</p>
+  </section>
   <section class="reproduce" id="export" aria-labelledby="create">
     <div>
       <h2 id="create">Open your own report</h2>
-      <p>Run the command with aops 0.6.0 or later. Choose <strong>Open report</strong> and select <code>failures.json</code>. Keep raw logs and credentials out of the file.</p>
+      <p>Run the command with aops 0.6.0 or later. Choose <strong>Open report</strong> and select <code>failures.json</code>. This summary omits the order of attempts, so it cannot replay retry limits. Keep raw logs and credentials out of the file.</p>
     </div>
     <div>
       <div class="command">
@@ -98,6 +137,17 @@
   <a href="https://youtu.be/N0jH0xp193w">Watch a render resume</a>
   <a href="https://github.com/kapilnchauhan77/aops#find-repeated-failures">How aops counts failures</a>
 </footer>
+<script type="application/json" id="replays">
+[
+  {"retry_budget_seconds":0,"excluded_runs":0,"groups":[{"task_type":"video-recording","role":"build","runs":5,"affected_runs":3,"later_failed_attempts":1,"later_ok_runs":3,"later_failed_seconds":600},{"task_type":"code-review","role":"review","runs":7,"affected_runs":3,"later_failed_attempts":2,"later_ok_runs":2,"later_failed_seconds":120},{"task_type":"backend-build","role":"build","runs":2,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0},{"task_type":"frontend-build","role":"build","runs":4,"affected_runs":1,"later_failed_attempts":0,"later_ok_runs":1,"later_failed_seconds":0},{"task_type":"research","role":"build","runs":3,"affected_runs":3,"later_failed_attempts":0,"later_ok_runs":3,"later_failed_seconds":0},{"task_type":"writing","role":"build","runs":1,"affected_runs":1,"later_failed_attempts":0,"later_ok_runs":1,"later_failed_seconds":0}]},
+  {"retry_budget_seconds":300,"excluded_runs":0,"groups":[{"task_type":"video-recording","role":"build","runs":5,"affected_runs":2,"later_failed_attempts":1,"later_ok_runs":2,"later_failed_seconds":600},{"task_type":"code-review","role":"review","runs":7,"affected_runs":1,"later_failed_attempts":1,"later_ok_runs":1,"later_failed_seconds":60},{"task_type":"backend-build","role":"build","runs":2,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0},{"task_type":"frontend-build","role":"build","runs":4,"affected_runs":1,"later_failed_attempts":0,"later_ok_runs":1,"later_failed_seconds":0},{"task_type":"research","role":"build","runs":3,"affected_runs":1,"later_failed_attempts":0,"later_ok_runs":1,"later_failed_seconds":0},{"task_type":"writing","role":"build","runs":1,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0}]},
+  {"retry_budget_seconds":600,"excluded_runs":0,"groups":[{"task_type":"video-recording","role":"build","runs":5,"affected_runs":2,"later_failed_attempts":1,"later_ok_runs":2,"later_failed_seconds":600},{"task_type":"code-review","role":"review","runs":7,"affected_runs":1,"later_failed_attempts":1,"later_ok_runs":1,"later_failed_seconds":60},{"task_type":"backend-build","role":"build","runs":2,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0},{"task_type":"frontend-build","role":"build","runs":4,"affected_runs":1,"later_failed_attempts":0,"later_ok_runs":1,"later_failed_seconds":0},{"task_type":"research","role":"build","runs":3,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0},{"task_type":"writing","role":"build","runs":1,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0}]},
+  {"retry_budget_seconds":1200,"excluded_runs":0,"groups":[{"task_type":"video-recording","role":"build","runs":5,"affected_runs":2,"later_failed_attempts":1,"later_ok_runs":2,"later_failed_seconds":600},{"task_type":"backend-build","role":"build","runs":2,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0},{"task_type":"code-review","role":"review","runs":7,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0},{"task_type":"frontend-build","role":"build","runs":4,"affected_runs":1,"later_failed_attempts":0,"later_ok_runs":1,"later_failed_seconds":0},{"task_type":"research","role":"build","runs":3,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0},{"task_type":"writing","role":"build","runs":1,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0}]},
+  {"retry_budget_seconds":1800,"excluded_runs":0,"groups":[{"task_type":"video-recording","role":"build","runs":5,"affected_runs":1,"later_failed_attempts":1,"later_ok_runs":1,"later_failed_seconds":600},{"task_type":"backend-build","role":"build","runs":2,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0},{"task_type":"code-review","role":"review","runs":7,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0},{"task_type":"frontend-build","role":"build","runs":4,"affected_runs":1,"later_failed_attempts":0,"later_ok_runs":1,"later_failed_seconds":0},{"task_type":"research","role":"build","runs":3,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0},{"task_type":"writing","role":"build","runs":1,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0}]},
+  {"retry_budget_seconds":2400,"excluded_runs":0,"groups":[{"task_type":"video-recording","role":"build","runs":5,"affected_runs":1,"later_failed_attempts":1,"later_ok_runs":1,"later_failed_seconds":600},{"task_type":"backend-build","role":"build","runs":2,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0},{"task_type":"code-review","role":"review","runs":7,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0},{"task_type":"frontend-build","role":"build","runs":4,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0},{"task_type":"research","role":"build","runs":3,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0},{"task_type":"writing","role":"build","runs":1,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0}]},
+  {"retry_budget_seconds":3600,"excluded_runs":0,"groups":[{"task_type":"backend-build","role":"build","runs":2,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0},{"task_type":"code-review","role":"review","runs":7,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0},{"task_type":"frontend-build","role":"build","runs":4,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0},{"task_type":"research","role":"build","runs":3,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0},{"task_type":"video-recording","role":"build","runs":5,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0},{"task_type":"writing","role":"build","runs":1,"affected_runs":0,"later_failed_attempts":0,"later_ok_runs":0,"later_failed_seconds":0}]}
+]
+</script>
 <script type="application/json" id="initial">
 [
   {"operator":"claude","task_type":"video-recording","issue":"timeout","attempts":6,"runs":5,"runs_with_later_ok":3,"attempt_seconds":4275,"total_list_cost_usd":null,"list_cost_reported_attempts":2,"reported_list_cost_usd":1.28},

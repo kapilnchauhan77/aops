@@ -69,6 +69,48 @@ progress::-moz-progress-bar { background: var(--blue) }
 #detail a { display: inline-block; color: #8bf1d4; padding: 8px 0; margin-top: 3px }
 #detail a:focus-visible { outline-color: #ffcc78 }
 .explain { font-size: .925rem; max-width: 94ch; margin: 16px 0 0 }
+.retry { border-top: 1px solid var(--line); margin: 28px 0 0; padding: 30px 0; scroll-margin-top: 16px }
+.retry-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px }
+.retry-heading p { margin-top: 8px; font-size: .95rem }
+.retry-heading strong { color: var(--blue) }
+.comparison { display: grid; grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr); gap: 32px; margin-top: 22px }
+#retry-replay { min-width: 0; font-size: 1rem }
+#retry-replay > * + * { margin-top: 12px }
+.retry p { max-width: 74ch }
+.retry #retry-replay h3 { margin: 22px 0 0; font-size: 1.14rem; letter-spacing: -.015em }
+.retry-filter { display: flex; align-items: center; gap: 10px; font-weight: 600 }
+.retry-filter select { min-width: 0 }
+.retry fieldset { border: 0; margin: 0; padding: 0; min-width: 0 }
+.retry legend { padding: 0; margin-bottom: 8px; font-weight: 650 }
+.retry table { width: 100%; border-collapse: collapse; background: white; font-size: .95rem; font-variant-numeric: tabular-nums }
+.retry th, .retry td { padding: 0 12px; text-align: left; vertical-align: middle; border-bottom: 1px solid #dfe3ee; overflow-wrap: anywhere }
+.retry thead th { padding-top: 10px; padding-bottom: 10px; color: var(--muted); font: 600 .84rem/1.3 system-ui, sans-serif }
+.retry tbody th { padding: 0; font-weight: 600 }
+.retry tbody td { padding-top: 8px; padding-bottom: 8px }
+.retry tbody tr:hover { background: #f1f4ff }
+.retry tbody tr:has(input:checked) { background: #e6f5f2; color: #005b48 }
+.retry tbody label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; cursor: pointer }
+.retry input[type=radio] { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--blue) }
+.retry input[type=radio]:focus-visible { outline: 3px solid #b64900; outline-offset: 3px }
+.skipcell { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px }
+.skipcell span { font-weight: 650; min-width: 7em }
+.retry progress {
+  flex: 1 1 40px; min-width: 0; max-width: 140px; height: 10px; background: #e2e7f4;
+  appearance: none; border: 0; accent-color: var(--blue);
+}
+.retry .summary { padding: 15px 18px; font-weight: 600; background: #e5ebff; color: var(--ink); max-width: none }
+.retry .exclusions { color: #7a3500; font-weight: 600 }
+.retry .command { margin-top: 14px }
+@media (min-width: 561px) {
+  .retry .command pre { flex-basis: 33ch }
+}
+.retry:focus-visible { outline: 2px solid var(--blue); outline-offset: 6px }
+.retry tbody tr:has(input:checked) progress { --blue: #007b63 }
+.retry th:last-child, .retry td:last-child { text-align: right }
+.retry .explain { max-width: 92ch }
+.retry .privacy { font-size: .9rem; margin-top: 10px }
+.retry .privacy:empty { margin: 0 }
+#retry-replay > a { display: inline-block; padding: 8px 0 }
 .reproduce { border-top: 1px solid var(--line); margin: 28px 0 0; gap: 28px; padding: 30px 0; align-items: start }
 .reproduce > div { min-width: 0 }
 .reproduce p { max-width: 58ch; padding-right: 0 }
@@ -79,6 +121,9 @@ progress::-moz-progress-bar { background: var(--blue) }
 @media (max-width: 1060px) {
   .row { grid-template-columns: minmax(0,1fr) minmax(44px,.48fr) 100px; gap: 11px; padding: 15px }
   #detail { padding: 22px }
+}
+@media (max-width: 960px) {
+  .comparison { grid-template-columns: minmax(0, 1fr); gap: 20px }
 }
 @media (max-width: 840px) {
   h1 { font-size: 2.5rem }
@@ -96,6 +141,15 @@ progress::-moz-progress-bar { background: var(--blue) }
   .reproduce { gap: 18px }
 }
 @media (max-width: 580px) {
+  .retry table { table-layout: fixed }
+  .skipcell span { min-width: 0 }
+  .retry-filter { width: 100% }
+  .retry thead th:first-child { width: 32% }
+  .retry thead th:nth-child(2) { width: 38% }
+  .retry progress { display: none }
+  .retry thead th, .retry td { padding-left: 8px; padding-right: 8px }
+  .retry tbody label { padding: 8px; gap: 6px }
+  .retry thead th { font-size: .78rem }
   .logo img { width: 30px; height: 30px }
   h1 { font-size: 2.2rem }
   .toolbar { gap: 18px }
@@ -125,4 +179,6 @@ progress::-moz-progress-bar { background: var(--blue) }
   .row:is([aria-pressed=true], [aria-expanded=true]) { outline: 2px solid Highlight; outline-offset: -4px }
   .row:is([aria-pressed=true], [aria-expanded=true]):focus-visible { outline: 4px double Highlight }
   .row progress { appearance: auto }
+  .retry progress { appearance: auto }
+  .retry tbody tr:has(input:checked) { outline: 2px solid Highlight; outline-offset: -2px }
 }

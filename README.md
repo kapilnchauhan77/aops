@@ -12,7 +12,7 @@ Give aops a brief and a working directory. It chooses an available login for the
 | --- | --- | --- |
 | Keep work moving | Spreads concurrent runs across available accounts and skips those in cooldown. | Which accounts can run and how many tasks each can handle. |
 | Resume interrupted work | [Continue a Claude conversation](#continue-a-claude-code-conversation) or pass a progress note to the next worker. [Save failed runs automatically](#save-progress-automatically-on-failed-writes) for selected write tasks. | Which tasks to retain and which Claude sessions can share notes. |
-| Catch mistakes | Excludes the builder from review and requires an explicit verdict. | The acceptance criteria, tests, and changes the reviewer sees. |
+| Catch mistakes | Excludes the builder from review and requires an explicit verdict. [Check batch results for missing IDs](#check-one-decision-per-id). | The acceptance criteria, tests, and changes the reviewer sees. |
 | Control cost | Records retries, time, tokens, and available USD list prices. [Explore a sample failure report](https://kapilnchauhan77.github.io/aops/friction.html). | Which model runs first for each task type and when to allow fallback. |
 
 [Install aops](#install-aops) · [Try the offline demo](#try-the-offline-demo) · [Codex plugin](#codex-plugin) · [Claude Code plugin](#claude-code-plugin) · [Configure accounts](#configure-accounts) · [Resume work](#resume-after-an-account-switch) · [Review a change](#review-a-change) · [Find repeated failures](#find-repeated-failures) · [Compare costs](#compare-costs)
@@ -22,11 +22,11 @@ Give aops a brief and a working directory. It chooses an available login for the
 Use Python 3.10+ on macOS, Linux or WSL. If you have Git and [uv](https://docs.astral.sh/uv/), install the CLI in an isolated environment.
 
 ```sh
-uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.8.0
+uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.9.0
 aops init
 ```
 
-If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.8.0/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.8.0), make it executable and put it on your `PATH`.
+If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.9.0/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.9.0), make it executable and put it on your `PATH`.
 
 `aops init` creates two configuration files in `~/.agent-ops`. It leaves an existing pair alone and stops if one file is missing. Both providers and automatic discovery start disabled. [Choose your CLIs](#configure-accounts) when you're ready.
 
@@ -374,6 +374,8 @@ Repeat `--expect-file` for each file you want to check. A missing file or a mism
 
 ### Catch a stale file elsewhere in an export
 
+[Watch a 40-second example](https://youtube.com/shorts/w-0xxFnsaik) showing how one line of CSS hid a download link.
+
 Checking `handoff.html` alone missed an outdated `handoff.css` in our test. For a whole folder, create a manifest from a trusted export. Keep the manifest outside both folders. Compare it with the copy the reviewer will use.
 
 ```sh
@@ -387,6 +389,29 @@ The first command works offline without a configured operator. It lists each rel
 A missing, added, renamed or modified file stops the review before a model call. The error gives counts. To locate differences locally, run `aops manifest --cwd ./review-copy > actual.json` and compare the two JSON files. On a match, `review_input.manifest` records the file count and SHA256 of the sorted, compact JSON with its final newline. The check does not add the listing to the prompt.
 
 Both folders must be static exports without `.git`, symlinks or special files. File modes and empty directories are outside the comparison. Use Git checks separately. Keep the copy read-only while the review runs. The check runs once at the start, so it cannot catch later edits or tell you which files the reviewer opened.
+
+## Check one decision per ID
+
+A worker can return three rows for three test cases and still skip a case. Here `T02` appears twice and `T03` is missing. Run this example in an empty directory. It uses no provider account.
+
+```sh
+printf 'id\nT01\nT02\nT03\n' > cases.csv
+printf 'id,decision\nT01,pass\nT02,review\nT02,pass\n' > results.csv
+aops coverage --expected cases.csv --results results.csv \
+  --allow pass --allow review --show-ids
+```
+
+The check exits with `1`. Only `T01` has one valid decision. Ask the worker to resolve the duplicate and fill the gap, then run the check again.
+
+```sh
+printf 'id,decision\nT01,pass\nT02,review\nT03,pass\n' > results.csv
+aops coverage --expected cases.csv --results results.csv \
+  --allow pass --allow review --json
+```
+
+Exit `0` means every expected ID has exactly one allowed decision and there are no extra rows. Exit `2` means the command could not read or validate the input. Use the original ID list as the reference. Coverage alone cannot tell you whether the decisions are correct.
+
+The command reads UTF-8 CSV files locally. Each field can hold up to 8,388,608 characters. Use `--id-column` for the ID header in both files and `--decision-column` for the results header. It trims surrounding whitespace and treats IDs as case-sensitive text, so `001` and `1` stay distinct. Without `--allow`, any nonblank decision counts. Reports show counts by default. Use `--show-ids` only where it is safe to print identifiers.
 
 ## Find repeated failures
 

@@ -7,6 +7,7 @@ Documentation: https://github.com/kapilnchauhan77/aops
 import argparse
 import atexit
 from contextlib import contextmanager
+import csv
 import datetime
 import copy
 import difflib
@@ -2736,6 +2737,109 @@ def emit(args, obj, text):
     print(payload)
 
 
+_COVERAGE_CSV_FIELD = r'(?:[^,\r\n"]*|"[^"]*(?:""[^"]*)*")'
+_COVERAGE_CSV_RECORD = re.compile(rf'{_COVERAGE_CSV_FIELD}(?:,{_COVERAGE_CSV_FIELD})*(?:\r\n|\r|\n)?')
+
+
+def coverage_csv_records(stream):
+    record_lines = []
+
+    def lines():
+        for line in stream:
+            record_lines.append(line)
+            yield line
+
+    for row in csv.reader(lines(), strict=True):
+        record = "".join(record_lines)
+        record_lines.clear()
+        # The strict reader still accepts bare quotes in unquoted fields.
+        if "\0" in record or ('"' in record and not _COVERAGE_CSV_RECORD.fullmatch(record)):
+            raise csv.Error
+        if row:
+            yield row
+
+
+def coverage_rows(path, label, columns):
+    # A quoted evidence column can contain an entire tool response.
+    old_limit = csv.field_size_limit(8 * 1024 * 1024)
+    try:
+        if not stat.S_ISREG(os.stat(path).st_mode):
+            raise AopsError(f"coverage: {label} CSV must be a regular file")
+        with open(path, encoding="utf-8-sig", newline="") as stream:
+            records = coverage_csv_records(stream)
+            headers = [name.strip() for name in next(records, [])]
+            if not headers or "" in headers or len(set(headers)) != len(headers):
+                raise AopsError(f"coverage: {label} CSV needs nonblank, unique headers")
+            if not set(columns).issubset(headers):
+                raise AopsError(f"coverage: {label} CSV is missing a required column")
+            indexes = [headers.index(name) for name in columns]
+            for row in records:
+                if len(row) != len(headers):
+                    raise AopsError(f"coverage: {label} CSV has an inconsistent column count")
+                yield tuple(row[index].strip() for index in indexes)
+    except (csv.Error, UnicodeError):
+        raise AopsError(f"coverage: {label} CSV requires valid UTF-8, CSV quoting and fields up to 8,388,608 characters") from None
+    except (OSError, ValueError):
+        raise AopsError(f"coverage: cannot read {label} CSV") from None
+    finally:
+        csv.field_size_limit(old_limit)
+
+
+def cmd_coverage(args):
+    id_column = args.id_column.strip()
+    decision_column = args.decision_column.strip()
+    allowed = {value.strip() for value in args.allow}
+    if (not id_column or not decision_column or id_column == decision_column
+            or any("\0" in name for name in (id_column, decision_column))):
+        raise AopsError("coverage: specify distinct, nonblank column names without NULs")
+    if "" in allowed or any("\0" in value for value in allowed):
+        raise AopsError("coverage: allowed decisions must be nonblank and contain no NULs")
+
+    expected = set()
+    for (row_id,) in coverage_rows(args.expected, "expected", (id_column,)):
+        if not row_id or row_id in expected:
+            raise AopsError("coverage: expected CSV needs nonblank, unique IDs")
+        expected.add(row_id)
+    if not expected:
+        raise AopsError("coverage: expected CSV needs at least one ID")
+
+    counts = {}
+    invalid = set()
+    result_rows = blank_id_rows = invalid_decision_rows = 0
+    for row_id, decision in coverage_rows(args.results, "results", (id_column, decision_column)):
+        result_rows += 1
+        if row_id:
+            counts[row_id] = counts.get(row_id, 0) + 1
+        else:
+            blank_id_rows += 1
+        if not decision or (allowed and decision not in allowed):
+            invalid_decision_rows += 1
+            if row_id:
+                invalid.add(row_id)
+
+    missing = expected - counts.keys()
+    duplicate = {row_id for row_id, count in counts.items() if count > 1}
+    unexpected = counts.keys() - expected
+    valid_decisions = len(expected - missing - duplicate - invalid)
+    ok = not (missing or duplicate or unexpected or blank_id_rows or invalid_decision_rows)
+    report = dict(ok=ok, expected_ids=len(expected), result_rows=result_rows, valid_decisions=valid_decisions,
+                  missing_ids=len(missing), duplicate_ids=len(duplicate), unexpected_ids=len(unexpected),
+                  blank_id_rows=blank_id_rows, invalid_decision_rows=invalid_decision_rows)
+    lines = [
+        "CSV coverage passed." if ok else "CSV coverage failed.",
+        f"Valid decisions: {valid_decisions}   Expected IDs: {len(expected)}   Result rows: {result_rows}",
+        f"Missing IDs: {len(missing)}   Duplicate IDs: {len(duplicate)}   Unexpected IDs: {len(unexpected)}",
+        f"Blank ID rows: {blank_id_rows}   Invalid decision rows: {invalid_decision_rows}",
+    ]
+    if args.show_ids:
+        report["details"] = dict(missing=sorted(missing), duplicate=sorted(duplicate),
+                                 unexpected=sorted(unexpected), invalid=sorted(invalid))
+        lines.extend(f"{name}: {json.dumps(ids)}" for name, ids in report["details"].items())
+    # Keep terminal controls escaped even when an ID contains non-ASCII characters.
+    print(json.dumps(report, indent=1) if args.json else "\n".join(lines))
+    return 0 if ok else 1
+
+
 # The release also ships as a standalone script. Tests keep these in sync with examples/.
 STARTER_OPERATORS = """# Enable only the CLIs you have installed and signed in to.
 auto_discover: false
@@ -4335,8 +4439,13 @@ def cmd_usage(args):
 # CLI
 # --------------------------------------------------------------------------
 
-def build_parser():
-    p = argparse.ArgumentParser(prog="aops", description="Route work across agent CLIs. AOPS_HOME selects the registry, logs and state directory (default ~/.agent-ops). Documentation: https://github.com/kapilnchauhan77/aops")
+class CoverageArgumentParser(argparse.ArgumentParser):
+    def error(self, message):
+        self.exit(2, "aops coverage: invalid arguments. See aops coverage --help.\n")
+
+
+def build_parser(parser_class=argparse.ArgumentParser):
+    p = parser_class(prog="aops", description="Route work across agent CLIs. AOPS_HOME selects the registry, logs and state directory (default ~/.agent-ops). Documentation: https://github.com/kapilnchauhan77/aops")
     sub = p.add_subparsers(dest="cmd")
 
     s = sub.add_parser("init", help="create a starter configuration without calling any providers")
@@ -4359,6 +4468,16 @@ def build_parser():
 
     s = sub.add_parser("validate", help="check operators.yaml and routing.yaml")
     s.set_defaults(fn=cmd_validate)
+
+    s = sub.add_parser("coverage", help="check CSV decision coverage offline", allow_abbrev=False)
+    s.add_argument("--expected", required=True, metavar="CSV", help="CSV of expected IDs")
+    s.add_argument("--results", required=True, metavar="CSV", help="CSV of IDs and decisions")
+    s.add_argument("--id-column", default="id", help="ID column in both files (default: id)")
+    s.add_argument("--decision-column", default="decision", help="results decision column (default: decision)")
+    s.add_argument("--allow", action="append", default=[], metavar="VALUE", help="allowed decision (repeatable)")
+    s.add_argument("--show-ids", action="store_true", help="include IDs for coverage issues")
+    s.add_argument("--json", action="store_true", help="print a JSON coverage report")
+    s.set_defaults(fn=cmd_coverage)
 
     s = sub.add_parser("discover", help="discover installed agent CLIs, accounts and models",
                        description="Scan local CLIs and profiles. AOPS_HOME selects the registry directory (default ~/.agent-ops).")
@@ -4513,7 +4632,10 @@ def build_parser():
 
 
 def main(argv=None):
-    parser = build_parser()
+    argv = sys.argv[1:] if argv is None else argv
+    # argparse can echo paths and values for invalid arguments.
+    parser_class = CoverageArgumentParser if argv and argv[0] == "coverage" else argparse.ArgumentParser
+    parser = build_parser(parser_class)
     args = parser.parse_args(argv)
     if not getattr(args, "fn", None):
         parser.print_help()

@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "diff = _worktree_git(cwd, \"diff\", \"--no-ext-diff\", \"--no-textconv\", \"HEAD\", text=True)",
+    "replace": "diff = _worktree_git(cwd, \"diff\", \"HEAD\", text=True)",
+    "why": "Allow Git to use a configured external diff or a text conversion."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if args.guard_worktree else None",
+    "replace": "if args.working_tree else None",
+    "why": "Guard a plain working-tree review without an explicit request."
+  }
+]

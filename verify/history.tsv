@@ -672,3 +672,240 @@ ts	id	event	commit	hash	note	result
 2026-12-13T17:32:37Z	claude-reset-review	run	51906ac	496448572777369a	exit 0, 0.7 s	holds
 2026-12-13T17:32:39Z	claude-reset-review	mutate	51906ac	496448572777369a	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/claude-reset-review.txt	killed 2 of 2
 2026-12-13T17:32:39Z	claude-reset-review	sync	51906ac	496448572777369a	Reviewed the shared CLI change. A recognized Claude JSON quota error can extend the existing wait. The prior check still holds.	holds
+2026-12-13T17:50:37Z	worktree-state	add	67b8280	2b19e870cd9f7c62	A stable linked checkout produces one starting digest. Ignored edits and empty folders leave the review valid without changing Git’s index or objects.	unchecked
+2026-12-13T17:50:37Z	worktree-state	run	67b8280	2b19e870cd9f7c62	exit 0, 0.4 s	holds
+2026-12-13T17:50:39Z	worktree-state	mutate	67b8280	2b19e870cd9f7c62	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/worktree-state.txt	killed 2 of 2
+2026-12-13T17:50:40Z	worktree-state	sync	67b8280	2b19e870cd9f7c62	Read the working tree review check and its test. The supplied edits failed on this path.	holds
+2026-12-13T17:50:40Z	worktree-preflight	add	67b8280	fdb6618c9b41c316	The guard requires a working tree at a checkout root with a commit, without redirected Git inputs or conflicting export checks.	unchecked
+2026-12-13T17:50:40Z	worktree-preflight	run	67b8280	fdb6618c9b41c316	exit 0, 0.9 s	holds
+2026-12-13T17:50:44Z	worktree-preflight	mutate	67b8280	fdb6618c9b41c316	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/worktree-preflight.txt	killed 2 of 2
+2026-12-13T17:50:44Z	worktree-preflight	sync	67b8280	fdb6618c9b41c316	Read the working tree review check and its test. The supplied edits failed on this path.	holds
+2026-12-13T17:50:45Z	worktree-unsafe	add	67b8280	a18f40ab6e6ff2b0	Symlinks, special files, nested repositories, submodules and unmerged entries stop the review before dispatch.	unchecked
+2026-12-13T17:50:45Z	worktree-unsafe	run	67b8280	a18f40ab6e6ff2b0	exit 0, 1 s	holds
+2026-12-13T17:50:49Z	worktree-unsafe	mutate	67b8280	a18f40ab6e6ff2b0	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/worktree-unsafe.txt	killed 2 of 2
+2026-12-13T17:50:50Z	worktree-unsafe	sync	67b8280	a18f40ab6e6ff2b0	Read the working tree review check and its test. The supplied edits failed on this path.	holds
+2026-12-13T17:50:50Z	worktree-failure	add	67b8280	31107ff5dc4ed1c8	An edit to a new stylesheet discards a stale verdict, keeps the old output and allows a fresh review against the updated checkout.	unchecked
+2026-12-13T17:50:50Z	worktree-failure	run	67b8280	31107ff5dc4ed1c8	exit 0, 0.6 s	holds
+2026-12-13T17:50:52Z	worktree-failure	mutate	67b8280	31107ff5dc4ed1c8	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/worktree-failure.txt	killed 2 of 2
+2026-12-13T17:50:53Z	worktree-failure	sync	67b8280	31107ff5dc4ed1c8	Read the working tree review check and its test. The supplied edits failed on this path.	holds
+2026-12-13T17:50:53Z	worktree-change	add	67b8280	609ebd78a086f7cc	Changing HEAD, the index, contents, executable bits or file membership invalidates a reply without dispatching a second reviewer.	unchecked
+2026-12-13T17:50:53Z	worktree-change	run	67b8280	609ebd78a086f7cc	exit 0, 2.4 s	holds
+2026-12-13T17:51:04Z	worktree-change	mutate	67b8280	609ebd78a086f7cc	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/worktree-change.txt	killed 2 of 2
+2026-12-13T17:51:04Z	worktree-change	sync	67b8280	609ebd78a086f7cc	Read the working tree review check and its test. The supplied edits failed on this path.	holds
+2026-12-13T17:51:04Z	worktree-dispatch	add	67b8280	508bd46d53dbb2e6	An edit while assembling the review or waiting for capacity prevents the reviewer from starting.	unchecked
+2026-12-13T17:51:05Z	worktree-dispatch	run	67b8280	508bd46d53dbb2e6	exit 0, 3 s	holds
+2026-12-13T17:51:17Z	worktree-dispatch	mutate	67b8280	508bd46d53dbb2e6	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/worktree-dispatch.txt	killed 2 of 2
+2026-12-13T17:51:17Z	worktree-dispatch	sync	67b8280	508bd46d53dbb2e6	Read the working tree review check and its test. The supplied edits failed on this path.	holds
+2026-12-13T17:51:17Z	worktree-stable	add	67b8280	4233201fea72fe04	A stable reviewer can request changes in text mode. Guarded diffs skip external diff helpers and text conversion. Plain working tree reviews keep the previous behavior.	unchecked
+2026-12-13T17:51:18Z	worktree-stable	run	67b8280	4233201fea72fe04	exit 0, 1.2 s	holds
+2026-12-13T17:51:23Z	worktree-stable	mutate	67b8280	4233201fea72fe04	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/worktree-stable.txt	killed 2 of 2
+2026-12-13T17:51:23Z	worktree-stable	sync	67b8280	4233201fea72fe04	Read the working tree review check and its test. The supplied edits failed on this path.	holds
+2026-12-13T17:51:23Z	suite-state	run	67b8280	67d53967eefe93c5	exit 0, 0.3 s	holds
+2026-12-13T17:51:24Z	suite-state	sync	67b8280	67d53967eefe93c5	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:51:24Z	software-scope	run	67b8280	b0c5c4cf72b5cb8f	exit 0, 0.5 s	holds
+2026-12-13T17:51:25Z	software-scope	sync	67b8280	b0c5c4cf72b5cb8f	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:51:25Z	worker-result	run	67b8280	4eadb92331cf062b	exit 0, 0.2 s	holds
+2026-12-13T17:51:26Z	worker-result	sync	67b8280	4eadb92331cf062b	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:51:26Z	checkpoint-resume	run	67b8280	0d5012e3258a1d41	exit 0, 1.3 s	holds
+2026-12-13T17:51:27Z	checkpoint-resume	sync	67b8280	0d5012e3258a1d41	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:51:28Z	named-files	run	67b8280	2650ba65409eb8be	exit 0, 1.6 s	holds
+2026-12-13T17:51:30Z	named-files	sync	67b8280	2650ba65409eb8be	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:51:30Z	editor-stop	run	67b8280	f7047cee12e14619	exit 0, 2 s	holds
+2026-12-13T17:51:32Z	editor-stop	sync	67b8280	f7047cee12e14619	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:51:32Z	find-state	run	67b8280	b8bdcb532afc178c	exit 0, 3.4 s	holds
+2026-12-13T17:51:36Z	find-state	sync	67b8280	b8bdcb532afc178c	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:51:36Z	find-replace	run	67b8280	9eb9bd7862f8ff83	exit 0, 0.5 s	holds
+2026-12-13T17:51:37Z	find-replace	sync	67b8280	9eb9bd7862f8ff83	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:51:37Z	find-caller	run	67b8280	684a9ded75cb0f74	exit 0, 0.4 s	holds
+2026-12-13T17:51:38Z	find-caller	sync	67b8280	684a9ded75cb0f74	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:51:38Z	find-match	run	67b8280	7b71ea6fe301a76c	exit 0, 1.3 s	holds
+2026-12-13T17:51:40Z	find-match	sync	67b8280	7b71ea6fe301a76c	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:51:40Z	find-read	run	67b8280	c9f35d3717433e63	exit 0, 0.8 s	holds
+2026-12-13T17:51:41Z	find-read	sync	67b8280	c9f35d3717433e63	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:51:42Z	find-clear	run	67b8280	b1c9866de60484c5	exit 0, 0.6 s	holds
+2026-12-13T17:51:43Z	find-clear	sync	67b8280	b1c9866de60484c5	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:51:43Z	demo-state	run	67b8280	028cf057edbb3b20	exit 0, 0.3 s	holds
+2026-12-13T17:51:43Z	demo-state	sync	67b8280	028cf057edbb3b20	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:51:44Z	demo-attempt	run	67b8280	11ce4519c5780d94	exit 0, 0.5 s	holds
+2026-12-13T17:51:44Z	demo-attempt	sync	67b8280	11ce4519c5780d94	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:51:45Z	demo-caller	run	67b8280	e0ca0b199632b148	exit 0, 0.6 s	holds
+2026-12-13T17:51:45Z	demo-caller	sync	67b8280	e0ca0b199632b148	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:51:46Z	demo-complete	run	67b8280	edca0f90dfb8971f	exit 0, 0.5 s	holds
+2026-12-13T17:51:46Z	demo-complete	sync	67b8280	edca0f90dfb8971f	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:51:47Z	demo-isolate	run	67b8280	e1ee990ffeb38060	exit 0, 0.5 s	holds
+2026-12-13T17:51:47Z	demo-isolate	sync	67b8280	e1ee990ffeb38060	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:51:48Z	demo-time	run	67b8280	da40d5c4af2e7901	exit 0, 2.2 s	holds
+2026-12-13T17:51:50Z	demo-time	sync	67b8280	da40d5c4af2e7901	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:51:50Z	demo-receipt	run	67b8280	b877db37ba88b9c0	exit 0, 0.5 s	holds
+2026-12-13T17:51:51Z	demo-receipt	sync	67b8280	b877db37ba88b9c0	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:51:51Z	demo-router	run	67b8280	c5c14af8986955f1	exit 0, 8.2 s	holds
+2026-12-13T17:52:00Z	demo-router	sync	67b8280	c5c14af8986955f1	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:00Z	price-session	run	67b8280	320904bf9013927e	exit 0, 1 s	holds
+2026-12-13T17:52:01Z	price-session	sync	67b8280	320904bf9013927e	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:02Z	price-followup	run	67b8280	6530794dc5713f2b	exit 0, 1 s	holds
+2026-12-13T17:52:03Z	price-followup	sync	67b8280	6530794dc5713f2b	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:03Z	price-native	run	67b8280	3439c402259595f4	exit 0, 0.5 s	holds
+2026-12-13T17:52:04Z	price-native	sync	67b8280	3439c402259595f4	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:04Z	price-history	run	67b8280	a9dd8f97cd3e2ad1	exit 0, 0.3 s	holds
+2026-12-13T17:52:05Z	price-history	sync	67b8280	a9dd8f97cd3e2ad1	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:05Z	price-total	run	67b8280	b81891aa301a98df	exit 0, 0.3 s	holds
+2026-12-13T17:52:06Z	price-total	sync	67b8280	b81891aa301a98df	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:06Z	price-timeout	run	67b8280	0cce52e569f39d43	exit 0, 3.9 s	holds
+2026-12-13T17:52:10Z	price-timeout	sync	67b8280	0cce52e569f39d43	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:10Z	output-state	run	67b8280	591d89238ae30584	exit 0, 1.2 s	holds
+2026-12-13T17:52:12Z	output-state	sync	67b8280	591d89238ae30584	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:12Z	output-bound	run	67b8280	5bbb8915e0d79865	exit 0, 2.6 s	holds
+2026-12-13T17:52:15Z	output-bound	sync	67b8280	5bbb8915e0d79865	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:15Z	output-next	run	67b8280	3894524c53eac7bd	exit 0, 1.2 s	holds
+2026-12-13T17:52:17Z	output-next	sync	67b8280	3894524c53eac7bd	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:17Z	output-resume	run	67b8280	b312ea7ac6f3f630	exit 0, 1.5 s	holds
+2026-12-13T17:52:19Z	output-resume	sync	67b8280	b312ea7ac6f3f630	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:19Z	output-private	run	67b8280	f864b868c65c5d83	exit 0, 1.3 s	holds
+2026-12-13T17:52:21Z	output-private	sync	67b8280	f864b868c65c5d83	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:21Z	output-stop	run	67b8280	94df841a46894624	exit 0, 1.2 s	holds
+2026-12-13T17:52:22Z	output-stop	sync	67b8280	94df841a46894624	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:23Z	report-state	run	67b8280	42946748a20e70dc	exit 0, 0.2 s	holds
+2026-12-13T17:52:23Z	report-state	sync	67b8280	42946748a20e70dc	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:23Z	report-mode	run	67b8280	55767151024be218	exit 0, 1.6 s	holds
+2026-12-13T17:52:25Z	report-mode	sync	67b8280	55767151024be218	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:25Z	report-transfer	run	67b8280	3e94d852f5789080	exit 0, 0.1 s	holds
+2026-12-13T17:52:26Z	report-transfer	sync	67b8280	3e94d852f5789080	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:26Z	report-runs	run	67b8280	c2cce2ed918e56d1	exit 0, 0.9 s	holds
+2026-12-13T17:52:27Z	report-runs	sync	67b8280	c2cce2ed918e56d1	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:28Z	report-privacy	run	67b8280	4390beba8f82032a	exit 0, 0.9 s	holds
+2026-12-13T17:52:29Z	report-privacy	sync	67b8280	4390beba8f82032a	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:29Z	report-guard	run	67b8280	5a7459164ce3ce1f	exit 0, 1.9 s	holds
+2026-12-13T17:52:31Z	report-guard	sync	67b8280	5a7459164ce3ce1f	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:31Z	report-ready	run	67b8280	7c9cd9aff16f1e23	exit 0, 0.3 s	holds
+2026-12-13T17:52:32Z	report-ready	sync	67b8280	7c9cd9aff16f1e23	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:32Z	report-reset	run	67b8280	d8bb32080119f991	exit 0, 0.3 s	holds
+2026-12-13T17:52:33Z	report-reset	sync	67b8280	d8bb32080119f991	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:33Z	claude-reset-clock	run	67b8280	fc94c7b094704c3e	exit 0, 0.1 s	holds
+2026-12-13T17:52:33Z	claude-reset-clock	sync	67b8280	fc94c7b094704c3e	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:34Z	claude-reset-guard	run	67b8280	05cc22dbf99db0e4	exit 0, 0.1 s	holds
+2026-12-13T17:52:34Z	claude-reset-guard	sync	67b8280	05cc22dbf99db0e4	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:34Z	claude-reset-source	run	67b8280	ba76aa5b3b202840	exit 0, 0.1 s	holds
+2026-12-13T17:52:35Z	claude-reset-source	sync	67b8280	ba76aa5b3b202840	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:35Z	claude-reset-health	run	67b8280	8976d70844fdd5b9	exit 0, 0.3 s	holds
+2026-12-13T17:52:35Z	claude-reset-health	sync	67b8280	8976d70844fdd5b9	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:36Z	claude-reset-review	run	67b8280	f085ba1c01e292a4	exit 0, 0.6 s	holds
+2026-12-13T17:52:37Z	claude-reset-review	sync	67b8280	f085ba1c01e292a4	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:52:37Z	claude-reset-wait	run	67b8280	6551e14539d7a2cd	exit 0, 2 s	holds
+2026-12-13T17:52:39Z	claude-reset-wait	sync	67b8280	6551e14539d7a2cd	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:59:42Z	worktree-recheck	add	67b8280	a345e3bff49d2f80	Replacing a file with a named pipe during the scan identifies the worktree check. An edit during a capacity wait preserves the first receipt and the prior review.	unchecked
+2026-12-13T17:59:42Z	worktree-recheck	run	67b8280	a345e3bff49d2f80	exit 0, 2.2 s	holds
+2026-12-13T17:59:51Z	worktree-recheck	mutate	67b8280	a345e3bff49d2f80	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/worktree-recheck.txt	killed 2 of 2
+2026-12-13T17:59:51Z	worktree-recheck	sync	67b8280	a345e3bff49d2f80	Read the working tree review check and its test. The supplied edits failed on this path.	holds
+2026-12-13T17:59:51Z	suite-state	run	67b8280	ecd9f7d8b66ee5c1	exit 0, 0.3 s	holds
+2026-12-13T17:59:52Z	suite-state	sync	67b8280	ecd9f7d8b66ee5c1	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:59:52Z	software-scope	run	67b8280	29e5a86e376f4bc9	exit 0, 0.5 s	holds
+2026-12-13T17:59:53Z	software-scope	sync	67b8280	29e5a86e376f4bc9	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:59:53Z	worker-result	run	67b8280	58a7e1b8d9db6bda	exit 0, 0.2 s	holds
+2026-12-13T17:59:54Z	worker-result	sync	67b8280	58a7e1b8d9db6bda	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:59:54Z	checkpoint-resume	run	67b8280	aedac587b3cca5fb	exit 0, 1.3 s	holds
+2026-12-13T17:59:55Z	checkpoint-resume	sync	67b8280	aedac587b3cca5fb	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:59:56Z	named-files	run	67b8280	9ccfb2aa8966843c	exit 0, 1.6 s	holds
+2026-12-13T17:59:58Z	named-files	sync	67b8280	9ccfb2aa8966843c	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T17:59:58Z	editor-stop	run	67b8280	5c3954c1df11e901	exit 0, 2 s	holds
+2026-12-13T18:00:00Z	editor-stop	sync	67b8280	5c3954c1df11e901	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:00Z	find-state	run	67b8280	95dd7d032b28be70	exit 0, 3.6 s	holds
+2026-12-13T18:00:04Z	find-state	sync	67b8280	95dd7d032b28be70	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:04Z	find-replace	run	67b8280	fa822e80312b1c1f	exit 0, 0.5 s	holds
+2026-12-13T18:00:05Z	find-replace	sync	67b8280	fa822e80312b1c1f	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:05Z	find-caller	run	67b8280	34993094b2b05258	exit 0, 0.4 s	holds
+2026-12-13T18:00:06Z	find-caller	sync	67b8280	34993094b2b05258	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:06Z	find-match	run	67b8280	b884aac4321dcd33	exit 0, 1.3 s	holds
+2026-12-13T18:00:08Z	find-match	sync	67b8280	b884aac4321dcd33	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:08Z	find-read	run	67b8280	89ceef58a7050fad	exit 0, 0.7 s	holds
+2026-12-13T18:00:09Z	find-read	sync	67b8280	89ceef58a7050fad	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:10Z	find-clear	run	67b8280	aad32e299a1d2933	exit 0, 0.5 s	holds
+2026-12-13T18:00:11Z	find-clear	sync	67b8280	aad32e299a1d2933	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:11Z	demo-state	run	67b8280	e44dc30e46cd27f3	exit 0, 0.3 s	holds
+2026-12-13T18:00:11Z	demo-state	sync	67b8280	e44dc30e46cd27f3	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:12Z	demo-attempt	run	67b8280	016ba3e4e717010b	exit 0, 0.5 s	holds
+2026-12-13T18:00:12Z	demo-attempt	sync	67b8280	016ba3e4e717010b	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:13Z	demo-caller	run	67b8280	cf3b662fd8a6b0e1	exit 0, 0.6 s	holds
+2026-12-13T18:00:13Z	demo-caller	sync	67b8280	cf3b662fd8a6b0e1	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:14Z	demo-complete	run	67b8280	7f326c2484d49aaf	exit 0, 0.5 s	holds
+2026-12-13T18:00:15Z	demo-complete	sync	67b8280	7f326c2484d49aaf	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:15Z	demo-isolate	run	67b8280	65746e37f4951485	exit 0, 0.5 s	holds
+2026-12-13T18:00:15Z	demo-isolate	sync	67b8280	65746e37f4951485	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:16Z	demo-time	run	67b8280	4dda64479cdb8e13	exit 0, 2.2 s	holds
+2026-12-13T18:00:18Z	demo-time	sync	67b8280	4dda64479cdb8e13	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:19Z	demo-receipt	run	67b8280	ad2eb805d19a47ba	exit 0, 0.5 s	holds
+2026-12-13T18:00:19Z	demo-receipt	sync	67b8280	ad2eb805d19a47ba	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:19Z	demo-router	run	67b8280	d8912002a22ca9a9	exit 0, 8.2 s	holds
+2026-12-13T18:00:28Z	demo-router	sync	67b8280	d8912002a22ca9a9	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:28Z	price-session	run	67b8280	59b11bdcee8fc897	exit 0, 1 s	holds
+2026-12-13T18:00:29Z	price-session	sync	67b8280	59b11bdcee8fc897	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:30Z	price-followup	run	67b8280	9dc9fcaf07975db2	exit 0, 1.1 s	holds
+2026-12-13T18:00:31Z	price-followup	sync	67b8280	9dc9fcaf07975db2	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:31Z	price-native	run	67b8280	0afd0ab3dfecee00	exit 0, 0.5 s	holds
+2026-12-13T18:00:32Z	price-native	sync	67b8280	0afd0ab3dfecee00	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:33Z	price-history	run	67b8280	9f1be66d647cff1e	exit 0, 0.4 s	holds
+2026-12-13T18:00:33Z	price-history	sync	67b8280	9f1be66d647cff1e	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:33Z	price-total	run	67b8280	93712a4b3d5b0f40	exit 0, 0.4 s	holds
+2026-12-13T18:00:34Z	price-total	sync	67b8280	93712a4b3d5b0f40	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:34Z	price-timeout	run	67b8280	7c96d2dfb191990f	exit 0, 3.9 s	holds
+2026-12-13T18:00:39Z	price-timeout	sync	67b8280	7c96d2dfb191990f	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:39Z	output-state	run	67b8280	f99d66c9f9742cf5	exit 0, 1.2 s	holds
+2026-12-13T18:00:40Z	output-state	sync	67b8280	f99d66c9f9742cf5	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:41Z	output-bound	run	67b8280	e92ae1e08f330627	exit 0, 2.6 s	holds
+2026-12-13T18:00:44Z	output-bound	sync	67b8280	e92ae1e08f330627	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:44Z	output-next	run	67b8280	aec7083a8df2895e	exit 0, 1.2 s	holds
+2026-12-13T18:00:45Z	output-next	sync	67b8280	aec7083a8df2895e	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:46Z	output-resume	run	67b8280	6bad2b87d57f4889	exit 0, 1.5 s	holds
+2026-12-13T18:00:47Z	output-resume	sync	67b8280	6bad2b87d57f4889	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:48Z	output-private	run	67b8280	b6628cfa93e5a17b	exit 0, 1.2 s	holds
+2026-12-13T18:00:49Z	output-private	sync	67b8280	b6628cfa93e5a17b	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:49Z	output-stop	run	67b8280	3c9295ca31ec079a	exit 0, 1.3 s	holds
+2026-12-13T18:00:51Z	output-stop	sync	67b8280	3c9295ca31ec079a	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:51Z	report-state	run	67b8280	d6cde4360558cbf4	exit 0, 0.2 s	holds
+2026-12-13T18:00:52Z	report-state	sync	67b8280	d6cde4360558cbf4	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:52Z	report-mode	run	67b8280	f7630b89e1d1a140	exit 0, 1.6 s	holds
+2026-12-13T18:00:54Z	report-mode	sync	67b8280	f7630b89e1d1a140	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:54Z	report-transfer	run	67b8280	5b9cb78196464940	exit 0, 0.2 s	holds
+2026-12-13T18:00:54Z	report-transfer	sync	67b8280	5b9cb78196464940	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:55Z	report-runs	run	67b8280	ba9ea2d877c50a43	exit 0, 1 s	holds
+2026-12-13T18:00:56Z	report-runs	sync	67b8280	ba9ea2d877c50a43	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:56Z	report-privacy	run	67b8280	84fc8e99b57a9cce	exit 0, 1 s	holds
+2026-12-13T18:00:58Z	report-privacy	sync	67b8280	84fc8e99b57a9cce	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:00:58Z	report-guard	run	67b8280	bdaf65d1b87699ef	exit 0, 2.2 s	holds
+2026-12-13T18:01:00Z	report-guard	sync	67b8280	bdaf65d1b87699ef	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:01:00Z	report-ready	run	67b8280	a1e719f12ca30985	exit 0, 0.3 s	holds
+2026-12-13T18:01:01Z	report-ready	sync	67b8280	a1e719f12ca30985	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:01:01Z	report-reset	run	67b8280	1b045114f96064de	exit 0, 0.3 s	holds
+2026-12-13T18:01:02Z	report-reset	sync	67b8280	1b045114f96064de	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:01:02Z	claude-reset-clock	run	67b8280	11ccb730c7dffd5e	exit 0, 0.1 s	holds
+2026-12-13T18:01:03Z	claude-reset-clock	sync	67b8280	11ccb730c7dffd5e	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:01:03Z	claude-reset-guard	run	67b8280	cbeb0c56ac6b6106	exit 0, 0.1 s	holds
+2026-12-13T18:01:03Z	claude-reset-guard	sync	67b8280	cbeb0c56ac6b6106	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:01:04Z	claude-reset-source	run	67b8280	664951cb1cb51e50	exit 0, 0.1 s	holds
+2026-12-13T18:01:04Z	claude-reset-source	sync	67b8280	664951cb1cb51e50	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:01:04Z	claude-reset-health	run	67b8280	ed1929dc2911f31c	exit 0, 0.4 s	holds
+2026-12-13T18:01:05Z	claude-reset-health	sync	67b8280	ed1929dc2911f31c	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:01:05Z	claude-reset-review	run	67b8280	80a57ae473a6985f	exit 0, 0.7 s	holds
+2026-12-13T18:01:06Z	claude-reset-review	sync	67b8280	80a57ae473a6985f	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:01:07Z	claude-reset-wait	run	67b8280	4c949c230d5d4702	exit 0, 2 s	holds
+2026-12-13T18:01:09Z	claude-reset-wait	sync	67b8280	4c949c230d5d4702	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:01:09Z	worktree-state	run	67b8280	a5aacf2de638cf8f	exit 0, 0.5 s	holds
+2026-12-13T18:01:11Z	worktree-state	mutate	67b8280	a5aacf2de638cf8f	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/worktree-state.txt	killed 2 of 2
+2026-12-13T18:01:12Z	worktree-state	sync	67b8280	a5aacf2de638cf8f	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:01:12Z	worktree-preflight	run	67b8280	582feb96a8540bb5	exit 0, 1 s	holds
+2026-12-13T18:01:16Z	worktree-preflight	mutate	67b8280	582feb96a8540bb5	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/worktree-preflight.txt	killed 2 of 2
+2026-12-13T18:01:17Z	worktree-preflight	sync	67b8280	582feb96a8540bb5	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:01:17Z	worktree-unsafe	run	67b8280	8ec7dbbe1c898a56	exit 0, 1 s	holds
+2026-12-13T18:01:21Z	worktree-unsafe	mutate	67b8280	8ec7dbbe1c898a56	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/worktree-unsafe.txt	killed 2 of 2
+2026-12-13T18:01:22Z	worktree-unsafe	sync	67b8280	8ec7dbbe1c898a56	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:01:22Z	worktree-failure	run	67b8280	13c8c1661ca1efcc	exit 0, 0.6 s	holds
+2026-12-13T18:01:24Z	worktree-failure	mutate	67b8280	13c8c1661ca1efcc	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/worktree-failure.txt	killed 2 of 2
+2026-12-13T18:01:24Z	worktree-failure	sync	67b8280	13c8c1661ca1efcc	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:01:25Z	worktree-change	run	67b8280	4df8b305219e9ea1	exit 0, 2.4 s	holds
+2026-12-13T18:01:35Z	worktree-change	mutate	67b8280	4df8b305219e9ea1	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/worktree-change.txt	killed 2 of 2
+2026-12-13T18:01:35Z	worktree-change	sync	67b8280	4df8b305219e9ea1	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:01:35Z	worktree-dispatch	run	67b8280	84114e66e28ab33c	exit 0, 3 s	holds
+2026-12-13T18:01:48Z	worktree-dispatch	mutate	67b8280	84114e66e28ab33c	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/worktree-dispatch.txt	killed 2 of 2
+2026-12-13T18:01:48Z	worktree-dispatch	sync	67b8280	84114e66e28ab33c	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-13T18:01:48Z	worktree-stable	run	67b8280	1308ba3e916456bd	exit 0, 1.1 s	holds
+2026-12-13T18:01:53Z	worktree-stable	mutate	67b8280	1308ba3e916456bd	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/worktree-stable.txt	killed 2 of 2
+2026-12-13T18:01:54Z	worktree-stable	sync	67b8280	1308ba3e916456bd	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds

@@ -1,0 +1,153 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k checkout_changes test_guard_worktree
+# defect: bin/aops:5422 edit: Ignore a staged change in an existing file.
+# exit: 1
+# digest: b9baa0803fa0f8cb
+FAIL  worktree-change. a planted defect made the check fail at bin/aops:5422: edit: Ignore a staged change in an existing file. (exit 1)
+FFFFFFFFF
+======================================================================
+FAIL: test_checkout_changes_discard_reply_without_fallback (test_guard_worktree.GuardWorktreeTests.test_checkout_changes_discard_reply_without_fallback) (case='index only')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_guard_worktree.py", line 102, in test_checkout_changes_discard_reply_without_fallback
+    result, stderr = self.review(*self.guard, change=edit)
+                     ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_review_changes.py", line 167, in review
+    self.assertEqual(proc.returncode, code, f"{stdout}\n{stderr}")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 4 : {
+ "ok": true,
+ "run_id": "20261213-233130-4dc879",
+ "task_type": "code-review",
+ "role": "review",
+ "operator": "second",
+ "account": "fixture",
+ "model": "fixture",
+ "answer": "VERDICT: APPROVE",
+ "outcome": "ok",
+ "attempts": [
+  {
+   "operator": "first",
+   "account": "fixture",
+   "model": "fixture",
+   "effort": null,
+   "outcome": "error",
+   "reason": "The reviewer must return exactly one standalone verdict line in the final answer.",
+   "duration_s": 0.2,
+   "tokens_in": 17,
+   "tokens_out": 9,
+   "list_cost_usd": 0.0125,
+   "log": "<project>/tmpbexo6t3n/registry/logs/2026-12-13/20261213-233130-4dc879/01-first.log"
+  },
+  {
+   "operator": "second",
+   "account": "fixture",
+   "model": "fixture",
+   "effort": null,
+   "outcome": "ok",
+   "reason": "",
+   "duration_s": 0.1,
+   "tokens_in": null,
+   "tokens_out": null,
+   "list_cost_usd": null,
+   "log": "<project>/tmpbexo6t3n/registry/logs/2026-12-13/20261213-233130-4dc879/02-second.log"
+  }
+ ],
+ "log_dir": "<project>/tmpbexo6t3n/registry/logs/2026-12-13/20261213-233130-4dc879",
+ "total_list_cost_usd": null,
+ "list_cost_reported_attempts": 1,
+ "elapsed_s": 0.285,
+ "builder": "human",
+ "reviewer": "second",
+ "verdict": "APPROVE",
+ "review_input": {
+  "cwd": "<project>/tmpbexo6t3n/export",
+  "head": "eeee8d468ccf1e777313b0afdbaf16e32ed1cc41",
+  "artifact_sha256": "4d0e46589f03c67a3fcb8fa3dc756f8b54202a84f20279830ed0fd614a6a7b5f",
+  "verified_files": {},
+  "worktree_sha256": "0a382eb78b804567a7218a54ad6110de0933e4618d3c1518f6b93dd63171c97e"
+ }
+}
+
+aops: attempt 1: first/fixture key=- model=fixture
+aops:   -> error: The reviewer must return exactly one standalone verdict line in the final answer. (0s)
+aops: attempt 2: second/fixture key=- model=fixture
+aops:   -> ok (0s)
+
+
+======================================================================
+FAIL: test_checkout_changes_discard_reply_without_fallback (test_guard_worktree.GuardWorktreeTests.test_checkout_changes_discard_reply_without_fallback) (case='tracked bytes')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_guard_worktree.py", line 107, in test_checkout_changes_discard_reply_without_fallback
+    self.assertFalse(self.fixture.out.exists())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_checkout_changes_discard_reply_without_fallback (test_guard_worktree.GuardWorktreeTests.test_checkout_changes_discard_reply_without_fallback) (case='executable bits')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_guard_worktree.py", line 107, in test_checkout_changes_discard_reply_without_fallback
+    self.assertFalse(self.fixture.out.exists())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_checkout_changes_discard_reply_without_fallback (test_guard_worktree.GuardWorktreeTests.test_checkout_changes_discard_reply_without_fallback) (case='tracked deletion')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_guard_worktree.py", line 107, in test_checkout_changes_discard_reply_without_fallback
+    self.assertFalse(self.fixture.out.exists())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_checkout_changes_discard_reply_without_fallback (test_guard_worktree.GuardWorktreeTests.test_checkout_changes_discard_reply_without_fallback) (case='untracked addition')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_guard_worktree.py", line 107, in test_checkout_changes_discard_reply_without_fallback
+    self.assertFalse(self.fixture.out.exists())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_checkout_changes_discard_reply_without_fallback (test_guard_worktree.GuardWorktreeTests.test_checkout_changes_discard_reply_without_fallback) (case='untracked rename')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_guard_worktree.py", line 107, in test_checkout_changes_discard_reply_without_fallback
+    self.assertFalse(self.fixture.out.exists())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_checkout_changes_discard_reply_without_fallback (test_guard_worktree.GuardWorktreeTests.test_checkout_changes_discard_reply_without_fallback) (case='untracked deletion')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_guard_worktree.py", line 107, in test_checkout_changes_discard_reply_without_fallback
+    self.assertFalse(self.fixture.out.exists())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_checkout_changes_discard_reply_without_fallback (test_guard_worktree.GuardWorktreeTests.test_checkout_changes_discard_reply_without_fallback) (case='HEAD')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_guard_worktree.py", line 107, in test_checkout_changes_discard_reply_without_fallback
+    self.assertFalse(self.fixture.out.exists())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_checkout_changes_discard_reply_without_fallback (test_guard_worktree.GuardWorktreeTests.test_checkout_changes_discard_reply_without_fallback) (case='unsupported entry')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_guard_worktree.py", line 107, in test_checkout_changes_discard_reply_without_fallback
+    self.assertFalse(self.fixture.out.exists())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 1 test in 2.565s
+
+FAILED (failures=9)

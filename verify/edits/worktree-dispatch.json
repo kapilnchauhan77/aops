@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "guarded = args.expect_head is not None or verified_files or manifest is not None or worktree is not None",
+    "replace": "guarded = args.expect_head is not None or verified_files or manifest is not None",
+    "why": "Omit the working tree check from the dispatch path."
+  },
+  {
+    "file": "bin/aops",
+    "find": "worktree = _review_worktree_snapshot(resolved_cwd) if args.guard_worktree else None",
+    "replace": "worktree = None",
+    "why": "Skip the starting scan."
+  }
+]

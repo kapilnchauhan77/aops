@@ -1,0 +1,31 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k requires_working_tree -k rejects_redirected test_guard_worktree
+# defect: bin/aops:5515 edit: Enable the guard without the working-tree diff.
+# exit: 1
+# digest: bdb9700f2b97c5ba
+FAIL  worktree-preflight. a planted defect made the check fail at bin/aops:5515: edit: Enable the guard without the working-tree diff. (exit 1)
+.F
+======================================================================
+FAIL: test_requires_working_tree_at_checkout_root_with_commit (test_guard_worktree.GuardWorktreeTests.test_requires_working_tree_at_checkout_root_with_commit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_guard_worktree.py", line 233, in test_requires_working_tree_at_checkout_root_with_commit
+    self.assert_refused("--guard-worktree", message="requires --working-tree")
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_guard_worktree.py", line 226, in assert_refused
+    stdout, stderr = self.review(*flags, code=2, as_json=False, **options)
+                     ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_review_changes.py", line 167, in review
+    self.assertEqual(proc.returncode, code, f"{stdout}\n{stderr}")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2 : [reviewer: first / fixture, builder: human]
+VERDICT: APPROVE
+
+aops: attempt 1: first/fixture key=- model=fixture
+aops:   -> ok (0s)
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.789s
+
+FAILED (failures=1)

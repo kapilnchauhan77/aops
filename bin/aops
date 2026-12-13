@@ -5276,12 +5276,163 @@ def verify_review_files(cwd, specs):
 
 
 @contextmanager
-def _open_manifest_file(name, *, dir_fd=None):
+def _open_manifest_file(name, *, dir_fd=None, regular_file_error="manifest input must be a regular file"):
     fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=dir_fd)
     with os.fdopen(fd, "rb") as stream:
         if not stat.S_ISREG(os.fstat(fd).st_mode):
-            raise AopsError("manifest input must be a regular file")
+            raise AopsError(regular_file_error)
         yield stream
+
+
+def _worktree_git(cwd, *cmd, input_data=None, ok=(0,), text=False):
+    result = subprocess.run(
+        ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-c", "core.untrackedCache=false",
+         "-C", cwd, *cmd], input=input_data, capture_output=True, text=text,
+        errors="replace" if text else None,
+        env={**os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": ""},
+    )
+    if result.returncode not in ok or (not text and result.stderr):
+        raise AopsError("--guard-worktree could not read Git inputs")
+    return result.stdout
+
+
+@contextmanager
+def _open_worktree_directory(root_fd, path):
+    fd = os.dup(root_fd)
+    try:
+        for part in path.split(b"/") if path else ():
+            try:
+                child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+            except NotADirectoryError as exc:
+                if stat.S_ISREG(os.stat(part, dir_fd=fd, follow_symlinks=False).st_mode):
+                    raise FileNotFoundError from exc
+                raise
+            os.close(fd)
+            fd = child
+        yield fd
+    finally:
+        os.close(fd)
+
+
+def _hash_worktree_file(fd, name, path, digest):
+    with _open_manifest_file(name, dir_fd=fd, regular_file_error="--guard-worktree expected a regular file") as f:
+        executable = os.fstat(f.fileno()).st_mode & 0o111
+        content = _stream_sha256(f)
+    digest.update(b"\0".join((b"file", path, str(executable).encode(), content.encode(), b"")))
+
+
+def _hash_worktree_files(cwd, root_fd, tracked, tracked_dirs, digest):
+    # Git's untracked listing skips special files. Scan directory entries and
+    # ask Git which candidates to ignore, batching one directory level at a time.
+    remaining = tracked.copy()
+    directories = [b""]
+    while directories:
+        candidates = []
+        ignore_paths = []
+        for directory in directories:
+            children = []
+            with _open_worktree_directory(root_fd, directory) as fd, os.scandir(fd) as entries:
+                for entry in entries:
+                    name = os.fsencode(entry.name)
+                    if name.lower() == b".git":
+                        if directory:
+                            raise AopsError("--guard-worktree does not support nested Git repositories")
+                        continue
+                    path = directory + b"/" + name if directory else name
+                    mode = entry.stat(follow_symlinks=False).st_mode
+                    # Git can open these while interpreting ignore rules or a diff.
+                    if (name.lower() in (b".gitignore", b".gitattributes", b".gitmodules")
+                            and not (stat.S_ISREG(mode) or stat.S_ISLNK(mode) or stat.S_ISDIR(mode))):
+                        raise AopsError("--guard-worktree does not support special Git control files")
+                    children.append((name, path, mode))
+                    if path not in tracked and not (stat.S_ISDIR(mode) and path in tracked_dirs):
+                        ignore_paths.append(b"./" + path)
+            candidates.append((directory, children))
+
+        ignored = set()
+        if ignore_paths:
+            ignored = set(_worktree_git(cwd, "check-ignore", "--no-index", "-z", "--stdin",
+                                        input_data=b"\0".join(ignore_paths) + b"\0", ok=(0, 1)).split(b"\0"))
+
+        directories = []
+        for directory, children in candidates:
+            with _open_worktree_directory(root_fd, directory) as fd:
+                for name, path, mode in sorted(children):
+                    if b"./" + path in ignored:
+                        continue
+                    if stat.S_ISDIR(mode):
+                        directories.append(path)
+                        continue
+                    if not stat.S_ISREG(mode):
+                        raise AopsError("--guard-worktree does not support symlinks or special files")
+                    _hash_worktree_file(fd, name, path, digest)
+                    remaining.discard(path)
+
+    # An index path can have different case or Unicode spelling on disk.
+    # Open unmatched paths by their index spelling before treating them as deleted.
+    for path in sorted(remaining):
+        parent, _, name = path.rpartition(b"/")
+        try:
+            with _open_worktree_directory(root_fd, parent) as fd:
+                mode = os.stat(name, dir_fd=fd, follow_symlinks=False).st_mode
+                if not stat.S_ISDIR(mode):
+                    if not stat.S_ISREG(mode):
+                        raise AopsError("--guard-worktree does not support symlinks or special files")
+                    _hash_worktree_file(fd, name, path, digest)
+        except FileNotFoundError:
+            continue
+
+
+def _review_worktree_snapshot(cwd):
+    redirected = {
+        "GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_IMPLICIT_WORK_TREE", "GIT_INDEX_FILE",
+        "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE", "GIT_SHALLOW_FILE",
+        "GIT_GRAFT_FILE", "GIT_REPLACE_REF_BASE", "GIT_CONFIG", "GIT_CONFIG_COUNT", "GIT_CONFIG_PARAMETERS",
+        "GIT_PREFIX", "GIT_ATTR_SOURCE", "GIT_LITERAL_PATHSPECS", "GIT_GLOB_PATHSPECS",
+        "GIT_NOGLOB_PATHSPECS", "GIT_ICASE_PATHSPECS",
+    }
+    if redirected.intersection(os.environ):
+        raise AopsError("--guard-worktree requires Git without checkout, index, object or config overrides")
+
+    try:
+        mode = (cwd / ".git").lstat().st_mode
+        if not (stat.S_ISDIR(mode) or stat.S_ISREG(mode)):
+            raise AopsError("--guard-worktree requires --cwd at the Git checkout root")
+        top = _worktree_git(cwd, "rev-parse", "--show-toplevel").removesuffix(b"\n")
+        if not cwd.samefile(os.fsdecode(top)):
+            raise AopsError("--guard-worktree requires --cwd at the Git checkout root")
+        head = _worktree_git(cwd, "rev-parse", "--verify", "HEAD^{commit}").strip().decode("ascii")
+        if not _GIT_COMMIT_SHA.fullmatch(head):
+            raise AopsError("--guard-worktree requires a Git commit")
+    except (AopsError, OSError, ValueError) as exc:
+        raise AopsError("--guard-worktree requires --cwd at a Git checkout root with a commit") from exc
+
+    digest = hashlib.sha256(b"head\0" + head.encode() + b"\0")
+    tracked = set()
+    tracked_dirs = set()
+    entries = _worktree_git(cwd, "ls-files", "--stage", "-z")
+    for entry in entries.split(b"\0")[:-1]:
+        details, _, path = entry.partition(b"\t")
+        mode, _, stage = details.split(b" ")
+        parts = path.split(b"/")
+        if stage != b"0" or mode not in (b"100644", b"100755"):
+            raise AopsError("--guard-worktree does not support unmerged entries, symlinks or submodules")
+        if any(part.lower() in (b"", b".", b"..", b".git") for part in parts):
+            raise AopsError("--guard-worktree found an unsupported Git path")
+        digest.update(b"index\0" + details + b"\0" + path + b"\0")
+        tracked.add(path)
+        for i in range(1, len(parts)):
+            tracked_dirs.add(b"/".join(parts[:i]))
+
+    try:
+        root_fd = os.open(cwd, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            _hash_worktree_files(cwd, root_fd, tracked, tracked_dirs, digest)
+        finally:
+            os.close(root_fd)
+    except OSError as exc:
+        raise AopsError("--guard-worktree could not read the checkout") from exc
+    return head, digest.hexdigest()
 
 
 def _export_manifest(cwd):
@@ -5361,6 +5512,8 @@ def _verify_review_manifest(cwd, reference):
 def cmd_review(args):
     cwd = os.path.abspath(os.path.expanduser(args.cwd or os.getcwd()))
     resolved_cwd = Path(os.path.realpath(cwd))
+    if args.guard_worktree and not args.working_tree:
+        raise AopsError("--guard-worktree requires --working-tree")
     manifest = None
     if args.expect_manifest is not None:
         if not args.cwd:
@@ -5376,8 +5529,13 @@ def cmd_review(args):
     if builder not in reg.operators and not args.allow_unknown_builder:
         raise AopsError("unknown builder operator '%s'. Known: %s. Use --allow-unknown-builder for a human or "
                         "an unregistered tool." % (builder, ", ".join(sorted(reg.operators))))
+    worktree = _review_worktree_snapshot(resolved_cwd) if args.guard_worktree else None
     head = None
-    if manifest is None and (args.json or args.expect_head is not None):
+    if worktree is not None:
+        head = worktree[0]
+        if args.expect_head is not None and review_head(resolved_cwd, args) != head:
+            raise AopsError(REVIEW_INPUTS_CHANGED)
+    elif manifest is None and (args.json or args.expect_head is not None):
         head = review_head(resolved_cwd, args)
     verified_files = verify_review_files(resolved_cwd, args.expect_file or [])
     parts = []
@@ -5385,10 +5543,18 @@ def cmd_review(args):
         with open(os.path.expanduser(args.diff_file), errors="replace") as f:
             parts.append("Diff:\n" + f.read())
     if args.git_range:
-        parts.append("Diff for %s:\n%s" % (args.git_range, _git(cwd, "diff", args.git_range)))
+        diff = (_worktree_git(cwd, "diff", "--no-ext-diff", "--no-textconv", args.git_range, text=True)
+                if worktree is not None else _git(cwd, "diff", args.git_range))
+        parts.append("Diff for %s:\n%s" % (args.git_range, diff))
     if args.working_tree:
-        parts.append("Uncommitted diff against HEAD:\n" + _git(cwd, "diff", "HEAD"))
-        untracked = _git(cwd, "ls-files", "--others", "--exclude-standard").strip()
+        if worktree is not None:
+            diff = _worktree_git(cwd, "diff", "--no-ext-diff", "--no-textconv", "HEAD", text=True)
+            untracked = _worktree_git(cwd, "ls-files", "--others", "--exclude-standard", text=True)
+        else:
+            diff = _git(cwd, "diff", "HEAD")
+            untracked = _git(cwd, "ls-files", "--others", "--exclude-standard")
+        parts.append("Uncommitted diff against HEAD:\n" + diff)
+        untracked = untracked.strip()
         if untracked:
             parts.append("New untracked files (read them from the working directory):\n" + untracked)
     for path in args.artifact or []:
@@ -5434,18 +5600,20 @@ def cmd_review(args):
         try:
             if Path(cwd).resolve(strict=True) != resolved_cwd or not resolved_cwd.is_dir():
                 return False
-            if args.expect_head is not None:
+            if args.expect_head is not None and worktree is None:
                 review_head(resolved_cwd, args)
             if verified_files:
                 verify_review_files(resolved_cwd, args.expect_file)
             if manifest is not None:
                 current = _verify_review_manifest(resolved_cwd, args.expect_manifest)
                 return current["sha256"] == manifest["sha256"]
+            if worktree is not None:
+                return _review_worktree_snapshot(resolved_cwd) == worktree
         except (AopsError, OSError, ValueError, RuntimeError):
             return False
         return True
 
-    guarded = args.expect_head is not None or verified_files or manifest is not None
+    guarded = args.expect_head is not None or verified_files or manifest is not None or worktree is not None
     max_wait = parse_duration(args.max_wait)
     with task_claim(args.task_key, int(reg.defaults["max_depth"]), args.quiet):
         out = run_task(reg, key, task, body, cwd, "review", pin_op=args.reviewer, pin_model=args.model,
@@ -5463,6 +5631,8 @@ def cmd_review(args):
         }
         if manifest is not None:
             out["review_input"]["manifest"] = manifest
+        if worktree is not None:
+            out["review_input"]["worktree_sha256"] = worktree[1]
     text = out["answer"]
     if out["ok"] and not args.json:
         text = "[reviewer: %s / %s, builder: %s]\n%s" % (out["operator"], out["model"], builder, out["answer"])
@@ -6174,6 +6344,8 @@ def build_parser(parser_class=argparse.ArgumentParser):
     s.add_argument("--diff-file")
     s.add_argument("--git-range", help="for example main...HEAD")
     s.add_argument("--working-tree", action="store_true", help="review uncommitted changes in --cwd")
+    s.add_argument("--guard-worktree", action="store_true",
+                   help="discard the --working-tree review if the checkout changes during the run")
     s.add_argument("--artifact", action="append", help="file or directory to review (repeat --artifact for each path)")
     s.add_argument("--round", dest="review_round", choices=tuple(JOURNEY_ROUNDS),
                    help="focus one software review on outcomes (R1), failures (R2) or verification (R3)")

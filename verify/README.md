@@ -1,6 +1,6 @@
 # AOPS verification
 
-The [ledger](ledger.tsv) tracks 47 sampled checks. They exercise the CLI, the report parser and the page scripts with disposable projects or synthetic data. None contacts a provider.
+The [ledger](ledger.tsv) tracks 55 sampled checks. They exercise the CLI, the report parser and the page scripts with disposable projects or synthetic data. None contacts a provider.
 
 Six checks cover 100x setup, software task selection, worker results, checkpoint recovery, named files and stop reminders. The editor tests simulate Claude Code, Codex and Antigravity events.
 
@@ -13,6 +13,8 @@ Six checks cover Claude session prices. They compare repeated follow-ups with fr
 Six checks cover timeouts with partial output. They check that only the affected attempt carries a warning, even after a fallback succeeds. They also check silent timeouts, saved history, partial review text and retry limits.
 
 Six checks cover Claude Code quota resets. They test which JSON errors count, how aops reads local times and when it keeps the configured wait. Two profiles that share a login must wait together while a second login handles the review. A fresh health check can restore access.
+
+Eight checks cover reviews of uncommitted work. They change individual files, staged entries and the current commit while a mock reviewer waits. They check that aops discards stale replies, leaves earlier output intact, and accepts a stable review. They also cover ignored files, unsupported entries, the Git index and edits during a wait for another reviewer.
 
 Nine checks cover local reports. They compare one export with the failure summary and nine separate retry calculations. They check the file size, labels, missing receipts, conflicting options, and read errors. The browser checks use Node.js with a simulated DOM and clipboard. They cover switching reports, preserving a selection after a bad import, and restoring the sample.
 

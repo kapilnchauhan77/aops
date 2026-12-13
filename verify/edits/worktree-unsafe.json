@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if stage != b\"0\" or mode not in (b\"100644\", b\"100755\"):",
+    "replace": "if mode not in (b\"100644\", b\"100755\"):",
+    "why": "Skip the check for a conflicted index."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if directory:\n                            raise AopsError(\"--guard-worktree does not support nested Git repositories\")",
+    "replace": "if False:\n                            raise AopsError(\"--guard-worktree does not support nested Git repositories\")",
+    "why": "Overlook a nested checkout."
+  }
+]

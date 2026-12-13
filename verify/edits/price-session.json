@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "result[\"list_cost_scope\"] = row[\"list_cost_scope\"] = \"session\"",
+    "replace": "result[\"list_cost_scope\"] = \"session\"",
+    "why": "Lose the scope marker on the persisted attempt."
+  },
+  {
+    "file": "bin/aops",
+    "find": "\"list_cost_scope\") if k in a}",
+    "replace": "\"list_cost_scope\") if k in a and k != \"list_cost_scope\"}",
+    "why": "Drop the scope from the caller’s JSON."
+  }
+]

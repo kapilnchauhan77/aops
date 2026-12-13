@@ -600,10 +600,15 @@ Usage groups attempts by operator, routed model, and task type. For a single run
 | Field | Meaning |
 | --- | --- |
 | `list_cost_usd` | The provider's reported list price for one attempt, when available. |
+| `list_cost_scope` | `session` for attempts made with `--claude-session`. |
 | `list_cost_reported_attempts` | How many attempts supplied a price. |
 | `total_list_cost_usd` | The sum when every attempt has a price. A missing price makes the total `null`. |
 
-A missing price is **unknown**, never zero. List prices can differ from your bill. aops follows your route order without comparing live prices.
+Claude Code can return a cumulative price for the whole conversation, including earlier turns on other models. With `--claude-session`, the attempt and ledger row have `list_cost_usd` set to `null`. Usage still counts the attempt, including its time, and excludes the session receipt from price coverage, totals and subtotals.
+
+Usage also treats historical rows marked `list_cost_scope: "session"` or carrying a nonempty `claude_session` as unpriced. Reports leave the ledger intact. Untagged historical rows keep their stored prices because the receipt scope is unknown.
+
+A missing price is **unknown**, never zero. These reports cannot tell you what the provider charged. aops follows your route order without comparing live prices.
 
 Compare **cost per verified result**. Try a cheaper model first for routine lookups, then compare both routes on the same tasks with the same acceptance checks. Include retries and reviews. For example, a $0.02 failed attempt followed by a $0.08 success costs $0.10 before review. A model that gets it right on the first try for $0.07 would cost less.
 

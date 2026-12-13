@@ -13,5 +13,5 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
-  killed    bin/aops:3277  edit: Run proof checks on writing requests. exit 1
-  killed    bin/aops:3275  edit: Attempt verification on a raw request. exit 1
+  killed    bin/aops:3280  edit: Run proof checks on writing requests. exit 1
+  killed    bin/aops:3278  edit: Attempt verification on a raw request. exit 1

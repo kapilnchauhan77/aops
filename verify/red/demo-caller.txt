@@ -1,9 +1,9 @@
 # made by 100x verify mutate
 # command: cd tests && python3 -B -m unittest -k refuses_routed -k rejects_unknown test_demo
-# defect: bin/aops:6013 edit: Accept an abbreviated help flag.
+# defect: bin/aops:6020 edit: Accept an abbreviated help flag.
 # exit: 1
-# digest: 22e2d1bdf2b8939b
-FAIL  demo-caller. a planted defect made the check fail at bin/aops:6013: edit: Accept an abbreviated help flag. (exit 1)
+# digest: d89a96f3a8797cff
+FAIL  demo-caller. a planted defect made the check fail at bin/aops:6020: edit: Accept an abbreviated help flag. (exit 1)
 .F
 ======================================================================
 FAIL: test_rejects_unknown_arguments (test_demo.DemoTests.test_rejects_unknown_arguments) (arg='--he')
@@ -15,6 +15,6 @@ Traceback (most recent call last):
 AssertionError: 0 != 2
 
 ----------------------------------------------------------------------
-Ran 2 tests in 1.715s
+Ran 2 tests in 1.072s
 
 FAILED (failures=1)

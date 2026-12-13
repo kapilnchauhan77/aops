@@ -1,9 +1,9 @@
 # made by 100x verify mutate
 # command: cd tests && python3 -B -m unittest -k crashed_router -k incomplete_receipt -k launch_failure test_demo
-# defect: bin/aops:4956 edit: Present a router crash as a lost note.
+# defect: bin/aops:4960 edit: Present a router crash as a lost note.
 # exit: 1
-# digest: 7f5732a6449867f3
-FAIL  demo-receipt. a planted defect made the check fail at bin/aops:4956: edit: Present a router crash as a lost note. (exit 1)
+# digest: 1e3fc1ecc50445fb
+FAIL  demo-receipt. a planted defect made the check fail at bin/aops:4960: edit: Present a router crash as a lost note. (exit 1)
 FF.
 ======================================================================
 FAIL: test_crashed_router_suppresses_private_stderr (test_demo.DemoTests.test_crashed_router_suppresses_private_stderr)
@@ -30,6 +30,6 @@ AssertionError: 'aops: demo could not verify the quota handoff\n' != 'aops: demo
 
 
 ----------------------------------------------------------------------
-Ran 3 tests in 3.125s
+Ran 3 tests in 0.451s
 
 FAILED (failures=2)

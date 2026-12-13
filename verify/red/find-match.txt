@@ -2,7 +2,7 @@
 # command: cd tests && python3 -B -m unittest -k near_matches test_checkpoint_find
 # defect: bin/aops:1002 edit: Ignore the saved signature and match a different prompt.
 # exit: 1
-# digest: 1afc84b3b0947f3f
+# digest: bedb5699f6619850
 FAIL  find-match. a planted defect made the check fail at bin/aops:1002: edit: Ignore the saved signature and match a different prompt. (exit 1)
 FFFF
 ======================================================================
@@ -74,6 +74,6 @@ Traceback (most recent call last):
 AssertionError: 0 != 1 : 
 
 ----------------------------------------------------------------------
-Ran 1 test in 1.084s
+Ran 1 test in 1.316s
 
 FAILED (failures=4)

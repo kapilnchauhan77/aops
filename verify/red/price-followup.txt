@@ -1,0 +1,47 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k cumulative_receipts test_claude_session
+# defect: bin/aops:1839 edit: Treat a cumulative receipt as the current turn’s price.
+# exit: 1
+# digest: 5ebf3ed8a105f16e
+FAIL  price-followup. a planted defect made the check fail at bin/aops:1839: edit: Treat a cumulative receipt as the current turn’s price. (exit 1)
+FFFF
+======================================================================
+FAIL: test_cumulative_receipts_never_reach_attempt_prices_or_usage (test_claude_session.ClaudeSessionTests.test_cumulative_receipts_never_reach_attempt_prices_or_usage) (receipt='125.00', outcome='ok')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_session.py", line 451, in test_cumulative_receipts_never_reach_attempt_prices_or_usage
+    self.assertIsNone(result["total_list_cost_usd"])
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 125.0 is not None
+
+======================================================================
+FAIL: test_cumulative_receipts_never_reach_attempt_prices_or_usage (test_claude_session.ClaudeSessionTests.test_cumulative_receipts_never_reach_attempt_prices_or_usage) (receipt='125.20', outcome='ok')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_session.py", line 451, in test_cumulative_receipts_never_reach_attempt_prices_or_usage
+    self.assertIsNone(result["total_list_cost_usd"])
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 125.2 is not None
+
+======================================================================
+FAIL: test_cumulative_receipts_never_reach_attempt_prices_or_usage (test_claude_session.ClaudeSessionTests.test_cumulative_receipts_never_reach_attempt_prices_or_usage) (receipt='125.40', outcome='cannot')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_session.py", line 451, in test_cumulative_receipts_never_reach_attempt_prices_or_usage
+    self.assertIsNone(result["total_list_cost_usd"])
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 125.4 is not None
+
+======================================================================
+FAIL: test_cumulative_receipts_never_reach_attempt_prices_or_usage (test_claude_session.ClaudeSessionTests.test_cumulative_receipts_never_reach_attempt_prices_or_usage)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_session.py", line 466, in test_cumulative_receipts_never_reach_attempt_prices_or_usage
+    self.assertEqual(len(rows), len(attempts))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 3 != 0
+
+----------------------------------------------------------------------
+Ran 1 test in 1.329s
+
+FAILED (failures=4)

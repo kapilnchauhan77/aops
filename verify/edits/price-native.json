@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if objs and include_list_cost:",
+    "replace": "if objs and include_list_cost and False:",
+    "why": "Discard prices from ordinary calls as well as follow-ups."
+  },
+  {
+    "file": "bin/aops",
+    "find": "known = [cost for cost in costs if cost is not None]",
+    "replace": "known = [cost for cost in costs if cost]",
+    "why": "Drop a valid zero receipt from price coverage."
+  }
+]

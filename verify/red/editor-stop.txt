@@ -1,9 +1,9 @@
 # made by 100x verify mutate
 # command: test -n "$AOPS_TEST_100X_CHECKOUT" && cd tests && python3 -B -m unittest test_100x.RealEngineTests.test_direct_edits_prompt_once_without_recording_user_text
-# defect: bin/aops:3218 edit: Leave the first pending edit active across consecutive stops
+# defect: bin/aops:3221 edit: Leave the first pending edit active across consecutive stops
 # exit: 1
-# digest: 03489b5d0baea0af
-FAIL  editor-stop. a planted defect made the check fail at bin/aops:3218: edit: Leave the first pending edit active across consecutive stops (exit 1)
+# digest: b6b5fc298de58f9a
+FAIL  editor-stop. a planted defect made the check fail at bin/aops:3221: edit: Leave the first pending edit active across consecutive stops (exit 1)
 FFF
 ======================================================================
 FAIL: test_direct_edits_prompt_once_without_recording_user_text (test_100x.RealEngineTests.test_direct_edits_prompt_once_without_recording_user_text) (app='claude')
@@ -21,19 +21,19 @@ Traceback (most recent call last):
   File "<project>/tests/test_100x.py", line 280, in test_direct_edits_prompt_once_without_recording_user_text
     self.assertEqual([json.loads(p.read_text()) for p in state], [{str(self.project): ["math.mjs"]}])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: Lists differ: [{'/p[36 chars]ath.mjs']}, {'<tmp>/tmp4notxzi2/project': ['math.mjs']}] != [{'/p[36 chars]ath.mjs']}]
+AssertionError: Lists differ: [{'/p[36 chars]ath.mjs']}, {'<tmp>/tmpbxohvqee/project': ['math.mjs']}] != [{'/p[36 chars]ath.mjs']}]
 
 First list contains 1 additional elements.
 First extra element 1:
-{'<tmp>/tmp4notxzi2/project': ['math.mjs']}
+{'<tmp>/tmpbxohvqee/project': ['math.mjs']}
 
-- [{'<tmp>/tmp4notxzi2/project': ['math.mjs']},
+- [{'<tmp>/tmpbxohvqee/project': ['math.mjs']},
 ?                                                    ^
 
-+ [{'<tmp>/tmp4notxzi2/project': ['math.mjs']}]
++ [{'<tmp>/tmpbxohvqee/project': ['math.mjs']}]
 ?                                                    ^
 
--  {'<tmp>/tmp4notxzi2/project': ['math.mjs']}]
+-  {'<tmp>/tmpbxohvqee/project': ['math.mjs']}]
 
 ======================================================================
 FAIL: test_direct_edits_prompt_once_without_recording_user_text (test_100x.RealEngineTests.test_direct_edits_prompt_once_without_recording_user_text) (app='antigravity')
@@ -42,22 +42,22 @@ Traceback (most recent call last):
   File "<project>/tests/test_100x.py", line 280, in test_direct_edits_prompt_once_without_recording_user_text
     self.assertEqual([json.loads(p.read_text()) for p in state], [{str(self.project): ["math.mjs"]}])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: Lists differ: [{'/p[41 chars]js']}, {'<tmp>/tmp4notxzi2/project': ['[59 chars]s']}] != [{'/p[41 chars]js']}]
+AssertionError: Lists differ: [{'/p[41 chars]js']}, {'<tmp>/tmpbxohvqee/project': ['[59 chars]s']}] != [{'/p[41 chars]js']}]
 
 First list contains 2 additional elements.
 First extra element 1:
-{'<tmp>/tmp4notxzi2/project': ['math.mjs']}
+{'<tmp>/tmpbxohvqee/project': ['math.mjs']}
 
-- [{'<tmp>/tmp4notxzi2/project': ['math.mjs']},
+- [{'<tmp>/tmpbxohvqee/project': ['math.mjs']},
 ?                                                    ^
 
-+ [{'<tmp>/tmp4notxzi2/project': ['math.mjs']}]
++ [{'<tmp>/tmpbxohvqee/project': ['math.mjs']}]
 ?                                                    ^
 
--  {'<tmp>/tmp4notxzi2/project': ['math.mjs']},
--  {'<tmp>/tmp4notxzi2/project': ['math.mjs']}]
+-  {'<tmp>/tmpbxohvqee/project': ['math.mjs']},
+-  {'<tmp>/tmpbxohvqee/project': ['math.mjs']}]
 
 ----------------------------------------------------------------------
-Ran 1 test in 3.095s
+Ran 1 test in 3.381s
 
 FAILED (failures=3)

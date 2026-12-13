@@ -1,0 +1,23 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k health_records_a_reset test_claude_reset
+# defect: bin/aops:1237 edit: Shorten a longer configured cooldown.
+# exit: 1
+# digest: cd884561265f01db
+FAIL  claude-reset-health. a planted defect made the check fail at bin/aops:1237: edit: Shorten a longer configured cooldown. (exit 1)
+F
+======================================================================
+FAIL: test_health_records_a_reset_and_keeps_a_longer_configured_floor (test_claude_reset.ClaudeResetRoutingTests.test_health_records_a_reset_and_keeps_a_longer_configured_floor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_reset.py", line 277, in test_health_records_a_reset_and_keeps_a_longer_configured_floor
+    self.assert_floor(SHARED, started, 3 * 86400)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_claude_reset.py", line 239, in assert_floor
+    self.assertGreaterEqual(row["until"], started + seconds)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1797296400.0 not greater than or equal to 1797442356.181267
+
+----------------------------------------------------------------------
+Ran 1 test in 0.287s
+
+FAILED (failures=1)

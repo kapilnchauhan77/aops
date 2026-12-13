@@ -1,0 +1,20 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "type(record.get(\"api_error_status\")) is not int or record[\"api_error_status\"] != 429",
+    "replace": "record.get(\"api_error_status\") != 429",
+    "why": "Accept 429.0 as an integer status."
+  },
+  {
+    "file": "bin/aops",
+    "find": "record.get(\"is_error\") is not True",
+    "replace": "not record.get(\"is_error\")",
+    "why": "Accept an integer as an error flag."
+  },
+  {
+    "file": "bin/aops",
+    "find": "_CLAUDE_QUOTA_RESET.fullmatch(message)",
+    "replace": "_CLAUDE_QUOTA_RESET.search(message)",
+    "why": "Treat quoted text as a reset notice."
+  }
+]

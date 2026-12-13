@@ -1,0 +1,20 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "elif op_name == \"claude\" and output.get(\"format\") == \"json\" and outcome == \"quota\":",
+    "replace": "elif output.get(\"format\") == \"json\" and outcome == \"quota\":",
+    "why": "Read Claude notices from other operators."
+  },
+  {
+    "file": "bin/aops",
+    "find": "elif op_name == \"claude\" and output.get(\"format\") == \"json\" and outcome == \"quota\":",
+    "replace": "elif op_name == \"claude\" and outcome == \"quota\":",
+    "why": "Use a message outside JSON mode."
+  },
+  {
+    "file": "bin/aops",
+    "find": "_claude_reset_at(stdout, datetime.datetime.now(datetime.timezone.utc))",
+    "replace": "_claude_reset_at(stdout or stderr, datetime.datetime.now(datetime.timezone.utc))",
+    "why": "Use an untrusted message from stderr."
+  }
+]

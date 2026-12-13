@@ -173,7 +173,11 @@ Run `aops accounts` to see when each login becomes eligible again. If two profil
 
 For example, suppose Antigravity reports that an individual quota resets in 48 hours. A 30-minute cooldown would send more work to the same login too early. With aops 0.11.0 or later, the router waits at least 48 hours before picking that login automatically. Other eligible logins can take the task immediately. `--max-wait` still limits how long your command waits for capacity.
 
-This applies to the `antigravity` operator when it exits with code 3 and provides one recognized `AGY_ERROR` record for an individual quota with a reset within seven days. aops keeps the longer of that delay and your configured cooldown. Unrecognized notices use the configured wait. An explicit `--account` on a regular run can override the cooldown on its first attempt.
+For Antigravity, aops uses the reset from one recognized `AGY_ERROR` record for an individual quota when the CLI exits with code 3 and the reset is within seven days.
+
+On `main` after v0.14.3, aops reads Claude Code’s reset time from a single JSON quota error with status 429. It uses the time zone in the notice. A five-hour limit can reset overnight. For a weekly limit without a date, the time must still be ahead on the same local day. An individual spend limit requires a date. Dated resets must be within seven days.
+
+aops keeps the longer of the provider's wait and your configured cooldown. If the notice is unrecognized or the time is ambiguous, aops uses the configured wait. An explicit `--account` on a regular run can override the cooldown on its first attempt.
 
 ## Verify software changes with 100x
 

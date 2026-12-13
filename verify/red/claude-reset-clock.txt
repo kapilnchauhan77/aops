@@ -1,0 +1,99 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k converts_complete_notices test_claude_reset
+# defect: bin/aops:1765 edit: Ignore the provider time zone.
+# exit: 1
+# digest: 769ff73032042271
+FAIL  claude-reset-clock. a planted defect made the check fail at bin/aops:1765: edit: Ignore the provider time zone. (exit 1)
+FFFFFFFF
+======================================================================
+FAIL: test_converts_complete_notices_to_utc_with_their_own_time_windows (test_claude_reset.ClaudeResetParsingTests.test_converts_complete_notices_to_utc_with_their_own_time_windows) (message="You've hit your 5-hour limit · resets 1:50am (Asia/Calcutta)", now='2026-12-13T18:00')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_reset.py", line 83, in test_converts_complete_notices_to_utc_with_their_own_time_windows
+    self.assertEqual(self.aops._claude_reset_at(envelope(message), instant(now)),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     instant(expected).timestamp())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 1797193200.0
+
+======================================================================
+FAIL: test_converts_complete_notices_to_utc_with_their_own_time_windows (test_claude_reset.ClaudeResetParsingTests.test_converts_complete_notices_to_utc_with_their_own_time_windows) (message="You've hit your 5-hour limit · resets 12am (Asia/Calcutta)", now='2026-12-13T17:00')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_reset.py", line 83, in test_converts_complete_notices_to_utc_with_their_own_time_windows
+    self.assertEqual(self.aops._claude_reset_at(envelope(message), instant(now)),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     instant(expected).timestamp())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 1797186600.0
+
+======================================================================
+FAIL: test_converts_complete_notices_to_utc_with_their_own_time_windows (test_claude_reset.ClaudeResetParsingTests.test_converts_complete_notices_to_utc_with_their_own_time_windows) (message="You've hit your 5-hour limit · resets 12pm (America/New_York)", now='2026-12-13T12:00')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_reset.py", line 83, in test_converts_complete_notices_to_utc_with_their_own_time_windows
+    self.assertEqual(self.aops._claude_reset_at(envelope(message), instant(now)),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     instant(expected).timestamp())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 1797181200.0
+
+======================================================================
+FAIL: test_converts_complete_notices_to_utc_with_their_own_time_windows (test_claude_reset.ClaudeResetParsingTests.test_converts_complete_notices_to_utc_with_their_own_time_windows) (message="You've hit your weekly limit · resets Dec 17 at 6:30am (Asia/Calcutta)", now='2026-12-13T18:00')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_reset.py", line 83, in test_converts_complete_notices_to_utc_with_their_own_time_windows
+    self.assertEqual(self.aops._claude_reset_at(envelope(message), instant(now)),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     instant(expected).timestamp())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1797489000.0 != 1797469200.0
+
+======================================================================
+FAIL: test_converts_complete_notices_to_utc_with_their_own_time_windows (test_claude_reset.ClaudeResetParsingTests.test_converts_complete_notices_to_utc_with_their_own_time_windows) (message="You've hit your individual spend limit · run /usage-credits to ask your admin for a higher limit · your weekly limit resets Dec 17 at 9:30am (Asia/Calcutta)", now='2026-12-13T18:00')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_reset.py", line 83, in test_converts_complete_notices_to_utc_with_their_own_time_windows
+    self.assertEqual(self.aops._claude_reset_at(envelope(message), instant(now)),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     instant(expected).timestamp())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1797499800.0 != 1797480000.0
+
+======================================================================
+FAIL: test_converts_complete_notices_to_utc_with_their_own_time_windows (test_claude_reset.ClaudeResetParsingTests.test_converts_complete_notices_to_utc_with_their_own_time_windows) (message="You've hit your weekly limit · resets 10:30pm (Asia/Calcutta)", now='2026-12-13T08:00')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_reset.py", line 83, in test_converts_complete_notices_to_utc_with_their_own_time_windows
+    self.assertEqual(self.aops._claude_reset_at(envelope(message), instant(now)),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     instant(expected).timestamp())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1797201000.0 != 1797181200.0
+
+======================================================================
+FAIL: test_converts_complete_notices_to_utc_with_their_own_time_windows (test_claude_reset.ClaudeResetParsingTests.test_converts_complete_notices_to_utc_with_their_own_time_windows) (message="You've hit your weekly limit · resets Jan 3 at 1am (Etc/GMT+5)", now='2026-12-30T06:00')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_reset.py", line 83, in test_converts_complete_notices_to_utc_with_their_own_time_windows
+    self.assertEqual(self.aops._claude_reset_at(envelope(message), instant(now)),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     instant(expected).timestamp())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1798938000.0 != 1798956000.0
+
+======================================================================
+FAIL: test_converts_complete_notices_to_utc_with_their_own_time_windows (test_claude_reset.ClaudeResetParsingTests.test_converts_complete_notices_to_utc_with_their_own_time_windows) (message="You've hit your 5-hour limit · resets 4am (America/New_York)", now='2026-03-08T03:00')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_reset.py", line 83, in test_converts_complete_notices_to_utc_with_their_own_time_windows
+    self.assertEqual(self.aops._claude_reset_at(envelope(message), instant(now)),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     instant(expected).timestamp())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1772942400.0 != 1772956800.0
+
+----------------------------------------------------------------------
+Ran 1 test in 0.039s
+
+FAILED (failures=8)

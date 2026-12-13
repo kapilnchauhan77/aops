@@ -30,6 +30,7 @@ import threading
 import time
 import unicodedata
 import uuid
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 HOME = os.environ.get("AOPS_HOME") or os.path.expanduser("~/.agent-ops")
 OPERATORS_FILE = os.path.join(HOME, "operators.yaml")
@@ -1683,6 +1684,14 @@ _AGY_QUOTA_RESET = re.compile(
     r"RESOURCE_EXHAUSTED \(code 429\): Individual quota reached\. "
     r"Please upgrade your subscription to increase your limits\. Resets in "
     r"(?:([0-9]{1,6})h)?(?:([0-9]{1,6})m)?(?:([0-9]{1,6})s)?\.")
+_CLAUDE_RESET_MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+_CLAUDE_QUOTA_RESET = re.compile(
+    r"You've hit your (?:(?P<five_hour>5-hour) limit · resets |weekly limit · resets |"
+    r"(?P<spend>individual) spend limit · run /usage-credits to ask your admin for a higher limit"
+    r" · your weekly limit resets )"
+    r"(?:(?P<month>" + "|".join(_CLAUDE_RESET_MONTHS) + r") (?P<day>[0-9]{1,2}) at )?"
+    r"(?P<hour>[0-9]{1,2})(?::(?P<minute>[0-9]{2}))?(?P<period>am|pm)"
+    r" \((?P<zone>[A-Za-z0-9_+\-]+(?:/[A-Za-z0-9_+\-]+)*)\)")
 
 
 def _antigravity_reset_seconds(stderr):
@@ -1715,6 +1724,65 @@ def _antigravity_reset_seconds(stderr):
     hours, minutes, seconds = (int(unit or 0) for unit in match.groups())
     total = hours * 3600 + minutes * 60 + seconds
     return total if 0 < total <= 7 * 86400 else None
+
+
+def _claude_reset_at(stdout, now):
+    """Read the UTC reset timestamp from one complete Claude JSON error."""
+    # The stdout decoder can replace malformed UTF-8 with U+FFFD.
+    if len(stdout) > 65536 or "\ufffd" in stdout:
+        return None
+
+    def finite_float(value):
+        number = float(value)
+        if not math.isfinite(number):
+            raise ValueError("non-finite JSON number")
+        return number
+
+    try:
+        record = json.loads(stdout, object_pairs_hook=_unique_json_keys,
+                            parse_constant=finite_float, parse_float=finite_float)
+    except (ValueError, RecursionError):
+        return None
+    if (not isinstance(record, dict) or record.get("type") != "result"
+            or record.get("subtype") != "success" or record.get("is_error") is not True
+            or type(record.get("api_error_status")) is not int or record["api_error_status"] != 429):
+        return None
+    message = record.get("result")
+    match = _CLAUDE_QUOTA_RESET.fullmatch(message) if isinstance(message, str) else None
+    if not match:
+        return None
+    month, zone_key = match["month"], match["zone"]
+    five_hour = match["five_hour"] is not None
+    if (five_hour and month) or (match["spend"] and not month):
+        return None
+    # Exclude host-specific files and alternate timezone databases.
+    if zone_key in ("localtime", "posixrules") or zone_key.startswith(("posix/", "right/")):
+        return None
+    hour = int(match["hour"])
+    if not 1 <= hour <= 12:
+        return None
+    try:
+        zone = ZoneInfo(zone_key)
+        local_now = now.astimezone(zone)
+        hour = hour % 12 + (12 if match["period"] == "pm" else 0)
+        clock = datetime.time(hour, int(match["minute"] or "0"))
+        day = local_now.date()
+        if month:
+            year = day.year
+            if day.month == 12 and month == "Jan":
+                year += 1
+            day = datetime.date(year, _CLAUDE_RESET_MONTHS.index(month) + 1, int(match["day"]))
+        elif five_hour and clock <= local_now.time():
+            day += datetime.timedelta(days=1)
+        reset = datetime.datetime.combine(day, clock, zone)
+        # A fold and a gap both give different offsets for the two fold values.
+        if reset.utcoffset() != reset.replace(fold=1).utcoffset():
+            return None
+        reset = reset.astimezone(datetime.timezone.utc)
+    except (ValueError, OSError, OverflowError, ZoneInfoNotFoundError):
+        return None
+    limit = datetime.timedelta(hours=5) if five_hour else datetime.timedelta(days=7)
+    return reset.timestamp() if datetime.timedelta() < reset - now <= limit else None
 
 
 def _outside_fences(text):
@@ -2410,6 +2478,10 @@ def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeo
             seconds = _antigravity_reset_seconds(stderr)
             if seconds is not None:
                 result["quota_reset_at"] = time.time() + seconds
+        elif op_name == "claude" and output.get("format") == "json" and outcome == "quota":
+            reset_at = _claude_reset_at(stdout, datetime.datetime.now(datetime.timezone.utc))
+            if reset_at is not None:
+                result["quota_reset_at"] = reset_at
         if claude_session:
             if outcome == "ok":
                 reason = claude_session.receipt_problem(stdout)

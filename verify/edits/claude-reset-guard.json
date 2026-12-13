@@ -1,0 +1,20 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if reset.utcoffset() != reset.replace(fold=1).utcoffset():",
+    "replace": "if False:",
+    "why": "Accept a clock time during a daylight saving gap or fold."
+  },
+  {
+    "file": "bin/aops",
+    "find": "datetime.timedelta() < reset - now <= limit",
+    "replace": "reset - now <= limit",
+    "why": "Accept a time in the past."
+  },
+  {
+    "file": "bin/aops",
+    "find": "hours=5) if five_hour else datetime.timedelta(days=7)",
+    "replace": "hours=6) if five_hour else datetime.timedelta(days=8)",
+    "why": "Trust a reset beyond the stated window."
+  }
+]

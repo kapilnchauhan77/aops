@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k post_dispatch_failures test_claude_session
+# defect: bin/aops:2178 edit: Return a zero price after a worker timed out without a receipt.
+# exit: 1
+# digest: a130ae4a8baccac6
+FAIL  price-timeout. a planted defect made the check fail at bin/aops:2178: edit: Return a zero price after a worker timed out without a receipt. (exit 1)
+F
+======================================================================
+FAIL: test_post_dispatch_failures_never_resend_or_report_the_wrong_session (test_claude_session.ClaudeSessionTests.test_post_dispatch_failures_never_resend_or_report_the_wrong_session) (mode='timeout')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_session.py", line 392, in test_post_dispatch_failures_never_resend_or_report_the_wrong_session
+    self.assertIsNone(attempt["list_cost_usd"])
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 is not None
+
+----------------------------------------------------------------------
+Ran 1 test in 4.601s
+
+FAILED (failures=1)

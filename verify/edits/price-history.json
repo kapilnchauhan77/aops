@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if row.get(\"list_cost_scope\") == \"session\" or row.get(\"claude_session\"):",
+    "replace": "if row.get(\"list_cost_scope\") == \"session\":",
+    "why": "Count prices from legacy rows that have a session field."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if row.get(\"list_cost_scope\") == \"session\" or row.get(\"claude_session\"):",
+    "replace": "if row.get(\"claude_session\"):",
+    "why": "Count a historical receipt with a session scope but no identifier."
+  }
+]

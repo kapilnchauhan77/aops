@@ -1819,7 +1819,7 @@ def _sum_paths(objs, paths, per_event=False):
     return int(total) if found else None
 
 
-def parse_output(op, stdout, out_file):
+def parse_output(op, stdout, out_file, *, include_list_cost=True):
     """Return (answer, tokens_in, tokens_out, failed_flag, error_message, list_cost_usd)."""
     spec = op.get("output") or {}
     fmt = spec.get("format", "text")
@@ -1836,7 +1836,7 @@ def parse_output(op, stdout, out_file):
         per_event = bool(spec.get("tokens_per_event"))
         tin = _sum_paths(objs, spec.get("tokens_in"), per_event)
         tout = _sum_paths(objs, spec.get("tokens_out"), per_event)
-        if objs:
+        if objs and include_list_cost:
             # Earlier stream events may report partial costs. Use the final receipt only.
             cost = _dig(objs[-1], spec.get("list_cost_usd", "total_cost_usd"))
             if type(cost) in (int, float) and 0 <= cost <= sys.float_info.max:
@@ -2174,6 +2174,8 @@ def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeo
         result["duration_s"] = round(time.monotonic() - started, 1)
         row = {k: result[k] for k in ("operator", "account", "model", "outcome", "reason",
                                       "tokens_in", "tokens_out", "list_cost_usd", "duration_s", "log")}
+        if claude_session:
+            result["list_cost_scope"] = row["list_cost_scope"] = "session"
         row.update(meta)
         row["attempt"] = attempt
         ledger_append(row)
@@ -2388,7 +2390,8 @@ def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeo
             t.join(timeout=10)
         stdout, stderr = "".join(bufs["out"]), "".join(bufs["err"])
         try:
-            answer, tin, tout, failed, errmsg, list_cost_usd = parse_output(op, stdout, out_file)
+            answer, tin, tout, failed, errmsg, list_cost_usd = parse_output(
+                op, stdout, out_file, include_list_cost=not claude_session)
         except (ValueError, OverflowError, RecursionError):
             if not claude_session:
                 raise
@@ -3759,7 +3762,8 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
         "answer": final["answer"] if final else "",
         "outcome": "ok" if final else (attempts[-1]["outcome"] if attempts else "no_operator"),
         "attempts": [{k: a[k] for k in ("operator", "account", "model", "effort", "outcome", "reason",
-                                        "duration_s", "tokens_in", "tokens_out", "list_cost_usd", "log")}
+                                        "duration_s", "tokens_in", "tokens_out", "list_cost_usd", "log",
+                                        "list_cost_scope") if k in a}
                      for a in attempts],
         "log_dir": run_dir,
     }
@@ -5585,6 +5589,9 @@ def usage_rows(args):
                 if ts < since or (row.get("role") == "health" and not args.health) \
                         or row.get("outcome") == "fallback":
                     continue
+                # Historical session receipts are cumulative, even when stored in the attempt price field.
+                if row.get("list_cost_scope") == "session" or row.get("claude_session"):
+                    row["list_cost_usd"] = None
                 yield ts, row
     except IOError:
         pass

@@ -1,4 +1,6 @@
+from datetime import datetime, timezone
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -31,6 +33,7 @@ event = {"argv": args, "cwd": os.getcwd(), "prompt": prompt, "cli": Path(sys.arg
 with (root / "dispatches").open("a") as stream:
     print(json.dumps(event), file=stream, flush=True)
 mode = os.environ.get("MOCK_MODE")
+time.sleep(float(os.environ.get("MOCK_DELAY", "0")))
 if mode in {"hold", "timeout"}:
     fd = os.open(root / "release", os.O_RDONLY)
     os.close(fd)
@@ -46,7 +49,8 @@ if mode == "different":
     session = os.environ["OTHER_SESSION"]
 result = {"type": "result", "is_error": False,
           "result": "CANNOT: private-provider-detail" if mode == "cannot" else "finished",
-          "session_id": session, "usage": {"input_tokens": 12, "output_tokens": 4}, "total_cost_usd": 0.02}
+          "session_id": session, "usage": {"input_tokens": 12, "output_tokens": 4},
+          "total_cost_usd": float(os.environ.get("MOCK_COST", "0.02"))}
 if mode == "missing-id":
     del result["session_id"]
 print(json.dumps(result))
@@ -110,6 +114,9 @@ operators:
       stdin: prompt
       access:
         write: []
+    output:
+      format: json
+      answer: result
     models:
       - id: default
     accounts:
@@ -173,14 +180,24 @@ operators:
             return []
         return [json.loads(line) for line in self.dispatches.read_text().splitlines()]
 
+    def usage(self, *flags):
+        proc = subprocess.run([sys.executable, CLI, "usage", "--json", *flags], cwd=self.root, env=self.env,
+                              capture_output=True, text=True, timeout=12)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        return json.loads(proc.stdout)
+
     def test_native_argv_and_result_without_checkpoint_or_transcript_logging(self):
         transcript = self.transcript()
         original = transcript.read_bytes()
         registry = self.registry.read_bytes()
         result = json.loads(self.run_cli().stdout)
         self.assertEqual((result["operator"], result["account"], result["answer"]), ("claude", "alpha", "finished"))
-        self.assertEqual(result["total_list_cost_usd"], 0.02)
-        self.assertEqual(result["attempts"][0]["tokens_in"], 12)
+        self.assertIsNone(result["total_list_cost_usd"])
+        self.assertEqual(result["list_cost_reported_attempts"], 0)
+        attempt, = result["attempts"]
+        self.assertIsNone(attempt["list_cost_usd"])
+        self.assertEqual(attempt["list_cost_scope"], "session")
+        self.assertEqual(attempt["tokens_in"], 12)
         self.assertNotIn("checkpoint_key", result)
         self.assertNotIn("resume_available", result)
         event, = self.events()
@@ -197,7 +214,12 @@ operators:
         self.assertNotIn(PRIVATE, event["prompt"])
         self.assertEqual(event["checkpoints"], {})
         self.assertFalse((self.aops_home / "checkpoints").exists())
-        metadata = (self.aops_home / "ledger.jsonl").read_text() + Path(result["attempts"][0]["log"]).read_text()
+        ledger = (self.aops_home / "ledger.jsonl").read_text()
+        row = json.loads(ledger)
+        self.assertIsNone(row["list_cost_usd"])
+        self.assertEqual(row["list_cost_scope"], "session")
+        self.assertNotIn("claude_session", row)
+        metadata = ledger + Path(attempt["log"]).read_text()
         self.assertNotIn(SESSION, metadata)
         self.assertNotIn(PRIVATE, metadata)
         self.assertEqual(transcript.read_bytes(), original)
@@ -367,6 +389,10 @@ sys.exit(main(sys.argv[2:]))
                 result = json.loads(self.run_cli(*timeout_args, code=4).stdout)
                 self.assertEqual(result["outcome"], outcome)
                 attempt, = result["attempts"]
+                self.assertIsNone(attempt["list_cost_usd"])
+                self.assertEqual(attempt["list_cost_scope"], "session")
+                self.assertIsNone(result["total_list_cost_usd"])
+                self.assertEqual(result["list_cost_reported_attempts"], 0)
                 self.assertIn("inspect the conversation before retrying", attempt["reason"].lower())
                 self.assertEqual(len(self.events()), count + 1)
                 self.assertEqual(self.registry.read_bytes(), original_registry)
@@ -401,11 +427,126 @@ sys.exit(main(sys.argv[2:]))
                     first.communicate(timeout=5)
 
     def test_ordinary_claude_run_does_not_gain_native_flags(self):
-        self.run_cli("--operator", "claude", "--raw", session=None)
+        result = json.loads(self.run_cli("--operator", "claude", "--raw", session=None).stdout)
+        attempt, = result["attempts"]
+        self.assertEqual(attempt["list_cost_usd"], 0.02)
+        self.assertNotIn("list_cost_scope", attempt)
+        self.assertEqual(result["total_list_cost_usd"], 0.02)
+        self.assertEqual(result["list_cost_reported_attempts"], 1)
         event, = self.events()
         self.assertNotIn("--resume", event["argv"])
         self.assertNotIn("--allow-account-switch", event["argv"])
         self.assertEqual(event["prompt"], BRIEF)
+
+    def test_cumulative_receipts_never_reach_attempt_prices_or_usage(self):
+        self.transcript()
+        self.env["MOCK_DELAY"] = "0.12"
+        attempts = []
+        for receipt, mode, outcome in (("125.00", "ok", "ok"), ("125.20", "ok", "ok"),
+                                       ("125.40", "cannot", "cannot")):
+            with self.subTest(receipt=receipt, outcome=outcome):
+                self.env.update(MOCK_COST=receipt, MOCK_MODE=mode)
+                result = json.loads(self.run_cli(code=0 if outcome == "ok" else 4).stdout)
+                self.assertEqual(result["outcome"], outcome)
+                self.assertIsNone(result["total_list_cost_usd"])
+                self.assertEqual(result["list_cost_reported_attempts"], 0)
+                attempt, = result["attempts"]
+                self.assertIsNone(attempt["list_cost_usd"])
+                self.assertEqual(attempt["list_cost_scope"], "session")
+                self.assertEqual((attempt["tokens_in"], attempt["tokens_out"]), (12, 4))
+                self.assertGreater(attempt["duration_s"], 0)
+                self.assertGreater(result["elapsed_s"], 0)
+                attempts.append(attempt)
+
+        self.assertEqual(len(self.events()), 3)
+        ledger = (self.aops_home / "ledger.jsonl").read_text()
+        self.assertNotIn(SESSION, ledger)
+        self.assertNotIn(PRIVATE, ledger)
+        rows = [json.loads(line) for line in ledger.splitlines()]
+        self.assertEqual(len(rows), len(attempts))
+        for row, attempt in zip(rows, attempts):
+            for field in ("list_cost_scope", "list_cost_usd", "tokens_in", "tokens_out", "outcome", "duration_s"):
+                self.assertEqual(row[field], attempt[field])
+            self.assertNotIn("claude_session", row)
+
+        total_seconds = sum(a["duration_s"] for a in attempts)
+        failed_seconds = attempts[-1]["duration_s"]
+        summary, = self.usage()
+        # The CLI adds tenths incrementally. Python's sum can round the same inputs differently.
+        self.assertAlmostEqual(summary.pop("seconds"), total_seconds, delta=1e-9)
+        self.assertEqual(summary,
+                         dict(operator="claude", model="sonnet", task_type="demo", runs=3, ok=2,
+                              fail={"cannot": 1}, tokens_in=36, tokens_out=12,
+                              total_list_cost_usd=None, list_cost_reported_attempts=0))
+        self.assertEqual(self.usage("--by-model"), [
+            dict(operator="claude", model="sonnet", attempts=3, seconds=math.fsum(a["duration_s"] for a in attempts),
+                 failed_attempts=1, failed_seconds=failed_seconds, failed_priced_attempts=0,
+                 failed_total_list_cost_usd=None, failed_reported_list_cost_usd=None,
+                 total_list_cost_usd=None, reported_list_cost_usd=None, list_cost_reported_attempts=0),
+        ])
+        self.assertEqual(self.usage("--friction"), [
+            dict(operator="claude", task_type="demo", issue="cannot", attempts=1, runs=1, runs_with_later_ok=0,
+                 attempt_seconds=failed_seconds, total_list_cost_usd=None,
+                 reported_list_cost_usd=None, list_cost_reported_attempts=0),
+        ])
+
+    def test_usage_excludes_tagged_history_without_rewriting_or_guessing(self):
+        ts = datetime.now(timezone.utc).isoformat()
+        base = dict(ts=ts, operator="claude", model="sonnet", task_type="demo", outcome="error",
+                    role="build", duration_s=2, tokens_in=3, tokens_out=1)
+        rows = [
+            dict(base, run_id="old-1", claude_session=SESSION, list_cost_usd=125.00),
+            dict(base, run_id="old-2", claude_session=SESSION, list_cost_usd=125.20),
+            dict(base, run_id="old-3", list_cost_scope="session", list_cost_usd=125.20),
+            dict(base, run_id="missing"),
+            dict(base, run_id="zero", claude_session="", list_cost_usd=0),
+            dict(base, run_id="priced", outcome="ok", list_cost_usd=0.25),
+            dict(base, run_id="untagged", model="opus", list_cost_usd=125.20),
+        ]
+        ledger = self.aops_home / "ledger.jsonl"
+        original = "".join(json.dumps(row) + "\n" for row in rows).encode()
+        ledger.write_bytes(original)
+
+        usage = {row["model"]: row for row in self.usage()}
+        self.assertEqual(usage["sonnet"],
+                         dict(operator="claude", model="sonnet", task_type="demo", runs=6, ok=1,
+                              fail={"error": 5}, tokens_in=18, tokens_out=6, seconds=12,
+                              total_list_cost_usd=None, list_cost_reported_attempts=2))
+        self.assertEqual(usage["opus"]["total_list_cost_usd"], 125.20)
+        self.assertEqual(usage["opus"]["list_cost_reported_attempts"], 1)
+
+        models = {row["model"]: row for row in self.usage("--by-model")}
+        self.assertEqual(models["sonnet"],
+                         dict(operator="claude", model="sonnet", attempts=6, seconds=12,
+                              failed_attempts=5, failed_seconds=10, failed_priced_attempts=1,
+                              failed_total_list_cost_usd=None, failed_reported_list_cost_usd=0,
+                              total_list_cost_usd=None, reported_list_cost_usd=0.25, list_cost_reported_attempts=2))
+        self.assertEqual(models["opus"]["failed_total_list_cost_usd"], 125.20)
+        self.assertEqual(models["opus"]["total_list_cost_usd"], 125.20)
+        self.assertEqual(self.usage("--friction"), [
+            dict(operator="claude", task_type="demo", issue="error", attempts=6, runs=6, runs_with_later_ok=0,
+                 attempt_seconds=12, total_list_cost_usd=None,
+                 reported_list_cost_usd=125.20, list_cost_reported_attempts=2),
+        ])
+        self.assertEqual(ledger.read_bytes(), original)
+        self.assertEqual(self.events(), [])
+
+    def test_explicit_non_claude_resume_keeps_attempt_price(self):
+        args = ("--operator", "backup", "--no-fallback", "--task-key", "explicit-resume")
+        self.env.update(MOCK_MODE="cannot", MOCK_COST="0")
+        failed = json.loads(self.run_cli(*args, session=None, code=4).stdout)
+        self.assertTrue(failed["resume_available"])
+        self.assertEqual(failed["total_list_cost_usd"], 0)
+        self.assertEqual(failed["list_cost_reported_attempts"], 1)
+
+        self.env.update(MOCK_MODE="ok", MOCK_COST="0.25")
+        resumed = json.loads(self.run_cli(*args, "--resume", session=None).stdout)
+        attempt, = resumed["attempts"]
+        self.assertEqual(attempt["list_cost_usd"], 0.25)
+        self.assertNotIn("list_cost_scope", attempt)
+        self.assertEqual(resumed["total_list_cost_usd"], 0.25)
+        self.assertEqual(resumed["list_cost_reported_attempts"], 1)
+        self.assertEqual([event["cli"] for event in self.events()], ["fixture-backup", "fixture-backup"])
 
 
 if __name__ == "__main__":

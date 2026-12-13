@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if known and len(known) == len(costs):",
+    "replace": "if known:",
+    "why": "Return a subtotal as the total when some prices are missing."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if row.get(\"list_cost_scope\") == \"session\" or row.get(\"claude_session\"):",
+    "replace": "if row.get(\"list_cost_scope\") == \"session\" or \"claude_session\" in row:",
+    "why": "Discard an ordinary zero receipt when a legacy session field is empty."
+  }
+]

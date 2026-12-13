@@ -1,0 +1,17 @@
+$ cd tests && python3 -B -m unittest -k usage_excludes_tagged test_claude_session
+mutate price-total
+files bin/aops
+planted 2 edits from the list you wrote.
+killed    2. The check failed on a planted defect.
+survived  0. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     2 of 2 caught of the defects that ran, 100%.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    bin/aops:1870  edit: Return a subtotal as the total when some prices are missing.. exit 1
+  killed    bin/aops:5593  edit: Discard an ordinary zero receipt when a legacy session field is empty.. exit 1

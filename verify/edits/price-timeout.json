@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "result[\"list_cost_scope\"] = row[\"list_cost_scope\"] = \"session\"",
+    "replace": "result[\"list_cost_scope\"] = row[\"list_cost_scope\"] = \"session\"\n            if result[\"outcome\"] == \"timeout\":\n                row[\"list_cost_usd\"] = result[\"list_cost_usd\"] = 0",
+    "why": "Return a zero price after a worker timed out without a receipt."
+  }
+]

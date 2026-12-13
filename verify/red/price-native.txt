@@ -1,0 +1,29 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k ordinary_claude_run -k explicit_non_claude test_claude_session
+# defect: bin/aops:1839 edit: Discard prices from ordinary calls as well as follow-ups.
+# exit: 1
+# digest: 4315b0f90338176b
+FAIL  price-native. a planted defect made the check fail at bin/aops:1839: edit: Discard prices from ordinary calls as well as follow-ups. (exit 1)
+FF
+======================================================================
+FAIL: test_explicit_non_claude_resume_keeps_attempt_price (test_claude_session.ClaudeSessionTests.test_explicit_non_claude_resume_keeps_attempt_price)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_session.py", line 539, in test_explicit_non_claude_resume_keeps_attempt_price
+    self.assertEqual(failed["total_list_cost_usd"], 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 0
+
+======================================================================
+FAIL: test_ordinary_claude_run_does_not_gain_native_flags (test_claude_session.ClaudeSessionTests.test_ordinary_claude_run_does_not_gain_native_flags)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_session.py", line 432, in test_ordinary_claude_run_does_not_gain_native_flags
+    self.assertEqual(attempt["list_cost_usd"], 0.02)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 0.02
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.509s
+
+FAILED (failures=2)

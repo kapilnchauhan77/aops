@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k cumulative_receipts test_claude_session
+# defect: bin/aops:2178 edit: Lose the scope marker on the persisted attempt.
+# exit: 1
+# digest: 2b32324c6701c197
+FAIL  price-session. a planted defect made the check fail at bin/aops:2178: edit: Lose the scope marker on the persisted attempt. (exit 1)
+E
+======================================================================
+ERROR: test_cumulative_receipts_never_reach_attempt_prices_or_usage (test_claude_session.ClaudeSessionTests.test_cumulative_receipts_never_reach_attempt_prices_or_usage)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_session.py", line 469, in test_cumulative_receipts_never_reach_attempt_prices_or_usage
+    self.assertEqual(row[field], attempt[field])
+                     ~~~^^^^^^^
+KeyError: 'list_cost_scope'
+
+----------------------------------------------------------------------
+Ran 1 test in 1.332s
+
+FAILED (errors=1)

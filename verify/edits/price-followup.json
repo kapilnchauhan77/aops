@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if objs and include_list_cost:",
+    "replace": "if objs:",
+    "why": "Treat a cumulative receipt as the current turn’s price."
+  },
+  {
+    "file": "bin/aops",
+    "find": "\"list_cost_usd\": list_cost_usd})",
+    "replace": "\"list_cost_usd\": 0 if outcome == \"cannot\" else list_cost_usd})",
+    "why": "Call a declined follow-up free even though its price is unknown."
+  }
+]

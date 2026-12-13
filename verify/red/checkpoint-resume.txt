@@ -1,9 +1,9 @@
 # made by 100x verify mutate
 # command: test -n "$AOPS_TEST_100X_CHECKOUT" && cd tests && python3 -B -m unittest test_100x.RealEngineTests.test_checkpoint_resume_checks_earlier_edits_after_process_exit
-# defect: bin/aops:3049 edit: Replace the original snapshot on resume
+# defect: bin/aops:3052 edit: Replace the original snapshot on resume
 # exit: 1
-# digest: d2633eff6414de0e
-FAIL  checkpoint-resume. a planted defect made the check fail at bin/aops:3049: edit: Replace the original snapshot on resume (exit 1)
+# digest: 45677501ab2826aa
+FAIL  checkpoint-resume. a planted defect made the check fail at bin/aops:3052: edit: Replace the original snapshot on resume (exit 1)
 F
 ======================================================================
 FAIL: test_checkpoint_resume_checks_earlier_edits_after_process_exit (test_100x.RealEngineTests.test_checkpoint_resume_checks_earlier_edits_after_process_exit)
@@ -26,6 +26,6 @@ aops: tools after: 100x empty (no ledger entries, coverage checked for 0, missin
 
 
 ----------------------------------------------------------------------
-Ran 1 test in 3.800s
+Ran 1 test in 2.951s
 
 FAILED (failures=1)

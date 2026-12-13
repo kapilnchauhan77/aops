@@ -1,0 +1,45 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k usage_excludes_tagged test_claude_session
+# defect: bin/aops:1870 edit: Return a subtotal as the total when some prices are missing.
+# exit: 1
+# digest: 096c65b28fc36079
+FAIL  price-total. a planted defect made the check fail at bin/aops:1870: edit: Return a subtotal as the total when some prices are missing. (exit 1)
+F
+======================================================================
+FAIL: test_usage_excludes_tagged_history_without_rewriting_or_guessing (test_claude_session.ClaudeSessionTests.test_usage_excludes_tagged_history_without_rewriting_or_guessing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_session.py", line 511, in test_usage_excludes_tagged_history_without_rewriting_or_guessing
+    self.assertEqual(usage["sonnet"],
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+                     dict(operator="claude", model="sonnet", task_type="demo", runs=6, ok=1,
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          fail={"error": 5}, tokens_in=18, tokens_out=6, seconds=12,
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          total_list_cost_usd=None, list_cost_reported_attempts=2))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'runs': 6, 'ok': 1, 'tokens_in': 18, 'toke[170 chars]': 2} != {'operator': 'claude', 'model': 'sonnet', '[168 chars]': 2}
+  {'fail': {'error': 5},
+   'list_cost_reported_attempts': 2,
+   'model': 'sonnet',
+   'ok': 1,
+   'operator': 'claude',
+   'runs': 6,
+-  'seconds': 12.0,
+?               --
+
++  'seconds': 12,
+   'task_type': 'demo',
+   'tokens_in': 18,
+   'tokens_out': 6,
+-  'total_list_cost_usd': 0.25}
+?                         ^^^^
+
++  'total_list_cost_usd': None}
+?                         ^^^^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.260s
+
+FAILED (failures=1)

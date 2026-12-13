@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "retry_impact_summary(rows, minutes * 60)",
+    "replace": "retry_impact_summary(usage_rows(args), minutes * 60)",
+    "why": "Read a different ledger snapshot at each limit."
+  }
+]

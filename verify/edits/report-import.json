@@ -1,0 +1,20 @@
+[
+  {
+    "file": "docs/friction-data.js",
+    "find": "data.schema !== \"aops.report.v1\"",
+    "replace": "false",
+    "why": "Accept unknown report types."
+  },
+  {
+    "file": "docs/friction-data.js",
+    "find": "|| affected - replies > failures",
+    "replace": "|| false",
+    "why": "Accept a run with neither a skipped failure nor a skipped reply."
+  },
+  {
+    "file": "docs/friction-data.js",
+    "find": "SKIPPED_FIELDS.some(key => group[key] > earlier[key])",
+    "replace": "false",
+    "why": "Allow the number of skipped attempts to grow when the limit rises."
+  }
+]

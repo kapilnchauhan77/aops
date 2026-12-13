@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "dict(schema=\"aops.report.v1\"",
+    "replace": "dict(schema=\"aops.report.v2\"",
+    "why": "Emit an unsupported version."
+  },
+  {
+    "file": "bin/aops",
+    "find": "replays.append(summary)",
+    "replace": "if summary[\"groups\"]: replays.append(summary)",
+    "why": "Drop all limits for an empty ledger."
+  }
+]

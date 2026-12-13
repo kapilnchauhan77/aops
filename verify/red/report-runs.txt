@@ -1,0 +1,45 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k report_matches_legacy test_usage_report
+# defect: bin/aops:5708 edit: Retry at the exact time limit.
+# exit: 1
+# digest: aeeecc822142c669
+FAIL  report-runs. a planted defect made the check fail at bin/aops:5708: edit: Retry at the exact time limit. (exit 1)
+FF
+======================================================================
+FAIL: test_report_matches_legacy_aggregates_and_counts_skipped_work (test_usage_report.UsageReportTests.test_report_matches_legacy_aggregates_and_counts_skipped_work) (minutes=40)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_usage_report.py", line 90, in test_report_matches_legacy_aggregates_and_counts_skipped_work
+    self.assertEqual(groups, {
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^
+        role: dict(task_type="backend-build", role=role, runs=runs,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+            (("build", 3), ("review", 1)), expected)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    })
+    ^^
+AssertionError: {'review': {'task_type': 'backend-build', '[284 chars]: 0}} != {'build': {'task_type': 'backend-build', 'r[289 chars]: 1}}
+Diff is 753 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_report_matches_legacy_aggregates_and_counts_skipped_work (test_usage_report.UsageReportTests.test_report_matches_legacy_aggregates_and_counts_skipped_work) (minutes=90)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_usage_report.py", line 90, in test_report_matches_legacy_aggregates_and_counts_skipped_work
+    self.assertEqual(groups, {
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^
+        role: dict(task_type="backend-build", role=role, runs=runs,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+            (("build", 3), ("review", 1)), expected)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    })
+    ^^
+AssertionError: {'bui[114 chars]ater_ok_runs': 1, 'later_failed_seconds': 0}, [160 chars]: 0}} != {'bui[114 chars]ater_failed_seconds': 0, 'later_ok_runs': 1}, [162 chars]: 1}}
+Diff is 751 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 1 test in 0.887s
+
+FAILED (failures=2)

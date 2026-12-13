@@ -1,0 +1,22 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k unreadable_ledger -k unsafe_labels -k limits_groups -k above_safe_integer -k byte_limit test_usage_report
+# defect: bin/aops:5815 edit: Silently convert a ledger read failure into an empty report.
+# exit: 1
+# digest: eed8d9027fe25b33
+FAIL  report-guard. a planted defect made the check fail at bin/aops:5815: edit: Silently convert a ledger read failure into an empty report. (exit 1)
+...F.
+======================================================================
+FAIL: test_report_refuses_unreadable_ledger_but_legacy_treats_it_as_empty (test_usage_report.UsageReportTests.test_report_refuses_unreadable_ledger_but_legacy_treats_it_as_empty)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_usage_report.py", line 154, in test_report_refuses_unreadable_ledger_but_legacy_treats_it_as_empty
+    error = self.usage("--report", error=True)
+  File "<project>/tests/test_usage_report.py", line 42, in usage
+    self.assertEqual(result.returncode, 2 if error else 0, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2 : 
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.287s
+
+FAILED (failures=1)

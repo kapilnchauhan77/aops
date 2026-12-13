@@ -1,0 +1,52 @@
+# made by 100x verify mutate
+# command: node --test tests/friction-report.test.js
+# defect: docs/friction.js:382 edit: Reset to sample when a report is invalid.
+# exit: 1
+# digest: 50f6d3b55fcdbbc3
+FAIL  report-reset. a planted defect made the check fail at docs/friction.js:382: edit: Reset to sample when a report is invalid. (exit 1)
+✖ local report export, import and recovery (simulated DOM) (86.952416ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 180.467875
+
+✖ failing tests:
+
+test at tests/friction-report.test.js:39:1
+✖ local report export, import and recovery (simulated DOM) (86.952416ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'Sample data',
+  +   '2h 24m 33s across 25 failed attempts$9.55 subtotal · 14 of 25 priced',
+  +   'claude / video-recording',
+  +   '1h 11m 15s',
+  +   'Replay the last 2 days',
+  +   'At 40m, 1 of 22 runs would stop earlier. 1 reply would be skipped.',
+  +   'aops usage --days 2 --retry-budget 40m',
+  +   ''
+  -   'Local report',
+  -   '42m across 5 failed attemptsList cost unknown · 0 of 5 priced',
+  -   'fixture / other-task',
+  -   '45s',
+  -   'Replay the last 4 days',
+  -   'At 60m, this run would keep all its attempts.',
+  -   'aops usage --days 4 --retry-budget 60m',
+  -   'Across all tasks and operators, the replay excludes 1 run.'
+    ]
+  
+      at TestContext.<anonymous> (<project>/tests/friction-report.test.js:135:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'Sample data', '2h 24m 33s across 25 failed attempts$9.55 subtotal · 14 of 25 priced', 'claude / video-recording', '1h 11m 15s', 'Replay the last 2 days', 'At 40m, 1 of 22 runs would stop earlier. 1 reply would be skipped.', 'aops usage --days 2 --retry-budget 40m', '' ],
+    expected: [ 'Local report', '42m across 5 failed attemptsList cost unknown · 0 of 5 priced', 'fixture / other-task', '45s', 'Replay the last 4 days', 'At 60m, this run would keep all its attempts.', 'aops usage --days 4 --retry-budget 60m', 'Across all tasks and operators, the replay excludes 1 run.' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

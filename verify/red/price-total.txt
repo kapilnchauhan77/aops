@@ -1,9 +1,9 @@
 # made by 100x verify mutate
 # command: cd tests && python3 -B -m unittest -k usage_excludes_tagged test_claude_session
-# defect: bin/aops:1870 edit: Return a subtotal as the total when some prices are missing.
+# defect: bin/aops:1871 edit: Return a subtotal as the total when some prices are missing.
 # exit: 1
-# digest: f5b52a50b3392dc2
-FAIL  price-total. a planted defect made the check fail at bin/aops:1870: edit: Return a subtotal as the total when some prices are missing. (exit 1)
+# digest: 8c06d1603ba7733c
+FAIL  price-total. a planted defect made the check fail at bin/aops:1871: edit: Return a subtotal as the total when some prices are missing. (exit 1)
 F
 ======================================================================
 FAIL: test_usage_excludes_tagged_history_without_rewriting_or_guessing (test_claude_session.ClaudeSessionTests.test_usage_excludes_tagged_history_without_rewriting_or_guessing)
@@ -40,6 +40,6 @@ AssertionError: {'runs': 6, 'ok': 1, 'tokens_in': 18, 'toke[170 chars]': 2} != {
 
 
 ----------------------------------------------------------------------
-Ran 1 test in 0.144s
+Ran 1 test in 0.076s
 
 FAILED (failures=1)

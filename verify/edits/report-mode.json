@@ -1,0 +1,20 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if not 1 <= args.days <= 36500:",
+    "replace": "if not 0 <= args.days <= 36500:",
+    "why": "Allow a zero-day report."
+  },
+  {
+    "file": "bin/aops",
+    "find": "\"report\": (\"friction\", \"health\", \"by_model\", \"retry_budget\"),",
+    "replace": "\"report\": (\"friction\", \"health\", \"by_model\"),",
+    "why": "Accept a preceding retry budget."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if not math.isfinite(sum(group[\"attempt_seconds\"] for group in groups)):",
+    "replace": "if False:",
+    "why": "Ignore a duration overflow across separate failure groups."
+  }
+]

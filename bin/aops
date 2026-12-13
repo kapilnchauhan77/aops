@@ -28,6 +28,7 @@ import sys
 import tempfile
 import threading
 import time
+import unicodedata
 import uuid
 
 HOME = os.environ.get("AOPS_HOME") or os.path.expanduser("~/.agent-ops")
@@ -5578,10 +5579,14 @@ def cmd_route(args):
     return 0
 
 
-def usage_rows(args):
+def usage_rows(args, *, require_readable=False):
     since = time.time() - args.days * 86400
     try:
-        with open(LEDGER_FILE, "rb") as f:
+        try:
+            ledger = open(LEDGER_FILE, "rb")
+        except FileNotFoundError:
+            return
+        with ledger as f:
             for line in f:
                 try:
                     row = json.loads(line)
@@ -5595,11 +5600,12 @@ def usage_rows(args):
                 if row.get("list_cost_scope") == "session" or row.get("claude_session"):
                     row["list_cost_usd"] = None
                 yield ts, row
-    except IOError:
-        pass
+    except OSError:
+        if require_readable:
+            raise AopsError("usage --report cannot read the ledger") from None
 
 
-def usage_friction(args, rows):
+def friction_summary(rows):
     groups, latest_ok = {}, {}
     for position, (ts, row) in enumerate(rows):
         # Ledger order breaks ties between attempts recorded in the same second.
@@ -5637,9 +5643,6 @@ def usage_friction(args, rows):
             failures[run_id] = min(failures.get(run_id, order), order)
 
     results = []
-    columns = "%-12s %-18s %-16s %8s %6s %8s %15s %8s %22s"
-    lines = [columns % ("operator", "task type", "issue", "attempts", "runs", "later ok", "attempt seconds",
-                        "receipts", "list cost USD")]
     for (operator, task_type, issue), group in sorted(
             groups.items(), key=lambda entry: (-entry[1]["attempt_seconds"], entry[0])):
         failures = group["first_failure"]
@@ -5653,13 +5656,26 @@ def usage_friction(args, rows):
                             runs=len(failures), runs_with_later_ok=later_ok, attempt_seconds=seconds,
                             total_list_cost_usd=total_cost, list_cost_reported_attempts=receipt_count,
                             reported_list_cost_usd=reported_cost))
+    return results
+
+
+def usage_friction(args, rows):
+    results = friction_summary(rows)
+    columns = "%-12s %-18s %-16s %8s %6s %8s %15s %8s %22s"
+    lines = [columns % ("operator", "task type", "issue", "attempts", "runs", "later ok", "attempt seconds",
+                        "receipts", "list cost USD")]
+    for group in results:
+        attempts = group["attempts"]
+        receipt_count = group["list_cost_reported_attempts"]
+        reported_cost = group["reported_list_cost_usd"]
         if reported_cost is not None:
             cost_label = f"${reported_cost:.6g}"
         else:
             cost_label = "overflow" if receipt_count else "n/a"
         if 0 < receipt_count < attempts:
             cost_label += " (partial)"
-        lines.append(columns % (operator, task_type, issue, attempts, len(failures), later_ok, f"{seconds:.1f}",
+        lines.append(columns % (group["operator"], group["task_type"], group["issue"], attempts, group["runs"],
+                                group["runs_with_later_ok"], f"{group['attempt_seconds']:.1f}",
                                 f"{receipt_count}/{attempts}", cost_label))
     lines.append("Seconds sum known attempt durations. Later ok counts ledger outcomes. Correctness is unverified.")
     emit(args, results, "\n".join(lines) if results else f"No failed attempts in the last {args.days} days.")
@@ -5710,8 +5726,8 @@ def retry_time_label(tenths):
     return f"{seconds} second" if seconds == 1 else f"{seconds} seconds"
 
 
-def usage_retry_impact(args, rows):
-    budget = args.retry_budget * 10
+def retry_impact_summary(rows, retry_budget):
+    budget = retry_budget * 10
     runs, groups = {}, {}
     excluded_runs = 0
     for _, row in rows:
@@ -5744,7 +5760,18 @@ def usage_retry_impact(args, rows):
         group["later_ok_runs"] += later_ok
 
     results = sorted(groups.values(), key=lambda g: (-g["later_failed_tenths"], g["task_type"], g["role"]))
-    failed_time = retry_time_label(sum(g["later_failed_tenths"] for g in results))
+    durations = []
+    for group in results:
+        duration = group.pop("later_failed_tenths")
+        durations.append(duration)
+        group["later_failed_seconds"] = retry_impact_seconds(duration)
+    return dict(retry_budget_seconds=retry_budget, excluded_runs=excluded_runs, groups=results), durations
+
+
+def usage_retry_impact(args, rows):
+    summary, durations = retry_impact_summary(rows, args.retry_budget)
+    results, excluded_runs = summary["groups"], summary["excluded_runs"]
+    failed_time = retry_time_label(sum(durations))
     affected_runs = sum(g["affected_runs"] for g in results)
     later_ok_runs = sum(g["later_ok_runs"] for g in results)
     run_label = "run" if affected_runs == 1 else "runs"
@@ -5755,12 +5782,10 @@ def usage_retry_impact(args, rows):
     columns = "%-18s %-8s %6s %8s %14s %16s %8s"
     if results:
         lines.append(columns % ("task type", "role", "runs", "affected", "later failures", "later fail time", "later ok"))
-    for group in results:
-        duration = group.pop("later_failed_tenths")
-        group["later_failed_seconds"] = retry_impact_seconds(duration)
+    for group, duration in zip(results, durations):
         lines.append(columns % (group["task_type"], group["role"], group["runs"], group["affected_runs"],
                                 group["later_failed_attempts"], retry_time_label(duration), group["later_ok_runs"]))
-    lines.append(f"Replay with a limit of {retry_time_label(budget)}. Worker time can overlap across runs.")
+    lines.append(f"Replay with a limit of {retry_time_label(args.retry_budget * 10)}. Worker time can overlap across runs.")
     lines.append("Elapsed savings depend on capacity waits and any work you need to repeat. "
                  "The replay counts neither.")
     lines.append("This snapshot includes only recorded attempts. An active run can still recover.")
@@ -5768,8 +5793,47 @@ def usage_retry_impact(args, rows):
     if excluded_runs:
         lines.append(f"Excluded {excluded_runs} incomplete or invalid {excluded_label}. "
                      "Each row without a run ID counts as one exclusion.")
-    emit(args, dict(retry_budget_seconds=args.retry_budget, excluded_runs=excluded_runs, groups=results),
-         "\n".join(lines))
+    emit(args, summary, "\n".join(lines))
+    return 0
+
+
+def validate_usage_report_groups(groups, label_fields):
+    if len(groups) > 2000:
+        raise AopsError("usage --report allows at most 2,000 groups per list. Use a shorter --days window.")
+    for group in groups:
+        for field in label_fields:
+            label = group[field]
+            if not label.strip() or any(unicodedata.category(char) in {"Cc", "Cf", "Cs", "Zl", "Zp"}
+                                       for char in label):
+                raise AopsError("usage --report found an invalid label in the report groups")
+
+
+def usage_report(args):
+    if not 1 <= args.days <= 36500:
+        raise AopsError("usage --report requires --days between 1 and 36500")
+
+    rows = tuple(usage_rows(args, require_readable=True))
+    groups = friction_summary(rows)
+    validate_usage_report_groups(groups, ("operator", "task_type", "issue"))
+    replays = []
+    largest_retry_tenths = 0
+    for minutes in (0, 5, 10, 20, 30, 40, 60, 90, 120):
+        summary, durations = retry_impact_summary(rows, minutes * 60)
+        validate_usage_report_groups(summary["groups"], ("task_type", "role"))
+        largest_retry_tenths = max(largest_retry_tenths, sum(durations))
+        replays.append(summary)
+    report = dict(schema="aops.report.v1", days=args.days, groups=groups, replays=replays)
+    try:
+        if not math.isfinite(sum(group["attempt_seconds"] for group in groups)):
+            raise ValueError
+        payload = json.dumps(report, indent=1, allow_nan=False)
+    except ValueError:
+        raise AopsError("usage --report cannot represent these ledger totals as valid JSON") from None
+    if largest_retry_tenths > (2**53 - 1) * 10:
+        raise AopsError("usage --report has a retry duration beyond the browser's safe integer limit")
+    if len(payload.encode("utf-8")) + 1 > 2 * 1024 * 1024:
+        raise AopsError("usage --report exceeds 2 MiB. Use a shorter --days window.")
+    print(payload)
     return 0
 
 
@@ -5853,10 +5917,11 @@ def usage_by_model(args, rows):
 
 class UsageModeAction(argparse.Action):
     conflicts = {
-        "retry_budget": ("friction", "health", "by_model"),
-        "friction": ("retry_budget", "by_model"),
-        "health": ("retry_budget", "by_model"),
-        "by_model": ("friction", "health", "retry_budget"),
+        "retry_budget": ("friction", "health", "by_model", "report"),
+        "friction": ("retry_budget", "by_model", "report"),
+        "health": ("retry_budget", "by_model", "report"),
+        "by_model": ("friction", "health", "retry_budget", "report"),
+        "report": ("friction", "health", "by_model", "retry_budget"),
     }
 
     def __call__(self, parser, namespace, values, option_string=None):
@@ -5869,6 +5934,8 @@ class UsageModeAction(argparse.Action):
 
 
 def cmd_usage(args):
+    if getattr(args, "report", False):
+        return usage_report(args)
     rows = usage_rows(args)
     if getattr(args, "by_model", False):
         return usage_by_model(args, rows)
@@ -6123,8 +6190,13 @@ def build_parser(parser_class=argparse.ArgumentParser):
                    help="group failed attempts by operator, task type and issue")
     s.add_argument("--retry-budget", type=retry_budget_seconds, metavar="DURATION", action=UsageModeAction,
                    help="replay recorded attempts with a retry time limit")
+    # Keep the existing retry-budget abbreviations that now overlap with --report.
+    s.add_argument("--r", "--re", dest="retry_budget", type=retry_budget_seconds, action=UsageModeAction,
+                   help=argparse.SUPPRESS)
     s.add_argument("--by-model", action=UsageModeAction, nargs=0, default=False,
                    help="rank models by failed worker time and show list costs")
+    s.add_argument("--report", action=UsageModeAction, nargs=0, default=False,
+                   help="export failed attempts and retry replays from one ledger snapshot as JSON")
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_usage)
     return p

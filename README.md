@@ -528,14 +528,19 @@ The command reads UTF-8 CSV files locally. Each field can hold up to 8,388,608 c
 
 ## Find repeated failures
 
-[Try the interactive report](https://kapilnchauhan77.github.io/aops/friction.html) with sample data. Groups start with the most time spent on failed attempts. You can also sort by reported cost or by how many runs lacked a later `ok` result.
+[Open the interactive report](https://kapilnchauhan77.github.io/aops/friction.html) to see which tasks spent the most time on failed attempts. You can also sort by reported cost or runs without a recorded reply.
+
+If `aops usage --help` lists `--report`, export two days of activity.
 
 ```sh
-aops usage --friction --days 2
-aops usage --friction --days 2 --json > failures.json
+aops usage --report --days 2 --json > aops-report.json
 ```
 
-To inspect your own summary, run the commands with aops 0.6.0 or later. Choose **Open report** and select `failures.json`. The page reads it in memory and never uploads or saves it. For offline use, open [docs/friction.html](docs/friction.html) from a local clone. Keep the raw ledger private.
+Choose **Open report** and select `aops-report.json`. Under **Compare retry limits**, pick a task to see how much failed worker time each limit would skip and how many later replies you would miss. All nine limits (0 to 120 minutes) use one snapshot. Your settings stay the same.
+
+The page reads the file in memory without uploading or saving it. You can also use the [offline page](docs/friction.html) in your checkout. Keep the ledger private. Exported labels can identify projects.
+
+For text, run `aops usage --friction --days 2`. On older versions with `--friction`, `aops usage --friction --days 2 --json > failures.json` exports just the failure summary.
 
 Find which tasks spent the most time on unsuccessful attempts. The report reads the local usage ledger and groups attempts by operator, task type and issue. A run can have several failed attempts and still get a usable response later. The same run can appear in multiple groups. Attempt times can overlap.
 

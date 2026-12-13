@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "report = dict(schema=\"aops.report.v1\", days=args.days, groups=groups, replays=replays)",
+    "replace": "report = dict(schema=\"aops.report.v1\", days=args.days, groups=groups, replays=replays, account=rows[0][1].get(\"account\"))",
+    "why": "Include the first account label."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if row.get(\"list_cost_scope\") == \"session\" or row.get(\"claude_session\"):",
+    "replace": "if row.get(\"claude_session\"):",
+    "why": "Charge a historical session price as a single attempt."
+  }
+]

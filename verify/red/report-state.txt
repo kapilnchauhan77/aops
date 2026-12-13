@@ -1,0 +1,21 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k empty_and_success test_usage_report
+# defect: bin/aops:5825 edit: Emit an unsupported version.
+# exit: 1
+# digest: 0806bd0e99d15d08
+FAIL  report-state. a planted defect made the check fail at bin/aops:5825: edit: Emit an unsupported version. (exit 1)
+F
+======================================================================
+FAIL: test_empty_and_success_only_reports_are_json_by_default (test_usage_report.UsageReportTests.test_empty_and_success_only_reports_are_json_by_default)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_usage_report.py", line 144, in test_empty_and_success_only_reports_are_json_by_default
+    self.assertEqual(json.loads(self.usage("--report")), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'sch[15 chars]ort.v2', 'days': 7, 'groups': [], 'replays': [[584 chars][]}]} != {'sch[15 chars]ort.v1', 'days': 7, 'groups': [], 'replays': [[584 chars][]}]}
+Diff is 878 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 1 test in 0.073s
+
+FAILED (failures=1)

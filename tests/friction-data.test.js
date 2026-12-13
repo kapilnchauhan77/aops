@@ -33,6 +33,154 @@ const isSafeError = error => error instanceof Error && error.name === "FrictionD
   && !error.message.includes(MARKER) && !/\d{4,}/.test(error.message.replace(/2000|2 MiB/g, ""));
 const rejects = text => assert.throws(() => frictionData.parse(text), isSafeError);
 
+const limits = [0, 300, 600, 1200, 1800, 2400, 3600, 5400, 7200];
+const replayGroup = (overrides = {}) => ({
+  task_type: "build", role: "build", runs: 5, affected_runs: 0,
+  later_failed_attempts: 0, later_ok_runs: 0, later_failed_seconds: 0, ...overrides,
+});
+const report = () => ({
+  schema: "aops.report.v1", days: 2, groups: [group()],
+  replays: limits.map(retry_budget_seconds => ({
+    retry_budget_seconds, excluded_runs: 1,
+    groups: [replayGroup(retry_budget_seconds === 0 ? {
+      affected_runs: 1, later_failed_attempts: 1, later_ok_runs: 1, later_failed_seconds: 4.5,
+    } : {})],
+  })),
+});
+const openReport = data => frictionData.parseReport(JSON.stringify(data));
+const rejectsReport = edit => {
+  const data = report();
+  edit(data);
+  assert.throws(() => openReport(data), isSafeError);
+};
+
+test("opens a combined file with its failure groups and all nine replay results", () => {
+  const data = report();
+  for (const replay of data.replays) replay.groups.push(replayGroup({ role: "review", runs: 2 }));
+  data.replays[1].groups.reverse();
+  assert.deepEqual(openReport(data), data);
+  assert.throws(() => frictionData.parse(JSON.stringify(data)), isSafeError);
+});
+
+test("opens a legacy array and a combined report without failures", () => {
+  assert.deepEqual(openReport([group()]), [group()]);
+  assert.deepEqual(openReport([]), []);
+  const data = report();
+  data.groups = [];
+  data.replays[0].groups = [replayGroup()];
+  assert.deepEqual(openReport(data), data);
+  for (const replay of data.replays) replay.groups = [];
+  assert.deepEqual(openReport(data), data);
+});
+
+test("requires a supported schema, exact report fields and a day count from 1 through 36500", () => {
+  for (const days of [1, 7, 36500]) assert.equal(openReport({ ...report(), days }).days, days);
+  for (const days of [0, -1, 1.5, 36501, null, "7"]) rejectsReport(data => { data.days = days; });
+  for (const key of Object.keys(report())) rejectsReport(data => { delete data[key]; });
+  rejectsReport(data => { data.schema = MARKER; });
+  rejectsReport(data => { data[MARKER] = MARKER; });
+  rejectsReport(data => { data.groups = {}; });
+  rejectsReport(data => { data.groups[0].attempts = 0; });
+  rejectsReport(data => { data.groups.push(data.groups[0]); });
+  rejectsReport(data => { data.groups[0].run_id = MARKER; });
+});
+
+test("requires every threshold in order with a consistent exclusion count", () => {
+  rejectsReport(data => { data.replays = null; });
+  rejectsReport(data => { data.replays.pop(); });
+  rejectsReport(data => { data.replays.push(data.replays[0]); });
+  rejectsReport(data => { data.replays.reverse(); });
+  rejectsReport(data => { data.replays[0].retry_budget_seconds = 60; });
+  rejectsReport(data => { data.replays[1].retry_budget_seconds = 0; });
+  rejectsReport(data => { data.replays[0].excluded_runs = "1"; });
+  rejectsReport(data => { data.replays[0].excluded_runs = 2; });
+  rejectsReport(data => { data.replays[0].groups = null; });
+  rejectsReport(data => { data.replays[0].attempts = MARKER; });
+  rejectsReport(data => { delete data.replays[0].excluded_runs; });
+});
+
+test("checks replay labels, counts and seconds without echoing rejected fields", () => {
+  const editGroup = changes => rejectsReport(data => { Object.assign(data.replays[0].groups[0], changes); });
+  editGroup({ role: 3 });
+  editGroup({ role: " " });
+  editGroup({ task_type: MARKER + "\u202e" });
+  editGroup({ run_id: MARKER });
+  for (const key of Object.keys(replayGroup())) rejectsReport(data => { delete data.replays[0].groups[0][key]; });
+  editGroup({ runs: 0 });
+  editGroup({ affected_runs: 6 });
+  editGroup({ affected_runs: 3, later_failed_attempts: 1, later_ok_runs: 1 });
+  editGroup({ affected_runs: 0, later_ok_runs: 0 });
+  editGroup({ later_ok_runs: 2 });
+  editGroup({ later_failed_attempts: 0 });
+  editGroup({ later_failed_attempts: 1.5 });
+  editGroup({ later_failed_seconds: -0.01 });
+  editGroup({ later_failed_seconds: "4.5" });
+  const data = report();
+  for (const replay of data.replays) replay.groups[0].task_type = "<b>Build</b> café";
+  assert.equal(openReport(data).replays[0].groups[0].task_type, "<b>Build</b> café");
+  data.replays[0].groups[0].later_failed_seconds = 0;
+  assert.deepEqual(openReport(data), data);
+});
+
+test("rejects mixes of task and role groups or counts from different thresholds", () => {
+  rejectsReport(data => { data.replays[3].groups.push(data.replays[3].groups[0]); });
+  rejectsReport(data => { data.replays[3].groups.pop(); });
+  rejectsReport(data => { data.replays[3].groups[0].role = MARKER; });
+  rejectsReport(data => { data.replays[3].groups[0].runs++; });
+  for (const field of ["affected_runs", "later_failed_attempts", "later_ok_runs", "later_failed_seconds"]) {
+    rejectsReport(data => {
+      const first = data.replays[0].groups[0];
+      Object.assign(data.replays[1].groups[0], first, { [field]: first[field] + 1 });
+    });
+  }
+});
+
+test("rejects unsafe combined totals and enforces the import byte limit", () => {
+  rejectsReport(data => { data.replays[0].groups[0].later_failed_seconds = Number.MAX_VALUE; });
+  rejectsReport(data => {
+    data.replays[0].groups[0].later_failed_seconds = Number.MAX_SAFE_INTEGER;
+    data.replays[0].groups.push(replayGroup({
+      task_type: "test", affected_runs: 1, later_failed_attempts: 1, later_failed_seconds: 1,
+    }));
+  });
+  rejectsReport(data => {
+    for (const replay of data.replays) replay.groups[0].runs = Number.MAX_SAFE_INTEGER;
+  });
+  rejectsReport(data => {
+    data.replays[0].groups[0].later_failed_attempts = Number.MAX_SAFE_INTEGER;
+    data.replays[0].groups.push(replayGroup({ task_type: "test", affected_runs: 1, later_failed_attempts: 1 }));
+  });
+  const text = JSON.stringify(report());
+  assert.doesNotThrow(() => frictionData.parseReport(text.padEnd(MAX_BYTES)));
+  assert.throws(() => frictionData.parseReport(text + "é".repeat(MAX_BYTES / 2)), isSafeError);
+});
+
+test("checks count lexemes throughout a combined file", () => {
+  const text = JSON.stringify(report());
+  for (const [integer, invalid] of [
+    ['"days":2', '"days":2e0'],
+    ['"excluded_runs":1', '"excluded_runs":1.0000000000000001'],
+    ['"retry_budget_seconds":0', '"retry_budget_seconds":-0'],
+    ['"attempts":3', '"attempts":3.0'],
+    ['"runs":5', '"runs":5e0'],
+    ['"affected_runs":1', '"affected_runs":1.0'],
+    ['"later_failed_attempts":1', '"later_failed_attempts":1e0'],
+    ['"later_ok_runs":1', '"later_ok_runs":1.0000000000000001'],
+    ['"later_failed_seconds":4.5', '"later_failed_seconds":1e999'],
+  ]) assert.throws(() => frictionData.parseReport(text.replace(integer, invalid)), isSafeError);
+});
+
+test("rejects duplicate JSON fields even when the last value would pass", () => {
+  const text = JSON.stringify(report());
+  const duplicate = text.replace('"days":2', '"days":99,"d\\u0061ys":2');
+  assert.throws(() => frictionData.parseReport(duplicate), isSafeError);
+  const overwritten = text.replace('"role":"build"', `"role":{"run_id":"${MARKER}"},"role":"build"`);
+  assert.throws(() => frictionData.parseReport(overwritten), isSafeError);
+  const data = report();
+  data.groups[0].operator = 'quote "days":2.0, slash \\ and {braces}';
+  assert.deepEqual(openReport(data), data);
+});
+
 test("accepts an empty array and returns it", () => {
   assert.deepEqual(frictionData.parse("[]"), []);
   assert.deepEqual(frictionData.parse(" \n[ ]\n"), []);
@@ -139,14 +287,7 @@ test("rejects invalid counts", () => {
   rejects('[{"attempts":1}]');
 });
 
-// Source text access in JSON.parse needs a recent runtime. Older ones fall back to the value check.
-const hasSourceText = (() => {
-  let source;
-  JSON.parse("1", (key, value, context) => { source = context && context.source; return value; });
-  return source === "1";
-})();
-
-test("rejects fractional counts that JSON.parse rounds to whole numbers", { skip: !hasSourceText }, () => {
+test("rejects fractional counts that JSON.parse rounds to whole numbers", () => {
   for (const key of ["attempts", "runs", "runs_with_later_ok", "list_cost_reported_attempts"]) {
     for (const raw of ["1.0000000000000001", "3.0", "3e0", "3E0"]) {
       const sample = key === "list_cost_reported_attempts" ? partial({ attempts: 4 }) :

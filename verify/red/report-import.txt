@@ -1,0 +1,77 @@
+# made by 100x verify mutate
+# command: node --test tests/friction-data.test.js
+# defect: docs/friction-data.js:203 edit: Accept unknown report types.
+# exit: 1
+# digest: 5b256b39244cd74b
+FAIL  report-import. a planted defect made the check fail at docs/friction-data.js:203: edit: Accept unknown report types. (exit 1)
+✔ opens a combined file with its failure groups and all nine replay results (2.003625ms)
+✔ opens a legacy array and a combined report without failures (0.254791ms)
+✖ requires a supported schema, exact report fields and a day count from 1 through 36500 (0.823792ms)
+✔ requires every threshold in order with a consistent exclusion count (0.301167ms)
+✔ checks replay labels, counts and seconds without echoing rejected fields (0.815792ms)
+✔ rejects mixes of task and role groups or counts from different thresholds (0.270458ms)
+✔ rejects unsafe combined totals and enforces the import byte limit (1.707333ms)
+✔ checks count lexemes throughout a combined file (0.450125ms)
+✔ rejects duplicate JSON fields even when the last value would pass (0.208042ms)
+✔ accepts an empty array and returns it (0.082625ms)
+✔ returns valid groups without changing them (0.131416ms)
+✔ accepts keys in any order and integer durations (0.069417ms)
+✔ rejects input that is not JSON or not an array (0.13225ms)
+✔ rejects raw ledger lines and rows (0.062375ms)
+✔ rejects rows that are not objects (0.045958ms)
+✔ rejects extra and missing keys (0.165417ms)
+✔ rejects labels that are empty, unsafe or not text (0.442416ms)
+✔ rejects issues that usage_friction never emits (0.063292ms)
+✔ rejects duplicate operator, task type and issue (0.075625ms)
+✔ rejects invalid counts (0.260083ms)
+✔ rejects fractional counts that JSON.parse rounds to whole numbers (0.32425ms)
+✔ accepts counts up to the safe integer limit (0.037792ms)
+✔ rejects contradictory counts (0.064541ms)
+✔ rejects invalid durations (0.08275ms)
+✔ rejects invalid prices (0.091708ms)
+✔ rejects prices that contradict receipt coverage (0.047833ms)
+✔ accepts partial, zero, unpriced and overflow pricing (0.062041ms)
+✔ rejects totals that cannot be added up (0.045166ms)
+✔ enforces the size limits (26.161791ms)
+✔ error messages never echo input (0.268833ms)
+✔ summarize returns only totals and does not mutate rows (0.083125ms)
+✔ summarize handles an empty list (0.024792ms)
+✔ summarize keeps absent coverage out of the price (0.061041ms)
+✔ summarize counts real zero receipts as priced (0.068417ms)
+✔ summarize returns null for an overflowed amount (0.064875ms)
+✔ summarize overflows the same way in every row order (0.175541ms)
+✔ summarize does not sum runs across groups (0.029917ms)
+✔ rank by time sorts by attempt seconds, then labels (0.088667ms)
+✔ rank by price puts unknowns last, even after zero (0.065708ms)
+✔ rank by open puts groups without tracked runs last (0.0515ms)
+✔ rank returns a new array of the same row objects (0.072416ms)
+✔ rank rejects unknown orders without echoing them (0.036167ms)
+✔ loads as a classic script without module support and stays frozen (0.942917ms)
+ℹ tests 43
+ℹ suites 0
+ℹ pass 42
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 139.059041
+
+✖ failing tests:
+
+test at tests/friction-data.test.js:76:1
+✖ requires a supported schema, exact report fields and a day count from 1 through 36500 (0.823792ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception (isSafeError).
+      at rejectsReport (<project>/tests/friction-data.test.js:54:10)
+      at TestContext.<anonymous> (<project>/tests/friction-data.test.js:80:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }

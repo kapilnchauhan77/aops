@@ -1,4 +1,5 @@
 import datetime
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -11,6 +12,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "bin/aops"
 BRIEF = "Check the pending change in fixture-817."
+REVIEW_ARTIFACT = "Check this review artifact."
 TIMEOUT_REPLY = "private-timeout-reply-817"
 FAKE = r"""#!/usr/bin/env python3
 import json, os, signal, sys, time
@@ -27,12 +29,14 @@ if stop == "metadata":
     print(json.dumps({key: os.environ.get(key) for key in keys}))
     if "VERDICT: APPROVE" in prompt:
         print("VERDICT: APPROVE")
-elif index == 0 and stop in ("timeout-output", "timeout-answer-file"):
+elif index == 0 and stop in ("timeout-output", "timeout-answer-file", "timeout-changed-inputs", "timeout-whitespace"):
     response = "VERDICT: APPROVE\nprivate-timeout-reply-817"
     if stop == "timeout-answer-file":
         Path(sys.argv[sys.argv.index("--answer-file") + 1]).write_text(response)
     else:
-        print(response, flush=True)
+        print(" \t" if stop == "timeout-whitespace" else response, flush=True)
+    if stop == "timeout-changed-inputs":
+        Path("review.txt").write_text("Updated review artifact.")
     time.sleep(10)
 elif "VERDICT: APPROVE" in prompt and stop == "timeout-output":
     print("VERDICT: REQUEST_CHANGES")
@@ -148,9 +152,28 @@ class CheckpointTests(unittest.TestCase):
 
     def review_process(self, *args, code=0):
         artifact = self.work / "review.txt"
-        artifact.write_text("Check this review artifact.")
+        artifact.write_text(REVIEW_ARTIFACT)
         return self.cli_process("review", "--builder", "human", "--allow-unknown-builder",
                                 "--artifact", str(artifact), "--json", "--max-wait", "0", *args, code=code)
+
+    def assert_timeout_flags(self, result, *flags):
+        ledger = (self.root / "ledger.jsonl").read_text()
+        for text in (TIMEOUT_REPLY, "VERDICT: APPROVE"):
+            self.assertNotIn(text, ledger)
+        rows = [json.loads(line) for line in ledger.splitlines()]
+        rows = [row for row in rows if row["run_id"] == result["run_id"] and row["outcome"] != "fallback"]
+        attempts = result["attempts"]
+        self.assertEqual(len(attempts), len(flags))
+        self.assertEqual(len(rows), len(flags))
+        for number, (attempt, row, flag) in enumerate(zip(attempts, rows, flags), 1):
+            self.assertEqual((row["attempt"], row["operator"], row["outcome"]),
+                             (number, attempt["operator"], attempt["outcome"]))
+            for source, record in (("JSON", attempt), ("ledger", row)):
+                with self.subTest(attempt=number, source=source):
+                    if flag:
+                        self.assertIs(record.get("timeout_with_output"), True)
+                    else:
+                        self.assertNotIn("timeout_with_output", record)
 
     def assert_handoff(self):
         prompt = (self.root / "prompt-1").read_text()
@@ -211,6 +234,8 @@ class CheckpointTests(unittest.TestCase):
         self.assertTrue(out["retry_budget_reached"])
         self.assertEqual(len(out["attempts"]), 1)
         self.assertNotIn(TIMEOUT_REPLY, proc.stdout + proc.stderr)
+        self.assertNotIn("VERDICT: APPROVE", proc.stdout + proc.stderr)
+        self.assert_timeout_flags(out, True)
         self.assertFalse((self.root / "prompt-1").exists())
 
     def test_retry_budget_adds_failed_attempts_before_trying_another_provider(self):
@@ -268,6 +293,7 @@ class CheckpointTests(unittest.TestCase):
         self.assertIn("auth", self.assert_handoff())
         self.assertFalse((self.root / "checkpoints").exists())
         self.assertFalse(list(self.root.rglob(".note-*")))
+        self.assert_timeout_flags(out, False, False)
 
     def test_interrupt_resume_and_mismatches(self):
         self.env["STOP"] = "interrupt"
@@ -288,6 +314,7 @@ class CheckpointTests(unittest.TestCase):
         self.assertTrue(out["resume_available"])
         self.assertEqual(out["outcome"], "timeout")
         self.assertEqual(out["attempts"][0]["reason"], "no answer within the time limit")
+        self.assert_timeout_flags(out, False)
         saved = json.loads(self.cli("checkpoint", "show", "parser"))
         self.assertNotIn("timeout_with_output", saved["history"][0])
         self.route(*key, "--resume")
@@ -318,8 +345,14 @@ class CheckpointTests(unittest.TestCase):
         self.assertEqual(resumed["answer"], "finished")
         prompt = (self.root / "prompt-1").read_text()
         self.assertIn(reason, prompt)
-        self.assertNotIn(TIMEOUT_REPLY, p.stdout + p.stderr + saved + prompt)
-        self.assertNotIn("VERDICT: APPROVE", p.stdout + p.stderr + saved + prompt)
+        saved_after_resume = self.cli("checkpoint", "show", "parser")
+        first, second = json.loads(saved_after_resume)["history"]
+        self.assertIs(first["timeout_with_output"], True)
+        self.assertNotIn("timeout_with_output", second)
+        self.assertNotIn(TIMEOUT_REPLY, p.stdout + p.stderr + saved + saved_after_resume + prompt)
+        self.assertNotIn("VERDICT: APPROVE", p.stdout + p.stderr + saved + saved_after_resume + prompt)
+        self.assert_timeout_flags(out, True)
+        self.assert_timeout_flags(resumed, False)
 
     def test_timeout_with_stdout_warns_in_fallback_handoff(self):
         self.add_backup_operator()
@@ -334,6 +367,9 @@ class CheckpointTests(unittest.TestCase):
         self.assertIn("Verify the workspace and any side effects before retrying", timed_out["reason"])
         self.assertIn(timed_out["reason"], handoff)
         self.assertNotIn(TIMEOUT_REPLY, p.stdout + p.stderr + prompt)
+        self.assertNotIn("VERDICT: APPROVE", p.stdout + p.stderr + prompt)
+        self.assertFalse(self.checkpoint_records())
+        self.assert_timeout_flags(out, True, False)
 
     def test_review_timeout_cannot_approve_or_influence_fallback(self):
         self.add_backup_operator()
@@ -348,6 +384,32 @@ class CheckpointTests(unittest.TestCase):
         prompt = (self.root / "prompt-1").read_text()
         self.assertNotIn(timed_out["reason"], prompt)
         self.assertNotIn(TIMEOUT_REPLY, p.stdout + p.stderr + prompt)
+        self.assertNotIn("VERDICT: APPROVE", p.stdout + p.stderr)
+        self.assertFalse(self.checkpoint_records())
+        self.assert_timeout_flags(out, True, False)
+
+    def test_review_inputs_changed_preserves_timeout_flag(self):
+        self.add_backup_operator()
+        self.add_route("code-review", "read", ["mock", "backup"])
+        self.env["STOP"] = "timeout-changed-inputs"
+        digest = hashlib.sha256(REVIEW_ARTIFACT.encode()).hexdigest()
+        p = self.review_process("--timeout", "1", "--expect-file", f"review.txt={digest}", code=4)
+        out = json.loads(p.stdout)
+        self.assertEqual((out["outcome"], out["verdict"], out["answer"]), ("inputs_changed", None, ""))
+        attempt, = out["attempts"]
+        self.assertEqual(attempt["outcome"], "error")
+        self.assertFalse((self.root / "prompt-1").exists())
+        self.assertNotIn(TIMEOUT_REPLY, p.stdout + p.stderr)
+        self.assertNotIn("VERDICT: APPROVE", p.stdout + p.stderr)
+        self.assert_timeout_flags(out, True)
+
+    def test_timeout_with_whitespace_has_no_flag(self):
+        self.env["STOP"] = "timeout-whitespace"
+        out = json.loads(self.route("--raw", "--timeout", "1", "--no-fallback", code=4))
+        self.assertEqual((out["outcome"], out["answer"]), ("timeout", ""))
+        self.assertEqual(out["attempts"][0]["reason"], "no answer within the time limit")
+        self.assertFalse(self.checkpoint_records())
+        self.assert_timeout_flags(out, False)
 
     def test_child_environment_uses_task_metadata(self):
         self.add_route("code-review", "read", ["mock"])

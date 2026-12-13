@@ -14,4 +14,4 @@ The automatic edits read JavaScript and TypeScript. --edits takes a list of edit
 
 every defect
   killed    bin/aops:1839  edit: Treat a cumulative receipt as the current turn’s price.. exit 1
-  killed    bin/aops:2443  edit: Call a declined follow-up free even though its price is unknown.. exit 1
+  killed    bin/aops:2445  edit: Call a declined follow-up free even though its price is unknown.. exit 1

@@ -389,7 +389,7 @@ Keyed records live under `$AOPS_HOME/checkpoints/`. They store selected progress
 | Claude cannot reach its API | Check network connectivity and service availability. Changing logins alone may leave the problem in place. |
 | Empty reply | Run the CLI directly to check its output. Inspect the checkpoint before retrying. |
 | Timeout or interruption | Look at the last saved milestone. For a large task, split the remaining work or set a longer `--timeout` in seconds per attempt. |
-| Timeout with output | A worker returned text but aops could not confirm completion. Inspect the workspace and any external actions before retrying. Look for `timeout_with_output: true` in the attempt or saved history. |
+| Timeout with output | Look for `"timeout_with_output": true` on the matching `--json` attempt, in its row in `$AOPS_HOME/ledger.jsonl`, or in saved checkpoint history. The flag means aops captured answer text. Completion is unconfirmed, and side effects are possible even without the flag. Inspect the workspace and any external actions before retrying. |
 | Missing or conflicting review verdict | Use a single `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES` line for text reviews. Claude Code also supports [structured verdicts](#get-a-structured-verdict-from-claude-code). |
 
 

@@ -1,6 +1,6 @@
 # AOPS verification
 
-The [ledger](ledger.tsv) tracks 26 sampled checks. Each runs the CLI in a disposable project with simulated workers. None contacts a provider.
+The [ledger](ledger.tsv) tracks 32 sampled checks. Each runs the CLI in a disposable project with simulated workers. None contacts a provider.
 
 Six checks cover 100x setup, software task selection, worker results, checkpoint recovery, named files and stop reminders. The editor tests simulate Claude Code, Codex and Antigravity events.
 
@@ -9,6 +9,8 @@ Six checks cover `aops checkpoint find`. They test saved note indicators, exact 
 Eight checks cover `aops demo`. They exercise a standalone copy with a simulated quota limit, a missing progress note, a wrong marker and a stalled worker. They distinguish a failed router launch from a bad reply and check that a stalled router releases its active worker. They also check that the caller’s files stay unchanged and that routed workers cannot start the demo.
 
 Six checks cover Claude session prices. They compare repeated follow-ups with fresh requests and a non-Claude checkpoint resume. They check that a failed or timed-out follow-up keeps its outcome without acquiring a price. Historical rows with a session marker remain in the ledger and count toward time spent. The checks also cover zero prices and missing receipts.
+
+Six checks cover timeouts with partial output. They check that only the affected attempt carries a warning, even after a fallback succeeds. They also check silent timeouts, saved history, partial review text and retry limits.
 
 The [history](history.tsv) records each run. Entries marked `no-commit` came from an export without Git history. The [failure records](red/) show the first assertion each test caught. The [mutation reports](mutation/) list the [seeded defects](edits/) that ran.
 

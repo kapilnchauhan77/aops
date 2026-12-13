@@ -2,7 +2,7 @@
 # command: cd tests && python3 -B -m unittest -k usage_excludes_tagged test_claude_session
 # defect: bin/aops:1870 edit: Return a subtotal as the total when some prices are missing.
 # exit: 1
-# digest: 096c65b28fc36079
+# digest: f5b52a50b3392dc2
 FAIL  price-total. a planted defect made the check fail at bin/aops:1870: edit: Return a subtotal as the total when some prices are missing. (exit 1)
 F
 ======================================================================
@@ -40,6 +40,6 @@ AssertionError: {'runs': 6, 'ok': 1, 'tokens_in': 18, 'toke[170 chars]': 2} != {
 
 
 ----------------------------------------------------------------------
-Ran 1 test in 0.260s
+Ran 1 test in 0.144s
 
 FAILED (failures=1)

@@ -1,9 +1,9 @@
 # made by 100x verify mutate
 # command: cd tests && python3 -B -m unittest test_100x.OptionalTests.test_nonsoftware_and_raw_runs_ignore_even_a_broken_suite
-# defect: bin/aops:3280 edit: Run proof checks on writing requests
+# defect: bin/aops:3282 edit: Run proof checks on writing requests
 # exit: 1
-# digest: 730e4361cfb2a500
-FAIL  software-scope. a planted defect made the check fail at bin/aops:3280: edit: Run proof checks on writing requests (exit 1)
+# digest: 52453683bb0f5bf6
+FAIL  software-scope. a planted defect made the check fail at bin/aops:3282: edit: Run proof checks on writing requests (exit 1)
 F
 ======================================================================
 FAIL: test_nonsoftware_and_raw_runs_ignore_even_a_broken_suite (test_100x.OptionalTests.test_nonsoftware_and_raw_runs_ignore_even_a_broken_suite) (kwargs={'task': 'writing', 'prompt': '100x write a paragraph'})
@@ -12,9 +12,9 @@ Traceback (most recent call last):
   File "<project>/tests/test_100x.py", line 114, in test_nonsoftware_and_raw_runs_ignore_even_a_broken_suite
     self.assertNotIn("tools", self.route(**kwargs))
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: 'tools' unexpectedly found in {'ok': True, 'run_id': '20261213-214742-ce6dbf', 'task_type': 'writing', 'role': 'build', 'operator': 'codex', 'account': 'test', 'model': 'fixture', 'answer': 'worker finished', 'outcome': 'ok', 'attempts': [{'operator': 'codex', 'account': 'test', 'model': 'fixture', 'effort': None, 'outcome': 'ok', 'reason': '', 'duration_s': 0.1, 'tokens_in': None, 'tokens_out': None, 'list_cost_usd': None, 'log': '<tmp>/tmpcga74utd/home/logs/2026-12-13/20261213-214742-ce6dbf/01-codex.log'}], 'log_dir': '<tmp>/tmpcga74utd/home/logs/2026-12-13/20261213-214742-ce6dbf', 'tools': [], 'total_list_cost_usd': None, 'list_cost_reported_attempts': 0, 'elapsed_s': 0.133}
+AssertionError: 'tools' unexpectedly found in {'ok': True, 'run_id': '20261213-220903-0fc6ae', 'task_type': 'writing', 'role': 'build', 'operator': 'codex', 'account': 'test', 'model': 'fixture', 'answer': 'worker finished', 'outcome': 'ok', 'attempts': [{'operator': 'codex', 'account': 'test', 'model': 'fixture', 'effort': None, 'outcome': 'ok', 'reason': '', 'duration_s': 0.1, 'tokens_in': None, 'tokens_out': None, 'list_cost_usd': None, 'log': '<tmp>/tmps865ttp5/home/logs/2026-12-13/20261213-220903-0fc6ae/01-codex.log'}], 'log_dir': '<tmp>/tmps865ttp5/home/logs/2026-12-13/20261213-220903-0fc6ae', 'tools': [], 'total_list_cost_usd': None, 'list_cost_reported_attempts': 0, 'elapsed_s': 0.109}
 
 ----------------------------------------------------------------------
-Ran 1 test in 1.433s
+Ran 1 test in 1.056s
 
 FAILED (failures=1)

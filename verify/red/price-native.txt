@@ -2,7 +2,7 @@
 # command: cd tests && python3 -B -m unittest -k ordinary_claude_run -k explicit_non_claude test_claude_session
 # defect: bin/aops:1839 edit: Discard prices from ordinary calls as well as follow-ups.
 # exit: 1
-# digest: 4315b0f90338176b
+# digest: 743d738ca3159e7b
 FAIL  price-native. a planted defect made the check fail at bin/aops:1839: edit: Discard prices from ordinary calls as well as follow-ups. (exit 1)
 FF
 ======================================================================
@@ -24,6 +24,6 @@ Traceback (most recent call last):
 AssertionError: None != 0.02
 
 ----------------------------------------------------------------------
-Ran 2 tests in 0.509s
+Ran 2 tests in 0.439s
 
 FAILED (failures=2)

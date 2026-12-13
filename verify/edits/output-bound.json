@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if timed_out and answer:",
+    "replace": "if timed_out:",
+    "why": "Label a silent timeout as one with a captured answer."
+  }
+]

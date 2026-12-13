@@ -2,7 +2,7 @@
 # command: cd tests && python3 -B -m unittest -k cumulative_receipts test_claude_session
 # defect: bin/aops:2178 edit: Lose the scope marker on the persisted attempt.
 # exit: 1
-# digest: 2b32324c6701c197
+# digest: c931067c38b9630a
 FAIL  price-session. a planted defect made the check fail at bin/aops:2178: edit: Lose the scope marker on the persisted attempt. (exit 1)
 E
 ======================================================================
@@ -15,6 +15,6 @@ Traceback (most recent call last):
 KeyError: 'list_cost_scope'
 
 ----------------------------------------------------------------------
-Ran 1 test in 1.332s
+Ran 1 test in 1.202s
 
 FAILED (errors=1)

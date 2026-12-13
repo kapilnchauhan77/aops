@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "(\"list_cost_scope\", \"timeout_with_output\") if k in a}",
+    "replace": "(\"list_cost_scope\",) if k in a}",
+    "why": "Lose the warning in the CLI attempt but keep the ledger record."
+  },
+  {
+    "file": "bin/aops",
+    "find": "row[\"timeout_with_output\"] = True",
+    "replace": "pass",
+    "why": "Drop the warning from the ledger while returning it to the caller."
+  }
+]

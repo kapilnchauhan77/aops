@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k timeout_with_stdout_warns test_checkpoints
+# defect: bin/aops:3768 edit: Copy the first attempt’s marker to every later worker.
+# exit: 1
+# digest: 668438ec3b76c717
+FAIL  output-next. a planted defect made the check fail at bin/aops:3768: edit: Copy the first attempt’s marker to every later worker. (exit 1)
+F
+======================================================================
+FAIL: test_timeout_with_stdout_warns_in_fallback_handoff (test_checkpoints.CheckpointTests.test_timeout_with_stdout_warns_in_fallback_handoff) (attempt=2, source='JSON')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_checkpoints.py", line 176, in assert_timeout_flags
+    self.assertNotIn("timeout_with_output", record)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'timeout_with_output' unexpectedly found in {'operator': 'backup', 'account': 'alpha', 'model': 'local', 'effort': None, 'outcome': 'ok', 'reason': '', 'duration_s': 0.1, 'tokens_in': None, 'tokens_out': None, 'list_cost_usd': None, 'log': '<tmp>/tmp1xxxo_hi/logs/2026-12-13/20261213-220836-55ea03/02-backup.log', 'timeout_with_output': True}
+
+----------------------------------------------------------------------
+Ran 1 test in 1.371s
+
+FAILED (failures=1)

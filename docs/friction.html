@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Time spent on failed attempts | aops</title>
+  <meta name="description" content="Find which coding tasks timed out, which runs recovered and which failed attempts reported a price. Try a sample or open an aops report in your browser.">
+  <link rel="canonical" href="https://kapilnchauhan77.github.io/aops/friction.html">
+  <meta property="og:title" content="Where did your coding agents spend time on failed attempts?">
+  <meta property="og:description" content="Compare failed attempts by duration, reported cost or runs without a later OK. Open a local aops report or try the sample.">
+  <meta property="og:url" content="https://kapilnchauhan77.github.io/aops/friction.html">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="friction.css">
+  <script src="friction-data.js" defer></script>
+  <script src="friction.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="logo" href="./"><img src="icon.svg" alt="" width="38" height="38">aops</a>
+  <nav aria-label="Project">
+    <a href="https://github.com/kapilnchauhan77/aops#install-aops">Install</a>
+    <a class="star" href="https://github.com/kapilnchauhan77/aops">Star on GitHub</a>
+  </nav>
+</header>
+<main>
+  <div class="intro">
+    <h1>Time spent on failed attempts</h1>
+    <p>Select a group to see how many runs got a later reply and what to check next.</p>
+  </div>
+  <noscript>Turn on JavaScript to explore the report, or run <code>aops usage --friction --days 2</code> in a terminal.</noscript>
+  <div id="app" hidden>
+    <div class="toolbar">
+      <div class="source">
+        <strong id="source"></strong>
+        <button type="button" id="open">Open report</button>
+        <input type="file" id="file" accept=".json,application/json" aria-label="Local aops report" hidden>
+        <button type="button" id="reset" hidden>Use sample</button>
+        <a href="#export">Export instructions</a>
+      </div>
+      <div class="controls" id="controls">
+        <label>Operator <select id="operator"></select></label>
+        <label>Sort by <select id="order">
+          <option value="time">Time spent</option>
+          <option value="price">Reported cost</option>
+          <option value="open">No later OK</option>
+        </select></label>
+      </div>
+    </div>
+    <p class="problem" id="problem" role="alert"></p>
+    <div class="totals" id="totals" role="status"></div>
+    <div id="report">
+      <section id="ranking" aria-label="Failure groups">
+        <div id="groups"></div>
+        <div id="pages" hidden>
+          <button id="previous" type="button">Previous</button>
+          <span id="range" aria-live="polite"></span>
+          <button id="next" type="button">Next</button>
+        </div>
+      </section>
+      <section id="detail" aria-labelledby="reason">
+        <h2 id="reason"></h2>
+        <p id="task"></p>
+        <dl>
+          <div><dt>Attempt time</dt><dd id="elapsed"></dd></div>
+          <div><dt>Failed attempts</dt><dd id="count"></dd></div>
+          <div><dt>Runs with a later OK</dt><dd id="later"></dd></div>
+          <div><dt>List price (USD)</dt><dd id="price"></dd></div>
+        </dl>
+        <p id="coverage"></p>
+        <p id="meaning">OK means the CLI returned an answer. You still need to check it.</p>
+        <h3>What to check</h3>
+        <p id="tip"></p>
+        <a id="guide"></a>
+      </section>
+    </div>
+    <p class="explain" id="limits">Durations can overlap when workers run in parallel. One run can appear in several groups. List prices may differ from your bill.</p>
+  </div>
+  <section class="reproduce" id="export" aria-labelledby="create">
+    <div>
+      <h2 id="create">Open your own report</h2>
+      <p>Run the command with aops 0.6.0 or later. Choose <strong>Open report</strong> and select <code>failures.json</code>. Keep raw logs and credentials out of the file.</p>
+    </div>
+    <div>
+      <div class="command">
+        <pre><code id="command">aops usage --friction --days 2 --json &gt; failures.json</code></pre>
+        <button id="copy" type="button" aria-label="Copy export command">Copy</button>
+      </div>
+      <p class="privacy" id="notice" role="status">Your browser reads the file in memory. This page never uploads or saves it.</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <a href="./">Explore a handoff</a>
+  <a href="handoff.html">Write a handoff note</a>
+  <a href="https://youtu.be/N0jH0xp193w">Watch a render resume</a>
+  <a href="https://github.com/kapilnchauhan77/aops#find-repeated-failures">How aops counts failures</a>
+</footer>
+<script type="application/json" id="initial">
+[
+  {"operator":"claude","task_type":"video-recording","issue":"timeout","attempts":6,"runs":5,"runs_with_later_ok":3,"attempt_seconds":4275,"total_list_cost_usd":null,"list_cost_reported_attempts":2,"reported_list_cost_usd":1.28},
+  {"operator":"codex","task_type":"frontend-build","issue":"timeout","attempts":4,"runs":4,"runs_with_later_ok":1,"attempt_seconds":2280,"total_list_cost_usd":null,"list_cost_reported_attempts":0,"reported_list_cost_usd":null},
+  {"operator":"claude","task_type":"code-review","issue":"invalid_verdict","attempts":9,"runs":7,"runs_with_later_ok":2,"attempt_seconds":1260,"total_list_cost_usd":6.55,"list_cost_reported_attempts":9,"reported_list_cost_usd":6.55},
+  {"operator":"codex","task_type":"research","issue":"auth","attempts":3,"runs":3,"runs_with_later_ok":3,"attempt_seconds":480,"total_list_cost_usd":null,"list_cost_reported_attempts":0,"reported_list_cost_usd":null},
+  {"operator":"claude","task_type":"backend-build","issue":"empty_reply","attempts":2,"runs":2,"runs_with_later_ok":0,"attempt_seconds":310,"total_list_cost_usd":1.72,"list_cost_reported_attempts":2,"reported_list_cost_usd":1.72},
+  {"operator":"codex","task_type":"writing","issue":"quota","attempts":1,"runs":1,"runs_with_later_ok":1,"attempt_seconds":68,"total_list_cost_usd":0,"list_cost_reported_attempts":1,"reported_list_cost_usd":0}
+]
+</script>
+</body>
+</html>

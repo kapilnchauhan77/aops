@@ -1,0 +1,128 @@
+[hidden] { display: none !important }
+::selection { background: #bed6ff; color: var(--ink) }
+.logo { letter-spacing: -.035em }
+.intro { margin: 39px 0 26px }
+h1 { font-size: 3.15rem; letter-spacing: -.036em; margin: 0 0 12px; text-wrap: balance }
+.intro p:last-child { font-size: 1.125rem; max-width: 74ch }
+.toolbar, .controls, .source, #pages, .totals, #detail dl > div {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+}
+.toolbar, .totals, #detail dl > div { justify-content: space-between }
+.toolbar { padding: 8px 0 17px; font-size: .94rem }
+.source { gap: 14px }
+.source strong { color: var(--blue) }
+.controls { gap: 18px }
+.controls label { display: flex; gap: 8px; align-items: center; color: var(--muted) }
+button, select {
+  background: white; color: var(--ink); border: 1px solid #9da8bf;
+  border-radius: 6px; padding: 10px 12px; font: 600 .925rem/1.35 system-ui, sans-serif;
+  min-height: 42px; cursor: pointer;
+}
+select { max-width: 13rem; padding: 6px 9px }
+select:focus-visible { outline: 3px solid #b64900; outline-offset: 3px }
+button:hover:enabled, select:hover { background: #eef2ff; border-color: var(--blue) }
+button:active:enabled { background: #dfe7ff }
+button:disabled { color: var(--muted); cursor: default; background: #eef0f6 }
+#open { background: var(--blue); border-color: var(--blue); color: white }
+#open:hover:enabled { background: #1737a2 }
+#open:disabled { background: #46557c; border-color: #46557c }
+.problem { color: #942b17; font-weight: 550; max-width: none; margin-bottom: 12px }
+.problem:empty { margin: 0 }
+.totals { padding: 16px 20px; gap: 8px 16px; background: #e5ebff; font-size: 1rem; font-variant-numeric: tabular-nums }
+.totals strong { color: #153ba4; font-size: 1.1rem }
+#report { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); background: white }
+#ranking { min-width: 0 }
+.row {
+  width: 100%; padding: 15px 20px; border: 0; border-bottom: 1px solid #dfe3ee; border-radius: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(70px, .75fr) 106px;
+  align-items: center; gap: 20px; text-align: left; line-height: 1.4; font-size: 1rem;
+}
+.row:focus-visible { outline-offset: -4px }
+.row:hover:enabled { background: #f1f4ff; border-color: #aeb8d8 }
+.row:is([aria-pressed=true], [aria-expanded=true]), .row:is([aria-pressed=true], [aria-expanded=true]):hover { background: #e6f5f2; color: #005b48 }
+.row .name { overflow-wrap: anywhere }
+.row small { display: block; color: var(--muted); font-size: .855rem; font-weight: 500; margin-top: 3px }
+.row .value { text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+.row progress {
+  display: block; width: 100%; height: 10px; background: #e2e7f4;
+  appearance: none; border: 0; accent-color: var(--blue);
+}
+.row:is([aria-pressed=true], [aria-expanded=true]) progress { --blue: #007b63 }
+progress::-webkit-progress-bar { background: #e2e7f4 }
+progress::-webkit-progress-value { background: var(--blue) }
+progress::-moz-progress-bar { background: var(--blue) }
+#pages { padding: 13px 20px; gap: 14px; justify-content: space-between; font-size: .9rem; color: var(--muted) }
+#detail {
+  background: #131d38; padding: 26px 30px; color: #f6f8ff; font-size: 1rem;
+  min-width: 0; overflow-wrap: anywhere; scroll-margin: 20px;
+}
+#detail h2 { font-size: 1.65rem }
+#detail p { color: #e2e9ff; margin-top: 7px }
+#detail #task { color: #8bf1d4; font: .91rem/1.5 var(--mono) }
+#detail dl { margin-top: 17px }
+#detail dl > div { padding: 9px 0; gap: 3px 12px; border-top: 1px solid #394662 }
+#detail dt { margin: 0; color: #d6dfff; letter-spacing: normal; text-transform: none; font: inherit }
+#detail dd { margin: 0; font: 630 .98rem/1.45 var(--mono); font-variant-numeric: tabular-nums }
+#detail #coverage, #detail #meaning { font-size: .9125rem; color: #bfcbef }
+#detail #coverage { margin-top: 0 }
+#detail h3 { margin: 22px 0 0; font-size: 1.14rem; letter-spacing: -.015em }
+#detail a { display: inline-block; color: #8bf1d4; padding: 8px 0; margin-top: 3px }
+#detail a:focus-visible { outline-color: #ffcc78 }
+.explain { font-size: .925rem; max-width: 94ch; margin: 16px 0 0 }
+.reproduce { border-top: 1px solid var(--line); margin: 28px 0 0; gap: 28px; padding: 30px 0; align-items: start }
+.reproduce > div { min-width: 0 }
+.reproduce p { max-width: 58ch; padding-right: 0 }
+.reproduce .privacy { font-size: .9rem }
+.command { align-items: center; padding: 14px 18px; flex-wrap: wrap }
+.command pre { flex: 1 1 26ch }
+.command button { font-family: inherit }
+@media (max-width: 1060px) {
+  .row { grid-template-columns: minmax(0,1fr) minmax(44px,.48fr) 100px; gap: 11px; padding: 15px }
+  #detail { padding: 22px }
+}
+@media (max-width: 840px) {
+  h1 { font-size: 2.5rem }
+  .intro { margin: 28px 0 22px }
+  .intro p:last-child { font-size: 1.05rem }
+  #report { display: block }
+  .row .name::before {
+    content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 10px 3px 2px;
+    border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
+  }
+  .row[aria-expanded=true] .name::before { margin-bottom: 0; transform: rotate(-135deg) }
+  #detail { padding: 20px }
+  .totals { padding: 14px 15px }
+  .row { grid-template-columns: minmax(0,1fr) minmax(44px,.8fr) 100px }
+  .reproduce { gap: 18px }
+}
+@media (max-width: 580px) {
+  .logo img { width: 30px; height: 30px }
+  h1 { font-size: 2.2rem }
+  .toolbar { gap: 18px }
+  .source { gap: 9px 12px }
+  .source strong { width: 100% }
+  .controls { width: 100%; align-items: start; gap: 10px }
+  .controls label { display: grid; gap: 5px; min-width: 0; flex: 1 }
+  .controls label:last-child { flex: 1.35 }
+  select { max-width: 100%; width: 100%; font-size: 1rem }
+  .row { grid-template-columns: minmax(0,1fr) minmax(75px, auto); gap: 11px }
+  .row .value { max-width: 115px }
+  .row progress, .row .track { grid-column: 1 / -1; grid-row: 2; height: 7px }
+  #pages { padding: 12px; gap: 6px }
+  #pages button { padding: 9px }
+  #detail { padding: 20px 16px }
+  #detail dl > div { font-size: .925rem }
+  .command { align-items: start; padding: 15px }
+  .command pre { flex: none; width: 100% }
+}
+@media (max-width: 365px) {
+  .controls { display: grid; grid-template-columns: minmax(0,1fr) }
+  .source { gap: 11px }
+  #pages { justify-content: center }
+  #pages span { order: 1; width: 100%; text-align: center }
+}
+@media (forced-colors: active) {
+  .row:is([aria-pressed=true], [aria-expanded=true]) { outline: 2px solid Highlight; outline-offset: -4px }
+  .row:is([aria-pressed=true], [aria-expanded=true]):focus-visible { outline: 4px double Highlight }
+  .row progress { appearance: auto }
+}

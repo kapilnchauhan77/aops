@@ -13,7 +13,7 @@ Give aops a brief and a working directory. It chooses an available login for the
 | Keep work moving | Spreads concurrent runs across available accounts and skips those in cooldown. | Which accounts can run and how many tasks each can handle. |
 | Resume interrupted work | Passes progress between accounts. [Save failed runs automatically](#save-progress-automatically-on-failed-writes) for selected write tasks. | Which tasks to retain and which Claude sessions can share notes. |
 | Catch mistakes | Excludes the builder from review and requires an explicit verdict. | The acceptance criteria, tests, and changes the reviewer sees. |
-| Control cost | Records retries, time, tokens, and available USD list prices. | Which model runs first for each task type and when to allow fallback. |
+| Control cost | Records retries, time, tokens, and available USD list prices. [Explore a sample failure report](https://kapilnchauhan77.github.io/aops/friction.html). | Which model runs first for each task type and when to allow fallback. |
 
 [Install aops](#install-aops) · [Try the offline demo](#try-the-offline-demo) · [Codex plugin](#codex-plugin) · [Claude Code plugin](#claude-code-plugin) · [Configure accounts](#configure-accounts) · [Resume work](#resume-after-an-account-switch) · [Review a change](#review-a-change) · [Find repeated failures](#find-repeated-failures) · [Compare costs](#compare-costs)
 
@@ -354,10 +354,14 @@ Repeat `--expect-file` for each file you want to check. A missing file or a mism
 
 ## Find repeated failures
 
+[Try the interactive report](https://kapilnchauhan77.github.io/aops/friction.html) with sample data. Groups start with the most time spent on failed attempts. You can also sort by reported cost or by how many runs lacked a later `ok` result.
+
 ```sh
 aops usage --friction --days 2
-aops usage --friction --days 2 --json
+aops usage --friction --days 2 --json > failures.json
 ```
+
+To inspect your own summary, run the commands with aops 0.6.0 or later. Choose **Open report** and select `failures.json`. The page reads it in memory and never uploads or saves it. For offline use, open [docs/friction.html](docs/friction.html) from a local clone. Keep the raw ledger private.
 
 Find which tasks spent the most time on unsuccessful attempts. The report reads the local usage ledger and groups attempts by operator, task type and issue. A run can have several failed attempts and still get a usable response later. The same run can appear in multiple groups. Attempt times can overlap.
 

@@ -1,9 +1,9 @@
 # made by 100x verify mutate
 # command: cd tests && python3 -B -m unittest -k plausible_result -k standalone_demo test_demo
-# defect: bin/aops:4944 edit: Accept the expected total without confirming that the worker received the saved progress.
+# defect: bin/aops:4966 edit: Accept the expected total without confirming that the worker received the saved progress.
 # exit: 1
-# digest: 347b151132a9cc69
-FAIL  demo-complete. a planted defect made the check fail at bin/aops:4944: edit: Accept the expected total without confirming that the worker received the saved progress. (exit 1)
+# digest: 4f81cb36cc0f00c4
+FAIL  demo-complete. a planted defect made the check fail at bin/aops:4966: edit: Accept the expected total without confirming that the worker received the saved progress. (exit 1)
 F.
 ======================================================================
 FAIL: test_plausible_result_with_wrong_handoff_marker_is_rejected (test_demo.DemoTests.test_plausible_result_with_wrong_handoff_marker_is_rejected)
@@ -15,6 +15,6 @@ Traceback (most recent call last):
 AssertionError: 0 == 0
 
 ----------------------------------------------------------------------
-Ran 2 tests in 1.212s
+Ran 2 tests in 1.222s
 
 FAILED (failures=1)

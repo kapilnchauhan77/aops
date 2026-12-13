@@ -489,7 +489,9 @@ The first command works offline without a configured operator. It lists each rel
 
 A missing, added, renamed or modified file stops the review before a model call. The error gives counts. To locate differences locally, run `aops manifest --cwd ./review-copy > actual.json` and compare the two JSON files. On a match, `review_input.manifest` records the file count and SHA256 of the sorted, compact JSON with its final newline. The check does not add the listing to the prompt.
 
-Both folders must be static exports without `.git`, symlinks or special files. File modes and empty directories are outside the comparison. Use Git checks separately. Keep the copy read-only while the review runs. The check runs once at the start, so it cannot catch later edits or tell you which files the reviewer opened.
+Both folders must be static exports without `.git`, symlinks or special files. The manifest excludes file modes and empty directories. Use Git checks separately. `--expect-manifest` checks the review copy before the reviewer starts and again before aops accepts the verdict. It cannot tell you which files the reviewer opened.
+
+In one review, a tool added a hidden state file. All 124 original file hashes still matched, but aops rejected the result after 69 seconds. The retry succeeded with a fresh, read-only export checked against the original trusted manifest.
 
 ### What if a file changes during review?
 

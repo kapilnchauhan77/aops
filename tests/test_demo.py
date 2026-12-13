@@ -1,4 +1,5 @@
 from pathlib import Path
+import fcntl
 import shutil
 import subprocess
 import sys
@@ -103,14 +104,13 @@ class DemoTests(unittest.TestCase):
                 self.assertIn("routed worker", result.stderr)
         self.assert_isolated()
 
-    def patch_worker(self, original, replacement):
-        # Changes to the standalone fixture let the real router handle a broken worker.
+    def patch_cli(self, original, replacement):
         source = self.cli.read_text(encoding="utf-8")
         self.assertEqual(source.count(original), 1)
         self.cli.write_text(source.replace(original, replacement), encoding="utf-8")
 
     def test_missing_progress_fails_without_a_success_transcript(self):
-        self.patch_worker(NOTE_WRITE, "pass")
+        self.patch_cli(NOTE_WRITE, "pass")
         result = self.demo()
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, "")
@@ -118,7 +118,7 @@ class DemoTests(unittest.TestCase):
         self.assert_isolated()
 
     def test_plausible_result_with_wrong_handoff_marker_is_rejected(self):
-        self.patch_worker(
+        self.patch_cli(
             'print(json.dumps({"subtotal": subtotal, "handoff": handoff, "total": subtotal + last}))',
             'print(json.dumps({"subtotal": 21, "handoff": "wrong", "total": 26}))',
         )
@@ -128,10 +128,63 @@ class DemoTests(unittest.TestCase):
         self.assertIn("demo could not verify the quota handoff", result.stderr)
         self.assert_isolated()
 
+    def test_crashed_router_suppresses_private_stderr(self):
+        private_line = f"fake private token and path: {self.cwd}\n"
+        self.patch_cli(
+            "def cmd_run(args):\n",
+            f"def cmd_run(args):\n    sys.stderr.write({private_line!r})\n    raise RuntimeError('router crash')\n",
+        )
+        result = self.demo()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(result.stderr, "aops: demo router exited without a valid receipt\n")
+        self.assert_isolated()
+
+    def test_incomplete_receipt_is_a_router_error(self):
+        self.patch_cli(
+            "def cmd_run(args):\n",
+            "def cmd_run(args):\n    print(json.dumps({'attempts': []}))\n    return 0\n",
+        )
+        result = self.demo()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(result.stderr, "aops: demo router exited without a valid receipt\n")
+        self.assert_isolated()
+
+    def test_router_launch_failure_suppresses_executable_path(self):
+        missing = self.cli.parent / "missing router executable"
+        self.patch_cli('command = [python, "-I", "-S",', f'command = [{str(missing)!r}, "-I", "-S",')
+        result = self.demo()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(result.stderr, "aops: demo could not launch the router\n")
+        self.assert_isolated()
+
     def test_stalled_worker_fails_and_cleans_up(self):
-        self.patch_worker(NOTE_WRITE, "__import__('time').sleep(30)")
+        self.patch_cli(NOTE_WRITE, "__import__('time').sleep(30)")
         result = self.demo()
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, "")
         self.assertIn("demo worker timed out", result.stderr)
         self.assert_isolated()
+
+    def test_stalled_router_stops_active_worker_and_cleans_up(self):
+        activity = self.cli.parent / "alpha activity"
+        self.patch_cli(
+            NOTE_WRITE,
+            f"with open({str(activity)!r}, 'w') as activity:\n"
+            "        __import__('fcntl').flock(activity, __import__('fcntl').LOCK_EX)\n"
+            "        activity.write('started')\n"
+            "        activity.flush()\n"
+            "        __import__('time').sleep(30)",
+        )
+        # Pause after the router registers Alpha and before it starts the worker timeout.
+        self.patch_cli("proc.wait(timeout=timeout + grace)", "time.sleep(30)\n            proc.wait(timeout=timeout + grace)")
+        result = self.demo()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(result.stderr, "aops: demo router timed out\n")
+        self.assert_isolated()
+        with activity.open("r+") as worker_lock:
+            self.assertEqual(worker_lock.read(), "started")
+            fcntl.flock(worker_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

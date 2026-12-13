@@ -1,15 +1,15 @@
 # made by 100x verify mutate
 # command: cd tests && python3 -B -m unittest -k standalone_demo test_demo
-# defect: bin/aops:4952 edit: Pass off the simulated accounts as real.
+# defect: bin/aops:4970 edit: Pass off the simulated accounts as real.
 # exit: 1
-# digest: 89e88b91677a1b16
-FAIL  demo-state. a planted defect made the check fail at bin/aops:4952: edit: Pass off the simulated accounts as real. (exit 1)
+# digest: a8d55a8d54b345fb
+FAIL  demo-state. a planted defect made the check fail at bin/aops:4970: edit: Pass off the simulated accounts as real. (exit 1)
 F
 ======================================================================
 FAIL: test_standalone_demo_transfers_progress_and_finishes (test_demo.DemoTests.test_standalone_demo_transfers_progress_and_finishes)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "<project>/tests/test_demo.py", line 80, in test_standalone_demo_transfers_progress_and_finishes
+  File "<project>/tests/test_demo.py", line 81, in test_standalone_demo_transfers_progress_and_finishes
     self.assertEqual(result.stdout.splitlines(), [
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
         "aops demo uses two simulated local accounts.",
@@ -32,6 +32,6 @@ First differing element 0:
    'Beta verified the subtotal and finished with 21 + 5 = 26.']
 
 ----------------------------------------------------------------------
-Ran 1 test in 1.099s
+Ran 1 test in 0.547s
 
 FAILED (failures=1)

@@ -2,20 +2,20 @@
 # command: cd tests && python3 -B -m unittest -k standalone_demo -k missing_progress test_demo
 # defect: bin/aops:4879 edit: Discard progress after a quota failure.
 # exit: 1
-# digest: bd76be1d4fdcd6d6
+# digest: ff6c3f354fd65aae
 FAIL  demo-attempt. a planted defect made the check fail at bin/aops:4879: edit: Discard progress after a quota failure. (exit 1)
 .F
 ======================================================================
 FAIL: test_standalone_demo_transfers_progress_and_finishes (test_demo.DemoTests.test_standalone_demo_transfers_progress_and_finishes)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "<project>/tests/test_demo.py", line 78, in test_standalone_demo_transfers_progress_and_finishes
+  File "<project>/tests/test_demo.py", line 79, in test_standalone_demo_transfers_progress_and_finishes
     self.assertEqual(result.returncode, 0, result.stderr)
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: 2 != 0 : aops: demo could not verify the quota handoff
 
 
 ----------------------------------------------------------------------
-Ran 2 tests in 2.950s
+Ran 2 tests in 1.277s
 
 FAILED (failures=1)

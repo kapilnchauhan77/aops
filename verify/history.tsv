@@ -114,3 +114,63 @@ ts	id	event	commit	hash	note	result
 2026-12-13T15:49:07Z	demo-caller	run	dce70f8	d51b7e84df679ec1	exit 0, 1.4 s	holds
 2026-12-13T15:49:14Z	demo-caller	mutate	dce70f8	d51b7e84df679ec1	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/demo-caller.txt	killed 2 of 2
 2026-12-13T15:49:15Z	demo-caller	sync	dce70f8	d51b7e84df679ec1	Recorded the unknown argument failure first to avoid trailing whitespace in the generated assertion. Both caller checks still catch both seeded errors.	holds
+2026-12-13T16:05:20Z	suite-state	run	6d55423	236f077a5ab73e5f	exit 0, 4.9 s	holds
+2026-12-13T16:05:25Z	software-scope	run	6d55423	e472b903df5f81ea	exit 0, 10 s	holds
+2026-12-13T16:05:35Z	worker-result	run	6d55423	413e96d469b910a8	exit 0, 1.6 s	holds
+2026-12-13T16:05:36Z	checkpoint-resume	run	6d55423	4564e9ff9974d5cf	exit 0, 8.8 s	holds
+2026-12-13T16:05:45Z	named-files	run	6d55423	40ac4f8677a44e8b	exit 0, 10.3 s	holds
+2026-12-13T16:05:55Z	editor-stop	run	6d55423	2631dc5351e02fb7	exit 0, 5.2 s	holds
+2026-12-13T16:06:00Z	find-state	run	6d55423	a094b9e5514dc290	exit 0, 4.2 s	holds
+2026-12-13T16:06:05Z	find-replace	run	6d55423	e02ca5fd937c9be7	exit 0, 2.5 s	holds
+2026-12-13T16:06:07Z	find-caller	run	6d55423	0dbc03bafb54f60a	exit 0, 1 s	holds
+2026-12-13T16:06:08Z	find-match	run	6d55423	d0c6ca7cdf60e032	exit 0, 3.8 s	holds
+2026-12-13T16:06:12Z	find-read	run	6d55423	26a003ab87a7c45a	exit 0, 2.4 s	holds
+2026-12-13T16:06:14Z	find-clear	run	6d55423	a5b5425632cc3690	exit 0, 1.9 s	holds
+2026-12-13T16:06:16Z	demo-state	run	6d55423	3fbaeb7f6e0e0438	exit 0, 0.8 s	holds
+2026-12-13T16:06:17Z	demo-attempt	run	6d55423	318b0895eb267f90	exit 0, 1.1 s	holds
+2026-12-13T16:06:18Z	demo-caller	run	6d55423	b155a425f0259347	exit 0, 1.1 s	holds
+2026-12-13T16:06:19Z	demo-complete	run	6d55423	6fb29338f76bbf1e	exit 0, 1.2 s	holds
+2026-12-13T16:06:20Z	demo-isolate	run	6d55423	2b5ca1aebf30a92d	exit 0, 0.9 s	holds
+2026-12-13T16:06:21Z	demo-time	run	6d55423	7302182ec0aebcaf	exit 0, 2.4 s	holds
+2026-12-13T16:06:24Z	demo-receipt	add	6d55423	4cac265ebf5e50aa	An unavailable or crashed router or invalid receipt reports a distinct error without printing child output or a success message.	unchecked
+2026-12-13T16:06:24Z	demo-receipt	run	6d55423	4cac265ebf5e50aa	exit 0, 0.7 s	holds
+2026-12-13T16:06:35Z	demo-receipt	mutate	6d55423	4cac265ebf5e50aa	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/demo-receipt.txt	killed 2 of 2
+2026-12-13T16:06:38Z	demo-router	add	6d55423	43e61197c8b95733	If the router stalls after starting a worker, a responsive operating system and the normal signal handler let the command release its worker and temporary files before the test deadline.	unchecked
+2026-12-13T16:06:40Z	demo-router	run	6d55423	43e61197c8b95733	exit 0, 8.7 s	holds
+2026-12-13T16:07:08Z	demo-router	mutate	6d55423	43e61197c8b95733	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/demo-router.txt	killed 2 of 2
+2026-12-13T16:07:13Z	suite-state	mutate	6d55423	236f077a5ab73e5f	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/suite-state.txt	killed 2 of 2
+2026-12-13T16:07:14Z	suite-state	sync	6d55423	236f077a5ab73e5f	Reviewed demo cancellation, receipt handling and isolated tests. The suite-state contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:07:22Z	software-scope	mutate	6d55423	e472b903df5f81ea	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/software-scope.txt	killed 2 of 2
+2026-12-13T16:07:22Z	software-scope	sync	6d55423	e472b903df5f81ea	Reviewed demo cancellation, receipt handling and isolated tests. The software-scope contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:07:25Z	worker-result	mutate	6d55423	413e96d469b910a8	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/worker-result.txt	killed 2 of 2
+2026-12-13T16:07:27Z	worker-result	sync	6d55423	413e96d469b910a8	Reviewed demo cancellation, receipt handling and isolated tests. The worker-result contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:07:39Z	checkpoint-resume	mutate	6d55423	4564e9ff9974d5cf	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/checkpoint-resume.txt	killed 2 of 2
+2026-12-13T16:07:40Z	checkpoint-resume	sync	6d55423	4564e9ff9974d5cf	Reviewed demo cancellation, receipt handling and isolated tests. The checkpoint-resume contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:07:50Z	named-files	mutate	6d55423	40ac4f8677a44e8b	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/named-files.txt	killed 2 of 2
+2026-12-13T16:07:51Z	named-files	sync	6d55423	40ac4f8677a44e8b	Reviewed demo cancellation, receipt handling and isolated tests. The named-files contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:08:01Z	editor-stop	mutate	6d55423	2631dc5351e02fb7	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/editor-stop.txt	killed 2 of 2
+2026-12-13T16:08:02Z	editor-stop	sync	6d55423	2631dc5351e02fb7	Reviewed demo cancellation, receipt handling and isolated tests. The editor-stop contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:08:13Z	find-state	mutate	6d55423	a094b9e5514dc290	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/find-state.txt	killed 2 of 2
+2026-12-13T16:08:13Z	find-state	sync	6d55423	a094b9e5514dc290	Reviewed demo cancellation, receipt handling and isolated tests. The find-state contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:08:15Z	find-replace	mutate	6d55423	e02ca5fd937c9be7	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/find-replace.txt	killed 2 of 2
+2026-12-13T16:08:15Z	find-replace	sync	6d55423	e02ca5fd937c9be7	Reviewed demo cancellation, receipt handling and isolated tests. The find-replace contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:08:19Z	find-caller	mutate	6d55423	0dbc03bafb54f60a	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/find-caller.txt	killed 2 of 2
+2026-12-13T16:08:19Z	find-caller	sync	6d55423	0dbc03bafb54f60a	Reviewed demo cancellation, receipt handling and isolated tests. The find-caller contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:08:25Z	find-match	mutate	6d55423	d0c6ca7cdf60e032	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/find-match.txt	killed 2 of 2
+2026-12-13T16:08:26Z	find-match	sync	6d55423	d0c6ca7cdf60e032	Reviewed demo cancellation, receipt handling and isolated tests. The find-match contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:08:30Z	find-read	mutate	6d55423	26a003ab87a7c45a	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/find-read.txt	killed 2 of 2
+2026-12-13T16:08:31Z	find-read	sync	6d55423	26a003ab87a7c45a	Reviewed demo cancellation, receipt handling and isolated tests. The find-read contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:08:34Z	find-clear	mutate	6d55423	a5b5425632cc3690	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/find-clear.txt	killed 2 of 2
+2026-12-13T16:08:35Z	find-clear	sync	6d55423	a5b5425632cc3690	Reviewed demo cancellation, receipt handling and isolated tests. The find-clear contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:08:37Z	demo-state	mutate	6d55423	3fbaeb7f6e0e0438	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/demo-state.txt	killed 1 of 1
+2026-12-13T16:08:38Z	demo-state	sync	6d55423	3fbaeb7f6e0e0438	Reviewed demo cancellation, receipt handling and isolated tests. The demo-state contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:08:43Z	demo-attempt	mutate	6d55423	318b0895eb267f90	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/demo-attempt.txt	killed 2 of 2
+2026-12-13T16:08:44Z	demo-attempt	sync	6d55423	318b0895eb267f90	Reviewed demo cancellation, receipt handling and isolated tests. The demo-attempt contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:08:51Z	demo-caller	mutate	6d55423	b155a425f0259347	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/demo-caller.txt	killed 2 of 2
+2026-12-13T16:08:52Z	demo-caller	sync	6d55423	b155a425f0259347	Reviewed demo cancellation, receipt handling and isolated tests. The demo-caller contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:08:55Z	demo-complete	mutate	6d55423	6fb29338f76bbf1e	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/demo-complete.txt	killed 1 of 1
+2026-12-13T16:08:56Z	demo-complete	sync	6d55423	6fb29338f76bbf1e	Reviewed demo cancellation, receipt handling and isolated tests. The demo-complete contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:09:01Z	demo-isolate	mutate	6d55423	2b5ca1aebf30a92d	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/demo-isolate.txt	killed 2 of 2
+2026-12-13T16:09:02Z	demo-isolate	sync	6d55423	2b5ca1aebf30a92d	Reviewed demo cancellation, receipt handling and isolated tests. The demo-isolate contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:09:14Z	demo-time	mutate	6d55423	7302182ec0aebcaf	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/demo-time.txt	killed 1 of 1
+2026-12-13T16:09:15Z	demo-time	sync	6d55423	7302182ec0aebcaf	Reviewed demo cancellation, receipt handling and isolated tests. The demo-time contract still applies. Reran its CLI check and caught the targeted mutations.	holds

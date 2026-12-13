@@ -2,7 +2,7 @@
 # command: cd tests && python3 -B -m unittest -k lists_every_exact test_checkpoint_find
 # defect: bin/aops:1010 edit: Hide a saved note from the caller.
 # exit: 1
-# digest: d9ce77c726f0fb4c
+# digest: beec538a01187086
 FAIL  find-state. a planted defect made the check fail at bin/aops:1010: edit: Hide a saved note from the caller. (exit 1)
 F
 ======================================================================
@@ -27,15 +27,15 @@ AssertionError: {'mat[125 chars]te': False}, {'key': 'manual-817', 'status': '[6
 + {'matches': [{'has_note': True,
 ?                           ^^^
 
-                'key': 'auto-332332b4df364c31b6a622b01afa92a7',
+                'key': 'auto-0d8829b2a35548718ad81eadd7313530',
                 'status': 'timeout',
-                'updated': '2026-12-13T21:16:56+05:30'},
+                'updated': '2026-12-13T21:38:09+05:30'},
                {'has_note': False,
                 'key': 'manual-817',
                 'status': 'running',
-                'updated': '2026-12-13T21:16:52+05:30'}]}
+                'updated': '2026-12-13T21:38:06+05:30'}]}
 
 ----------------------------------------------------------------------
-Ran 1 test in 3.436s
+Ran 1 test in 3.375s
 
 FAILED (failures=1)

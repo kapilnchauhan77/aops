@@ -2,7 +2,7 @@
 # command: cd tests && python3 -B -m unittest -k record_removed_during_scan test_checkpoint_find
 # defect: bin/aops:980 edit: Abort the lookup when another process clears a record.
 # exit: 1
-# digest: a82ef1f5018c4497
+# digest: 0c00b32a4ae88b1b
 FAIL  find-clear. a planted defect made the check fail at bin/aops:980: edit: Abort the lookup when another process clears a record. (exit 1)
 F
 ======================================================================
@@ -26,6 +26,6 @@ AssertionError: 2 != 1 : aops: could not scan checkpoints because a record is in
 
 
 ----------------------------------------------------------------------
-Ran 1 test in 1.880s
+Ran 1 test in 0.880s
 
 FAILED (failures=1)

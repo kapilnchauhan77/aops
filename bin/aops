@@ -4916,36 +4916,54 @@ def cmd_demo(_args):
                "AOPS_NO_DISCOVER": "1", "AOPS_NO_TOOLS": "1"}
         command = [python, "-I", "-S", str(Path(__file__).resolve()), "run", "--task-type", "demo",
                    "--prompt", task, "--json", "--quiet", "--timeout", "2", "--max-wait", "0"]
-        with subprocess.Popen(command, cwd=workspace, env=env, stdin=subprocess.DEVNULL,
-                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                              start_new_session=True) as router:
+        try:
+            router = subprocess.Popen(command, cwd=workspace, env=env, stdin=subprocess.DEVNULL,
+                                      stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                      start_new_session=True)
+        except OSError:
+            raise AopsError("demo could not launch the router") from None
+
+        # Close the pipe without Popen's unbounded wait on context exit.
+        with router.stdout:
             try:
                 stdout, _ = router.communicate(timeout=8)
             except subprocess.TimeoutExpired:
                 raise AopsError("demo router timed out") from None
             finally:
                 if router.poll() is None:
-                    # Let the router stop its worker before the temporary workspace is removed.
+                    # The router's SIGTERM handler stops workers in their own process groups.
                     router.terminate()
                     try:
                         router.wait(timeout=2)
                     except subprocess.TimeoutExpired:
                         router.kill()
+                        try:
+                            router.wait(timeout=1)
+                        except subprocess.TimeoutExpired:
+                            pass  # Keep the original failure if the OS has not reaped the router.
 
         try:
             receipt = json.loads(stdout)
+            ok, account, answer_text = receipt["ok"], receipt["account"], receipt["answer"]
+            if (not isinstance(ok, bool) or router.returncode != (0 if ok else 4)
+                    or (account is not None and not isinstance(account, str))
+                    or not isinstance(answer_text, str) or not isinstance(receipt["attempts"], list)):
+                raise ValueError
             attempts = [(a["operator"], a["account"], a["outcome"]) for a in receipt["attempts"]]
-            if any(outcome == "timeout" for _, _, outcome in attempts):
-                raise AopsError("demo worker timed out")
-            answer = json.loads(receipt["answer"])
-            complete = (
-                router.returncode == 0 and receipt["ok"] is True and receipt["account"] == "Beta"
-                and attempts == [("simulated", "Alpha", "quota"), ("simulated", "Beta", "ok")]
-                and answer == {"subtotal": 21, "handoff": handoff, "total": 26}
-            )
-        except (KeyError, TypeError, ValueError):
-            complete = False
-        if not complete:
+            if not all(isinstance(field, str) for attempt in attempts for field in attempt):
+                raise ValueError
+        except (KeyError, RecursionError, TypeError, ValueError):
+            raise AopsError("demo router exited without a valid receipt") from None
+
+        if any(outcome == "timeout" for _, _, outcome in attempts):
+            raise AopsError("demo worker timed out")
+        try:
+            answer = json.loads(answer_text)
+        except (RecursionError, ValueError):
+            answer = None
+        if (not ok or account != "Beta"
+                or attempts != [("simulated", "Alpha", "quota"), ("simulated", "Beta", "ok")]
+                or answer != {"subtotal": 21, "handoff": handoff, "total": 26}):
             raise AopsError("demo could not verify the quota handoff")
 
     subtotal, total = answer["subtotal"], answer["total"]

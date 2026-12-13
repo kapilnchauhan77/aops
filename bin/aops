@@ -12,6 +12,7 @@ import datetime
 import copy
 import difflib
 import fcntl
+from fractions import Fraction
 import hashlib
 import json
 import math
@@ -1053,16 +1054,17 @@ def cooldown_entry(state, op_name, account, account_key=None, siblings=()):
     """
     cds = state.get("cooldowns") or {}
     now = time.time()
-    names = [account] + [s for s in siblings if s != account]
-    for i, nm in enumerate(names):
-        cd = cds.get(_cd_key(op_name, nm))
-        if cd and cd.get("until", 0) > now and (i == 0 or cd.get("reason") == "quota"):
-            return cd
+    own = _cd_key(op_name, account)
+    keys = [own] + [_cd_key(op_name, s) for s in siblings if s != account]
     if account_key:
-        cd = cds.get(_cd_key_shared(op_name, account_key))
-        if cd and cd.get("until", 0) > now:
-            return cd
-    return None
+        keys.append(_cd_key_shared(op_name, account_key))
+    latest = None
+    for key in keys:
+        cd = cds.get(key)
+        if (cd and cd.get("until", 0) > now and (key == own or cd.get("reason") == "quota")
+                and (latest is None or cd["until"] > latest["until"])):
+            latest = cd
+    return latest
 
 
 def account_cooldown(state, op_name, op, acc):
@@ -1075,18 +1077,36 @@ def account_cooldown(state, op_name, op, acc):
 def cooldown_reason(state, op_name, account, account_key=None, siblings=()):
     cd = cooldown_entry(state, op_name, account, account_key, siblings)
     if cd:
-        return "%s until %s" % (cd.get("reason"), time.strftime("%H:%M", time.localtime(cd["until"])))
+        return "%s until %s" % (cd.get("reason"), format_cooldown_time(cd["until"]))
     return None
 
 
-def set_cooldown(op_name, account, reason, minutes, account_key=None):
+def format_cooldown_time(until):
+    local = time.localtime(until)
+    fmt = "%H:%M" if local[:3] == time.localtime()[:3] else "%Y-%m-%d %H:%M"
+    return time.strftime(fmt, local)
+
+
+def set_cooldown(op_name, account, reason, minutes, account_key=None, quota_reset_at=None):
     """A quota limit is recorded under the account_key (shared by every account of that login).
     Anything else, and accounts with no key, cool only the named account."""
     entry_key = _cd_key_shared(op_name, account_key) if account_key and reason == "quota" \
         else _cd_key(op_name, account)
 
     def fn(state):
-        state.setdefault("cooldowns", {})[entry_key] = {"until": time.time() + minutes * 60, "reason": reason}
+        # A quota report can leave the deadline intact and still invalidate a running probe.
+        if reason == "quota":
+            state.setdefault("_quota_observations", {})[entry_key] = uuid.uuid4().hex
+        now = time.time()
+        until = now + minutes * 60
+        if quota_reset_at is not None:
+            until = max(until, quota_reset_at)
+        cooldowns = state.setdefault("cooldowns", {})
+        current = cooldowns.get(entry_key)
+        if (current and current.get("reason") == "quota" and current.get("until", 0) > now
+                and current["until"] >= until):
+            return
+        cooldowns[entry_key] = {"until": until, "reason": reason}
     update_state(fn)
 
 
@@ -1097,12 +1117,22 @@ def cooldown_minutes(reg, outcome, reason):
     return int(reg.defaults["cooldown_minutes"])
 
 
-def clear_cooldown(op_name, account, account_key=None):
+def clear_cooldown(op_name, account, account_key=None, *, snapshot=None):
+    keys = [_cd_key(op_name, account)]
+    if account_key:
+        keys.append(_cd_key_shared(op_name, account_key))
+    before = snapshot or {}
+    previous_cooldowns = before.get("cooldowns") or {}
+    previous_observations = before.get("_quota_observations") or {}
+
     def fn(state):
         cds = state.get("cooldowns") or {}
-        cds.pop(_cd_key(op_name, account), None)
-        if account_key:
-            cds.pop(_cd_key_shared(op_name, account_key), None)
+        observations = state.get("_quota_observations") or {}
+        for key in keys:
+            if snapshot is None or (cds.get(key) == previous_cooldowns.get(key)
+                                    and observations.get(key) == previous_observations.get(key)):
+                cds.pop(key, None)
+                observations.pop(key, None)
     update_state(fn)
 
 
@@ -1516,6 +1546,42 @@ _CANNOT_FIRST = re.compile(r"^[ \t>*_`#\-]*CANNOT\s*:\s*(.*)", re.S)
 _CANNOT_LAST = re.compile(r"^[ \t>*_#\-]*CANNOT\s*:\s*(.*)", re.S)
 _FENCE = re.compile(r"^[ \t]*(```|~~~)")
 _PLACEHOLDER = re.compile(r"^[`*_ ]*<[^<>\n]{0,40}>")  # `CANNOT: <reason>` quoted from the rule
+_AGY_QUOTA_RESET = re.compile(
+    r"RESOURCE_EXHAUSTED \(code 429\): Individual quota reached\. "
+    r"Please upgrade your subscription to increase your limits\. Resets in "
+    r"(?:([0-9]{1,6})h)?(?:([0-9]{1,6})m)?(?:([0-9]{1,6})s)?\.")
+
+
+def _antigravity_reset_seconds(stderr):
+    # Reject oversized stderr instead of dropping lines that could contain a conflicting record.
+    if len(stderr) > 65536:
+        return None
+    payload = None
+    for raw_line in stderr.split("\n"):
+        line = re.sub(r"\x1b\[[0-9;]*m", "", raw_line)
+        if _FENCE.match(line):
+            return None
+        if line.startswith("AGY_ERROR:"):
+            if payload is not None or len(raw_line) > 4096:
+                return None
+            payload = line.removeprefix("AGY_ERROR:")
+    if payload is None:
+        return None
+
+    def reject_constant(value):
+        raise ValueError("invalid JSON constant")
+
+    try:
+        record = json.loads(payload, object_pairs_hook=_unique_json_keys, parse_constant=reject_constant)
+    except (ValueError, RecursionError):
+        return None
+    message = record.get("short_error") if isinstance(record, dict) else None
+    match = _AGY_QUOTA_RESET.fullmatch(message) if isinstance(message, str) else None
+    if not match:
+        return None
+    hours, minutes, seconds = (int(unit or 0) for unit in match.groups())
+    total = hours * 3600 + minutes * 60 + seconds
+    return total if 0 < total <= 7 * 86400 else None
 
 
 def _outside_fences(text):
@@ -2192,6 +2258,10 @@ def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeo
         review_answer = claude_review_answer(stdout, answer) if structured_review and not timed_out else ""
         outcome, reason = classify(proc.returncode, timed_out, failed, answer or review_answer,
                                    stdout, stderr, errmsg, output.get("format", "text") == "text")
+        if op_name == "antigravity" and proc.returncode == 3 and outcome == "quota":
+            seconds = _antigravity_reset_seconds(stderr)
+            if seconds is not None:
+                result["quota_reset_at"] = time.time() + seconds
         if claude_session:
             if outcome == "ok":
                 reason = claude_session.receipt_problem(stdout)
@@ -2594,6 +2664,9 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
                         if checkpoint:
                             checkpoint.record(op_name, "interrupted")
                         raise
+                    if res["outcome"] in ("quota", "auth"):
+                        set_cooldown(op_name, an, res["outcome"], cooldown_minutes(reg, res["outcome"], res["reason"]),
+                                     acc.get("account_key"), res.get("quota_reset_at"))
                     if checkpoint:
                         checkpoint.record(op_name, res["outcome"], timeout_with_output=res.get("timeout_with_output", False))
                 finally:
@@ -2604,9 +2677,6 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
                 if res["outcome"] == "ok":
                     final = res
                     break
-                if res["outcome"] in ("quota", "auth"):
-                    set_cooldown(op_name, an, res["outcome"], cooldown_minutes(reg, res["outcome"], res["reason"]),
-                                 acc.get("account_key"))
                 # Match the tenths recorded in the ledger. Finish the attempt before deciding on another.
                 failed_tenths += max(0, round(res["duration_s"] * 10))
                 retry_limit_reached = retry_budget is not None and failed_tenths >= retry_budget * 10
@@ -2663,7 +2733,7 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
             wake, who, at = earliest[1], earliest[0], earliest[1]
         wake = min(wake, deadline)
         if who != waited_for:
-            say("waiting for capacity: %s free at %s" % (who, time.strftime("%H:%M", time.localtime(at))))
+            say("waiting for capacity: %s free at %s" % (who, format_cooldown_time(at)))
             waited_for = who
         while time.time() < wake:  # poll: a cooldown that changed elsewhere moves the wake time
             time.sleep(max(0.2, min(POLL_SECONDS, wake - time.time())))
@@ -2710,7 +2780,7 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
     elif left:
         label, until = min(left, key=lambda q: q[1])
         out["reason"] = "every account is out of usage or busy. First free: %s at %s%s" % (
-            label, time.strftime("%H:%M", time.localtime(until)),
+            label, format_cooldown_time(until),
             " (waited %ds, --max-wait %ds)" % (time.time() - wait_start, max_wait) if waited_for else
             " (--max-wait %ds)" % max_wait)
     elif not attempts:
@@ -3028,7 +3098,7 @@ def cmd_list(args):
             tag = "%s [key=%s in_flight=%d/%d%s]" % (
                 a.get("name") + ("" if a.get("enabled", True) else "(off)"), a.get("account_key") or "-",
                 flight.get(effective_key(a), 0), max_parallel(name, op, a),
-                " cooldown=%s until %s" % (cd.get("reason"), time.strftime("%H:%M", time.localtime(cd["until"])))
+                " cooldown=%s until %s" % (cd.get("reason"), format_cooldown_time(cd["until"]))
                 if cd else "")
             if a.get("disabled_reason"):
                 tag += " [" + a["disabled_reason"] + "]"
@@ -3596,7 +3666,7 @@ def cmd_health(args):
         os.makedirs(run_dir, exist_ok=True)
         os.chmod(run_dir, 0o700)
         lock = threading.Lock()
-        reasons = {}
+        reports = {}
         health_cwd = os.path.join(RUN_DIR, "health-cwd")
         os.makedirs(health_cwd, exist_ok=True)
 
@@ -3613,12 +3683,14 @@ def cmd_health(args):
                               exact=reg.op(name).get("disabled_by") == "discover")
             status = res["outcome"]
             with lock:
-                reasons[(name, account)] = res["reason"]
+                reports[(name, account)] = (res["reason"], res.get("quota_reset_at"))
                 results.append({"operator": name, "account": account, "status": status,
                                 "detail": version if status == "ok" else scrub(res["reason"])[:200],
                                 "seconds": res["duration_s"], "log": res["log"]})
 
         threads = [threading.Thread(target=check, args=(i + 1,) + t) for i, t in enumerate(targets)]
+        # A successful probe can clear only entries it observed before probing.
+        state_before = read_state()
         for t in threads:
             t.start()
         for t in threads:
@@ -3627,18 +3699,21 @@ def cmd_health(args):
         # account_key, and a healthy sibling must not clear it.
         limited = set()
         for r in results:
-            if (r["operator"], r["account"]) not in reasons:
+            target = (r["operator"], r["account"])
+            if target not in reports:
                 continue
             key = (find_account(reg.op(r["operator"]), r["account"]) or {}).get("account_key")
             if r["status"] in ("quota", "auth"):
+                reason, quota_reset_at = reports[target]
                 set_cooldown(r["operator"], r["account"], r["status"],
-                             cooldown_minutes(reg, r["status"], reasons[(r["operator"], r["account"])]), key)
+                             cooldown_minutes(reg, r["status"], reason), key, quota_reset_at)
                 if key and r["status"] == "quota":
                     limited.add((r["operator"], key))
         for r in results:
-            if r["status"] == "ok" and (r["operator"], r["account"]) in reasons:
+            if r["status"] == "ok" and (r["operator"], r["account"]) in reports:
                 key = (find_account(reg.op(r["operator"]), r["account"]) or {}).get("account_key")
-                clear_cooldown(r["operator"], r["account"], key if (r["operator"], key) not in limited else None)
+                clear_cooldown(r["operator"], r["account"], key if (r["operator"], key) not in limited else None,
+                               snapshot=state_before)
 
     def fn(state):
         h = state.setdefault("health", {})
@@ -4532,19 +4607,105 @@ def usage_retry_impact(args, rows):
     return 0
 
 
-class UsageRetryBudgetAction(argparse.Action):
+def model_usage_totals(attempts):
+    durations = [duration for duration, _ in attempts
+                 if type(duration) in (int, float) and 0 <= duration < math.inf]
+    try:
+        seconds = math.fsum(durations)
+    except OverflowError:
+        # Keep the exact sum for ranking even when it cannot be shown as a float.
+        seconds = sum(map(Fraction, durations))
+    costs = summarize_list_costs(cost for _, cost in attempts
+                                 if type(cost) in (int, float) and 0 <= cost <= sys.float_info.max)
+    priced = costs["list_cost_reported_attempts"]
+    reported = costs["total_list_cost_usd"]
+    total = reported if priced == len(attempts) else None
+    return seconds, priced, reported, 0 if not attempts else total
+
+
+def model_usage_cost_label(reported, priced, attempts):
+    if reported is not None or attempts == 0:
+        label = f"${(reported or 0):.6g}"
+    else:
+        label = "overflow" if priced else "unknown"
+    return f"{label} {priced}/{attempts}"
+
+
+def usage_by_model(args, rows):
+    groups = {}
+    for _, row in rows:
+        operator, model = row.get("operator"), row.get("model")
+        if not isinstance(operator, str) or not operator:
+            continue
+        if not isinstance(model, str) or not model:
+            model = None
+        attempts, failures = groups.setdefault((operator, model), ([], []))
+        attempt = (row.get("duration_s"), row.get("list_cost_usd"))
+        attempts.append(attempt)
+        if row.get("outcome") != "ok":
+            failures.append(attempt)
+
+    ranked = []
+    for (operator, model), (attempts, failures) in groups.items():
+        seconds, priced, reported, total = model_usage_totals(attempts)
+        failed_seconds, failed_priced, failed_reported, failed_total = model_usage_totals(failures)
+        ranked.append((failed_seconds, dict(
+            operator=operator, model=model,
+            failed_seconds=failed_seconds if isinstance(failed_seconds, float) else None,
+            failed_attempts=len(failures), failed_priced_attempts=failed_priced,
+            failed_reported_list_cost_usd=failed_reported, failed_total_list_cost_usd=failed_total,
+            seconds=seconds if isinstance(seconds, float) else None, attempts=len(attempts),
+            list_cost_reported_attempts=priced, reported_list_cost_usd=reported, total_list_cost_usd=total,
+        )))
+    ranked.sort(key=lambda entry: (-entry[0], entry[1]["operator"], entry[1]["model"] or ""))
+    results = [row for _, row in ranked]
+    if not results:
+        emit(args, results, f"No model attempts in the last {args.days} days.")
+        return 0
+
+    columns = "%15s %10s %-14s %-14s %s"
+    lines = [columns % ("Failed worker s", "Failed/all", "Failed USD", "All USD", "Operator model")]
+    for row in results:
+        seconds = row["failed_seconds"]
+        model = json.dumps(row["model"]) if row["model"] is not None else "(missing)"
+        lines.append(columns % (
+            f"{seconds:.6g}" if seconds is not None else "overflow",
+            f"{row['failed_attempts']}/{row['attempts']}",
+            model_usage_cost_label(row["failed_reported_list_cost_usd"], row["failed_priced_attempts"],
+                                   row["failed_attempts"]),
+            model_usage_cost_label(row["reported_list_cost_usd"], row["list_cost_reported_attempts"],
+                                   row["attempts"]),
+            f"{row['operator']} {model}",
+        ))
+    lines.extend([
+        "USD columns show reported list cost and the number of priced attempts out of all attempts.",
+        "Worker time can overlap. List prices may differ from actual charges.",
+    ])
+    emit(args, results, "\n".join(lines))
+    return 0
+
+
+class UsageModeAction(argparse.Action):
+    conflicts = {
+        "retry_budget": ("friction", "health", "by_model"),
+        "friction": ("retry_budget", "by_model"),
+        "health": ("retry_budget", "by_model"),
+        "by_model": ("friction", "health", "retry_budget"),
+    }
+
     def __call__(self, parser, namespace, values, option_string=None):
-        if self.dest == "retry_budget":
-            conflict = next((flag for flag in ("friction", "health") if getattr(namespace, flag, False)), None)
-        else:
-            conflict = "retry-budget" if getattr(namespace, "retry_budget", None) is not None else None
-        if conflict:
-            raise argparse.ArgumentError(self, f"not allowed with argument --{conflict}")
+        for dest in self.conflicts[self.dest]:
+            value = getattr(namespace, dest, None)
+            if value is not None and value is not False:
+                flag = dest.replace("_", "-")
+                raise argparse.ArgumentError(self, f"not allowed with argument --{flag}")
         setattr(namespace, self.dest, True if self.nargs == 0 else values)
 
 
 def cmd_usage(args):
     rows = usage_rows(args)
+    if getattr(args, "by_model", False):
+        return usage_by_model(args, rows)
     if getattr(args, "retry_budget", None) is not None:
         return usage_retry_impact(args, rows)
     if getattr(args, "friction", False):
@@ -4770,11 +4931,13 @@ def build_parser(parser_class=argparse.ArgumentParser):
                                    "provider-reported USD list costs, independent of account billing. "
                                    "Totals are null if any attempt lacks a cost receipt.")
     s.add_argument("--days", type=int, default=7)
-    s.add_argument("--health", action=UsageRetryBudgetAction, nargs=0, default=False, help="include health checks")
-    s.add_argument("--friction", action=UsageRetryBudgetAction, nargs=0, default=False,
+    s.add_argument("--health", action=UsageModeAction, nargs=0, default=False, help="include health checks")
+    s.add_argument("--friction", action=UsageModeAction, nargs=0, default=False,
                    help="group failed attempts by operator, task type and issue")
-    s.add_argument("--retry-budget", type=retry_budget_seconds, metavar="DURATION", action=UsageRetryBudgetAction,
+    s.add_argument("--retry-budget", type=retry_budget_seconds, metavar="DURATION", action=UsageModeAction,
                    help="replay recorded attempts with a retry time limit")
+    s.add_argument("--by-model", action=UsageModeAction, nargs=0, default=False,
+                   help="rank models by failed worker time and show list costs")
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_usage)
     return p

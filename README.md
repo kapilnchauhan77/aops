@@ -14,7 +14,7 @@ Give aops a brief and a working directory. It chooses an available login for the
 | Resume interrupted work | [Continue a Claude conversation](#continue-a-claude-code-conversation) or pass a progress note to the next worker. [Save failed runs automatically](#save-progress-automatically-on-failed-writes) for selected write tasks. | Which tasks to retain and which Claude sessions can share notes. |
 | Catch mistakes | Excludes the builder from review and requires an explicit verdict. [Check batch results for missing IDs](#check-one-decision-per-id). | The acceptance criteria, tests, and changes the reviewer sees. |
 | Limit retry time | [Compare retry limits](https://kapilnchauhan77.github.io/aops/friction.html#retry) to see which failures and recoveries it would skip. | How much time to allow for failed attempts before stopping retries. |
-| Track costs | Records time, tokens, and available USD list prices. [Explore a sample failure report](https://kapilnchauhan77.github.io/aops/friction.html). | Which models to try first and where to reduce repeat work. |
+| Track costs | [Compare failed time and list prices by model](#compare-costs) or [explore a sample failure report](https://kapilnchauhan77.github.io/aops/friction.html). | Which models to try first and where to reduce repeat work. |
 
 [Install aops](#install-aops) · [Try the offline demo](#try-the-offline-demo) · [Codex plugin](#codex-plugin) · [Claude Code plugin](#claude-code-plugin) · [Configure accounts](#configure-accounts) · [Resume work](#resume-after-an-account-switch) · [Review a change](#review-a-change) · [Find repeated failures](#find-repeated-failures) · [Compare costs](#compare-costs)
 
@@ -23,11 +23,11 @@ Give aops a brief and a working directory. It chooses an available login for the
 Use Python 3.10+ on macOS, Linux or WSL. If you have Git and [uv](https://docs.astral.sh/uv/), install the CLI in an isolated environment.
 
 ```sh
-uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.10.0
+uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.11.0
 aops init
 ```
 
-If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.10.0/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.10.0), make it executable and put it on your `PATH`.
+If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.11.0/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.11.0), make it executable and put it on your `PATH`.
 
 `aops init` creates two configuration files in `~/.agent-ops`. It leaves an existing pair alone and stops if one file is missing. Both providers and automatic discovery start disabled. [Choose your CLIs](#configure-accounts) when you're ready.
 
@@ -142,6 +142,14 @@ Within an operator, aops prefers the account with the fewest active runs. Ties g
 **A route sets the order of preference.** After the listed steps, aops can try other enabled operators with suitable access. Use `--exclude` to rule out an operator. To restrict a run to one login, combine `--operator codex --account work --no-fallback`. Use `--max-wait 0` to skip waiting for capacity.
 
 For write access, use `backend-build` with a task brief in a separate checkout. A failed attempt can leave edits that the next worker will see.
+
+### When an account runs out of quota
+
+Run `aops accounts` to see when each login becomes eligible again. If two profiles share an `account_key`, a quota limit applies to both.
+
+For example, suppose Antigravity reports that an individual quota resets in 48 hours. A 30-minute cooldown would send more work to the same login too early. With aops 0.11.0 or later, the router waits at least 48 hours before picking that login automatically. Other eligible logins can take the task immediately. `--max-wait` still limits how long your command waits for capacity.
+
+This applies to the `antigravity` operator when it exits with code 3 and provides one recognized `AGY_ERROR` record for an individual quota with a reset within seven days. aops keeps the longer of that delay and your configured cooldown. Unrecognized notices use the configured wait. An explicit `--account` on a regular run can override the cooldown on its first attempt.
 
 ## Resume after an account switch
 
@@ -468,6 +476,21 @@ Omit `--retry-budget` to keep normal routing. Set it to `0` to stop after the fi
 A stopped run exits with code 4. Check the last attempt and any external actions. If `resume_available` is true, use the same brief and project with `--task-key` and `--resume`. Each invocation starts a fresh budget. A [Claude conversation follow-up](#continue-a-claude-code-conversation) still gets at most one send.
 
 ## Compare costs
+
+Start with the models that spent the most time on failed attempts. These commands in aops 0.11.0 or later read your local history without calling a provider.
+
+```sh
+aops usage --days 2 --by-model
+aops usage --days 2 --by-model --json
+```
+
+Each row combines tasks and reviews for one operator and routed model. A run that retries twice contributes three attempts. Worker times can overlap. The reported cost for all attempts already includes failures.
+
+If two of three failed attempts report $0.02 and $0.08, their subtotal is $0.10. The third attempt has no receipt, so the full failed cost stays unknown. In JSON, use `failed_reported_list_cost_usd` for the subtotal and `failed_total_list_cost_usd` for the full amount. Check `failed_priced_attempts` against `failed_attempts`.
+
+A reported price of $0 counts as a receipt. With no failed attempts, the failed cost is $0 and the failed subtotal is `null` because there are no receipts to add. Check the attempt count first.
+
+For a breakdown by task type, omit `--by-model`.
 
 ```sh
 aops usage --days 7 --json

@@ -402,7 +402,7 @@ print(hashlib.sha256(data).hexdigest())')
 )
 ```
 
-Repeat `--expect-file` for each file you want to check. A missing file or a mismatched hash stops the review before dispatch. The JSON `review_input` records the working directory, Git revision at the checkout root or for Git-based reviews, checked files and a hash of the supplied artifact text after any truncation. The hash excludes the brief and focus instructions. Keep that output private. These checks describe the inputs at the start. Files can change later, and the report cannot tell you which files the reviewer opened.
+Repeat `--expect-file` for each file you want to check. A missing file or a mismatched hash stops the review before dispatch. The JSON `review_input` records the working directory, Git revision at the checkout root or for Git-based reviews, checked files and a hash of the supplied artifact text after any truncation. The hash excludes the brief and focus instructions. Keep that output private. The receipt describes the starting inputs. It cannot tell you which files the reviewer opened.
 
 ### Catch a stale file elsewhere in an export
 
@@ -421,6 +421,16 @@ The first command works offline without a configured operator. It lists each rel
 A missing, added, renamed or modified file stops the review before a model call. The error gives counts. To locate differences locally, run `aops manifest --cwd ./review-copy > actual.json` and compare the two JSON files. On a match, `review_input.manifest` records the file count and SHA256 of the sorted, compact JSON with its final newline. The check does not add the listing to the prompt.
 
 Both folders must be static exports without `.git`, symlinks or special files. File modes and empty directories are outside the comparison. Use Git checks separately. Keep the copy read-only while the review runs. The check runs once at the start, so it cannot catch later edits or tell you which files the reviewer opened.
+
+### What if a file changes during review?
+
+Suppose the reviewer sees a visible button. You edit the stylesheet while the review runs, and the button disappears. The reviewer could still approve the earlier version.
+
+With aops 0.12.1 or later, use `--expect-file` for that stylesheet or `--expect-manifest` for the export. aops checks the inputs again before accepting the verdict. If the inputs changed or aops cannot verify them, it stops without sending the same review to another worker. It keeps the attempt time and any reported list price.
+
+A mismatch at the initial check exits with code `2` before a reviewer runs. If an input check fails during the run, the command exits with code `4`. The JSON returns `ok: false`, `outcome: "inputs_changed"` and `verdict: null`. The command leaves `--out` untouched, so an older file may still exist. Check the exit code before reading it. Confirm which version you intend to review, refresh the expected hashes from that trusted source and run the review again.
+
+Each check covers only the inputs you specify. `--expect-head` checks the commit and can miss local edits. Changes that are undone between checks can go undetected. Use an isolated checkout or export when other processes are editing the same files.
 
 ## Check one decision per ID
 

@@ -64,6 +64,13 @@ class AopsError(Exception):
     pass
 
 
+REVIEW_INPUTS_CHANGED = "Review inputs changed or could not be verified. Check the intended revision and retry."
+
+
+class ReviewInputsChanged(Exception):
+    """A guard blocked dispatch before a reviewer was launched."""
+
+
 # --------------------------------------------------------------------------
 # YAML subset (block maps, block lists, lists of maps, flow lists of scalars)
 # --------------------------------------------------------------------------
@@ -2019,7 +2026,7 @@ def read_guard_argv(kind, cwd, allow):
 
 
 def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeout, run_dir, attempt, meta,
-           check=None, progress_file=None, claude_session=None):
+           check=None, progress_file=None, claude_session=None, check_review_inputs=None, on_dispatch=None):
     """Run one operator once. Returns a result dict and writes a ledger row.
 
     check(answer) may return a reason that turns an answered attempt into a failed one.
@@ -2069,6 +2076,8 @@ def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeo
     slots = Slots(op_name, op.get("concurrency", 2), reg.defaults["global_concurrency"],
                   reg.defaults["slot_wait_seconds"])
     if not slots.acquire():
+        if check_review_inputs and not check_review_inputs():
+            raise ReviewInputsChanged
         result["outcome"], result["reason"] = "busy", "no free slot within %ss" % reg.defaults["slot_wait_seconds"]
         return finish()
 
@@ -2144,6 +2153,10 @@ def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeo
         if progress_file:
             env["AOPS_CHECKPOINT_FILE"] = str(progress_file)
 
+        if check_review_inputs and not check_review_inputs():
+            raise ReviewInputsChanged
+        if on_dispatch:
+            on_dispatch()
         log_lock = threading.Lock()
         log = open(log_path, "w")
         os.chmod(log_path, 0o600)
@@ -2287,6 +2300,13 @@ def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeo
                 problem = check(answer)
             if problem:
                 outcome, reason = "error", problem
+        if check_review_inputs and not check_review_inputs():
+            result["review_inputs_changed"] = True
+            if outcome in ("quota", "auth"):
+                result["cooldown_reason"] = reason
+            else:
+                outcome = "error"
+            reason = REVIEW_INPUTS_CHANGED
         result.update({"outcome": outcome, "reason": reason, "answer": answer if outcome in ("ok", "cannot") else "",
                        "tokens_in": tin, "tokens_out": tout, "list_cost_usd": list_cost_usd})
         with log_lock:
@@ -2531,7 +2551,7 @@ def quota_free_times(reg, state, op_names, skip=()):
 def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None, pin_model=None,
              pin_effort=None, exclude=(), no_fallback=False, timeout=None, raw=False, quiet=False, check=None,
              max_wait=DEFAULT_MAX_WAIT, checkpoint_key=None, resume=False, auto_checkpoint=False,
-             claude_session=None, retry_budget=None):
+             claude_session=None, retry_budget=None, check_review_inputs=None):
     dispatch_started = time.monotonic()
     depth = current_depth()
     if depth >= int(reg.defaults["max_depth"]):
@@ -2582,6 +2602,7 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
     budget = int(reg.defaults["max_attempts"])
     failed_tenths = 0
     retry_limit_reached = False
+    review_inputs_changed = False
     dead_ops = set()   # answered CANNOT: never retried
     soft_failed = set()  # failed for another reason: not retried after a capacity wait
     final = None
@@ -2599,7 +2620,8 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
     while not final and counted[0] < budget and len(attempts) < 500:
         busy_ops = set()  # operators that had no free slot in this pass
         for step in steps:
-            if final or retry_limit_reached or counted[0] >= budget or (claude_session and claude_session.attempted):
+            if (final or review_inputs_changed or retry_limit_reached or counted[0] >= budget
+                    or (claude_session and claude_session.attempted)):
                 break
             op_name = step["operator"]
             if op_name in dead_ops or (pass_idx and op_name in soft_failed):
@@ -2657,16 +2679,21 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
                 label = "%s/%s" % (op_name, an)
                 if auto_checkpoint and not attempts:
                     say("generated checkpoint key: %s" % checkpoint.key)
-                say("attempt %d: %s key=%s model=%s%s" % (
-                    len(attempts) + 1, label, acc.get("account_key") or "-", step["model"],
-                    " effort=%s" % step["effort"] if step.get("effort") else ""))
-                if switch_from[0]:
-                    frm, why = switch_from[0]
-                    switch_from[0] = None
-                    ledger_append({"operator": op_name, "account": an, "model": step["model"],
-                                   "outcome": "fallback", "reason": "fallback: %s %s -> %s" % (frm, why, label),
-                                   "run_id": run_id, "task_type": task_key, "role": role,
-                                   "attempt": len(attempts) + 1})
+
+                def announce_dispatch():
+                    say("attempt %d: %s key=%s model=%s%s" % (
+                        len(attempts) + 1, label, acc.get("account_key") or "-", step["model"],
+                        " effort=%s" % step["effort"] if step.get("effort") else ""))
+                    if switch_from[0]:
+                        frm, why = switch_from[0]
+                        switch_from[0] = None
+                        ledger_append({"operator": op_name, "account": an, "model": step["model"],
+                                       "outcome": "fallback", "reason": "fallback: %s %s -> %s" % (frm, why, label),
+                                       "run_id": run_id, "task_type": task_key, "role": role,
+                                       "attempt": len(attempts) + 1})
+
+                if not check_review_inputs:
+                    announce_dispatch()
                 try:
                     context = ""
                     progress_file = None
@@ -2692,26 +2719,36 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
                     prompt = build_prompt(op_name, task_key, access, body, failures, raw, role, context)
                     try:
                         res = invoke(reg, op_name, an, step["model"], step.get("effort"), access, prompt, cwd, timeout,
-                                     run_dir, len(attempts) + 1, meta, check, progress_file, claude_session)
+                                     run_dir, len(attempts) + 1, meta, check, progress_file, claude_session,
+                                     check_review_inputs=check_review_inputs,
+                                     on_dispatch=announce_dispatch if check_review_inputs else None)
+                    except ReviewInputsChanged:
+                        review_inputs_changed = True
+                        break
                     except KeyboardInterrupt:
                         if checkpoint:
                             checkpoint.record(op_name, "interrupted")
                         raise
                     if res["outcome"] in ("quota", "auth"):
-                        set_cooldown(op_name, an, res["outcome"], cooldown_minutes(reg, res["outcome"], res["reason"]),
+                        minutes = cooldown_minutes(reg, res["outcome"], res.get("cooldown_reason", res["reason"]))
+                        set_cooldown(op_name, an, res["outcome"], minutes,
                                      acc.get("account_key"), res.get("quota_reset_at"))
                     if checkpoint:
                         checkpoint.record(op_name, res["outcome"], timeout_with_output=res.get("timeout_with_output", False))
                 finally:
                     slot_fd.close()  # frees the account_key slot for the next run
                 attempts.append(res)
-                say("  -> %s%s (%.0fs)" % (res["outcome"], ": " + res["reason"][:160] if res["reason"] else "",
-                                           res["duration_s"]))
+                if not res.get("review_inputs_changed"):
+                    say("  -> %s%s (%.0fs)" % (res["outcome"], ": " + res["reason"][:160] if res["reason"] else "",
+                                               res["duration_s"]))
                 if res["outcome"] == "ok":
                     final = res
                     break
                 # Match the tenths recorded in the ledger. Finish the attempt before deciding on another.
                 failed_tenths += max(0, round(res["duration_s"] * 10))
+                if res.get("review_inputs_changed"):
+                    review_inputs_changed = True
+                    break
                 retry_limit_reached = retry_budget is not None and failed_tenths >= retry_budget * 10
                 if retry_limit_reached or (claude_session and claude_session.attempted):
                     break
@@ -2734,7 +2771,8 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
             if last_cap and not pass_idx and not final:
                 failures.append(last_cap)  # the operator ran out of accounts: tell the next one why
 
-        if final or retry_limit_reached or counted[0] >= budget or (claude_session and claude_session.attempted):
+        if (final or review_inputs_changed or retry_limit_reached or counted[0] >= budget
+                or (claude_session and claude_session.attempted)):
             break
         # Nothing finished the task. Wait for capacity while any account is only out of usage or busy.
         live_ops = [st["operator"] for st in steps if st["operator"] not in dead_ops
@@ -2749,6 +2787,9 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
         deadline = wait_start + max_wait
         earliest = min(quota, key=lambda q: q[1]) if quota else None
         if now >= deadline or (not busy_now and earliest[1] > deadline):
+            break
+        if check_review_inputs and not check_review_inputs():
+            review_inputs_changed = True
             break
         if busy_now:
             # Most short jobs release their slot before the quota polling interval.
@@ -2770,11 +2811,16 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
             waited_for = who
         while time.time() < wake:  # poll: a cooldown that changed elsewhere moves the wake time
             time.sleep(max(0.2, min(POLL_SECONDS, wake - time.time())))
+            if check_review_inputs and not check_review_inputs():
+                review_inputs_changed = True
+                break
             if not busy_now:
                 polled = quota_free_times(reg, read_state(), live_ops)
                 if not polled:
                     break
                 wake = min(wake, min(u for _, u in polled))
+        if review_inputs_changed:
+            break
         pass_idx += 1
 
     out = {
@@ -2802,10 +2848,12 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
     if retry_budget is not None:
         out.update(retry_budget_seconds=retry_budget, failed_attempt_seconds=failed_tenths / 10,
                    retry_budget_reached=retry_limit_reached)
-    stopped = final or retry_limit_reached or (claude_session and claude_session.attempted)
+    stopped = final or review_inputs_changed or retry_limit_reached or (claude_session and claude_session.attempted)
     left = [] if stopped else quota_free_times(reg, read_state(), [
         st["operator"] for st in steps if st["operator"] not in dead_ops and st["operator"] not in soft_failed])
-    if claude_session and claude_session.attempted and not final:
+    if review_inputs_changed:
+        out.update(outcome="inputs_changed", reason=REVIEW_INPUTS_CHANGED)
+    elif claude_session and claude_session.attempted and not final:
         out["reason"] = attempts[-1]["reason"]
     elif retry_limit_reached:
         out["reason"] = (f"Failed attempts took {failed_tenths / 10:.1f}s and reached the "
@@ -4252,11 +4300,28 @@ def cmd_review(args):
         if review_verdict(answer) is None:
             return "The reviewer must return exactly one standalone verdict line in the final answer."
 
+    def review_inputs_match():
+        try:
+            if Path(cwd).resolve(strict=True) != resolved_cwd or not resolved_cwd.is_dir():
+                return False
+            if args.expect_head is not None:
+                review_head(resolved_cwd, args)
+            if verified_files:
+                verify_review_files(resolved_cwd, args.expect_file)
+            if manifest is not None:
+                current = _verify_review_manifest(resolved_cwd, args.expect_manifest)
+                return current["sha256"] == manifest["sha256"]
+        except (AopsError, OSError, ValueError, RuntimeError):
+            return False
+        return True
+
+    guarded = args.expect_head is not None or verified_files or manifest is not None
     max_wait = parse_duration(args.max_wait)
     with task_claim(args.task_key, int(reg.defaults["max_depth"]), args.quiet):
         out = run_task(reg, key, task, body, cwd, "review", pin_op=args.reviewer, pin_model=args.model,
                        exclude=exclude, timeout=args.timeout, quiet=args.quiet, check=needs_verdict,
-                       max_wait=max_wait, retry_budget=args.retry_budget)
+                       max_wait=max_wait, retry_budget=args.retry_budget,
+                       check_review_inputs=review_inputs_match if guarded else None)
     out["builder"] = builder
     out["reviewer"] = out["operator"]
     out["verdict"] = review_verdict(out["answer"]) if out["ok"] else None
@@ -4271,6 +4336,11 @@ def cmd_review(args):
     text = out["answer"]
     if out["ok"] and not args.json:
         text = "[reviewer: %s / %s, builder: %s]\n%s" % (out["operator"], out["model"], builder, out["answer"])
+    if out.get("outcome") == "inputs_changed":
+        if not args.json:
+            sys.stderr.write("aops: %s\n" % out["reason"])
+            return 4
+        args.out = None
     return _finish_run(args, out, text)
 
 

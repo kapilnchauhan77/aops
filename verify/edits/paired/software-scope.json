@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "task_key not in (\"frontend-build\", \"backend-build\", \"ui-check\", \"code-review\")",
+    "replace": "task_key not in (\"frontend-build\", \"backend-build\", \"ui-check\", \"code-review\", \"writing\")",
+    "why": "Run proof checks on writing requests"
+  },
+  {
+    "file": "bin/aops",
+    "find": "        raw\n        or os.environ.get(\"AOPS_NO_TOOLS\") == \"1\"",
+    "replace": "        False\n        or os.environ.get(\"AOPS_NO_TOOLS\") == \"1\"",
+    "why": "Attempt verification on a raw request"
+  }
+]

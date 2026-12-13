@@ -1,0 +1,79 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k near_matches test_checkpoint_find
+# defect: bin/aops:1002 edit: Ignore the saved signature and match a different prompt.
+# exit: 1
+# digest: 64ae33f926ae543e
+FAIL  find-match. a planted defect made the check fail at bin/aops:1002: edit: Ignore the saved signature and match a different prompt. (exit 1)
+FFFF
+======================================================================
+FAIL: test_near_matches_and_finished_or_interactive_records_are_excluded (test_checkpoint_find.CheckpointFindTests.test_near_matches_and_finished_or_interactive_records_are_excluded) (args=(), options={'task': 'other-task'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_checkpoint_find.py", line 160, in test_near_matches_and_finished_or_interactive_records_are_excluded
+    self.assertEqual(json.loads(self.find(*args, code=1, **options).stdout), {"matches": []})
+                                ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_checkpoint_find.py", line 92, in find
+    return self.cli("checkpoint", "find", "--task-type", task, "--prompt-file",
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    self.prompt if prompt is None else prompt, *flags, *args, **kwargs)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_checkpoint_find.py", line 87, in cli
+    self.assertEqual(proc.returncode, code, proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_near_matches_and_finished_or_interactive_records_are_excluded (test_checkpoint_find.CheckpointFindTests.test_near_matches_and_finished_or_interactive_records_are_excluded) (args=(), options={'prompt': '-', 'stdin': '  Check café fixture 817.'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_checkpoint_find.py", line 160, in test_near_matches_and_finished_or_interactive_records_are_excluded
+    self.assertEqual(json.loads(self.find(*args, code=1, **options).stdout), {"matches": []})
+                                ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_checkpoint_find.py", line 92, in find
+    return self.cli("checkpoint", "find", "--task-type", task, "--prompt-file",
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    self.prompt if prompt is None else prompt, *flags, *args, **kwargs)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_checkpoint_find.py", line 87, in cli
+    self.assertEqual(proc.returncode, code, proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_near_matches_and_finished_or_interactive_records_are_excluded (test_checkpoint_find.CheckpointFindTests.test_near_matches_and_finished_or_interactive_records_are_excluded) (args=(), options={'prompt': '-', 'stdin': '  Check café fixture 818.\n\n'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_checkpoint_find.py", line 160, in test_near_matches_and_finished_or_interactive_records_are_excluded
+    self.assertEqual(json.loads(self.find(*args, code=1, **options).stdout), {"matches": []})
+                                ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_checkpoint_find.py", line 92, in find
+    return self.cli("checkpoint", "find", "--task-type", task, "--prompt-file",
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    self.prompt if prompt is None else prompt, *flags, *args, **kwargs)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_checkpoint_find.py", line 87, in cli
+    self.assertEqual(proc.returncode, code, proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_near_matches_and_finished_or_interactive_records_are_excluded (test_checkpoint_find.CheckpointFindTests.test_near_matches_and_finished_or_interactive_records_are_excluded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_checkpoint_find.py", line 164, in test_near_matches_and_finished_or_interactive_records_are_excluded
+    self.assertEqual(json.loads(self.find(code=1).stdout), {"matches": []})
+                                ~~~~~~~~~^^^^^^^^
+  File "<project>/tests/test_checkpoint_find.py", line 92, in find
+    return self.cli("checkpoint", "find", "--task-type", task, "--prompt-file",
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    self.prompt if prompt is None else prompt, *flags, *args, **kwargs)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_checkpoint_find.py", line 87, in cli
+    self.assertEqual(proc.returncode, code, proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : 
+
+----------------------------------------------------------------------
+Ran 1 test in 2.115s
+
+FAILED (failures=4)

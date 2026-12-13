@@ -19,3 +19,40 @@ ts	id	event	commit	hash	note	result
 2026-12-13T13:49:13Z	editor-stop	run	no-commit	95d94a2d115c01ad	exit 0, 5.8 s	holds
 2026-12-13T13:50:02Z	editor-stop	mutate	no-commit	95d94a2d115c01ad	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/editor-stop.txt	killed 1 of 1
 2026-12-13T13:50:04Z	editor-stop	run	no-commit	95d94a2d115c01ad	exit 0, 9.7 s	holds
+2026-12-13T13:57:37Z	find-state	add	e9339dd	a05b2b17d4523826	Each matching checkpoint shows its key, recorded status, timestamp and whether a saved note exists.	unchecked
+2026-12-13T13:57:40Z	find-state	run	e9339dd	a05b2b17d4523826	exit 0, 7.7 s	holds
+2026-12-13T13:57:58Z	find-state	mutate	e9339dd	a05b2b17d4523826	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/find-state.txt	killed 1 of 1
+2026-12-13T13:57:59Z	find-replace	add	e9339dd	09db62d65bc99b60	If a record is replaced after opening, the lookup returns no partial results and a retry can find the new record.	unchecked
+2026-12-13T13:58:00Z	find-replace	run	e9339dd	09db62d65bc99b60	exit 0, 1.5 s	holds
+2026-12-13T13:58:05Z	find-replace	mutate	e9339dd	09db62d65bc99b60	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/find-replace.txt	killed 1 of 1
+2026-12-13T13:58:06Z	find-caller	add	e9339dd	6576a42e6fb8c28b	Only a caller may look up checkpoints. A routed worker receives an error and no records.	unchecked
+2026-12-13T13:58:07Z	find-caller	run	e9339dd	6576a42e6fb8c28b	exit 0, 1.1 s	holds
+2026-12-13T13:58:22Z	find-caller	mutate	e9339dd	6576a42e6fb8c28b	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/find-caller.txt	killed 1 of 1
+2026-12-13T13:58:24Z	find-match	add	e9339dd	6d30f448af0b91fc	A match requires an unfinished record with the same workspace, task type, access and prompt.	unchecked
+2026-12-13T13:58:26Z	find-match	run	e9339dd	6d30f448af0b91fc	exit 0, 4.9 s	holds
+2026-12-13T13:58:38Z	find-match	mutate	e9339dd	6d30f448af0b91fc	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/find-match.txt	killed 1 of 1
+2026-12-13T13:58:39Z	find-read	add	e9339dd	29d381dee592d294	A lookup on an empty workspace or with invalid inputs creates no checkpoint directory.	unchecked
+2026-12-13T13:58:40Z	find-read	run	e9339dd	29d381dee592d294	exit 0, 2.5 s	holds
+2026-12-13T13:58:48Z	find-read	mutate	e9339dd	29d381dee592d294	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/find-read.txt	killed 1 of 1
+2026-12-13T13:58:49Z	find-clear	add	e9339dd	96de522cca8bee64	If the only matching record is cleared during a scan, lookup finishes and reports no matches.	unchecked
+2026-12-13T13:58:50Z	find-clear	run	e9339dd	96de522cca8bee64	exit 0, 1.7 s	holds
+2026-12-13T13:58:58Z	find-clear	mutate	e9339dd	96de522cca8bee64	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/find-clear.txt	killed 1 of 1
+2026-12-13T14:01:15Z	suite-state	run	e9339dd	fb488252429691dd	exit 0, 1.6 s	holds
+2026-12-13T14:01:21Z	suite-state	mutate	e9339dd	fb488252429691dd	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/suite-state.txt	killed 2 of 2
+2026-12-13T14:01:23Z	suite-state	sync	e9339dd	fb488252429691dd	Unconfigured users still run without tools. Lookup only adds a checkpoint subcommand and preserves the directory and signature calculations.	holds
+2026-12-13T14:01:25Z	software-scope	run	e9339dd	219c791deb782b67	exit 0, 4.9 s	holds
+2026-12-13T14:01:46Z	software-scope	mutate	e9339dd	219c791deb782b67	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/software-scope.txt	killed 2 of 2
+2026-12-13T14:01:48Z	software-scope	sync	e9339dd	219c791deb782b67	Lookup uses the task registry without starting a worker. Routing and raw task selection are unchanged.	holds
+2026-12-13T14:01:50Z	worker-result	run	e9339dd	49c7232994f346c8	exit 0, 1 s	holds
+2026-12-13T14:02:03Z	worker-result	mutate	e9339dd	49c7232994f346c8	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/worker-result.txt	killed 2 of 2
+2026-12-13T14:02:07Z	worker-result	sync	e9339dd	49c7232994f346c8	No changes affect worker results. Finding a checkpoint reads metadata without invoking a worker.	holds
+2026-12-13T14:02:14Z	checkpoint-resume	run	e9339dd	137e969a9c0fbe33	exit 0, 43.6 s	holds
+2026-12-13T14:04:12Z	checkpoint-resume	mutate	e9339dd	137e969a9c0fbe33	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/checkpoint-resume.txt	killed 2 of 2
+2026-12-13T14:04:15Z	checkpoint-resume	sync	e9339dd	137e969a9c0fbe33	Checkpoint.start now calls a helper with the same JSON inputs and SHA-256 digest. Existing access, workspace and resume rules still apply.	holds
+2026-12-13T14:04:18Z	named-files	run	e9339dd	06442cf3c1a445fe	exit 0, 12.9 s	holds
+2026-12-13T14:04:59Z	named-files	mutate	e9339dd	06442cf3c1a445fe	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/named-files.txt	killed 2 of 2
+2026-12-13T14:05:02Z	named-files	sync	e9339dd	06442cf3c1a445fe	The lookup parser reads the supplied brief for a signature only. It leaves verification file selection untouched.	holds
+2026-12-13T14:05:03Z	editor-stop	run	e9339dd	ed9b95097c1a5651	exit 0, 5.6 s	holds
+2026-12-13T14:05:25Z	editor-stop	mutate	e9339dd	ed9b95097c1a5651	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/editor-stop.txt	killed 2 of 2
+2026-12-13T14:05:25Z	editor-stop	sync	e9339dd	ed9b95097c1a5651	The new find command returns before checkpoint directory creation. Editor event routing and stored paths are unchanged.	holds
+2026-12-13T14:06:40Z	editor-stop	mutate	e9339dd	ed9b95097c1a5651	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/editor-stop.txt	killed 2 of 2

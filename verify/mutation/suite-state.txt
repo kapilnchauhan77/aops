@@ -1,11 +1,11 @@
 $ cd tests && python3 -B -m unittest test_100x.OptionalTests.test_without_setup_legacy_run_needs_no_node_or_network
 mutate suite-state
 files bin/aops
-planted 1 edits from the list you wrote.
-killed    1. The check failed on a planted defect.
+planted 2 edits from the list you wrote.
+killed    2. The check failed on a planted defect.
 survived  0. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     1 of 1 caught of the defects that ran, 100%.
+score     2 of 2 caught of the defects that ran, 100%.
 
 What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
 A count is about the defects planted and says nothing about the ones that were not.
@@ -13,4 +13,5 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
-  killed    bin/aops:3157  edit: Treat an uninstalled suite as installed. exit 1
+  killed    bin/aops:3279  edit: Treat an uninstalled suite as installed. exit 1
+  killed    bin/aops:3279  edit: Mistake an existing AOPS home for an installed verification suite. exit 1

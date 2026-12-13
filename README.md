@@ -11,7 +11,7 @@ Give aops a brief and a working directory. It chooses an available login for the
 | Goal | What aops does | What you control |
 | --- | --- | --- |
 | Keep work moving | Spreads concurrent runs across available accounts and skips those in cooldown. | Which accounts can run and how many tasks each can handle. |
-| Resume interrupted work | [Continue a Claude conversation](#continue-a-claude-code-conversation) or pass a progress note to the next worker. [Save failed runs automatically](#save-progress-automatically-on-failed-writes) for selected write tasks. | Which tasks to retain and which Claude sessions can share notes. |
+| Resume interrupted work | [Continue a Claude conversation](#continue-a-claude-code-conversation) or pass a progress note to the next worker. [Save failed runs automatically](#save-progress-automatically-on-failed-writes) for selected write tasks. | Which tasks to retain and [which checkpoint to inspect](#find-a-checkpoint-after-losing-the-key). |
 | Catch mistakes | Excludes the builder from review and requires an explicit verdict. [Check batch results for missing IDs](#check-one-decision-per-id). | The acceptance criteria, tests, and changes the reviewer sees. |
 | Limit retry time | [Compare retry limits](https://kapilnchauhan77.github.io/aops/friction.html#retry) to see which failures and recoveries it would skip. | How much time to allow for failed attempts before stopping retries. |
 | Track costs | [Compare failed time and list prices by model](#compare-costs) or [explore a sample failure report](https://kapilnchauhan77.github.io/aops/friction.html). | Which models to try first and where to reduce repeat work. |
@@ -254,10 +254,21 @@ task_types:
         model: sonnet
 ```
 
-Run `aops validate`. Start the task as usual, keeping a copy of the brief. If a worker starts and the run fails, use the generated `checkpoint_key` from the JSON output or look it up with `aops checkpoint list` in the same directory.
+Run `aops validate`. Start the task as usual and keep the original brief. If the run fails after a worker starts, look for `checkpoint_key` in the JSON output.
+
+### Find a checkpoint after losing the key
+
+Your terminal closed during a long run. You still have `brief.txt`, but `aops checkpoint list` shows several keys. From the original workspace, run
 
 ```sh
-aops checkpoint list
+aops checkpoint find --task-type backend-build --prompt-file brief.txt --cwd "$PWD"
+```
+
+The command lists all unfinished runs that match the workspace, task type, configured access and brief. Keep the exact text, including the final newline. Use `--prompt-file -` to read it from standard input. The lookup works offline and never starts a worker.
+
+Inspect the matching keys before you choose one. A saved note can be stale. A run marked `running` might still be active. Check the files and any external actions before you retry.
+
+```sh
 # Replace the example value with the exact key from the failed run.
 key=auto-REPLACE_ME
 aops checkpoint show "$key"
@@ -266,9 +277,11 @@ aops run --task-type backend-build --task-key "$key" --resume \
   --prompt-file brief.txt --cwd "$PWD" --json
 ```
 
+For scripts, add `--json`. Each entry in `matches` contains `key`, `status`, `updated` and `has_note`. The lookup keeps note text private. It exits with `0` for matches, `1` for none or `2` for an input or scan error.
+
 Automatic checkpoints keep the worker's latest note if it wrote one, recent attempt history and a hash that identifies the brief and task settings. They skip Git path collection. Workers may include paths in their notes. A successful run clears its automatic checkpoint. Use your own `--task-key` to keep the record after success and collect Git path hints on failed writes.
 
-This setting is off by default. It does not apply to read tasks, raw prompts or reviews. Resuming still requires your action. A saved note can be stale, so verify completed work before repeating a step.
+Automatic checkpoints are off by default. They skip read tasks, raw prompts and reviews.
 
 ### Check how old a note is
 

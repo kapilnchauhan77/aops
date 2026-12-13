@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "state.unlink(missing_ok=True)\n        finally:\n            os.close(fd)",
+    "replace": "pass\n        finally:\n            os.close(fd)",
+    "why": "Leave the first pending edit active across consecutive stops"
+  },
+  {
+    "file": "bin/aops",
+    "find": "json.dumps([ag, session]).encode()",
+    "replace": "json.dumps([ag, session, str(cwd)]).encode()",
+    "why": "Lose the pending edit when stop runs in a subdirectory"
+  }
+]

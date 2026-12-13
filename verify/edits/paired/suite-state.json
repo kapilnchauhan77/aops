@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "or not (HOME_X / \"install.json\").is_file()\n    ):",
+    "replace": "or False\n    ):",
+    "why": "Treat an uninstalled suite as installed"
+  },
+  {
+    "file": "bin/aops",
+    "find": "or not (HOME_X / \"install.json\").is_file()\n    ):",
+    "replace": "or not os.path.isdir(HOME_X.parent.parent)\n    ):",
+    "why": "Mistake an existing AOPS home for an installed verification suite"
+  }
+]

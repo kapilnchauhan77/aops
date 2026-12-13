@@ -1,9 +1,9 @@
 # made by 100x verify mutate
 # command: test -n "$AOPS_TEST_100X_CHECKOUT" && cd tests && python3 -B -m unittest test_100x.RealEngineTests.test_verify_only_followup_detects_missing_evidence_and_quoted_opt_out
-# defect: bin/aops:2940 edit: Drop named files from the final evidence check
+# defect: bin/aops:3062 edit: Drop named files from the final evidence check
 # exit: 1
-# digest: f89287a2ae9854fc
-FAIL  named-files. a planted defect made the check fail at bin/aops:2940: edit: Drop named files from the final evidence check (exit 1)
+# digest: bf3343e4c1a92f5b
+FAIL  named-files. a planted defect made the check fail at bin/aops:3062: edit: Drop named files from the final evidence check (exit 1)
 FFF
 ======================================================================
 FAIL: test_verify_only_followup_detects_missing_evidence_and_quoted_opt_out (test_100x.RealEngineTests.test_verify_only_followup_detects_missing_evidence_and_quoted_opt_out) (prompt='Add proof for math.mjs')
@@ -66,6 +66,6 @@ aops: tools after: 100x empty (no ledger entries, coverage checked for 0, missin
 
 
 ----------------------------------------------------------------------
-Ran 1 test in 3.030s
+Ran 1 test in 10.723s
 
 FAILED (failures=3)

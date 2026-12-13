@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "state.unlink(missing_ok=True)\n        finally:\n            os.close(fd)",
+    "replace": "pass\n        finally:\n            os.close(fd)",
+    "why": "Leave the first pending edit active across consecutive stops"
+  }
+]

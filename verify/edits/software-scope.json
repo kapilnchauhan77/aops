@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "task_key not in (\"frontend-build\", \"backend-build\", \"ui-check\", \"code-review\")",
+    "replace": "task_key not in (\"frontend-build\", \"backend-build\", \"ui-check\", \"code-review\", \"writing\")",
+    "why": "Run proof checks on writing requests"
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if final and engineer.block:",
+    "replace": "if False and engineer.block:",
+    "why": "Return success despite an unavailable checker"
+  },
+  {
+    "file": "bin/aops",
+    "find": "operator_answer=out[\"answer\"], answer=engineer.block",
+    "replace": "operator_answer=\"\", answer=engineer.block",
+    "why": "Discard the completed answer when proof is missing"
+  }
+]

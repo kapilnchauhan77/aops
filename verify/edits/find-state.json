@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "has_note=bool(note)",
+    "replace": "has_note=False",
+    "why": "Hide a saved note from the caller."
+  }
+]

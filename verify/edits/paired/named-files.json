@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "names = set(self.named).intersection(current) if post else set(self.named)",
+    "replace": "names = set() if post else set(self.named)",
+    "why": "Drop named files from the final evidence check"
+  },
+  {
+    "file": "bin/aops",
+    "find": "self.named.append(name)",
+    "replace": "pass",
+    "why": "Drop every named input during path collection"
+  }
+]

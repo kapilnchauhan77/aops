@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if current_depth():\n        raise AopsError(\"manage checkpoints from the caller, not from a routed worker\")",
+    "replace": "if current_depth() and args.action != \"find\":\n        raise AopsError(\"manage checkpoints from the caller, not from a routed worker\")",
+    "why": "Let a routed worker list the test caller’s matches."
+  }
+]

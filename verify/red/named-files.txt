@@ -1,0 +1,71 @@
+# made by 100x verify mutate
+# command: test -n "$AOPS_TEST_100X_CHECKOUT" && cd tests && python3 -B -m unittest test_100x.RealEngineTests.test_verify_only_followup_detects_missing_evidence_and_quoted_opt_out
+# defect: bin/aops:3062 edit: Drop named files from the final evidence check
+# exit: 1
+# digest: bf3343e4c1a92f5b
+FAIL  named-files. a planted defect made the check fail at bin/aops:3062: edit: Drop named files from the final evidence check (exit 1)
+FFF
+======================================================================
+FAIL: test_verify_only_followup_detects_missing_evidence_and_quoted_opt_out (test_100x.RealEngineTests.test_verify_only_followup_detects_missing_evidence_and_quoted_opt_out) (prompt='Add proof for math.mjs')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_100x.py", line 205, in test_verify_only_followup_detects_missing_evidence_and_quoted_opt_out
+    result = self.route(code=4, EXPECT_PROOF="1", prompt=prompt)
+  File "<project>/tests/test_100x.py", line 89, in route
+    return json.loads(self.call("run", "--task-type", task, "--prompt", prompt, "--max-wait", "0",
+                      ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                "--json", "--cwd", self.project, *flags, **options))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_100x.py", line 34, in call
+    self.assertEqual(code, proc.returncode, proc.stderr or proc.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 0 : aops: attempt 1: codex/test key=- model=fixture
+aops: tools before: 100x findings (no ledger entries, coverage checked for 1, missing evidence for 1)
+aops:   -> ok (0s)
+aops: tools after: 100x empty (no ledger entries, coverage checked for 0, missing evidence for 0)
+
+
+======================================================================
+FAIL: test_verify_only_followup_detects_missing_evidence_and_quoted_opt_out (test_100x.RealEngineTests.test_verify_only_followup_detects_missing_evidence_and_quoted_opt_out) (prompt='Ensure there is no verification bypass in math.mjs')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_100x.py", line 205, in test_verify_only_followup_detects_missing_evidence_and_quoted_opt_out
+    result = self.route(code=4, EXPECT_PROOF="1", prompt=prompt)
+  File "<project>/tests/test_100x.py", line 89, in route
+    return json.loads(self.call("run", "--task-type", task, "--prompt", prompt, "--max-wait", "0",
+                      ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                "--json", "--cwd", self.project, *flags, **options))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_100x.py", line 34, in call
+    self.assertEqual(code, proc.returncode, proc.stderr or proc.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 0 : aops: attempt 1: codex/test key=- model=fixture
+aops: tools before: 100x findings (no ledger entries, coverage checked for 1, missing evidence for 1)
+aops:   -> ok (0s)
+aops: tools after: 100x empty (no ledger entries, coverage checked for 0, missing evidence for 0)
+
+
+======================================================================
+FAIL: test_verify_only_followup_detects_missing_evidence_and_quoted_opt_out (test_100x.RealEngineTests.test_verify_only_followup_detects_missing_evidence_and_quoted_opt_out) (prompt='Log said "no verification" in math.mjs')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_100x.py", line 205, in test_verify_only_followup_detects_missing_evidence_and_quoted_opt_out
+    result = self.route(code=4, EXPECT_PROOF="1", prompt=prompt)
+  File "<project>/tests/test_100x.py", line 89, in route
+    return json.loads(self.call("run", "--task-type", task, "--prompt", prompt, "--max-wait", "0",
+                      ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                "--json", "--cwd", self.project, *flags, **options))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_100x.py", line 34, in call
+    self.assertEqual(code, proc.returncode, proc.stderr or proc.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 0 : aops: attempt 1: codex/test key=- model=fixture
+aops: tools before: 100x findings (no ledger entries, coverage checked for 1, missing evidence for 1)
+aops:   -> ok (0s)
+aops: tools after: 100x empty (no ledger entries, coverage checked for 0, missing evidence for 0)
+
+
+----------------------------------------------------------------------
+Ran 1 test in 10.723s
+
+FAILED (failures=3)

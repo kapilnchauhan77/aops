@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if saved_signature != signature:",
+    "replace": "if False:",
+    "why": "Ignore the saved signature and match a different prompt."
+  }
+]

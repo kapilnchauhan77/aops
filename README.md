@@ -151,6 +151,38 @@ For example, suppose Antigravity reports that an individual quota resets in 48 h
 
 This applies to the `antigravity` operator when it exits with code 3 and provides one recognized `AGY_ERROR` record for an individual quota with a reset within seven days. aops keeps the longer of that delay and your configured cooldown. Unrecognized notices use the configured wait. An explicit `--account` on a regular run can override the cooldown on its first attempt.
 
+## Verify software changes with 100x
+
+Install [100x Engineer 0.1.8](https://github.com/DeadInternetStudios/100x-engineer-skill/tree/89e387a65fa761db1b628a713d07af676313531a) once per AOPS home. Setup needs Git and Node 22.13 or later. It fetches the pinned revision and installs all 13 skills under `$AOPS_HOME/tools`. It leaves shell profiles and provider settings alone. For an offline install, append `--from-checkout /path/to/100x-engineer-skill` to the setup command.
+
+```sh
+aops tools 100x setup
+aops tools 100x doctor
+aops tools 100x modes
+aops tools 100x verification
+```
+
+After setup, `frontend-build`, `backend-build` and `ui-check` use 100x across operators. Before dispatch, aops reads the project ledger and checks coverage for named source files. The worker gets the verification procedure and a local `100x` command. For code reviews, the reviewer sees criteria and uses only the supplied evidence. Other task types skip 100x.
+
+For write tasks, aops compares source files under the working directory before and after the run, including earlier attempts resumed from a checkpoint. For resumable writes, the private checkpoint keeps the initial source paths and file metadata until the worker finishes. This inventory stays out of prompts and checkpoint display. A changed file or an existing source file named in the brief needs current evidence, even in a follow-up that only edits checks. If an older checkpoint has no baseline, review its earlier edits manually. A waiver for code without logic flags the change for human review. The check skips hidden paths, dependencies, output folders at project and package roots, and conventional test folders. Read the `tools` entries in the JSON result for affected files, waivers, hand-written failure records and engine warnings.
+
+If the operator finishes with missing, stale, broken or waived evidence on a changed file, aops exits 4 with `outcome: verification_required`. The answer remains in `operator_answer`. Inspect the changes before doing anything else. Repeating the task could repeat an external action.
+
+```sh
+aops tools verify cover src/price.js
+aops tools verify status
+aops tools verify gaps
+aops tools 100x proof src/price.js
+```
+
+The automatic check reads the ledger, file hashes and recorded failures. It never executes commands from the project ledger. Inspect commands and scripts before running them. Use `aops tools verify add`, `run`, `mutate` and `sync` to check the actual implementation and document a seeded failure. The [verification guide](https://github.com/DeadInternetStudios/100x-engineer-skill/blob/89e387a65fa761db1b628a713d07af676313531a/docs/verification.md) explains the model and its limits. A passing ledger covers only the properties and inputs tested.
+
+Use `no verification` as a separate instruction in the brief or `100x-mockup` for one exception. The project and global `verify.enabled` settings apply. Raw runs, explicit no-tools briefs and `AOPS_NO_TOOLS=1` skip automatic checks. Use `aops tools 100x skill NAME` to read any installed skill. Run `aops tools 100x browsers` separately if you need screenshots.
+
+### Direct editor sessions
+
+With 100x installed, the [Claude Code and Codex plugin hooks](hooks/hooks.json) record relative source paths for direct editor tools. A stop hook requests one follow-up when evidence is incomplete. Codex requires [review and trust](https://learn.chatgpt.com/docs/hooks) for new hooks. For [Antigravity](https://antigravity.google/docs/hooks/), merge the [hook example](examples/antigravity-100x.json) into the global hooks configuration with `aops` on the command path. Routed workers skip these reminders. Shell-only edits can bypass editor hooks, so use `aops run` for the full workspace check.
+
 ## Resume after an account switch
 
 Suppose Claude has edited the parser and its login expires before it runs the tests. The next account gets the original brief, the outcome of the previous attempt, and any progress note the worker saved. With a task key you supply, aops also checks which Git paths changed during a failed write attempt. The next worker can inspect those edits and run the tests.

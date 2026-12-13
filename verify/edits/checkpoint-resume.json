@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "baseline = checkpoint.data[\"proof_baseline\"]",
+    "replace": "baseline = current",
+    "why": "Replace the original snapshot on resume"
+  }
+]

@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "matches = checkpoint_matches(cwd, checkpoint_signature",
+    "replace": "checkpoint_dir(cwd)\n    matches = checkpoint_matches(cwd, checkpoint_signature",
+    "why": "Create a checkpoint directory on an empty lookup."
+  }
+]

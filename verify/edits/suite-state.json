@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "or not (HOME_X / \"install.json\").is_file()\n    ):",
+    "replace": "or False\n    ):",
+    "why": "Treat an uninstalled suite as installed"
+  }
+]

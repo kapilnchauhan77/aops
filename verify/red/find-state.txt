@@ -1,0 +1,41 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k lists_every_exact test_checkpoint_find
+# defect: bin/aops:1010 edit: Hide a saved note from the caller.
+# exit: 1
+# digest: 03444d8c6765a400
+FAIL  find-state. a planted defect made the check fail at bin/aops:1010: edit: Hide a saved note from the caller. (exit 1)
+F
+======================================================================
+FAIL: test_lists_every_exact_match_from_an_auto_timeout_and_a_manual_run (test_checkpoint_find.CheckpointFindTests.test_lists_every_exact_match_from_an_auto_timeout_and_a_manual_run)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_checkpoint_find.py", line 137, in test_lists_every_exact_match_from_an_auto_timeout_and_a_manual_run
+    self.assertEqual(json.loads(match.stdout), {"matches": [
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        {"key": auto_key, "status": "timeout", "updated": json.loads(saved.read_text())["updated"],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         "has_note": True},
+         ^^^^^^^^^^^^^^^^^^
+        {"key": manual_key, "status": "running", "updated": record["updated"], "has_note": False},
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ]})
+    ^^^
+AssertionError: {'mat[125 chars]te': False}, {'key': 'manual-817', 'status': '[65 chars]se}]} != {'mat[125 chars]te': True}, {'key': 'manual-817', 'status': 'r[64 chars]se}]}
+- {'matches': [{'has_note': False,
+?                           ^^^^
+
++ {'matches': [{'has_note': True,
+?                           ^^^
+
+                'key': 'auto-f25f20087f5e4a899bfdf9252198d30e',
+                'status': 'timeout',
+                'updated': '2026-12-13T19:27:58+05:30'},
+               {'has_note': False,
+                'key': 'manual-817',
+                'status': 'running',
+                'updated': '2026-12-13T19:27:54+05:30'}]}
+
+----------------------------------------------------------------------
+Ran 1 test in 4.123s
+
+FAILED (failures=1)

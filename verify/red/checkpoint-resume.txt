@@ -1,0 +1,31 @@
+# made by 100x verify mutate
+# command: test -n "$AOPS_TEST_100X_CHECKOUT" && cd tests && python3 -B -m unittest test_100x.RealEngineTests.test_checkpoint_resume_checks_earlier_edits_after_process_exit
+# defect: bin/aops:3049 edit: Replace the original snapshot on resume
+# exit: 1
+# digest: 6d2c0794f64664b8
+FAIL  checkpoint-resume. a planted defect made the check fail at bin/aops:3049: edit: Replace the original snapshot on resume (exit 1)
+F
+======================================================================
+FAIL: test_checkpoint_resume_checks_earlier_edits_after_process_exit (test_100x.RealEngineTests.test_checkpoint_resume_checks_earlier_edits_after_process_exit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_100x.py", line 167, in test_checkpoint_resume_checks_earlier_edits_after_process_exit
+    resumed = self.route(code=4, EXPECT_PROOF="1", flags=(*flags, "--resume"), prompt="Finish this feature")
+  File "<project>/tests/test_100x.py", line 89, in route
+    return json.loads(self.call("run", "--task-type", task, "--prompt", prompt, "--max-wait", "0",
+                      ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                "--json", "--cwd", self.project, *flags, **options))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_100x.py", line 34, in call
+    self.assertEqual(code, proc.returncode, proc.stderr or proc.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 0 : aops: attempt 1: codex/test key=- model=fixture
+aops: tools before: 100x empty (no ledger entries, coverage checked for 0, missing evidence for 0)
+aops:   -> ok (0s)
+aops: tools after: 100x empty (no ledger entries, coverage checked for 0, missing evidence for 0)
+
+
+----------------------------------------------------------------------
+Ran 1 test in 14.323s
+
+FAILED (failures=1)

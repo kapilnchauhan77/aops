@@ -1,0 +1,31 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_100x.OptionalTests.test_missing_engine_preserves_worker_result
+# defect: bin/aops:3771 edit: Return success despite an unavailable checker
+# exit: 1
+# digest: 8972a66b190803b8
+FAIL  worker-result. a planted defect made the check fail at bin/aops:3771: edit: Return success despite an unavailable checker (exit 1)
+F
+======================================================================
+FAIL: test_missing_engine_preserves_worker_result (test_100x.OptionalTests.test_missing_engine_preserves_worker_result)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_100x.py", line 131, in test_missing_engine_preserves_worker_result
+    result = self.route(code=4, EXPECT_PROOF="1", EDIT="export const a=0")
+  File "<project>/tests/test_100x.py", line 89, in route
+    return json.loads(self.call("run", "--task-type", task, "--prompt", prompt, "--max-wait", "0",
+                      ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                "--json", "--cwd", self.project, *flags, **options))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_100x.py", line 34, in call
+    self.assertEqual(code, proc.returncode, proc.stderr or proc.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 0 : aops: attempt 1: codex/test key=- model=fixture
+aops: tools before: 100x error (Could not inspect 100x evidence (ValueError). Check the installation and project ledger.)
+aops:   -> ok (0s)
+aops: tools after: 100x error (Could not inspect 100x evidence (ValueError). Check the installation and project ledger.)
+
+
+----------------------------------------------------------------------
+Ran 1 test in 1.814s
+
+FAILED (failures=1)

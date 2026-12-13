@@ -1,0 +1,27 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k routed_worker test_checkpoint_find
+# defect: bin/aops:1110 edit: Let a routed worker list the test caller’s matches.
+# exit: 1
+# digest: 0b0ce08d106fb56e
+FAIL  find-caller. a planted defect made the check fail at bin/aops:1110: edit: Let a routed worker list the test caller’s matches. (exit 1)
+F
+======================================================================
+FAIL: test_routed_worker_cannot_find_matching_checkpoint (test_checkpoint_find.CheckpointFindTests.test_routed_worker_cannot_find_matching_checkpoint)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_checkpoint_find.py", line 198, in test_routed_worker_cannot_find_matching_checkpoint
+    denied = self.find(code=2)
+  File "<project>/tests/test_checkpoint_find.py", line 92, in find
+    return self.cli("checkpoint", "find", "--task-type", task, "--prompt-file",
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    self.prompt if prompt is None else prompt, *flags, *args, **kwargs)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_checkpoint_find.py", line 87, in cli
+    self.assertEqual(proc.returncode, code, proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2 : 
+
+----------------------------------------------------------------------
+Ran 1 test in 6.382s
+
+FAILED (failures=1)

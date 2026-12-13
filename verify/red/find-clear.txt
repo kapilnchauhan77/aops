@@ -1,0 +1,31 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k record_removed_during_scan test_checkpoint_find
+# defect: bin/aops:980 edit: Abort the lookup when another process clears a record.
+# exit: 1
+# digest: c5cbbe7a7141599e
+FAIL  find-clear. a planted defect made the check fail at bin/aops:980: edit: Abort the lookup when another process clears a record. (exit 1)
+F
+======================================================================
+FAIL: test_record_removed_during_scan_can_be_skipped (test_checkpoint_find.CheckpointFindTests.test_record_removed_during_scan_can_be_skipped) (race='clear before open')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_checkpoint_find.py", line 299, in test_record_removed_during_scan_can_be_skipped
+    proc = self.find_during_scan_race(race, code=1)
+  File "<project>/tests/test_checkpoint_find.py", line 292, in find_during_scan_race
+    return self.find(code=code, script=script)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_checkpoint_find.py", line 92, in find
+    return self.cli("checkpoint", "find", "--task-type", task, "--prompt-file",
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    self.prompt if prompt is None else prompt, *flags, *args, **kwargs)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_checkpoint_find.py", line 87, in cli
+    self.assertEqual(proc.returncode, code, proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1 : aops: could not scan checkpoints because a record is invalid
+
+
+----------------------------------------------------------------------
+Ran 1 test in 1.433s
+
+FAILED (failures=1)

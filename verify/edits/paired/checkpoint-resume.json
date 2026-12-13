@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "baseline = checkpoint.data[\"proof_baseline\"]",
+    "replace": "baseline = current",
+    "why": "Replace the original snapshot on resume"
+  },
+  {
+    "file": "bin/aops",
+    "find": "if \"proof_baseline\" not in checkpoint.data:",
+    "replace": "if \"proof_baseline\" not in checkpoint.data or self.resuming:",
+    "why": "Overwrite the saved verification snapshot during resume"
+  }
+]

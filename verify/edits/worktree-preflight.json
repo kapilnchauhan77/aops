@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if args.guard_worktree and not args.working_tree:",
+    "replace": "if False:",
+    "why": "Enable the guard without the working-tree diff."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if redirected.intersection(os.environ):",
+    "replace": "if False:",
+    "why": "Accept environment variables that redirect Git reads."
+  }
+]

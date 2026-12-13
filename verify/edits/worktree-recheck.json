@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "_open_manifest_file(name, dir_fd=fd, regular_file_error=\"--guard-worktree expected a regular file\")",
+    "replace": "_open_manifest_file(name, dir_fd=fd)",
+    "why": "Report a manifest error during a guarded Git review."
+  },
+  {
+    "file": "bin/aops",
+    "find": "out.update(outcome=\"inputs_changed\", reason=REVIEW_INPUTS_CHANGED)",
+    "replace": "out.update(outcome=\"inputs_changed\", reason=REVIEW_INPUTS_CHANGED, attempts=[])",
+    "why": "Lose the first attempt when an edit invalidates a waiting review."
+  }
+]

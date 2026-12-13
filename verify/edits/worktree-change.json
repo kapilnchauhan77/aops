@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "digest.update(b\"index\\0\" + details + b\"\\0\" + path + b\"\\0\")",
+    "replace": "digest.update(b\"index\\0\" + path + b\"\\0\")",
+    "why": "Ignore a staged change in an existing file."
+  },
+  {
+    "file": "bin/aops",
+    "find": "executable = os.fstat(f.fileno()).st_mode & 0o111",
+    "replace": "executable = 0",
+    "why": "Ignore executable permissions."
+  }
+]

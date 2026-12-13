@@ -1,0 +1,31 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k rejects_symlink -k rejects_nested -k rejects_submodules test_guard_worktree
+# defect: bin/aops:5418 edit: Skip the check for a conflicted index.
+# exit: 1
+# digest: a27aab939ced432d
+FAIL  worktree-unsafe. a planted defect made the check fail at bin/aops:5418: edit: Skip the check for a conflicted index. (exit 1)
+.F.
+======================================================================
+FAIL: test_rejects_submodules_and_unmerged_index_entries (test_guard_worktree.GuardWorktreeTests.test_rejects_submodules_and_unmerged_index_entries)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_guard_worktree.py", line 289, in test_rejects_submodules_and_unmerged_index_entries
+    self.assert_refused(*self.guard, message="unmerged entries")
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_guard_worktree.py", line 226, in assert_refused
+    stdout, stderr = self.review(*flags, code=2, as_json=False, **options)
+                     ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_review_changes.py", line 167, in review
+    self.assertEqual(proc.returncode, code, f"{stdout}\n{stderr}")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2 : [reviewer: first / fixture, builder: human]
+VERDICT: APPROVE
+
+aops: attempt 1: first/fixture key=- model=fixture
+aops:   -> ok (0s)
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.071s
+
+FAILED (failures=1)

@@ -1,0 +1,70 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k stable_linked test_guard_worktree
+# defect: bin/aops:5361 edit: Hash ignored output and cancel a stable review.
+# exit: 1
+# digest: bc4e0b6a7feaa705
+FAIL  worktree-state. a planted defect made the check fail at bin/aops:5361: edit: Hash ignored output and cancel a stable review. (exit 1)
+F
+======================================================================
+FAIL: test_stable_linked_worktree_with_file_pin_and_ignored_edits (test_guard_worktree.GuardWorktreeTests.test_stable_linked_worktree_with_file_pin_and_ignored_edits)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_guard_worktree.py", line 73, in test_stable_linked_worktree_with_file_pin_and_ignored_edits
+    result, _ = self.review(*self.guard, "--expect-head", self.head, "--expect-file", pin,
+                ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                            change=edit_ignored, code=0)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_review_changes.py", line 167, in review
+    self.assertEqual(proc.returncode, code, f"{stdout}\n{stderr}")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 0 : {
+ "ok": false,
+ "run_id": "20261213-233111-81ffe2",
+ "task_type": "code-review",
+ "role": "review",
+ "operator": null,
+ "account": null,
+ "model": null,
+ "answer": "",
+ "outcome": "inputs_changed",
+ "attempts": [
+  {
+   "operator": "first",
+   "account": "fixture",
+   "model": "fixture",
+   "effort": null,
+   "outcome": "error",
+   "reason": "Review inputs changed or could not be verified. Check the intended revision and retry.",
+   "duration_s": 0.1,
+   "tokens_in": 17,
+   "tokens_out": 9,
+   "list_cost_usd": 0.0125,
+   "log": "<project>/tmpp2hny_9p/registry/logs/2026-12-13/20261213-233111-81ffe2/01-first.log"
+  }
+ ],
+ "log_dir": "<project>/tmpp2hny_9p/registry/logs/2026-12-13/20261213-233111-81ffe2",
+ "total_list_cost_usd": 0.0125,
+ "list_cost_reported_attempts": 1,
+ "reason": "Review inputs changed or could not be verified. Check the intended revision and retry.",
+ "elapsed_s": 0.132,
+ "builder": "human",
+ "reviewer": null,
+ "verdict": null,
+ "review_input": {
+  "cwd": "<project>/tmpp2hny_9p/linked",
+  "head": "9b7662044940e468e5d8aa885af0214d7d38f9d0",
+  "artifact_sha256": "dbeb5bb4dd7be8e7bc2e6ee6db8b916c71b97e51f7a8eac5831aa7454a3429de",
+  "verified_files": {
+   "nested/tracked.txt": "9ac007af3de930baf647288da0c843b26a5f046a3fe1351f1bb039b242d22cdf"
+  },
+  "worktree_sha256": "8dd2dfbeeb9f5221716298a3260a41c88b3fbb412800561c210c9ad76e55fabd"
+ }
+}
+
+aops: attempt 1: first/fixture key=- model=fixture
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.392s
+
+FAILED (failures=1)

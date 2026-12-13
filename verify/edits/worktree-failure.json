@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "return _review_worktree_snapshot(resolved_cwd) == worktree",
+    "replace": "return True",
+    "why": "Accept an approval after the checkout changes."
+  },
+  {
+    "file": "bin/aops",
+    "find": "content = _stream_sha256(f)\n    digest.update(",
+    "replace": "content = str(os.fstat(f.fileno()).st_size)\n    digest.update(",
+    "why": "Treat equal-length untracked edits as identical."
+  }
+]

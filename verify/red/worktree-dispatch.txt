@@ -1,0 +1,121 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k during_artifact_assembly -k waiting_for_dispatch test_guard_worktree
+# defect: bin/aops:5616 edit: Omit the working tree check from the dispatch path.
+# exit: 1
+# digest: 1a2655637ab23642
+FAIL  worktree-dispatch. a planted defect made the check fail at bin/aops:5616: edit: Omit the working tree check from the dispatch path. (exit 1)
+FF
+======================================================================
+FAIL: test_edit_during_artifact_assembly_blocks_dispatch (test_guard_worktree.GuardWorktreeTests.test_edit_during_artifact_assembly_blocks_dispatch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_guard_worktree.py", line 161, in test_edit_during_artifact_assembly_blocks_dispatch
+    result, _ = self.review(*self.guard)
+                ~~~~~~~~~~~^^^^^^^^^^^^^
+  File "<project>/tests/test_review_changes.py", line 167, in review
+    self.assertEqual(proc.returncode, code, f"{stdout}\n{stderr}")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 4 : {
+ "ok": true,
+ "run_id": "20261213-233143-75df13",
+ "task_type": "code-review",
+ "role": "review",
+ "operator": "first",
+ "account": "fixture",
+ "model": "fixture",
+ "answer": "VERDICT: APPROVE",
+ "outcome": "ok",
+ "attempts": [
+  {
+   "operator": "first",
+   "account": "fixture",
+   "model": "fixture",
+   "effort": null,
+   "outcome": "ok",
+   "reason": "",
+   "duration_s": 0.0,
+   "tokens_in": 17,
+   "tokens_out": 9,
+   "list_cost_usd": 0.0125,
+   "log": "<project>/tmpjv2_m79b/registry/logs/2026-12-13/20261213-233143-75df13/01-first.log"
+  }
+ ],
+ "log_dir": "<project>/tmpjv2_m79b/registry/logs/2026-12-13/20261213-233143-75df13",
+ "total_list_cost_usd": 0.0125,
+ "list_cost_reported_attempts": 1,
+ "elapsed_s": 0.049,
+ "builder": "human",
+ "reviewer": "first",
+ "verdict": "APPROVE",
+ "review_input": {
+  "cwd": "<project>/tmpjv2_m79b/export",
+  "head": "6cf12a0d5e36d9adf3530d76b1934bf3b8345d2a",
+  "artifact_sha256": "59a01c8f06926c6d694c14dac24b25aec61b0bb1eff902b52a78451008fa3673",
+  "verified_files": {},
+  "worktree_sha256": "4930e6d989aec1adaeb152d475097784fa5a1b1ad785a20a13125ef8124b1e8a"
+ }
+}
+
+aops: attempt 1: first/fixture key=- model=fixture
+aops:   -> ok (0s)
+
+
+======================================================================
+FAIL: test_waiting_for_dispatch_rechecks_the_snapshot (test_guard_worktree.GuardWorktreeTests.test_waiting_for_dispatch_rechecks_the_snapshot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_guard_worktree.py", line 120, in test_waiting_for_dispatch_rechecks_the_snapshot
+    result, _ = self.review(*self.guard, ready=(slots / "op-first.0").exists, change=edit_and_release)
+                ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_review_changes.py", line 167, in review
+    self.assertEqual(proc.returncode, code, f"{stdout}\n{stderr}")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 4 : {
+ "ok": true,
+ "run_id": "20261213-233143-c701ff",
+ "task_type": "code-review",
+ "role": "review",
+ "operator": "first",
+ "account": "fixture",
+ "model": "fixture",
+ "answer": "VERDICT: APPROVE",
+ "outcome": "ok",
+ "attempts": [
+  {
+   "operator": "first",
+   "account": "fixture",
+   "model": "fixture",
+   "effort": null,
+   "outcome": "ok",
+   "reason": "",
+   "duration_s": 2.1,
+   "tokens_in": 17,
+   "tokens_out": 9,
+   "list_cost_usd": 0.0125,
+   "log": "<project>/tmp4w822i8s/registry/logs/2026-12-13/20261213-233143-c701ff/01-first.log"
+  }
+ ],
+ "log_dir": "<project>/tmp4w822i8s/registry/logs/2026-12-13/20261213-233143-c701ff",
+ "total_list_cost_usd": 0.0125,
+ "list_cost_reported_attempts": 1,
+ "elapsed_s": 2.052,
+ "builder": "human",
+ "reviewer": "first",
+ "verdict": "APPROVE",
+ "review_input": {
+  "cwd": "<project>/tmp4w822i8s/export",
+  "head": "f6d42332fa12a262916860eece6e9cfc9267d0b2",
+  "artifact_sha256": "59a01c8f06926c6d694c14dac24b25aec61b0bb1eff902b52a78451008fa3673",
+  "verified_files": {},
+  "worktree_sha256": "165dd65a0df4aff2a4eef27c2e758e3dc363d5e44aa13686261345aa01433109"
+ }
+}
+
+aops: attempt 1: first/fixture key=- model=fixture
+aops:   -> ok (2s)
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.876s
+
+FAILED (failures=2)

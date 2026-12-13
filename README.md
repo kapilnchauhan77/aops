@@ -461,6 +461,18 @@ This leaves the reminder active for writers and interactive sessions. These valu
 
 A reviewer once [rejected a live feature](examples/review-cost.md) because we sent it an old checkout. To catch the wrong revision before a model call, take the commit ID from a trusted source, such as your deployment record. Set `--cwd` to the checkout root and pass the full ID to `--expect-head`. A matching commit can still have local edits.
 
+To catch edits during a review of uncommitted work, run this from the checkout root. Use a build from `main` that lists `--guard-worktree` in `aops review --help`.
+
+```sh
+aops review --builder codex --working-tree --guard-worktree --json
+```
+
+The guard checks HEAD, the Git index entries, and the paths, bytes, and executable bits of tracked files and non-ignored untracked files. It skips ignored untracked files and empty folders. It requires a checkout with a commit and refuses symlinks, nested Git repositories, submodules, unmerged entries, and special files among the inputs it checks. You can also pass `--expect-head` or `--expect-file`.
+
+The guard reads the files again before dispatch, each time aops checks for available capacity, after a reviewer returns and before retries. On a large checkout, these scans take time and disk I/O. Add `--max-wait 0` to skip waiting for capacity.
+
+If the inputs change or a recheck fails, aops discards the verdict and leaves `--out` alone. JSON includes the starting snapshot as `review_input.worktree_sha256`. The guard detects accidental changes. An edit that is undone between scans can go undetected.
+
 For an exported directory without Git, compare the files that matter. In this example, run the commands from the source clone. Set `REVIEW_DIR` to the exported directory and provide the brief and diff in the current directory.
 
 ```sh

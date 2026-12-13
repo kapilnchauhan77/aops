@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k stable_request_changes -k plain_working_tree -k guarded_diff test_guard_worktree
+# defect: bin/aops:5551 edit: Allow Git to use a configured external diff or a text conversion.
+# exit: 1
+# digest: cd0ba3d37091d733
+FAIL  worktree-stable. a planted defect made the check fail at bin/aops:5551: edit: Allow Git to use a configured external diff or a text conversion. (exit 1)
+F..
+======================================================================
+FAIL: test_guarded_diff_skips_external_diff_and_text_conversion (test_guard_worktree.GuardWorktreeTests.test_guarded_diff_skips_external_diff_and_text_conversion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_guard_worktree.py", line 213, in test_guarded_diff_skips_external_diff_and_text_conversion
+    self.assertFalse(marker.exists())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.237s
+
+FAILED (failures=1)

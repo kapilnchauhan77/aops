@@ -1,0 +1,68 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k changed_untracked_file test_guard_worktree
+# defect: bin/aops:5611 edit: Accept an approval after the checkout changes.
+# exit: 1
+# digest: c9672246ef3c843c
+FAIL  worktree-failure. a planted defect made the check fail at bin/aops:5611: edit: Accept an approval after the checkout changes. (exit 1)
+F
+======================================================================
+FAIL: test_changed_untracked_file_discards_verdict_and_retry_succeeds (test_guard_worktree.GuardWorktreeTests.test_changed_untracked_file_discards_verdict_and_retry_succeeds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_guard_worktree.py", line 35, in test_changed_untracked_file_discards_verdict_and_retry_succeeds
+    result, stderr = self.review(*self.guard, "--expect-head", self.head,
+                     ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                 change=lambda: theme.write_bytes(b"body { color: pink; }\n"))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_review_changes.py", line 167, in review
+    self.assertEqual(proc.returncode, code, f"{stdout}\n{stderr}")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 4 : {
+ "ok": true,
+ "run_id": "20261213-233124-8f4017",
+ "task_type": "code-review",
+ "role": "review",
+ "operator": "first",
+ "account": "fixture",
+ "model": "fixture",
+ "answer": "VERDICT: APPROVE",
+ "outcome": "ok",
+ "attempts": [
+  {
+   "operator": "first",
+   "account": "fixture",
+   "model": "fixture",
+   "effort": null,
+   "outcome": "ok",
+   "reason": "",
+   "duration_s": 0.1,
+   "tokens_in": 17,
+   "tokens_out": 9,
+   "list_cost_usd": 0.0125,
+   "log": "<project>/tmp1hr08nh1/registry/logs/2026-12-13/20261213-233124-8f4017/01-first.log"
+  }
+ ],
+ "log_dir": "<project>/tmp1hr08nh1/registry/logs/2026-12-13/20261213-233124-8f4017",
+ "total_list_cost_usd": 0.0125,
+ "list_cost_reported_attempts": 1,
+ "elapsed_s": 0.065,
+ "builder": "human",
+ "reviewer": "first",
+ "verdict": "APPROVE",
+ "review_input": {
+  "cwd": "<project>/tmp1hr08nh1/export",
+  "head": "1513277e446873f3b2e5f93c58ccd70395c9cffb",
+  "artifact_sha256": "59a01c8f06926c6d694c14dac24b25aec61b0bb1eff902b52a78451008fa3673",
+  "verified_files": {},
+  "worktree_sha256": "ed556c5c53dc002835af92f1d3c223a4ff9d9b812a156d3380450145c5ee6016"
+ }
+}
+
+aops: attempt 1: first/fixture key=- model=fixture
+aops:   -> ok (0s)
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.255s
+
+FAILED (failures=1)

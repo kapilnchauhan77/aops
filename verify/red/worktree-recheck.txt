@@ -1,0 +1,22 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k fifo_during_scan -k untracked_edit_during_capacity test_guard_worktree
+# defect: bin/aops:5318 edit: Report a manifest error during a guarded Git review.
+# exit: 1
+# digest: 43d67517896c49cc
+FAIL  worktree-recheck. a planted defect made the check fail at bin/aops:5318: edit: Report a manifest error during a guarded Git review. (exit 1)
+F.
+======================================================================
+FAIL: test_file_replaced_by_fifo_during_scan_reports_guard_error (test_guard_worktree.GuardWorktreeTests.test_file_replaced_by_fifo_during_scan_reports_guard_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_guard_worktree.py", line 185, in test_file_replaced_by_fifo_during_scan_reports_guard_error
+    stderr = self.assert_refused(*self.guard, message="--guard-worktree expected a regular file")
+  File "<project>/tests/test_guard_worktree.py", line 228, in assert_refused
+    self.assertIn(message, stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: '--guard-worktree expected a regular file' not found in 'aops: manifest input must be a regular file\n'
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.907s
+
+FAILED (failures=1)

@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if b\"./\" + path in ignored:",
+    "replace": "if False:",
+    "why": "Hash ignored output and cancel a stable review."
+  },
+  {
+    "file": "bin/aops",
+    "find": "out[\"review_input\"][\"worktree_sha256\"] = worktree[1]",
+    "replace": "out[\"review_input\"][\"worktree_sha256\"] = worktree[0]",
+    "why": "Report the commit instead of a digest of the working files."
+  }
+]

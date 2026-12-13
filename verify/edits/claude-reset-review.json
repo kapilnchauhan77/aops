@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "result[\"quota_reset_at\"] = reset_at",
+    "replace": "result[\"quota_reset_at\"] = None",
+    "why": "Ignore Claude’s deadline after parsing the notice."
+  },
+  {
+    "file": "bin/aops",
+    "find": "entry_key = _cd_key_shared(op_name, account_key) if account_key and reason == \"quota\"",
+    "replace": "entry_key = _cd_key_shared(op_name, account_key) if False",
+    "why": "Allow a second profile to use the same exhausted login."
+  }
+]

@@ -1,0 +1,47 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k refuses_past_invalid -k missing_zone_database test_claude_reset
+# defect: bin/aops:1779 edit: Accept a clock time during a daylight saving gap or fold.
+# exit: 1
+# digest: 8ff0290c622d1d45
+FAIL  claude-reset-guard. a planted defect made the check fail at bin/aops:1779: edit: Accept a clock time during a daylight saving gap or fold. (exit 1)
+.FFFF
+======================================================================
+FAIL: test_refuses_past_invalid_ambiguous_nonexistent_and_out_of_window_times (test_claude_reset.ClaudeResetParsingTests.test_refuses_past_invalid_ambiguous_nonexistent_and_out_of_window_times) (message="You've hit your 5-hour limit · resets 2:30am (America/New_York)", now='2026-03-08T04:00')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_reset.py", line 112, in test_refuses_past_invalid_ambiguous_nonexistent_and_out_of_window_times
+    self.assertIsNone(self.aops._claude_reset_at(envelope(message), instant(now)))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1772955000.0 is not None
+
+======================================================================
+FAIL: test_refuses_past_invalid_ambiguous_nonexistent_and_out_of_window_times (test_claude_reset.ClaudeResetParsingTests.test_refuses_past_invalid_ambiguous_nonexistent_and_out_of_window_times) (message="You've hit your 5-hour limit · resets 1:30am (America/New_York)", now='2026-11-01T03:00')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_reset.py", line 112, in test_refuses_past_invalid_ambiguous_nonexistent_and_out_of_window_times
+    self.assertIsNone(self.aops._claude_reset_at(envelope(message), instant(now)))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1793511000.0 is not None
+
+======================================================================
+FAIL: test_refuses_past_invalid_ambiguous_nonexistent_and_out_of_window_times (test_claude_reset.ClaudeResetParsingTests.test_refuses_past_invalid_ambiguous_nonexistent_and_out_of_window_times) (message="You've hit your weekly limit · resets Mar 8 at 2:30am (America/New_York)", now='2026-03-07T15:00')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_reset.py", line 112, in test_refuses_past_invalid_ambiguous_nonexistent_and_out_of_window_times
+    self.assertIsNone(self.aops._claude_reset_at(envelope(message), instant(now)))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1772955000.0 is not None
+
+======================================================================
+FAIL: test_refuses_past_invalid_ambiguous_nonexistent_and_out_of_window_times (test_claude_reset.ClaudeResetParsingTests.test_refuses_past_invalid_ambiguous_nonexistent_and_out_of_window_times) (message="You've hit your weekly limit · resets Nov 1 at 1:30am (America/New_York)", now='2026-10-31T15:00')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_reset.py", line 112, in test_refuses_past_invalid_ambiguous_nonexistent_and_out_of_window_times
+    self.assertIsNone(self.aops._claude_reset_at(envelope(message), instant(now)))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1793511000.0 is not None
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.041s
+
+FAILED (failures=4)

@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "until = max(until, quota_reset_at)",
+    "replace": "until = quota_reset_at",
+    "why": "Shorten a longer configured cooldown."
+  },
+  {
+    "file": "bin/aops",
+    "find": "reports[(name, account)] = (res[\"reason\"], res.get(\"quota_reset_at\"))",
+    "replace": "reports[(name, account)] = (res[\"reason\"], None)",
+    "why": "Drop the provider deadline from a health result."
+  }
+]

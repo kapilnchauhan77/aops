@@ -1,0 +1,23 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k untrusted_notice_keeps -k success_and_timeout test_claude_reset
+# defect: bin/aops:2481 edit: Read Claude notices from other operators.
+# exit: 1
+# digest: 5c73a6d4d0cd693c
+FAIL  claude-reset-wait. a planted defect made the check fail at bin/aops:2481: edit: Read Claude notices from other operators. (exit 1)
+.F
+======================================================================
+FAIL: test_untrusted_notice_keeps_the_existing_quota_wait (test_claude_reset.ClaudeResetRoutingTests.test_untrusted_notice_keeps_the_existing_quota_wait) (label='different operator')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_reset.py", line 295, in test_untrusted_notice_keeps_the_existing_quota_wait
+    self.assert_floor(f"{operator}/key:login", started, seconds)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_claude_reset.py", line 240, in assert_floor
+    self.assertLessEqual(row["until"], time.time() + seconds)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1797296400.0 not less than or equal to 1797204678.180713
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.943s
+
+FAILED (failures=1)

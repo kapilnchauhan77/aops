@@ -1,0 +1,20 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "zone = ZoneInfo(zone_key)",
+    "replace": "zone = ZoneInfo(\"UTC\")",
+    "why": "Ignore the provider time zone."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if day.month == 12 and month == \"Jan\":",
+    "replace": "if False:",
+    "why": "Skip the new year rollover."
+  },
+  {
+    "file": "bin/aops",
+    "find": "elif five_hour and clock <= local_now.time():",
+    "replace": "elif False:",
+    "why": "Skip overnight resets."
+  }
+]

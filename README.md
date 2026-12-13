@@ -11,7 +11,7 @@ Give aops a brief and a working directory. It chooses an available login for the
 | Goal | What aops does | What you control |
 | --- | --- | --- |
 | Keep work moving | Spreads concurrent runs across available accounts and skips those in cooldown. | Which accounts can run and how many tasks each can handle. |
-| Resume interrupted work | Saves task checkpoints and shares progress across account switches. | Which tasks to retain and which Claude sessions can share notes. |
+| Resume interrupted work | Passes progress between accounts. [Save failed runs automatically](#save-progress-automatically-on-failed-writes) for selected write tasks. | Which tasks to retain and which Claude sessions can share notes. |
 | Catch mistakes | Excludes the builder from review and requires an explicit verdict. | The acceptance criteria, tests, and changes the reviewer sees. |
 | Control cost | Records retries, time, tokens, and available USD list prices. | Which model runs first for each task type and when to allow fallback. |
 
@@ -22,11 +22,11 @@ Give aops a brief and a working directory. It chooses an available login for the
 Use Python 3.10+ on macOS, Linux or WSL. If you have Git and [uv](https://docs.astral.sh/uv/), install the CLI in an isolated environment.
 
 ```sh
-uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.4.0
+uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.5.0
 aops init
 ```
 
-If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.4.0/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.4.0), make it executable and put it on your `PATH`.
+If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.5.0/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.5.0), make it executable and put it on your `PATH`.
 
 `aops init` creates two configuration files in `~/.agent-ops`. It leaves an existing pair alone and stops if one file is missing. Both providers and automatic discovery start disabled. [Choose your CLIs](#configure-accounts) when you're ready.
 
@@ -139,7 +139,7 @@ For write access, use `backend-build` with a task brief in a separate checkout. 
 
 ## Resume after an account switch
 
-Suppose Claude has edited the parser and its login expires before it runs the tests. The next account gets the original brief, the outcome of the previous attempt, and any progress note the worker saved. With a task key, aops also checks which Git paths changed during a failed write attempt. The next worker can inspect those edits and run the tests.
+Suppose Claude has edited the parser and its login expires before it runs the tests. The next account gets the original brief, the outcome of the previous attempt, and any progress note the worker saved. With a task key you supply, aops also checks which Git paths changed during a failed write attempt. The next worker can inspect those edits and run the tests.
 
 [Write a handoff note for Codex or Claude Code](https://kapilnchauhan77.github.io/aops/handoff.html). Edit a real debugging example in your browser, then copy the note or download it for `aops checkpoint save`.
 
@@ -163,6 +163,38 @@ aops run --task-type backend-build --task-key parser-fix \
 ```
 
 Resume requires an unfinished task with the same key, workspace, task type, access mode, and brief. Check the branch and any external actions yourself. A checkpoint cannot undo an edit or tell you whether a deployment finished. Run `aops checkpoint clear parser-fix` when you no longer need the record.
+
+### Save progress automatically on failed writes
+
+A long job can time out before you realize you needed a task key. In `$AOPS_HOME/routing.yaml`, add `auto_checkpoint: true` under the write task you want to protect. Keep your existing route. For example, this is the starter build route with automatic checkpoints enabled.
+
+```yaml
+task_types:
+  backend-build:
+    access: write
+    auto_checkpoint: true
+    route:
+      - operator: codex
+        model: default
+      - operator: claude
+        model: sonnet
+```
+
+Run `aops validate`. Start the task as usual, keeping a copy of the brief. If a worker starts and the run fails, use the generated `checkpoint_key` from the JSON output or look it up with `aops checkpoint list` in the same directory.
+
+```sh
+aops checkpoint list
+# Replace the example value with the exact key from the failed run.
+key=auto-REPLACE_ME
+aops checkpoint show "$key"
+# Check any edits and external actions before you resume.
+aops run --task-type backend-build --task-key "$key" --resume \
+  --prompt-file brief.txt --cwd "$PWD" --json
+```
+
+Automatic checkpoints keep the worker's latest note if it wrote one, recent attempt history and a hash that identifies the brief and task settings. They skip Git path collection. Workers may include paths in their notes. A successful run clears its automatic checkpoint. Use your own `--task-key` to keep the record after success and collect Git path hints on failed writes.
+
+This setting is off by default. It does not apply to read tasks, raw prompts or reviews. Resuming still requires your action. A saved note can be stale, so verify completed work before repeating a step.
 
 ### Check how old a note is
 

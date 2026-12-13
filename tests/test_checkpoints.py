@@ -20,8 +20,15 @@ note = os.environ.get("AOPS_CHECKPOINT_FILE")
 base = Path(__file__).parent
 index = len(list(base.glob("prompt-*")))
 (base / ("prompt-%d" % index)).write_text(prompt)
-if "raw" in sys.argv or not note:
+if "VERDICT: APPROVE" in prompt:
+    print("unexpected note" if note else "VERDICT: APPROVE")
+elif "raw" in sys.argv or not note:
     print("no note" if not note else "unexpected note")
+elif os.environ.get("STOP") == "fail":
+    Path(note).write_text("Milestone %d" % index)
+    sys.exit("429: usage limit reached")
+elif os.environ.get("STOP") == "success":
+    print("finished")
 elif index == 0:
     Path(note).write_text("Finished parser. Next run tests. token=test-only-secret password=abc")
     Path("result.py").write_text("ok = True")
@@ -84,15 +91,28 @@ class CheckpointTests(unittest.TestCase):
         model: local
 """)
 
-    def cli(self, *args, text="", code=0):
+    def cli_process(self, *args, text="", code=0):
         p = subprocess.run([sys.executable, CLI, *args], cwd=self.work, env=self.env,
                            input=text, capture_output=True, text=True, timeout=15)
         self.assertEqual(p.returncode, code, p.stderr)
-        return p.stdout
+        return p
 
-    def route(self, *args, task="demo", brief=BRIEF, code=0):
-        return self.cli("run", "--task-type", task, "--max-wait", "0", "--json",
-                        "--prompt", brief, *args, code=code)
+    def cli(self, *args, **kwargs):
+        return self.cli_process(*args, **kwargs).stdout
+
+    def route_process(self, *args, task="demo", brief=BRIEF, code=0):
+        return self.cli_process("run", "--task-type", task, "--max-wait", "0", "--json",
+                                "--prompt", brief, *args, code=code)
+
+    def route(self, *args, **kwargs):
+        return self.route_process(*args, **kwargs).stdout
+
+    def set_auto_checkpoint(self, value="true", task="demo"):
+        routing = self.root / "routing.yaml"
+        routing.write_text(routing.read_text().replace(f"  {task}:\n", f"  {task}:\n    auto_checkpoint: {value}\n"))
+
+    def checkpoint_records(self):
+        return list((self.root / "checkpoints").glob("*/*.json"))
 
     def assert_handoff(self):
         prompt = (self.root / "prompt-1").read_text()
@@ -152,6 +172,168 @@ class CheckpointTests(unittest.TestCase):
         self.assertEqual(out["outcome"], "timeout")
         self.route(*key, "--resume")
         self.assertIn("timeout", self.assert_handoff())
+
+    def test_auto_timeout_resume_skips_git_and_cleans_up(self):
+        self.set_auto_checkpoint()
+        git_probe = self.root / "git-invoked"
+        git = self.root / "git"
+        git.write_text(f"#!/bin/sh\ntouch {shlex.quote(str(git_probe))}\nexit 1\n")
+        git.chmod(0o700)
+        self.env["STOP"] = "timeout"
+        p = self.route_process("--timeout", "1", "--no-fallback", code=4)
+        out = json.loads(p.stdout)
+        self.assertEqual(out["outcome"], "timeout")
+        self.assertTrue(out["resume_available"])
+        key = out["checkpoint_key"]
+        self.assertRegex(key, r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")
+        self.assertLess(p.stderr.index(key), p.stderr.index("attempt 1"))
+        path, = self.checkpoint_records()
+        self.assertEqual(path.stem, key)
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        self.assertNotIn(str(self.work), path.read_text())
+        self.assertNotIn("result.py", path.read_text())
+        self.route("--task-key", key, "--resume", brief="Different brief", code=2)
+        self.route("--task-key", key, "--resume")
+        prompt = self.assert_handoff()
+        self.assertIn("timeout", prompt)
+        self.assertNotIn("result.py", prompt)
+        self.assertFalse(git_probe.exists())
+        self.assertFalse(self.checkpoint_records())
+        self.assertFalse(list(self.root.rglob(".note-*")))
+
+    def test_auto_exhaustion_retains_latest_note(self):
+        self.set_auto_checkpoint()
+        self.env["STOP"] = "fail"
+        p = self.route_process("--quiet", code=4)
+        out = json.loads(p.stdout)
+        self.assertEqual(p.stderr, "")
+        self.assertTrue(out["resume_available"])
+        self.assertEqual([attempt["outcome"] for attempt in out["attempts"]], ["quota", "quota"])
+        key = out["checkpoint_key"]
+        saved = json.loads(self.cli("checkpoint", "show", key))
+        self.assertEqual(saved["note"], "Milestone 1")
+        self.assertEqual([entry["outcome"] for entry in saved["history"]], ["quota", "quota"])
+
+    def test_auto_interrupt_is_resumable_and_no_operator_preserves_state(self):
+        self.set_auto_checkpoint()
+        self.env["STOP"] = "interrupt"
+        p = self.route_process(code=130)
+        path, = self.checkpoint_records()
+        self.assertIn(path.stem, p.stderr)
+        saved = path.read_bytes()
+        data = json.loads(saved)
+        self.assertEqual(data["status"], "interrupted")
+        self.assertIn("Finished parser. Next run tests.", data["note"])
+
+        # Model a process killed before it could incorporate its pending note.
+        data.update(status="running", pending="f" * 32)
+        pending = path.parent / (".note-" + data["pending"])
+        pending.write_text("Recovered milestone")
+        path.write_text(json.dumps(data))
+        saved = path.read_bytes()
+        registry = self.root / "operators.yaml"
+        enabled = registry.read_text()
+        registry.write_text(enabled.replace("enabled: true", "enabled: false"))
+        resume = ("--task-key", path.stem, "--resume")
+        out = json.loads(self.route(*resume, code=4))
+        self.assertTrue(out["resume_available"])
+        self.assertEqual(out["outcome"], "no_operator")
+        self.assertEqual(path.read_bytes(), saved)
+        self.assertEqual(pending.read_text(), "Recovered milestone")
+        registry.write_text(enabled)
+        self.assertNotIn("checkpoint_key", json.loads(self.route(*resume)))
+        self.assertIn("Recovered milestone", (self.root / "prompt-1").read_text())
+        self.assertFalse(pending.exists())
+        self.assertFalse(self.checkpoint_records())
+
+    def test_auto_success_and_no_attempt_leave_no_checkpoint(self):
+        self.set_auto_checkpoint()
+        self.env["STOP"] = "success"
+        p = self.route_process()
+        self.assertTrue(json.loads(p.stdout)["ok"])
+        self.assertNotIn("checkpoint_key", json.loads(p.stdout))
+        self.assertIn("generated checkpoint key", p.stderr)
+        self.assertFalse(self.checkpoint_records())
+        registry = self.root / "operators.yaml"
+        registry.write_text(registry.read_text().replace("enabled: true", "enabled: false"))
+        out = json.loads(self.route(code=4))
+        self.assertEqual(out["outcome"], "no_operator")
+        self.assertFalse(out.get("resume_available"))
+        self.assertNotIn("checkpoint_key", out)
+        self.assertFalse(self.checkpoint_records())
+
+    def test_explicit_key_on_opted_in_route_keeps_legacy_checkpoint(self):
+        self.set_auto_checkpoint()
+        key = "auto-" + "a" * 32
+        self.route("--task-key", key, "--operator", "mock", "--account", "alpha", "--no-fallback", code=4)
+        self.route("--task-key", key, "--resume")
+        self.assertIn("result.py", self.assert_handoff())
+        path, = self.checkpoint_records()
+        self.assertEqual(path.stem, key)
+        self.assertEqual(json.loads(path.read_text())["status"], "ok")
+
+    def test_auto_key_collision_preserves_completed_explicit_checkpoint(self):
+        self.env["STOP"] = "success"
+        key = "auto-" + "a" * 32
+        self.route("--task-key", key)
+        path, = self.checkpoint_records()
+        saved = path.read_bytes()
+        self.set_auto_checkpoint()
+        script = """
+import runpy, sys, uuid
+from unittest.mock import patch
+cli, *args = sys.argv[1:]
+aops = runpy.run_path(cli)
+real_uuid = uuid.uuid4
+keys = iter([uuid.UUID(hex="a" * 32)])
+def next_uuid():
+    return next(keys, None) or real_uuid()
+with patch.object(uuid, "uuid4", next_uuid):
+    sys.exit(aops["main"](args))
+"""
+        p = subprocess.run([sys.executable, "-c", script, CLI, "run", "--task-type", "demo",
+                            "--prompt", BRIEF, "--max-wait", "0"], cwd=self.work, env=self.env,
+                           capture_output=True, text=True, timeout=15)
+        self.assertEqual(p.returncode, 5, p.stderr)
+        self.assertEqual(path.read_bytes(), saved)
+        self.assertFalse((self.root / "prompt-1").exists())
+
+    def test_auto_checkpoint_requires_boolean_true(self):
+        routing = self.root / "routing.yaml"
+        original = routing.read_text()
+        self.env["STOP"] = "fail"
+        for value in ('"true"', "1", "null", "[true]", "yes", "false"):
+            with self.subTest(value=value):
+                routing.write_text(original)
+                self.set_auto_checkpoint(value)
+                validation = self.cli("validate", code=0 if value == "false" else 2)
+                if value != "false":
+                    self.assertIn("task type demo: auto_checkpoint", validation)
+                out = json.loads(self.route("--no-fallback", code=4))
+                self.assertNotIn("checkpoint_key", out)
+                self.assertFalse(self.checkpoint_records())
+                (self.root / "state.json").unlink()
+
+    def test_opt_in_does_not_apply_to_read_raw_or_review(self):
+        for task in ("demo", "lookup"):
+            self.set_auto_checkpoint(task=task)
+        routing = self.root / "routing.yaml"
+        routing.write_text(routing.read_text() + """  code-review:
+    access: write
+    auto_checkpoint: true
+    route:
+      - operator: mock
+        model: local
+""")
+        artifact = self.work / "review.txt"
+        artifact.write_text("VERDICT: APPROVE")
+        for p in (self.route_process("--raw"), self.route_process(task="lookup"),
+                  self.cli_process("review", "--builder", "human", "--allow-unknown-builder",
+                                   "--artifact", str(artifact), "--json", "--max-wait", "0")):
+            self.assertNotIn("generated checkpoint key", p.stderr)
+            self.assertNotIn("checkpoint_key", json.loads(p.stdout))
+        self.assertEqual((self.root / "prompt-0").read_text(), BRIEF)
+        self.assertFalse((self.root / "checkpoints").exists())
 
     def test_read_and_raw_have_no_note_file(self):
         self.env["AOPS_CHECKPOINT_FILE"] = "/must-not-propagate"

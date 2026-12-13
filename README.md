@@ -22,11 +22,11 @@ Give aops a brief and a working directory. It chooses an available login for the
 Use Python 3.10+ on macOS, Linux or WSL. If you have Git and [uv](https://docs.astral.sh/uv/), install the CLI in an isolated environment.
 
 ```sh
-uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.5.0
+uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.6.0
 aops init
 ```
 
-If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.5.0/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.5.0), make it executable and put it on your `PATH`.
+If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.6.0/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.6.0), make it executable and put it on your `PATH`.
 
 `aops init` creates two configuration files in `~/.agent-ops`. It leaves an existing pair alone and stops if one file is missing. Both providers and automatic discovery start disabled. [Choose your CLIs](#configure-accounts) when you're ready.
 
@@ -166,7 +166,7 @@ Resume requires an unfinished task with the same key, workspace, task type, acce
 
 ### Save progress automatically on failed writes
 
-Try the [offline render test](examples/resume-render.py) from the repository root with Python 3.10+, `ffmpeg` and `ffprobe` on your path.
+[Watch a timed-out render resume](https://youtu.be/N0jH0xp193w) or try the [offline test](examples/resume-render.py). Run it from the repository root with Python 3.10+, `ffmpeg` and `ffprobe` on your path.
 
 ```bash
 python3 examples/resume-render.py
@@ -286,7 +286,7 @@ Keyed records live under `$AOPS_HOME/checkpoints/`. They store selected progress
 | Claude cannot reach its API | Check network connectivity and service availability. Changing logins alone may leave the problem in place. |
 | Empty reply | Run the CLI directly to check its output. Inspect the checkpoint before retrying. |
 | Timeout or interruption | Look at the last saved milestone. For a large task, split the remaining work or set a longer `--timeout` in seconds per attempt. |
-| Missing or conflicting review verdict | Ask for a single line containing `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES`. aops rejects ambiguous verdicts. |
+| Missing or conflicting review verdict | Use a single `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES` line for text reviews. Claude Code also supports [structured verdicts](#get-a-structured-verdict-from-claude-code). |
 
 
 ## Review a change
@@ -300,6 +300,22 @@ aops review --builder codex --task-file brief.txt --working-tree --cwd "$PWD" --
 After fallback, use the final `operator` from the run as the builder. Review excludes that operator and aliases pointing to the same executable. You can also pass `--diff-file`, `--git-range`, or `--artifact` instead of `--working-tree`.
 
 Check **both** `ok` and `verdict`. A completed review can return `ok: true` with `REQUEST_CHANGES`. A missing verdict fails the attempt. Even with `APPROVE`, run the tests that establish correctness. Exit code 4 means no attempt completed successfully.
+
+### Get a structured verdict from Claude Code
+
+A reviewer can describe a bug in detail and still omit the verdict line. If you see `invalid_verdict` or `empty_reply` in your [failure report](#find-repeated-failures), you can ask Claude Code for a [structured response](https://code.claude.com/docs/en/headless#get-structured-output).
+
+Check that `claude --help` lists `--json-schema`. In `operators.yaml`, add `review_schema: claude` to your Claude operator's existing `output` block. Keep its other settings, including the token fields. The relevant lines look like this.
+
+```yaml
+    output:
+      format: json
+      review_schema: claude
+```
+
+Run `aops validate` and use `aops review` as usual. The operator must already invoke Claude with `--output-format json`. Let aops supply the schema. Other task types and operators keep their current format.
+
+aops checks the decision and each finding. A valid structured review can have an empty text reply. A missing structured decision, a conflicting verdict line, or an approval with a major or critical finding fails that attempt. The next eligible reviewer can still try. The CLI and JSON output keep the same `APPROVE` and `REQUEST_CHANGES` values.
 
 ### Check the review inputs
 
@@ -330,7 +346,9 @@ aops usage --friction --days 2 --json
 
 Find which tasks spent the most time on unsuccessful attempts. The report reads the local usage ledger and groups attempts by operator, task type and issue. A run can have several failed attempts and still get a usable response later. The same run can appear in multiple groups. Attempt times can overlap.
 
-If reviews often return `invalid_verdict`, check for a conflicting output format in the brief. For `empty_reply`, check the CLI result before retrying. For recurring timeouts, split the task and [save a checkpoint](#resume-after-an-account-switch).
+Each group shows how many failed attempts reported a USD list price. With two receipts for three attempts, the subtotal covers only those two. JSON reports the count in `list_cost_reported_attempts` and the subtotal in `reported_list_cost_usd`. The subtotal is `null` without receipts. The full `total_list_cost_usd` stays `null` until every attempt in the group has a price. Your provider's bill can differ.
+
+For repeated review failures, check the brief for competing output instructions or [try structured verdicts](#get-a-structured-verdict-from-claude-code). For recurring timeouts, split the task and [save a checkpoint](#resume-after-an-account-switch).
 
 ## Compare costs
 

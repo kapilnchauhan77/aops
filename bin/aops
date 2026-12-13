@@ -549,6 +549,18 @@ def resolve_cli(cli):
     return None
 
 
+def review_schema_problem(output, arguments):
+    if "review_schema" not in output:
+        return None
+    if output["review_schema"] != "claude":
+        return 'output.review_schema must be "claude"'
+    if output.get("format") != "json":
+        return 'output.review_schema requires output.format: json'
+    if any(str(arg).split("=", 1)[0] == "--json-schema" for arg in arguments):
+        return "output.review_schema conflicts with a configured --json-schema argument"
+    return None
+
+
 def validate(reg):
     """Return (errors, warnings)."""
     errors, warnings = [], []
@@ -560,6 +572,8 @@ def validate(reg):
         val = reg.defaults.get(key)
         if isinstance(val, bool) or not isinstance(val, int) or val < 1:
             errors.append("defaults.%s must be a whole number of 1 or more" % key)
+    review = reg.task_types.get("code-review")
+    review_access = review.get("access", "write") if isinstance(review, dict) else "read"
     for name, op in reg.operators.items():
         if not isinstance(op, dict):
             errors.append("operator %s: must be a mapping" % name)
@@ -579,6 +593,17 @@ def validate(reg):
         if not op.get("models"):
             errors.append("operator %s: needs at least one model" % name)
         access = inv.get("access") or {}
+        output = op.get("output") or {}
+        accounts = op.get("accounts") or []
+        if isinstance(output, dict) and "review_schema" in output:
+            groups = [inv.get(key) for key in ("prefix", "argv", "effort_args", "file_args")]
+            if isinstance(access, dict) and isinstance(review_access, str):
+                groups.append(access.get(review_access))
+            groups.extend(acc.get("args") for acc in accounts if isinstance(acc, dict))
+            problem = review_schema_problem(output, (arg for group in groups if isinstance(group, list)
+                                                     for arg in group))
+            if problem:
+                errors.append("operator %s: %s" % (name, problem))
         literal = [t for part in (inv.get("prefix"), inv.get("argv"), inv.get("effort_args"), inv.get("file_args"),
                                   access.get("write") if isinstance(access, dict) else None,
                                   access.get("read") if isinstance(access, dict) else None)
@@ -599,7 +624,7 @@ def validate(reg):
         for m in op.get("models") or []:
             if not isinstance(m, dict) or not m.get("id"):
                 errors.append("operator %s: each model must be a mapping with an id" % name)
-        for acc in op.get("accounts") or []:
+        for acc in accounts:
             if not isinstance(acc, dict):
                 errors.append("operator %s: each account must be a mapping with a name" % name)
                 continue
@@ -623,7 +648,7 @@ def validate(reg):
                 if _SECRET_NAME.search(str(k)) or _SECRET_VALUE.search(str(v)):
                     errors.append("operator %s account %s: env %s looks like a credential. "
                                   "Keep secrets out of the registry: use env_file or the CLI's own login" % (name, an, k))
-        if not op.get("accounts"):
+        if not accounts:
             errors.append("operator %s: needs at least one account (use name: default)" % name)
         if op.get("enabled") and not resolve_cli(op.get("cli")):
             warnings.append("operator %s is enabled but its cli was not found: %s" % (name, op.get("cli")))
@@ -1759,6 +1784,8 @@ def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeo
     op = reg.op(op_name)
     acc = find_account(op, account_name) or {}
     inv = op.get("invoke") or {}
+    output = op.get("output") or {}
+    structured_review = meta.get("role") == "review" and "review_schema" in output
     started = time.time()
     base = os.path.join(run_dir, "%02d-%s" % (attempt, op_name))
     log_path, out_file, prompt_file = base + ".log", base + ".answer", base + ".prompt"
@@ -1774,6 +1801,13 @@ def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeo
         row["attempt"] = attempt
         ledger_append(row)
         return result
+
+    if structured_review:
+        problem = review_schema_problem(output, ())
+        if problem:
+            result["reason"] = problem
+            return finish()
+        prompt = prompt.removesuffix(REVIEW_TEXT_FORMAT) + REVIEW_STRUCTURED_FORMAT
 
     cli = resolve_cli(op.get("cli"))
     if not cli:
@@ -1826,10 +1860,16 @@ def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeo
         if via_file:
             access_args += list(inv.get("file_args") or [])
         effort_args = inv.get("effort_args") if effort else []
-        argv = guard + [cli] + fill(inv.get("prefix")) + fill(acc.get("args")) + fill(access_args) \
-            + fill(effort_args) + fill(argv_t)
-        shown = guard + [cli] + fill(inv.get("prefix")) + fill(acc.get("args")) + fill(access_args) \
-            + fill(effort_args) + [str(t).replace("{prompt}", "<prompt>") for t in fill(argv_t, False)]
+        leading = guard + [cli] + fill(inv.get("prefix")) + fill(acc.get("args")) + fill(access_args) + fill(effort_args)
+        shown_args = [t.replace("{prompt}", "<prompt>") for t in fill(argv_t, False)]
+        if structured_review:
+            problem = review_schema_problem(output, leading + shown_args)
+            if problem:
+                result["reason"] = problem
+                return finish()
+            leading += ["--json-schema", json.dumps(CLAUDE_REVIEW_SCHEMA)]
+        argv = leading + fill(argv_t)
+        shown = leading + shown_args
 
         env = dict(os.environ)
         for name in (op.get("env_unset") or []) + (acc.get("env_unset") or []):
@@ -1936,10 +1976,18 @@ def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeo
             t.join(timeout=10)
         stdout, stderr = "".join(bufs["out"]), "".join(bufs["err"])
         answer, tin, tout, failed, errmsg, list_cost_usd = parse_output(op, stdout, out_file)
-        outcome, reason = classify(proc.returncode, timed_out, failed, answer, stdout, stderr, errmsg,
-                                   (op.get("output") or {}).get("format", "text") == "text")
-        if outcome == "ok" and check:
-            problem = check(answer)
+        review_answer = claude_review_answer(stdout, answer) if structured_review else ""
+        outcome, reason = classify(proc.returncode, timed_out, failed, answer or review_answer,
+                                   stdout, stderr, errmsg, output.get("format", "text") == "text")
+        if outcome == "ok":
+            problem = None
+            if structured_review:
+                if review_answer:
+                    answer = review_answer
+                else:
+                    problem = "Invalid verdict: Claude must return a valid structured review in its JSON result."
+            if not problem and check:
+                problem = check(answer)
             if problem:
                 outcome, reason = "error", problem
         result.update({"outcome": outcome, "reason": reason, "answer": answer if outcome in ("ok", "cannot") else "",
@@ -3327,6 +3375,19 @@ def cmd_run(args):
     return _finish_run(args, out, out["answer"])
 
 
+REVIEW_TEXT_FORMAT = """Start your final answer with exactly one standalone verdict line. Choose either `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES` and write it as plain text. Include it in your final answer even if a tool writes a report.
+Follow the verdict with findings in this format:
+F1 [critical|major|minor] <file:line or artifact part>: <defect>. Failure scenario: <concrete input or state and the wrong result>.
+F2 ...
+If there are no findings, write `No findings.` after the verdict line.
+Use REQUEST_CHANGES when any critical or major finding exists.
+"""
+
+REVIEW_STRUCTURED_FORMAT = """Return the review through the structured response schema. Put the decision in verdict and leave out separate verdict lines.
+For each finding, give its severity, location, defect in problem, and a concrete input or state and wrong result in failure_scenario. Use an empty findings list if there are no findings.
+Use REQUEST_CHANGES when any critical or major finding exists.
+"""
+
 REVIEW_PROMPT = """You are an independent reviewer. You did not write this change. You have not seen the author's notes or reasoning, and you do not know which model or person wrote it. You may have no network access. Use only the provided requirement, diff and artifacts.
 
 How to review:
@@ -3343,15 +3404,33 @@ How to review:
 {artifact}
 [end of artifact]
 
-Start your final answer with exactly one standalone verdict line. Choose either `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES` and write it as plain text. Include it in your final answer even if a tool writes a report.
-Follow the verdict with findings in this format:
-F1 [critical|major|minor] <file:line or artifact part>: <defect>. Failure scenario: <concrete input or state and the wrong result>.
-F2 ...
-If there are no findings, write `No findings.` after the verdict line.
-Use REQUEST_CHANGES when any critical or major finding exists.
-"""
+""" + REVIEW_TEXT_FORMAT
 
 MAX_ARTIFACT_BYTES = 400000
+
+_REVIEW_VERDICTS = ("APPROVE", "REQUEST_CHANGES")
+_REVIEW_SEVERITIES = ("critical", "major", "minor")
+_REVIEW_FINDING_TEXT = ("location", "problem", "failure_scenario")
+CLAUDE_REVIEW_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["verdict", "findings"],
+    "properties": {
+        "verdict": {"type": "string", "enum": _REVIEW_VERDICTS},
+        "findings": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["severity", *_REVIEW_FINDING_TEXT],
+                "properties": {
+                    "severity": {"type": "string", "enum": _REVIEW_SEVERITIES},
+                    **{key: {"type": "string"} for key in _REVIEW_FINDING_TEXT},
+                },
+            },
+        },
+    },
+}
 
 
 _REVIEW_LIST_MARKER = re.compile(r"^(?:[-+*]|\d{1,9}[.)]) +")
@@ -3363,9 +3442,9 @@ _REVIEW_EMPHASIS = re.compile(
     r"(?P=marker)", re.I)
 
 
-def review_verdict(answer):
-    """Read one decision outside quoted text and code blocks."""
-    verdict = fence = None
+def _review_decisions(answer):
+    """Yield explicit verdict lines, including malformed ones, outside quotes and code."""
+    fence = None
     for line in (answer or "").splitlines():
         line = line.expandtabs(4)
         if line.startswith("    "):
@@ -3386,11 +3465,65 @@ def review_verdict(answer):
         line = _REVIEW_EMPHASIS.sub(r"\g<text>", line)
         label, colon, decision = line.partition(":")
         if colon and label.rstrip().upper() == "VERDICT":
-            decision = decision.strip().upper().removesuffix(".")
-            if verdict is not None or decision not in ("APPROVE", "REQUEST_CHANGES"):
-                return None
-            verdict = decision
-    return verdict
+            yield decision.strip().upper().removesuffix(".")
+
+
+def review_verdict(answer):
+    """Read one decision outside quoted text and code blocks."""
+    decisions = _review_decisions(answer)
+    verdict = next(decisions, None)
+    if verdict in _REVIEW_VERDICTS and next(decisions, None) is None:
+        return verdict
+    return None
+
+
+def _unique_review_keys(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("duplicate key in review JSON")
+    return obj
+
+
+def claude_review_answer(stdout, answer):
+    """Validate Claude's JSON envelope and render the existing review answer format."""
+    try:
+        envelope = json.loads(stdout, object_pairs_hook=_unique_review_keys)
+    except ValueError:
+        return ""
+    if (not isinstance(envelope, dict) or envelope.get("is_error") is not False
+            or envelope.get("type", "result") != "result" or envelope.get("subtype", "success") != "success"
+            or envelope.get("error") or envelope.get("errors")):
+        return ""
+    data = envelope.get("structured_output")
+    if not isinstance(data, dict) or data.keys() != {"verdict", "findings"}:
+        return ""
+    verdict, findings = data["verdict"], data["findings"]
+    if verdict not in _REVIEW_VERDICTS or not isinstance(findings, list):
+        return ""
+    result = envelope.get("result", "")
+    if not isinstance(result, str):
+        return ""
+    if list(_review_decisions(result)) not in ([], [verdict]):
+        return ""
+    if answer != result.strip() and list(_review_decisions(answer)) not in ([], [verdict]):
+        return ""
+
+    lines = ["VERDICT: " + verdict]
+    finding_keys = {"severity", *_REVIEW_FINDING_TEXT}
+    for number, finding in enumerate(findings, 1):
+        if not isinstance(finding, dict) or finding.keys() != finding_keys:
+            return ""
+        severity = finding["severity"]
+        if severity not in _REVIEW_SEVERITIES or (verdict == "APPROVE" and severity != "minor"):
+            return ""
+        fields = [finding[key] for key in _REVIEW_FINDING_TEXT]
+        if not all(isinstance(value, str) and value.strip() for value in fields):
+            return ""
+        location, problem, scenario = (" ".join(value.split()) for value in fields)
+        lines.append(f"F{number} [{severity}] {location}: {problem.removesuffix('.')}. Failure scenario: {scenario}")
+    if not findings:
+        lines.append("No findings.")
+    return "\n".join(lines)
 
 
 def _git(cwd, *cmd):
@@ -3760,26 +3893,43 @@ def usage_friction(args, rows):
                 issue = "empty_reply"
 
         group = groups.setdefault((operator, task_type, issue), {
-            "attempts": 0, "attempt_seconds": 0.0, "first_failure": {}})
+            "attempts": 0, "attempt_seconds": 0.0, "first_failure": {}, "list_costs": []})
         group["attempts"] += 1
         duration = row.get("duration_s")
         if type(duration) in (int, float) and 0 <= duration <= sys.float_info.max:
             group["attempt_seconds"] += duration
+        cost = row.get("list_cost_usd")
+        if type(cost) in (int, float) and 0 <= cost <= sys.float_info.max:
+            group["list_costs"].append(cost)
         if has_run:
             failures = group["first_failure"]
             failures[run_id] = min(failures.get(run_id, order), order)
 
     results = []
-    columns = "%-12s %-18s %-16s %8s %6s %8s %15s"
-    lines = [columns % ("operator", "task type", "issue", "attempts", "runs", "later ok", "attempt seconds")]
+    columns = "%-12s %-18s %-16s %8s %6s %8s %15s %8s %22s"
+    lines = [columns % ("operator", "task type", "issue", "attempts", "runs", "later ok", "attempt seconds",
+                        "receipts", "list cost USD")]
     for (operator, task_type, issue), group in sorted(
             groups.items(), key=lambda entry: (-entry[1]["attempt_seconds"], entry[0])):
         failures = group["first_failure"]
         later_ok = sum(latest_ok.get(run_id, order) > order for run_id, order in failures.items())
         attempts, seconds = group["attempts"], group["attempt_seconds"]
+        costs = summarize_list_costs(group["list_costs"])
+        receipt_count = costs["list_cost_reported_attempts"]
+        reported_cost = costs["total_list_cost_usd"]
+        total_cost = reported_cost if receipt_count == attempts else None
         results.append(dict(operator=operator, task_type=task_type, issue=issue, attempts=attempts,
-                            runs=len(failures), runs_with_later_ok=later_ok, attempt_seconds=seconds))
-        lines.append(columns % (operator, task_type, issue, attempts, len(failures), later_ok, f"{seconds:.1f}"))
+                            runs=len(failures), runs_with_later_ok=later_ok, attempt_seconds=seconds,
+                            total_list_cost_usd=total_cost, list_cost_reported_attempts=receipt_count,
+                            reported_list_cost_usd=reported_cost))
+        if reported_cost is not None:
+            cost_label = f"${reported_cost:.6g}"
+        else:
+            cost_label = "overflow" if receipt_count else "n/a"
+        if 0 < receipt_count < attempts:
+            cost_label += " (partial)"
+        lines.append(columns % (operator, task_type, issue, attempts, len(failures), later_ok, f"{seconds:.1f}",
+                                f"{receipt_count}/{attempts}", cost_label))
     lines.append("Seconds sum known attempt durations. Later ok counts ledger outcomes. Correctness is unverified.")
     emit(args, results, "\n".join(lines) if results else f"No failed attempts in the last {args.days} days.")
     return 0

@@ -56,20 +56,71 @@ class FrictionTests(unittest.TestCase):
         )
         self.assertEqual(self.friction(), [
             dict(operator="codex", task_type="backend-build", issue="quota",
-                 attempts=3, runs=2, runs_with_later_ok=1, attempt_seconds=7.5),
+                 attempts=3, runs=2, runs_with_later_ok=1, attempt_seconds=7.5,
+                 total_list_cost_usd=None, list_cost_reported_attempts=0, reported_list_cost_usd=None),
             dict(operator="codex", task_type="backend-build", issue="timeout",
-                 attempts=1, runs=1, runs_with_later_ok=0, attempt_seconds=1),
+                 attempts=1, runs=1, runs_with_later_ok=0, attempt_seconds=1,
+                 total_list_cost_usd=None, list_cost_reported_attempts=0, reported_list_cost_usd=None),
         ])
+
+    def test_reports_list_cost_and_receipt_coverage_for_failed_attempts(self):
+        self.write(
+            self.row(outcome="quota", list_cost_usd=0.125),
+            self.row(outcome="quota", list_cost_usd=0),
+            self.row(outcome="quota"),
+            self.row(outcome="quota", list_cost_usd=True),
+            self.row(outcome="timeout", list_cost_usd=0.25),
+            self.row(outcome="timeout", list_cost_usd=0.5),
+            self.row(outcome="auth", list_cost_usd=0),
+            self.row(outcome="error"),
+            self.row(outcome="ok", list_cost_usd=10),
+            self.row(outcome="fallback", list_cost_usd=20),
+        )
+        self.assertEqual([
+            (r["issue"], r.get("total_list_cost_usd"), r.get("list_cost_reported_attempts"),
+             r.get("reported_list_cost_usd")) for r in self.friction()
+        ], [
+            ("quota", None, 2, 0.125),
+            ("timeout", 0.75, 2, 0.75),
+            ("auth", 0, 1, 0),
+            ("error", None, 0, None),
+        ])
+
+        human = self.usage("--friction")
+        self.assertIn("receipts", human)
+        self.assertIn("list cost USD", human)
+        self.assertRegex(human, r"quota[^\n]*\b2/4\s+\$0\.125 \(partial\)")
+        self.assertRegex(human, r"timeout[^\n]*\b2/2\s+\$0\.75\s*\n")
+        self.assertRegex(human, r"auth[^\n]*\b1/1\s+\$0\s*\n")
+        self.assertRegex(human, r"error[^\n]*\b0/1\s+n/a\s*\n")
+        self.assertNotRegex(human.lower(), r"\b(?:paid|saved)\b")
+
+    def test_rejects_invalid_costs_and_handles_overflow(self):
+        self.write(
+            *(self.row(list_cost_usd=value) for value in
+              (None, "0.5", -1, False, float("nan"), float("inf"), 10**400)),
+            self.row(outcome="quota", list_cost_usd=1e308),
+            self.row(outcome="quota", list_cost_usd=1e308),
+        )
+        machine = self.usage("--friction", "--json")
+        self.assertNotRegex(machine, r"\b(?:NaN|Infinity)\b")
+        self.assertEqual([
+            (r["issue"], r.get("total_list_cost_usd"), r.get("list_cost_reported_attempts"),
+             r.get("reported_list_cost_usd")) for r in json.loads(machine)
+        ], [("error", None, 0, None), ("quota", None, 2, None)])
+        self.assertRegex(self.usage("--friction"), r"quota[^\n]*\b2/2\s+overflow\s*\n")
 
     def test_groups_and_sorts_errors_without_exposing_ledger_details(self):
         private = dict(account="private-account", prompt="private-prompt", log="/private/log",
-                       cwd="/private/workspace", model="private-model")
+                       cwd="/private/workspace", model="private-model", user_id="private-user",
+                       input="private-input")
         self.write(
             self.row(role="review", task_type="code-review", duration_s=7,
                      reason="The reviewer must return exactly one standalone verdict line in the final answer.",
-                     **private),
+                     list_cost_usd=3, **private),
             self.row(reason="EMPTY OUTPUT: private-reason", duration_s=4, **private),
-            self.row(reason="The CLI returned no answer (exit code 1).", duration_s=5, **private),
+            self.row(reason="The CLI returned no answer (exit code 1).", duration_s=5, list_cost_usd=1,
+                     **private),
             self.row(operator="claude", reason="private-reason", duration_s=3, **private),
             self.row(role="review", task_type="research", reason="private-reason", duration_s=3,
                      **private),
@@ -120,12 +171,13 @@ class FrictionTests(unittest.TestCase):
             ledger.write(b'{"reason":"\xe2\x82')
         self.assertEqual(self.friction(), [
             dict(operator="codex", task_type="backend-build", issue="error",
-                 attempts=8, runs=1, runs_with_later_ok=0, attempt_seconds=3.5),
+                 attempts=8, runs=1, runs_with_later_ok=0, attempt_seconds=3.5,
+                 total_list_cost_usd=None, list_cost_reported_attempts=0, reported_list_cost_usd=None),
         ])
 
     def test_missing_ledger_and_no_failures(self):
         self.assertEqual(self.friction(), [])
-        self.write(self.row(outcome="ok"), self.row(outcome="fallback"))
+        self.write(self.row(outcome="ok", list_cost_usd=1), self.row(outcome="fallback", list_cost_usd=2))
         self.assertEqual(self.friction(), [])
         self.assertIn("no failed attempts", self.usage("--friction").lower())
 

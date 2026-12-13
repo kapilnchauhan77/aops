@@ -25,6 +25,8 @@ Both runs returned `ok: true`. That means a reviewer returned a usable verdict. 
 
 ## Check the evidence before paying for another review
 
+You can [compare the two revisions on GitHub on GitHub](https://github.com/kapilnchauhan77/aops/compare/v0.3.2...7f1af0092c786ea06f415b2263a458ffd722c626) without cloning the repo. Look for `docs/handoff.html`, the editor page added after v0.3.2.
+
 Run this from a clone of aops with the tag and commit available. It uses Git locally and makes no model calls.
 
 ```sh
@@ -48,3 +50,5 @@ For a review of a published feature, identify the deployed revision first. Compa
 ```
 
 A missing or different file gives a nonzero exit status. A match covers only that file. For the next review, pass the checked directory to [`aops review --cwd`](../README.md#review-a-change) and inspect both `ok` and `verdict`.
+
+If you found this check useful, [star aops](https://github.com/kapilnchauhan77/aops) to find the review workflow again.

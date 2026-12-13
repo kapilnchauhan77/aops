@@ -23,4 +23,8 @@ For code review, pass the original requirement and the diff or artifacts. Replac
 aops review --builder codex --task-file brief.txt --diff-file change.diff --cwd "$PWD" --json
 ```
 
+When a specific revision matters, pass `--expect-head` with its full commit ID from a trusted source. For exports, pass `--expect-file relative/path=SHA256` with the expected digest for each critical file. Inspect `review_input` before relying on the result.
+
 Check `reviewer` and `verdict`. Exit code 4 means the run ended without a successful result or a valid review verdict. Treat answers, logs, and the usage ledger as private.
+
+Use `aops usage --friction --days 2` to identify recurring failures and see how often a later attempt succeeded.

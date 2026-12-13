@@ -3299,18 +3299,20 @@ How to review:
 - Read supplied artifact paths when their contents are omitted. Do not modify files.
 - Report only findings you can tie to a file and line or to a specific part of the artifact. Skip style preferences unless they break a stated rule.
 
-Start your final answer with exactly one standalone verdict line. Choose either `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES` and write it as plain text. Include it in your final answer even if a tool writes a report.
-Follow the verdict with findings in this format:
-F1 [critical|major|minor] <file:line or artifact part>: <defect>. Failure scenario: <concrete input or state and the wrong result>.
-F2 ...
-If there are no findings, write `No findings.` after the verdict line.
-Use REQUEST_CHANGES when any critical or major finding exists.
 {focus}
 [requirement]
 {requirement}
 
 [artifact]
 {artifact}
+[end of artifact]
+
+Start your final answer with exactly one standalone verdict line. Choose either `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES` and write it as plain text. Include it in your final answer even if a tool writes a report.
+Follow the verdict with findings in this format:
+F1 [critical|major|minor] <file:line or artifact part>: <defect>. Failure scenario: <concrete input or state and the wrong result>.
+F2 ...
+If there are no findings, write `No findings.` after the verdict line.
+Use REQUEST_CHANGES when any critical or major finding exists.
 """
 
 MAX_ARTIFACT_BYTES = 400000
@@ -3362,6 +3364,66 @@ def _git(cwd, *cmd):
     return p.stdout
 
 
+_GIT_COMMIT_SHA = re.compile(r"[0-9a-fA-F]{40}(?:[0-9a-fA-F]{24})?")
+
+
+def review_head(cwd, args):
+    expected = args.expect_head
+    if expected is not None and not _GIT_COMMIT_SHA.fullmatch(expected):
+        raise AopsError("--expect-head requires a full Git commit SHA")
+    redirected = "GIT_DIR" in os.environ or "GIT_WORK_TREE" in os.environ
+    if expected and (not (cwd / ".git").exists() or redirected):
+        raise AopsError("--expect-head requires --cwd at the checkout root without GIT_DIR or GIT_WORK_TREE overrides")
+    if redirected or not (expected or args.git_range or args.working_tree or (cwd / ".git").exists()):
+        return None
+    try:
+        head = _git(str(cwd), "rev-parse", "--verify", "HEAD^{commit}").strip()
+    except (AopsError, OSError):
+        head = ""
+    head = head.lower() if _GIT_COMMIT_SHA.fullmatch(head) else None
+    if expected is not None and head != expected.lower():
+        if head is None:
+            raise AopsError(f"--expect-head could not verify HEAD in {cwd}: Git HEAD is unavailable")
+        raise AopsError(f"--expect-head mismatch in {cwd}: expected {expected}, found HEAD {head}")
+    return head
+
+
+def verify_review_files(cwd, specs):
+    expected = {}
+    for spec in specs:
+        name, sep, digest = spec.rpartition("=")
+        if not sep or not name or "\0" in name or not re.fullmatch(r"[0-9a-fA-F]{64}", digest):
+            raise AopsError("--expect-file requires a relative PATH=SHA256")
+        path = Path(name)
+        if path.is_absolute() or ".." in path.parts:
+            raise AopsError(f"--expect-file path must be relative and contain no '..': {name!r}")
+        digest = digest.lower()
+        if expected.setdefault(path, digest) != digest:
+            raise AopsError(f"--expect-file conflicting hashes for {str(path)!r}")
+
+    verified = {}
+    for path, digest in expected.items():
+        name = path.as_posix()
+        try:
+            full = (cwd / path).resolve(strict=True)
+            if not full.is_relative_to(cwd):
+                raise AopsError(f"--expect-file path escapes --cwd: {name!r}")
+            if not full.is_file():
+                raise AopsError(f"--expect-file path is not a regular file: {name!r}")
+            actual = hashlib.sha256()
+            with full.open("rb") as f:
+                for chunk in iter(lambda: f.read(65536), b""):
+                    actual.update(chunk)
+        except FileNotFoundError as exc:
+            raise AopsError(f"--expect-file file not found: {name!r}") from exc
+        except (OSError, RuntimeError) as exc:
+            raise AopsError(f"--expect-file could not read {name!r}") from exc
+        if actual.hexdigest() != digest:
+            raise AopsError(f"--expect-file SHA256 mismatch for {name!r}")
+        verified[name] = digest
+    return verified
+
+
 def cmd_review(args):
     reg = Registry()
     key, task = reg.task("code-review")
@@ -3372,6 +3434,9 @@ def cmd_review(args):
         raise AopsError("unknown builder operator '%s'. Known: %s. Use --allow-unknown-builder for a human or "
                         "an unregistered tool." % (builder, ", ".join(sorted(reg.operators))))
     cwd = os.path.abspath(os.path.expanduser(args.cwd or os.getcwd()))
+    resolved_cwd = Path(os.path.realpath(cwd))
+    head = review_head(resolved_cwd, args) if args.json or args.expect_head is not None else None
+    verified_files = verify_review_files(resolved_cwd, args.expect_file or [])
     parts = []
     if args.diff_file:
         with open(os.path.expanduser(args.diff_file), errors="replace") as f:
@@ -3427,6 +3492,12 @@ def cmd_review(args):
     out["builder"] = builder
     out["reviewer"] = out["operator"]
     out["verdict"] = review_verdict(out["answer"]) if out["ok"] else None
+    if args.json:
+        out["review_input"] = {
+            "cwd": str(resolved_cwd), "head": head,
+            "artifact_sha256": hashlib.sha256(artifact.encode("utf-8", "replace")).hexdigest(),
+            "verified_files": verified_files,
+        }
     text = out["answer"]
     if out["ok"] and not args.json:
         text = "[reviewer: %s / %s, builder: %s]\n%s" % (out["operator"], out["model"], builder, out["answer"])
@@ -3610,34 +3681,92 @@ def cmd_route(args):
     return 0
 
 
-def cmd_usage(args):
+def usage_rows(args):
     since = time.time() - args.days * 86400
-    groups = {}
     try:
-        with open(LEDGER_FILE) as f:
+        with open(LEDGER_FILE, "rb") as f:
             for line in f:
                 try:
                     row = json.loads(line)
                     ts = datetime.datetime.fromisoformat(row["ts"]).timestamp()
-                except (ValueError, KeyError):
+                except (ValueError, KeyError, TypeError, OverflowError):
                     continue
                 if ts < since or (row.get("role") == "health" and not args.health) \
                         or row.get("outcome") == "fallback":
                     continue
-                g = groups.setdefault((row.get("operator"), row.get("model"), row.get("task_type")), {
-                    "runs": 0, "ok": 0, "tokens_in": 0, "tokens_out": 0, "seconds": 0.0, "fail": {},
-                    "list_costs": []})
-                g["runs"] += 1
-                g["seconds"] += row.get("duration_s") or 0
-                g["tokens_in"] += row.get("tokens_in") or 0
-                g["tokens_out"] += row.get("tokens_out") or 0
-                g["list_costs"].append(row.get("list_cost_usd"))
-                if row.get("outcome") == "ok":
-                    g["ok"] += 1
-                else:
-                    g["fail"][row.get("outcome")] = g["fail"].get(row.get("outcome"), 0) + 1
+                yield ts, row
     except IOError:
         pass
+
+
+def usage_friction(args, rows):
+    groups, latest_ok = {}, {}
+    for position, (ts, row) in enumerate(rows):
+        # Ledger order breaks ties between attempts recorded in the same second.
+        order = (ts, position)
+        run_id = row.get("run_id")
+        has_run = isinstance(run_id, str) and bool(run_id)
+        outcome = row.get("outcome")
+        if outcome == "ok":
+            if has_run:
+                latest_ok[run_id] = max(latest_ok.get(run_id, order), order)
+            continue
+        operator, task_type = row.get("operator"), row.get("task_type")
+        if not all(isinstance(label, str) and label for label in (operator, task_type, outcome)):
+            continue
+        issue = outcome
+        if outcome == "error":
+            reason = str(row.get("reason") or "").lower()
+            if row.get("role") == "review" and any(phrase in reason for phrase in (
+                    "standalone verdict line", "invalid verdict", "no verdict line")):
+                issue = "invalid_verdict"
+            elif "empty output" in reason or "the cli returned no answer" in reason:
+                issue = "empty_reply"
+
+        group = groups.setdefault((operator, task_type, issue), {
+            "attempts": 0, "attempt_seconds": 0.0, "first_failure": {}})
+        group["attempts"] += 1
+        duration = row.get("duration_s")
+        if type(duration) in (int, float) and 0 <= duration <= sys.float_info.max:
+            group["attempt_seconds"] += duration
+        if has_run:
+            failures = group["first_failure"]
+            failures[run_id] = min(failures.get(run_id, order), order)
+
+    results = []
+    columns = "%-12s %-18s %-16s %8s %6s %8s %15s"
+    lines = [columns % ("operator", "task type", "issue", "attempts", "runs", "later ok", "attempt seconds")]
+    for (operator, task_type, issue), group in sorted(
+            groups.items(), key=lambda entry: (-entry[1]["attempt_seconds"], entry[0])):
+        failures = group["first_failure"]
+        later_ok = sum(latest_ok.get(run_id, order) > order for run_id, order in failures.items())
+        attempts, seconds = group["attempts"], group["attempt_seconds"]
+        results.append(dict(operator=operator, task_type=task_type, issue=issue, attempts=attempts,
+                            runs=len(failures), runs_with_later_ok=later_ok, attempt_seconds=seconds))
+        lines.append(columns % (operator, task_type, issue, attempts, len(failures), later_ok, f"{seconds:.1f}"))
+    lines.append("Seconds sum known attempt durations. Later ok counts ledger outcomes. Correctness is unverified.")
+    emit(args, results, "\n".join(lines) if results else f"No failed attempts in the last {args.days} days.")
+    return 0
+
+
+def cmd_usage(args):
+    rows = usage_rows(args)
+    if getattr(args, "friction", False):
+        return usage_friction(args, rows)
+    groups = {}
+    for _, row in rows:
+        g = groups.setdefault((row.get("operator"), row.get("model"), row.get("task_type")), {
+            "runs": 0, "ok": 0, "tokens_in": 0, "tokens_out": 0, "seconds": 0.0, "fail": {},
+            "list_costs": []})
+        g["runs"] += 1
+        g["seconds"] += row.get("duration_s") or 0
+        g["tokens_in"] += row.get("tokens_in") or 0
+        g["tokens_out"] += row.get("tokens_out") or 0
+        g["list_costs"].append(row.get("list_cost_usd"))
+        if row.get("outcome") == "ok":
+            g["ok"] += 1
+        else:
+            g["fail"][row.get("outcome")] = g["fail"].get(row.get("outcome"), 0) + 1
     obj, lines = [], ["%-12s %-28s %-15s %5s %4s %10s %9s %7s  %s" % (
         "operator", "model", "task type", "runs", "ok", "tokens in", "out", "avg s", "failures")]
     for (op, model, task), g in sorted(groups.items(), key=lambda kv: [str(x) for x in kv[0]]):
@@ -3744,6 +3873,9 @@ def build_parser():
     s.add_argument("--model")
     s.add_argument("--exclude", action="append")
     s.add_argument("--cwd")
+    s.add_argument("--expect-head", help="require a full Git HEAD SHA at the checkout root")
+    s.add_argument("--expect-file", action="append", metavar="PATH=SHA256",
+                   help="verify the SHA256 of a file relative to --cwd (repeat for each file)")
     s.add_argument("--timeout", type=int)
     s.add_argument("--json", action="store_true", help="include attempts and provider-reported USD list costs")
     s.add_argument("--out")
@@ -3811,6 +3943,7 @@ def build_parser():
                                    "Totals are null if any attempt lacks a cost receipt.")
     s.add_argument("--days", type=int, default=7)
     s.add_argument("--health", action="store_true", help="include health checks")
+    s.add_argument("--friction", action="store_true", help="group failed attempts by operator, task type and issue")
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_usage)
     return p

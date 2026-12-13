@@ -15,18 +15,18 @@ Give aops a brief and a working directory. It chooses an available login for the
 | Catch mistakes | Excludes the builder from review and requires an explicit verdict. | The acceptance criteria, tests, and changes the reviewer sees. |
 | Control cost | Records retries, time, tokens, and available USD list prices. | Which model runs first for each task type and when to allow fallback. |
 
-[Install aops](#install-aops) · [Try the offline demo](#try-the-offline-demo) · [Codex plugin](#codex-plugin) · [Claude Code plugin](#claude-code-plugin) · [Configure accounts](#configure-accounts) · [Resume work](#resume-after-an-account-switch) · [Review a change](#review-a-change) · [Compare costs](#compare-costs)
+[Install aops](#install-aops) · [Try the offline demo](#try-the-offline-demo) · [Codex plugin](#codex-plugin) · [Claude Code plugin](#claude-code-plugin) · [Configure accounts](#configure-accounts) · [Resume work](#resume-after-an-account-switch) · [Review a change](#review-a-change) · [Find repeated failures](#find-repeated-failures) · [Compare costs](#compare-costs)
 
 ## Install aops
 
 Use Python 3.10+ on macOS, Linux or WSL. If you have Git and [uv](https://docs.astral.sh/uv/), install the CLI in an isolated environment.
 
 ```sh
-uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.3.2
+uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.4.0
 aops init
 ```
 
-If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.3.2/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.3.2), make it executable and put it on your `PATH`.
+If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.4.0/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.4.0), make it executable and put it on your `PATH`.
 
 `aops init` creates two configuration files in `~/.agent-ops`. It leaves an existing pair alone and stops if one file is missing. Both providers and automatic discovery start disabled. [Choose your CLIs](#configure-accounts) when you're ready.
 
@@ -260,6 +260,37 @@ aops review --builder codex --task-file brief.txt --working-tree --cwd "$PWD" --
 After fallback, use the final `operator` from the run as the builder. Review excludes that operator and aliases pointing to the same executable. You can also pass `--diff-file`, `--git-range`, or `--artifact` instead of `--working-tree`.
 
 Check **both** `ok` and `verdict`. A completed review can return `ok: true` with `REQUEST_CHANGES`. A missing verdict fails the attempt. Even with `APPROVE`, run the tests that establish correctness. Exit code 4 means no attempt completed successfully.
+
+### Check the review inputs
+
+A reviewer once [rejected a live feature](examples/review-cost.md) because we sent it an old checkout. To catch the wrong revision before a model call, take the commit ID from a trusted source, such as your deployment record. Set `--cwd` to the checkout root and pass the full ID to `--expect-head`. A matching commit can still have local edits.
+
+For an exported directory without Git, compare the files that matter. In this example, run the commands from the source clone. Set `REVIEW_DIR` to the exported directory and provide the brief and diff in the current directory.
+
+```sh
+(
+  set -eu
+  : "${REVIEW_DIR:?Set REVIEW_DIR to your export}"
+  digest=$(python3 -c 'import hashlib, subprocess
+data = subprocess.check_output(["git", "show", "7f1af00:docs/handoff.html"])
+print(hashlib.sha256(data).hexdigest())')
+  aops review --builder codex --cwd "$REVIEW_DIR" --task-file brief.txt \
+    --diff-file change.diff --expect-file "docs/handoff.html=$digest" --json
+)
+```
+
+Repeat `--expect-file` for each file you want to check. A missing file or a mismatched hash stops the review before dispatch. The JSON `review_input` records the working directory, Git revision at the checkout root or for Git-based reviews, checked files and a hash of the supplied artifact text after any truncation. The hash excludes the brief and focus instructions. Keep that output private. These checks describe the inputs at the start. Files can change later, and the report cannot tell you which files the reviewer opened.
+
+## Find repeated failures
+
+```sh
+aops usage --friction --days 2
+aops usage --friction --days 2 --json
+```
+
+Find which tasks spent the most time on unsuccessful attempts. The report reads the local usage ledger and groups attempts by operator, task type and issue. A run can have several failed attempts and still get a usable response later. The same run can appear in multiple groups. Attempt times can overlap.
+
+If reviews often return `invalid_verdict`, check for a conflicting output format in the brief. For `empty_reply`, check the CLI result before retrying. For recurring timeouts, split the task and [save a checkpoint](#resume-after-an-account-switch).
 
 ## Compare costs
 

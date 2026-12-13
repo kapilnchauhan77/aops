@@ -20,14 +20,14 @@ Give aops a brief and a working directory. It chooses an available login for the
 
 ## Install aops
 
-Use Python 3.10+ on macOS, Linux or WSL. If you have Git and [uv](https://docs.astral.sh/uv/), install the CLI in an isolated environment.
+Use Python 3.10+ on macOS, Linux or WSL. If you have Git and [uv](https://docs.astral.sh/uv/), install the current main branch in an isolated environment. For a published build, use the [latest release](https://github.com/kapilnchauhan77/aops/releases/latest).
 
 ```sh
-uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.11.0
+uv tool install git+https://github.com/kapilnchauhan77/aops.git@main
 aops init
 ```
 
-If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.11.0/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.11.0), make it executable and put it on your `PATH`.
+If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/latest/download/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/latest), make it executable and put it on your `PATH`.
 
 `aops init` creates two configuration files in `~/.agent-ops`. It leaves an existing pair alone and stops if one file is missing. Both providers and automatic discovery start disabled. [Choose your CLIs](#configure-accounts) when you're ready.
 
@@ -335,6 +335,24 @@ aops review --builder codex --task-file brief.txt --working-tree --cwd "$PWD" --
 After fallback, use the final `operator` from the run as the builder. Review excludes that operator and aliases pointing to the same executable. You can also pass `--diff-file`, `--git-range`, or `--artifact` instead of `--working-tree`.
 
 Check **both** `ok` and `verdict`. A completed review can return `ok: true` with `REQUEST_CHANGES`. A missing verdict fails the attempt. Even with `APPROVE`, run the tests that establish correctness. Exit code 4 means no attempt completed successfully.
+
+### Review customer outcomes
+
+Ask what the customer should be able to do and how they will know it worked. For example, a customer who leaves during a ticket submission should see the ticket number when they return, without submitting twice.
+
+Starting with v0.12.0, the standalone CLI includes seven checks for software work. It adds them to `frontend-build`, `backend-build`, `ui-check`, `code-review` and independent review prompts. Raw prompts bypass these additions. Skip the checks for other deliverables.
+
+| Round | What to check |
+| --- | --- |
+| R1 | A1 defines observable success and recovery. A2 asks a different operator to challenge assumptions using the requirement and evidence, without the builder's reasoning. |
+| R2 | A3 follows interruptions, retries, concurrent events and session changes. A4 checks what customers see and can safely do after each API outcome. |
+| R3 | A5 challenges what regression tests assert. A6 exercises public interfaces and real integrations where authorized. A7 separates verified, simulated and untested paths in the release report. |
+
+```sh
+aops review --builder codex --round R1 --task-file brief.txt --working-tree --cwd "$PWD" --json
+```
+
+Each call requests one independent review. Omit `--round` for a general review. For a release, the caller runs R1, R2 and R3 in order with the current changes and evidence. Limit fixes to two cycles and report any unresolved risks. The flag selects a focus. It does not schedule later rounds, enforce a counter or publish a release.
 
 ### Get a structured verdict from Claude Code
 

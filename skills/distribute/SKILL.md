@@ -27,6 +27,8 @@ For code review, pass the original requirement and the diff or artifacts. Replac
 aops review --builder codex --task-file brief.txt --diff-file change.diff --cwd "$PWD" --json
 ```
 
+For software releases, use `--round R1` for customer outcomes and independent challenge (A1, A2), `--round R2` for interruptions and API failures (A3, A4), then `--round R3` for regression expectations, integration checks and release evidence (A5 through A7). Each call runs one review. Supply current evidence, omit prior verdicts and builder reasoning, and stop at three rounds and two fix cycles. Report verified, simulated and untested paths separately. Omit the flag for a general review.
+
 When a specific revision matters, pass `--expect-head` with its full commit ID from a trusted source. For exports, pass `--expect-file relative/path=SHA256` with the expected digest for each critical file. Inspect `review_input` before relying on the result.
 
 Check `reviewer` and `verdict`. Exit code 4 means the run ended without a successful result or a valid review verdict. Treat answers, logs, and the usage ledger as private.

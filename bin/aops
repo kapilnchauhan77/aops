@@ -2326,6 +2326,38 @@ ACCESS_RULES = {
 }
 
 
+JOURNEY_ROUNDS = {
+    "R1": "Check the original business requirements and observable customer outcomes (A1, A2).",
+    "R2": "Trace failure paths, interruptions, concurrency and unintended effects across callers (A3, A4).",
+    "R3": "Verify fixes and regression expectations independently. Identify gaps in integration evidence and release readiness (A5, A6, A7).",
+}
+
+
+# The downloadable CLI must work without a checkout or a private instructions directory.
+CUSTOMER_OUTCOMES = """Apply this section only to software changes. Skip it for other deliverables.
+# Customer outcomes in software changes and reviews
+
+Apply the relevant checks to the changed behavior. Keep the scope and evidence proportional to the risk. Respect the requested output format and access limits. A routed worker completes only its assigned part and never delegates.
+
+A1. Before coding or reviewing, ask "Did the customer accomplish what they came here to do?" Define the goal, visible proof of success and safe recovery when the operation fails.
+A2. The orchestrator gives a different operator the original requirement, changes and primary evidence without builder reasoning or earlier verdicts. The reviewer derives expected behavior independently and challenges assumptions.
+A3. Trace relevant transitions through navigation, remount, cancellation, retries, concurrent events, late responses and changes of user or session. Check what happens next, including duplicate actions and lost results.
+A4. Map each relevant API outcome to what the user sees and can safely do next. Cover success, pending, rejection, rate limits, timeouts, network and server failures. Distinguish a confirmed failure from an unknown result.
+A5. Challenge the expected result of each regression test. Check that it catches the original failure and asserts the customer outcome. A test that forces internal state can hide a broken public path.
+A6. Exercise the public entry point and real integration where practical and authorized. For UI changes use browser interactions and affected device conditions. Label fixtures, emulation and mocks explicitly.
+A7. In release reports separate verified journeys, simulated cases, and untested or blocked paths. Include material risks, environment and revision. Passing test counts alone cannot establish readiness.
+
+For a release PR review the orchestrator uses at most three distinct rounds and two fix cycles. Run R1 for business requirements and customer outcomes, R2 for failure paths, concurrency and side effects, then R3 on the updated changes for independent verification of fixes, test expectations and readiness. Use aops review --round R1, R2 or R3 with the actual builder. Carry concrete scenarios and evidence forward without prior reasoning. Stop on a material unresolved issue at the limit and report it. A scoped review does not authorize deployment, publication or more review rounds.
+
+"""
+
+
+def journey_context(task_type, role):
+    if role == "review" or task_type in ("frontend-build", "backend-build", "ui-check", "code-review"):
+        return CUSTOMER_OUTCOMES
+    return ""
+
+
 def build_prompt(op_name, task_type, access, body, failures, raw=False, role=None, progress=""):
     handoff = ""
     # A failed review can still contain a decision. Keep it out of later review prompts.
@@ -2337,6 +2369,7 @@ def build_prompt(op_name, task_type, access, body, failures, raw=False, role=Non
         handoff = "\n".join(lines) + "\n"
     if raw:
         return body + ("\n" + handoff if handoff else "")
+    body = journey_context(task_type, role) + body
     context_rule = ("Use only the supplied review materials." if role == "review" else
                     "In a repo, read and follow CLAUDE.md and AGENTS.md first if present.")
     return PREAMBLE.format(context_rule=context_rule, operator=op_name, task_type=task_type, access=access,
@@ -4200,6 +4233,9 @@ def cmd_review(args):
         with open(os.path.expanduser(args.task_file), errors="replace") as f:
             requirement = f.read().strip()
     focus = "\nExtra focus for this review: %s\n" % args.focus if args.focus else ""
+    if args.review_round:
+        focus += "\nAssigned round %s. %s Perform only this round.\n" % (
+            args.review_round, JOURNEY_ROUNDS[args.review_round])
     body = REVIEW_PROMPT.format(focus=focus, requirement=requirement, artifact=artifact)
     exclude = set(args.exclude or [])
     exclude.add(builder)
@@ -4851,6 +4887,8 @@ def build_parser(parser_class=argparse.ArgumentParser):
     s.add_argument("--git-range", help="for example main...HEAD")
     s.add_argument("--working-tree", action="store_true", help="review uncommitted changes in --cwd")
     s.add_argument("--artifact", action="append", help="file or directory to review (repeat --artifact for each path)")
+    s.add_argument("--round", dest="review_round", choices=tuple(JOURNEY_ROUNDS),
+                   help="focus one software review on outcomes (R1), failures (R2) or verification (R3)")
     s.add_argument("--focus", help="one line of extra focus")
     s.add_argument("--reviewer", help="start with this reviewer operator")
     s.add_argument("--model")

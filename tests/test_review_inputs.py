@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -21,6 +22,80 @@ aops = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.na
 loader.exec_module(aops)
 
 ZERO_HASH = "0" * 64
+OUTCOME_RULE = r"(?m)^\s*A([1-7])\."
+OPERATORS = ("codex", "claude", "antigravity", "fixture")
+SOFTWARE_TASKS = ("backend-build", "frontend-build", "ui-check", "code-review")
+OUTCOME_FOCUS = (
+    "visible proof of success",
+    "expected behavior independently",
+    "retries",
+    "unknown result",
+    "regression test",
+    "public entry point",
+    "release reports",
+)
+
+
+class CustomerOutcomePromptTests(unittest.TestCase):
+    def assert_outcome_rules(self, prompt):
+        rules = re.split(OUTCOME_RULE, prompt)
+        self.assertEqual(rules[1::2], list("1234567"), prompt)
+        for wording, focus in zip(rules[2::2], OUTCOME_FOCUS):
+            self.assertIn(focus, wording.lower())
+
+    def test_software_tasks_include_outcome_rules_for_each_operator(self):
+        for operator in OPERATORS:
+            for task_type in SOFTWARE_TASKS:
+                with self.subTest(operator=operator, task_type=task_type):
+                    access = "write" if task_type in ("backend-build", "frontend-build") else "read"
+                    prompt = aops.build_prompt(operator, task_type, access, "Fixture task.", [])
+                    self.assert_outcome_rules(prompt)
+                    self.assertIn("Fixture task.", prompt)
+
+    def test_review_role_includes_outcome_rules_even_for_other_task_types(self):
+        for operator in OPERATORS:
+            with self.subTest(operator=operator):
+                prompt = aops.build_prompt(operator, "quick-lookup", "read", "Fixture review.", [], role="review")
+                self.assert_outcome_rules(prompt)
+                self.assertIn("Use only the supplied review materials.", prompt)
+
+    def test_other_tasks_omit_outcome_rules(self):
+        for task_type in ("quick-lookup", "writing", "research", "planning", "data-analysis", "video-recording"):
+            with self.subTest(task_type=task_type):
+                prompt = aops.build_prompt("codex", task_type, "read", "Fixture task.", [])
+                self.assertNotRegex(prompt, OUTCOME_RULE)
+                self.assertIn("[task]\nFixture task.", prompt)
+
+    def test_raw_prompts_keep_existing_body_and_handoff(self):
+        body = "Fixture raw task.\n"
+        for task_type, role in (("backend-build", None), ("quick-lookup", "review")):
+            with self.subTest(task_type=task_type, role=role):
+                prompt = aops.build_prompt("codex", task_type, "read", body, [], raw=True, role=role)
+                self.assertEqual(prompt, body)
+
+        prior = {"operator": "fixture", "model": "fixture", "outcome": "error", "reason": "fixture failure"}
+        prompt = aops.build_prompt("codex", "backend-build", "write", body, [prior], raw=True)
+        self.assertTrue(prompt.startswith(body))
+        self.assertIn("[handoff]", prompt)
+        self.assertIn("- fixture (fixture): error: fixture failure", prompt)
+        self.assertNotRegex(prompt, OUTCOME_RULE)
+
+    def test_standalone_script_embeds_outcome_rules(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as directory:
+            standalone = Path(directory)
+            script = standalone / "aops"
+            shutil.copyfile(ROOT / "bin" / "aops", script)
+            result = subprocess.run(
+                [sys.executable, "-I", "-B", "-c",
+                 "import runpy; "
+                 "build_prompt = runpy.run_path('aops')['build_prompt']; "
+                 "print(build_prompt('claude', 'frontend-build', 'write', 'Fixture task.', []))"],
+                cwd=standalone, env={"HOME": directory, "AOPS_HOME": str(standalone / "registry"), "PATH": directory},
+                capture_output=True, text=True, timeout=5,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assert_outcome_rules(result.stdout)
+            self.assertIn("Fixture task.", result.stdout)
 
 
 class ReviewInputTests(unittest.TestCase):
@@ -48,8 +123,11 @@ class ReviewInputTests(unittest.TestCase):
               patch.object(aops, "task_claim", return_value=nullcontext()),
               patch.object(aops, "run_task", self.reviewer),
               patch.object(aops.signal, "signal"), redirect_stdout(stdout), redirect_stderr(stderr)):
-            code = aops.main(["review", "--builder", "builder", "--cwd", str(cwd or self.cwd),
-                              "--diff-file", str(self.artifact), "--json", *options])
+            try:
+                code = aops.main(["review", "--builder", "builder", "--cwd", str(cwd or self.cwd),
+                                  "--diff-file", str(self.artifact), "--json", *options])
+            except SystemExit as exc:
+                code = exc.code
         return code, stdout.getvalue(), stderr.getvalue()
 
     def assert_rejected(self, error, *options, cwd=None):
@@ -83,6 +161,47 @@ class ReviewInputTests(unittest.TestCase):
         head = git("hash-object", "-t", "commit", "-w", "--stdin", data=commit)
         git("update-ref", "HEAD", head)
         return head
+
+    def test_review_round_sends_distinct_focus_and_original_requirement(self):
+        requirement = self.root / "requirement.txt"
+        requirement.write_text("Original fixture requirement.", encoding="utf-8")
+        round_focus = {
+            "R1": (r"\bbusiness requirements?\b", r"\bcustomer outcomes?\b"),
+            "R2": (r"\b(?:failure paths?|interruptions?|errors?)\b", r"\bconcurrency\b",
+                   r"\b(?:side|unintended) effects\b"),
+            "R3": (r"\b(?:verification|verify fixes)\b", r"\b(?:test|regression) expectations\b", r"\breadiness\b"),
+        }
+        prompts = set()
+        for round_name, focus_patterns in round_focus.items():
+            with self.subTest(round=round_name):
+                code, _, stderr = self.review("--round", round_name, "--task-file", str(requirement),
+                                              "--focus", "Extra fixture focus.")
+                self.assertEqual((code, stderr), (0, ""))
+                self.reviewer.assert_called_once()
+                prompt = self.reviewer.call_args.args[3]
+                requirement_prompt = prompt.split("[artifact]", 1)[0]
+                assignment = f"Assigned round {round_name}."
+                prompts.add(requirement_prompt.replace(assignment, ""))
+                self.assertEqual(re.findall(r"Assigned round (R[1-3])\.", requirement_prompt), [round_name])
+                assigned_focus = requirement_prompt.split(assignment, 1)[1].lower()
+                for focus in focus_patterns:
+                    self.assertRegex(assigned_focus, focus)
+                self.assertIn("Original fixture requirement.", requirement_prompt)
+                self.assertIn("Extra fixture focus.", requirement_prompt)
+                self.assertIn("[artifact]\nDiff:\ndiff fixture\n[end of artifact]", prompt)
+        self.assertEqual(len(prompts), len(round_focus))
+
+    def test_review_without_round_keeps_default_requirement(self):
+        code, _, stderr = self.review()
+        self.assertEqual((code, stderr), (0, ""))
+        self.reviewer.assert_called_once()
+        prompt = self.reviewer.call_args.args[3]
+        self.assertIn("[requirement]\nNot provided. Review for correctness and safety.\n\n[artifact]", prompt)
+        self.assertNotIn("Assigned round", prompt)
+
+    def test_invalid_review_round_fails_before_dispatch(self):
+        error = self.assert_rejected(r"--round.*R1.*R2.*R3", "--round", "R4")
+        self.assertIn("R4", error)
 
     def test_json_hashes_final_artifact_and_only_requested_files(self):
         self.artifact.write_text("é" * 10, encoding="utf-8")

@@ -166,6 +166,14 @@ Resume requires an unfinished task with the same key, workspace, task type, acce
 
 ### Save progress automatically on failed writes
 
+Try the [offline render test](examples/resume-render.py) from the repository root with Python 3.10+, `ffmpeg` and `ffprobe` on your path.
+
+```bash
+python3 examples/resume-render.py
+```
+
+A local script plays both workers. The first renders a clip, saves its SHA256 in a note and times out after four seconds. The second checks that hash before rendering the next clip. The test compares the first file's hash and modification time before and after resume, then decodes both clips. It uses a temporary workspace and needs no model accounts.
+
 A long job can time out before you realize you needed a task key. In `$AOPS_HOME/routing.yaml`, add `auto_checkpoint: true` under the write task you want to protect. Keep your existing route. For example, this is the starter build route with automatic checkpoints enabled.
 
 ```yaml

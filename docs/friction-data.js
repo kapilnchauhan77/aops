@@ -1,6 +1,6 @@
 "use strict";
 
-// Calculation and validation for `aops usage --friction --days N --json` (aops v0.6.1).
+// Calculation and validation for local aops reports and legacy failure summaries.
 // Classic script, no dependencies. Labels are untrusted text: insert them with textContent.
 const frictionData = (() => {
   const MAX_BYTES = 2 * 1024 * 1024;
@@ -10,7 +10,16 @@ const frictionData = (() => {
     "attempt_seconds", "total_list_cost_usd", "list_cost_reported_attempts", "reported_list_cost_usd",
   ];
   const LABELS = KEYS.slice(0, 3);
-  const COUNT_KEYS = new Set(["attempts", "runs", "runs_with_later_ok", "list_cost_reported_attempts"]);
+  const LIMITS = [0, 300, 600, 1200, 1800, 2400, 3600, 5400, 7200];
+  const REPORT_KEYS = ["schema", "days", "groups", "replays"];
+  const REPLAY_KEYS = ["retry_budget_seconds", "excluded_runs", "groups"];
+  const SKIPPED_COUNTS = ["affected_runs", "later_failed_attempts", "later_ok_runs"];
+  const SKIPPED_FIELDS = [...SKIPPED_COUNTS, "later_failed_seconds"];
+  const REPLAY_GROUP_KEYS = ["task_type", "role", "runs", ...SKIPPED_FIELDS];
+  const COUNT_KEYS = new Set([
+    "attempts", "runs", "runs_with_later_ok", "list_cost_reported_attempts",
+    "days", "retry_budget_seconds", "excluded_runs", ...SKIPPED_COUNTS,
+  ]);
   const WHOLE_NUMBER = /^(?:0|[1-9]\d*)$/;
   // usage_friction skips successful and fallback records, so neither can be a failure issue.
   const NOT_FAILURES = new Set(["ok", "fallback"]);
@@ -27,17 +36,17 @@ const frictionData = (() => {
   const isCount = value => Number.isSafeInteger(value) && !Object.is(value, -0) && value >= 0;
   const isAmount = value => Number.isFinite(value) && !Object.is(value, -0) && value >= 0;
   const isLabel = value => typeof value === "string" && value.trim() !== "" && !UNSAFE_TEXT.test(value);
+  const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
+  const hasFields = (value, keys) => isObject(value) && Object.keys(value).length === keys.length
+    && keys.every(key => Object.hasOwn(value, key));
 
   // Adds smallest first, so the result does not depend on row order. Infinity means the sum overflowed.
   const sum = values => Array.from(values).sort((a, b) => a - b).reduce((total, value) => total + value, 0);
 
   // Returns a fixed reason string. Never include input values in it.
   function groupProblem(row) {
-    if (row === null || typeof row !== "object" || Array.isArray(row)) return "is not an object";
-    const keys = Object.keys(row);
-    if (keys.length !== KEYS.length || !KEYS.every(key => Object.hasOwn(row, key))) {
-      return "does not have exactly the expected fields";
-    }
+    if (!isObject(row)) return "is not an object";
+    if (!hasFields(row, KEYS)) return "does not have exactly the expected fields";
     if (!LABELS.every(key => isLabel(row[key]))) return "has an empty, unsafe or non-text label";
     if (NOT_FAILURES.has(row.issue)) return "has an issue that is not a failure";
 
@@ -53,25 +62,52 @@ const frictionData = (() => {
     return null;
   }
 
-  function parse(text) {
+  function readJSON(text) {
     if (typeof text !== "string") throw new FrictionDataError("Input must be text.");
     if (text.length > MAX_BYTES || new TextEncoder().encode(text).length > MAX_BYTES) {
       throw new FrictionDataError("Input is larger than 2 MiB.");
     }
-    let rows;
-    let fractional = false;
     try {
-      // JSON.parse rounds 1.0000000000000001 to 1, so counts are also checked against their source text.
-      // Runtimes without source text access rely on isCount alone.
-      rows = JSON.parse(text, (key, value, context) => {
-        if (COUNT_KEYS.has(key) && typeof value === "number" && typeof context?.source === "string"
-          && !WHOLE_NUMBER.test(context.source)) fractional = true;
-        return value;
-      });
+      return JSON.parse(text);
     } catch {
       throw new FrictionDataError("Input is not valid JSON.");
     }
-    if (fractional) throw new FrictionDataError("Input has a count that is not a whole number.");
+  }
+
+  // Run after JSON.parse. Check duplicate keys and count spelling before accepting the parsed object.
+  // JSON.parse can round a fractional count to an integer and keeps only the last value of duplicate keys.
+  function checkFieldTokens(text) {
+    const objects = [];
+    const structural = /["{}]/g;
+    const stringEnd = /["\\]/g;
+    const colon = /\s*:\s*/y;
+    const numeric = /-?[\d.eE+-]+/y;
+    for (let token; (token = structural.exec(text));) {
+      if (token[0] === "{") {
+        objects.push(new Set());
+      } else if (token[0] === "}") {
+        objects.pop();
+      } else {
+        stringEnd.lastIndex = structural.lastIndex;
+        while (stringEnd.exec(text)[0] === "\\") stringEnd.lastIndex++;
+        structural.lastIndex = stringEnd.lastIndex;
+        colon.lastIndex = structural.lastIndex;
+        if (!colon.test(text)) continue;
+
+        const key = JSON.parse(text.slice(token.index, structural.lastIndex));
+        const fields = objects.at(-1);
+        if (fields.has(key)) throw new FrictionDataError("Input repeats a JSON field.");
+        fields.add(key);
+        numeric.lastIndex = colon.lastIndex;
+        const value = COUNT_KEYS.has(key) && numeric.exec(text);
+        if (value && !WHOLE_NUMBER.test(value[0])) {
+          throw new FrictionDataError("Input has a count that is not a whole number.");
+        }
+      }
+    }
+  }
+
+  function checkGroups(rows) {
     if (!Array.isArray(rows)) throw new FrictionDataError("Input must be a JSON array of friction groups.");
     if (rows.length > MAX_GROUPS) throw new FrictionDataError("Input has more than 2000 groups.");
 
@@ -87,7 +123,94 @@ const frictionData = (() => {
     if (!Number.isSafeInteger(attempts) || !Number.isFinite(seconds)) {
       throw new FrictionDataError("Totals are too large to add up.");
     }
-    return rows;
+  }
+
+  function parse(text) {
+    const groups = readJSON(text);
+    checkGroups(groups);
+    checkFieldTokens(text);
+    return groups;
+  }
+
+  function replayGroupProblem(group) {
+    if (!hasFields(group, REPLAY_GROUP_KEYS)) return "does not have exactly the expected fields";
+    if (!isLabel(group.task_type) || !isLabel(group.role)) return "has an empty, unsafe or non-text label";
+    const { runs, affected_runs: affected, later_ok_runs: replies,
+      later_failed_attempts: failures, later_failed_seconds: seconds } = group;
+    if (![runs, affected, replies, failures].every(isCount) || runs === 0) return "has an invalid count";
+    // Each affected run must have at least one skipped failure or reply.
+    if (affected > runs || replies > affected || (!affected && failures) || affected - replies > failures) {
+      return "has contradictory counts";
+    }
+    if (!isAmount(seconds) || seconds > Number.MAX_SAFE_INTEGER || (!failures && seconds)) {
+      return "has an invalid duration";
+    }
+    return null;
+  }
+
+  function checkReplays(replays) {
+    if (!Array.isArray(replays) || replays.length !== LIMITS.length) {
+      throw new FrictionDataError("The report must have nine retry comparisons.");
+    }
+    let previous;
+    let exclusions;
+    for (const [index, replay] of replays.entries()) {
+      const at = `Retry comparison ${index + 1}`;
+      if (!hasFields(replay, REPLAY_KEYS) || !Array.isArray(replay.groups) || replay.groups.length > MAX_GROUPS) {
+        throw new FrictionDataError(`${at} has invalid fields or groups.`);
+      }
+      if (replay.retry_budget_seconds !== LIMITS[index]) {
+        throw new FrictionDataError("The retry limits are missing or out of order.");
+      }
+      if (!isCount(replay.excluded_runs) || (previous && replay.excluded_runs !== exclusions)) {
+        throw new FrictionDataError("The retry comparisons have invalid or different exclusion counts.");
+      }
+      exclusions = replay.excluded_runs;
+
+      const current = new Map();
+      for (const [groupIndex, group] of replay.groups.entries()) {
+        const problem = replayGroupProblem(group);
+        if (problem) throw new FrictionDataError(`${at}, group ${groupIndex + 1} ${problem}.`);
+        const id = JSON.stringify([group.task_type, group.role]);
+        if (current.has(id)) throw new FrictionDataError(`${at} repeats a task and role.`);
+        current.set(id, group);
+        if (!previous) continue;
+        const earlier = previous.get(id);
+        if (!earlier || earlier.runs !== group.runs) {
+          throw new FrictionDataError("Run counts by task and role must match at each retry limit.");
+        }
+        if (SKIPPED_FIELDS.some(key => group[key] > earlier[key])) {
+          throw new FrictionDataError("A higher retry limit cannot skip more runs, replies, failures or time.");
+        }
+      }
+      if (previous && current.size !== previous.size) {
+        throw new FrictionDataError("Each retry comparison must have the same tasks and roles.");
+      }
+      const totals = ["runs", ...SKIPPED_COUNTS].map(key => sum(replay.groups.map(group => group[key])));
+      const seconds = sum(replay.groups.map(group => group.later_failed_seconds));
+      if (![...totals, totals[0] + exclusions].every(isCount) || seconds > Number.MAX_SAFE_INTEGER) {
+        throw new FrictionDataError("Retry totals are too large to add up.");
+      }
+      previous = current;
+    }
+  }
+
+  function parseReport(text) {
+    const data = readJSON(text);
+    if (Array.isArray(data)) {
+      checkGroups(data);
+    } else {
+      if (!hasFields(data, REPORT_KEYS) || data.schema !== "aops.report.v1") {
+        throw new FrictionDataError("Expected a supported aops report or a legacy failure summary.");
+      }
+      if (!isCount(data.days) || data.days < 1 || data.days > 36500) {
+        throw new FrictionDataError("The report has an invalid day count.");
+      }
+      checkGroups(data.groups);
+      checkReplays(data.replays);
+    }
+    checkFieldTokens(text);
+    return data;
   }
 
   // Expects rows that parse() accepted. Runs are not summed because one run can appear in several groups.
@@ -126,7 +249,7 @@ const frictionData = (() => {
       || compare(a.issue, b.issue));
   }
 
-  return Object.freeze({ parse, summarize, rank });
+  return Object.freeze({ MAX_BYTES, FrictionDataError, parse, parseReport, summarize, rank });
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = frictionData;

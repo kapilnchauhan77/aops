@@ -1,0 +1,20 @@
+[
+  {
+    "file": "docs/friction.js",
+    "find": "    const reason = error instanceof frictionData.FrictionDataError",
+    "replace": "    loadReport(sample, true);\n    const reason = error instanceof frictionData.FrictionDataError",
+    "why": "Reset to sample when a report is invalid."
+  },
+  {
+    "file": "docs/friction.js",
+    "find": "el(\"retry-exclusions\").hidden = true;",
+    "replace": "el(\"retry-exclusions\").hidden = false;",
+    "why": "Leave previous exclusions visible."
+  },
+  {
+    "file": "docs/friction.js",
+    "find": "const available = snaps?.some(snap => snap.excluded || snap.tasks.get(\"\").runs);",
+    "replace": "const available = !!snaps;",
+    "why": "Show nine empty comparison rows for an empty ledger."
+  }
+]

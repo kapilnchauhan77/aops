@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "budget_reached = failed_tenths >= budget",
+    "replace": "budget_reached = failed_tenths > budget",
+    "why": "Retry at the exact time limit."
+  },
+  {
+    "file": "bin/aops",
+    "find": "later_ok = int(budget_reached)",
+    "replace": "later_ok = 0",
+    "why": "Drop recoveries that follow the cutoff."
+  }
+]

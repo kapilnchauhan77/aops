@@ -1,0 +1,32 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "rows = tuple(usage_rows(args, require_readable=True))",
+    "replace": "rows = tuple(usage_rows(args))",
+    "why": "Silently convert a ledger read failure into an empty report."
+  },
+  {
+    "file": "bin/aops",
+    "find": "\"Cc\", \"Cf\", \"Cs\", \"Zl\", \"Zp\"",
+    "replace": "\"Cf\", \"Cs\", \"Zl\", \"Zp\"",
+    "why": "Accept a line break in a role."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if len(groups) > 2000:",
+    "replace": "if len(groups) > 2001:",
+    "why": "Allow one group beyond the limit."
+  },
+  {
+    "file": "bin/aops",
+    "find": "max(largest_retry_tenths, sum(durations))",
+    "replace": "max(largest_retry_tenths, max(durations, default=0))",
+    "why": "Check individual durations and lose an overflow across tasks."
+  },
+  {
+    "file": "bin/aops",
+    "find": "len(payload.encode(\"utf-8\")) + 1 > 2 * 1024 * 1024",
+    "replace": "len(payload.encode(\"utf-8\")) > 2 * 1024 * 1024",
+    "why": "Forget the final newline when checking the byte limit."
+  }
+]

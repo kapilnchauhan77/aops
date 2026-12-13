@@ -1,0 +1,20 @@
+[
+  {
+    "file": "docs/friction.html",
+    "find": "aops usage --report --days 2 --json &gt; aops-report.json",
+    "replace": "aops usage --friction --days 2 --json &gt; aops-report.json",
+    "why": "Export only the failure array from the copy button."
+  },
+  {
+    "file": "docs/friction.js",
+    "find": "snaps: report.replays.map(readSnapshot), days: report.days",
+    "replace": "snaps: report.replays.map(readSnapshot), days: 2",
+    "why": "Replay the sample period for every imported file."
+  },
+  {
+    "file": "docs/friction.js",
+    "find": "    loadReport(view, false);",
+    "replace": "    loadReport(sample, false);",
+    "why": "Show the sample in place of the selected file."
+  }
+]

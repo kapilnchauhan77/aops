@@ -1,0 +1,38 @@
+# made by 100x verify mutate
+# command: node --test tests/friction-report.test.js
+# defect: docs/friction.html:127 edit: Export only the failure array from the copy button.
+# exit: 1
+# digest: 30340e19bab6bebf
+FAIL  report-ready. a planted defect made the check fail at docs/friction.html:127: edit: Export only the failure array from the copy button. (exit 1)
+✖ local report export, import and recovery (simulated DOM) (11.577959ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 105.866625
+
+✖ failing tests:
+
+test at tests/friction-report.test.js:39:1
+✖ local report export, import and recovery (simulated DOM) (11.577959ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'aops usage --friction --days 2 --json > aops-report.json'
+  - 'aops usage --report --days 2 --json > aops-report.json'
+  
+      at TestContext.<anonymous> (<project>/tests/friction-report.test.js:63:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'aops usage --friction --days 2 --json > aops-report.json',
+    expected: 'aops usage --report --days 2 --json > aops-report.json',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,28 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k report_matches_legacy test_usage_report
+# defect: bin/aops:5825 edit: Include the first account label.
+# exit: 1
+# digest: 578f2c3a05c8b1a3
+FAIL  report-privacy. a planted defect made the check fail at bin/aops:5825: edit: Include the first account label. (exit 1)
+F
+======================================================================
+FAIL: test_report_matches_legacy_aggregates_and_counts_skipped_work (test_usage_report.UsageReportTests.test_report_matches_legacy_aggregates_and_counts_skipped_work)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_usage_report.py", line 72, in test_report_matches_legacy_aggregates_and_counts_skipped_work
+    self.assertEqual(report, {
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^
+        "schema": "aops.report.v1", "days": 2,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+                    for minutes in MINUTES],
+                    ^^^^^^^^^^^^^^^^^^^^^^^^
+    })
+    ^^
+AssertionError: {'sch[4411 chars]0, 'later_failed_seconds': 0}]}], 'account': 'private-account'} != {'sch[4411 chars]0, 'later_failed_seconds': 0}]}]}
+Diff is 8775 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 1 test in 0.880s
+
+FAILED (failures=1)

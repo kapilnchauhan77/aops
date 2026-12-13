@@ -30,7 +30,7 @@
     <h1>Time spent on failed attempts</h1>
     <p>Select a group to see how many runs got a later reply and what to check next.</p>
   </div>
-  <noscript>Turn on JavaScript to explore the report, or run <code>aops usage --friction --days 2</code> in a terminal.</noscript>
+  <noscript>Enable JavaScript to compare retries, or run <code>aops usage --friction --days 2</code> in a terminal to see failed attempts.</noscript>
   <div id="app" hidden>
     <div class="toolbar">
       <div class="source">
@@ -105,8 +105,8 @@
         <p class="summary" id="retry-summary" role="status"></p>
         <p class="exclusions" id="retry-exclusions" hidden></p>
         <p>aops lets each attempt finish. Once failed attempts reach the limit, it stops retrying. At 0m it stops after the first failure.</p>
-        <h3>Check your last 48 hours</h3>
-        <p>Run this with aops 0.10.0 or later. It reads all tasks locally and leaves your settings unchanged.</p>
+        <h3 id="retry-period"></h3>
+        <p>This command reads your local history for all tasks and operators. It leaves your retry settings unchanged.</p>
         <div class="command">
           <pre><code id="retry-command"></code></pre>
           <button id="retry-copy" type="button" aria-label="Copy replay command">Copy</button>
@@ -115,16 +115,16 @@
         <a href="https://github.com/kapilnchauhan77/aops#limit-time-spent-on-failed-attempts">How retry limits work</a>
       </div>
     </div>
-    <p class="explain">The table counts failed attempts after the cutoff. Worker times can overlap. A reply means the CLI returned an answer. You still need to check it. Active runs can still recover.</p>
+    <p class="explain">The table shows failed time and recorded replies after each cutoff. Worker times can overlap. A recorded reply means the CLI returned an answer. You still need to check it. Active runs can still recover.</p>
   </section>
   <section class="reproduce" id="export" aria-labelledby="create">
     <div>
       <h2 id="create">Open your own report</h2>
-      <p>Run the command with aops 0.6.0 or later. Choose <strong>Open report</strong> and select <code>failures.json</code>. This summary omits the order of attempts, so it cannot replay retry limits. Keep raw logs and credentials out of the file.</p>
+      <p>If <code>aops usage --help</code> lists <code>--report</code>, run this command. Choose <strong>Open report</strong> and select <code>aops-report.json</code>. Older <code>--friction --json</code> files show failures without retry comparisons. Keep raw logs private.</p>
     </div>
     <div>
       <div class="command">
-        <pre><code id="command">aops usage --friction --days 2 --json &gt; failures.json</code></pre>
+        <pre><code id="command">aops usage --report --days 2 --json &gt; aops-report.json</code></pre>
         <button id="copy" type="button" aria-label="Copy export command">Copy</button>
       </div>
       <p class="privacy" id="notice" role="status">Your browser reads the file in memory. This page never uploads or saves it.</p>

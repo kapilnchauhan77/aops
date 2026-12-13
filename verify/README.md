@@ -1,6 +1,6 @@
 # AOPS verification
 
-The [ledger](ledger.tsv) tracks 32 sampled checks. Each runs the CLI in a disposable project with simulated workers. None contacts a provider.
+The [ledger](ledger.tsv) tracks 41 sampled checks. They exercise the CLI, the report parser and the page scripts with disposable projects or synthetic data. None contacts a provider.
 
 Six checks cover 100x setup, software task selection, worker results, checkpoint recovery, named files and stop reminders. The editor tests simulate Claude Code, Codex and Antigravity events.
 
@@ -12,11 +12,13 @@ Six checks cover Claude session prices. They compare repeated follow-ups with fr
 
 Six checks cover timeouts with partial output. They check that only the affected attempt carries a warning, even after a fallback succeeds. They also check silent timeouts, saved history, partial review text and retry limits.
 
+Nine checks cover local reports. They compare one export with the failure summary and nine separate retry calculations. They check the file size, labels, missing receipts, conflicting options, and read errors. The browser checks use Node.js with a simulated DOM and clipboard. They cover switching reports, preserving a selection after a bad import, and restoring the sample.
+
 The [history](history.tsv) records each run. Entries marked `no-commit` came from an export without Git history. The [failure records](red/) show the first assertion each test caught. The [mutation reports](mutation/) list the [seeded defects](edits/) that ran.
 
 ## Run the checks
 
-Install 100x with `aops tools 100x setup`. Set `AOPS_TEST_100X_CHECKOUT` to an absolute path to a local Git clone of [100x Engineer](https://github.com/DeadInternetStudios/100x-engineer-skill/tree/89e387a65fa761db1b628a713d07af676313531a) containing revision `89e387a65fa761db1b628a713d07af676313531a`. Tests that exercise setup fetch the pinned revision from that clone. Inspect the ledger commands before running them from the AOPS repository root.
+Use Python 3.10+ and a recent Node.js with the built-in test runner. Install 100x with `aops tools 100x setup`. Set `AOPS_TEST_100X_CHECKOUT` to an absolute path to a local Git clone of [100x Engineer](https://github.com/DeadInternetStudios/100x-engineer-skill/tree/89e387a65fa761db1b628a713d07af676313531a) containing revision `89e387a65fa761db1b628a713d07af676313531a`. Tests that exercise setup fetch the pinned revision from that clone. Inspect the ledger commands before running them from the AOPS repository root.
 
 ```sh
 export AOPS_TEST_100X_CHECKOUT=/absolute/path/to/100x-engineer-skill

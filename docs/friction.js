@@ -4,6 +4,7 @@ const el = id => document.getElementById(id);
 const book = "https://github.com/kapilnchauhan77/aops#";
 const mobile = window.matchMedia("(max-width: 840px)");
 const initial = el("initial");
+const exportNotice = el("notice").textContent;
 const perPage = 6;
 const number = new Intl.NumberFormat("en-US");
 const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
@@ -19,6 +20,8 @@ const help = new Map([
 ]);
 
 const retry = { snaps: null, selected: null, task: "", copyRequest: 0 };
+let exportCopyRequest = 0;
+let fileRequest = 0;
 
 let rows = [];
 let ranked = [];
@@ -146,11 +149,16 @@ function refresh() {
   const filtered = operator ? rows.filter(row => row.operator === operator) : rows;
   const totals = el("totals");
   totals.replaceChildren();
+  page = 0;
   el("controls").hidden = el("report").hidden = el("limits").hidden = filtered.length === 0;
   if (!filtered.length) {
     selected = null;
     el("report").append(el("detail"));
     el("groups").replaceChildren();
+    for (const id of ["reason", "task", "elapsed", "count", "later", "price", "coverage", "tip", "guide"]) {
+      el(id).textContent = "";
+    }
+    el("guide").removeAttribute("href");
     buttons = ranked = null;
     totals.textContent = "No failed attempts in this report. Try a longer date range if you expected failures.";
     return;
@@ -162,7 +170,6 @@ function refresh() {
   const cost = reported === null ? "List cost unknown" : amount(reported) + (total === null ? " subtotal" : " list cost");
   add(totals, "span", cost + " · " + priced + " of " + attempts + " priced");
   ranked = frictionData.rank(filtered, el("order").value);
-  page = 0;
   drawPage();
 }
 
@@ -226,15 +233,17 @@ function summarizeRetry() {
   clearRetryNotice();
   const limit = limitText(snap.seconds);
   if (!stat.runs) {
-    summary.textContent = "No runs to replay for this task.";
+    summary.textContent = retry.task ? "No runs to replay for this task." : "No runs to replay.";
   } else if (!stat.affected) {
-    summary.textContent = "At " + limit + ", 0 of " + count(stat.runs, "run") + " would stop earlier.";
+    summary.textContent = "At " + limit + ", " + (stat.runs === 1 ? "this run would keep all its attempts." :
+      "0 of " + count(stat.runs, "run") + " would stop earlier.");
   } else {
-    summary.textContent = "At " + limit + ", " + number.format(stat.affected) + " of " + count(stat.runs, "run") +
-      " would stop earlier. " + (stat.ok ? number.format(stat.ok) + (stat.ok === 1 ? " reply" : " replies") +
-      " would be lost." : "None of those runs recorded a later reply.");
+    const which = stat.runs === 1 ? "this run" : number.format(stat.affected) + " of " + count(stat.runs, "run");
+    const replies = stat.ok ? number.format(stat.ok) + (stat.ok === 1 ? " reply" : " replies") +
+      " would be skipped." : "No later reply was recorded.";
+    summary.textContent = "At " + limit + ", " + which + " would stop earlier. " + replies;
   }
-  el("retry-command").textContent = "aops usage --days 2 --retry-budget " + limitText(snap.seconds);
+  el("retry-command").textContent = "aops usage --days " + retry.days + " --retry-budget " + limit;
 }
 
 function showRetryExclusions() {
@@ -283,29 +292,38 @@ function drawRetry() {
   summarizeRetry();
 }
 
-function showRetry(on) {
-  const visible = Boolean(on && retry.snaps);
-  el("retry").hidden = el("retry-jump").hidden = !visible;
-  if (!visible) clearRetryNotice();
-}
+function loadRetry(snaps, days, source) {
+  retry.snaps = snaps;
+  retry.days = days;
+  retry.task = "";
+  retry.selected = null;
+  el("retry-task").replaceChildren();
+  el("retry-rows").replaceChildren();
+  for (const id of ["retry-summary", "retry-exclusions", "retry-command", "retry-source", "retry-period"]) {
+    el(id).textContent = "";
+  }
+  el("retry-exclusions").hidden = true;
+  clearRetryNotice();
+  const available = snaps?.some(snap => snap.excluded || snap.tasks.get("").runs);
+  el("retry").hidden = el("retry-jump").hidden = !available;
+  if (!available) return;
 
-function startRetry() {
-  retry.snaps = readReplays();
-  if (!retry.snaps) return;
   const names = new Set();
-  for (const snap of retry.snaps) for (const name of snap.tasks.keys()) if (name) names.add(name);
+  for (const snap of snaps) for (const name of snap.tasks.keys()) if (name) names.add(name);
   el("retry-task").add(new Option("All tasks", ""));
   for (const name of [...names].sort()) el("retry-task").add(new Option(name, name));
-  el("retry-source").textContent = (initial.dataset.label || "48 hours of sample data") + ".";
-  retry.selected = retry.snaps.find(snap => snap.seconds === 2400) || retry.snaps[0];
+  el("retry-source").textContent = source + ".";
+  el("retry-period").textContent = "Replay the last " + count(days, "day");
+  retry.selected = snaps.find(snap => snap.seconds === 2400) || snaps[0];
   showRetryExclusions();
   drawRetry();
 }
 
-function loadReport(data, isInitial) {
-  rows = data;
+function loadReport({ groups, snaps, days }, isInitial) {
+  rows = groups;
   el("problem").textContent = "";
-  el("source").textContent = isInitial ? (initial.dataset.label || "Sample data") : "Local report";
+  const source = isInitial ? (initial.dataset.label || "Sample data") : "Local report";
+  el("source").textContent = source;
   el("reset").hidden = isInitial;
   el("reset").textContent = initial.dataset.label ? "Use snapshot" : "Use sample";
   el("operator").replaceChildren(new Option("All", ""));
@@ -313,8 +331,11 @@ function loadReport(data, isInitial) {
     el("operator").add(new Option(name, name));
   }
   el("order").value = "time";
+  ++exportCopyRequest;
+  el("notice").textContent = exportNotice;
   refresh();
-  showRetry(isInitial);
+  const retrySource = isInitial ? (initial.dataset.label || "48 hours of sample data") : source;
+  loadRetry(snaps, days, retrySource);
 }
 
 function changePage(direction) {
@@ -332,29 +353,40 @@ el("order").addEventListener("change", refresh);
 mobile.addEventListener("change", () => {
   if (selected) select(selected, !mobile.matches);
 });
+const sample = { groups: frictionData.parse(initial.textContent), snaps: readReplays(), days: 2 };
 el("reset").addEventListener("click", () => {
-  loadReport(frictionData.parse(initial.textContent), true);
+  loadReport(sample, true);
   el("open").focus();
 });
 el("open").addEventListener("click", () => el("file").click());
 el("file").addEventListener("change", async () => {
   const file = el("file").files[0];
   if (!file) return;
+  const request = ++fileRequest;
   el("file").value = "";
   el("open").disabled = el("reset").disabled = true;
   el("open").textContent = "Reading…";
   try {
-    if (file.size > 2097152) {
-      el("problem").textContent = "This file exceeds 2 MiB. Export a shorter period and try again.";
+    if (file.size > frictionData.MAX_BYTES) {
+      el("problem").textContent = "This file exceeds 2 MiB. Export a shorter period and try again. The previous report is still open.";
       return;
     }
-    loadReport(frictionData.parse(await file.text()), false);
-  } catch {
-    el("problem").textContent = "Could not read this summary. Run the export command below with aops 0.6.0 or later. The previous report is still open.";
+    const text = await file.text();
+    if (request !== fileRequest) return;
+    const report = frictionData.parseReport(text);
+    const view = Array.isArray(report) ? { groups: report, snaps: null, days: null } :
+      { groups: report.groups, snaps: report.replays.map(readSnapshot), days: report.days };
+    loadReport(view, false);
+  } catch (error) {
+    if (request !== fileRequest) return;
+    const reason = error instanceof frictionData.FrictionDataError ? error.message : "Could not read this file.";
+    el("problem").textContent = reason + " Check the export instructions. The previous report is still open.";
   } finally {
-    el("open").textContent = "Open report";
-    el("open").disabled = el("reset").disabled = false;
-    el("open").focus();
+    if (request === fileRequest) {
+      el("open").textContent = "Open report";
+      el("open").disabled = el("reset").disabled = false;
+      el("open").focus();
+    }
   }
 });
 el("retry-task").addEventListener("change", () => {
@@ -378,15 +410,16 @@ el("retry-copy").addEventListener("click", async () => {
   if (request === retry.copyRequest) el("retry-notice").textContent = message;
 });
 el("copy").addEventListener("click", async () => {
+  const request = ++exportCopyRequest;
+  let message = "Command copied. Run it in the directory where you want to save the file.";
   try {
     await navigator.clipboard.writeText(el("command").textContent);
-    el("notice").textContent = "Command copied. Run it in the directory where you want to save the file.";
   } catch {
-    el("notice").textContent = "Select the command above and copy it with your keyboard.";
+    message = "Select the command above and copy it with your keyboard.";
   }
+  if (request === exportCopyRequest) el("notice").textContent = message;
 });
-startRetry();
-loadReport(frictionData.parse(initial.textContent), true);
+loadReport(sample, true);
 el("app").hidden = false;
 // The page grew above these sections after the browser placed the fragment.
 const anchor = new Map([["#retry", "retry"], ["#export", "export"]]).get(location.hash);

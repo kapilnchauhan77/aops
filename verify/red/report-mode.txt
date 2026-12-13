@@ -1,0 +1,22 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k conflicting_modes -k day_range -k refuses_nonfinite test_usage_report
+# defect: bin/aops:5812 edit: Allow a zero-day report.
+# exit: 1
+# digest: b848e904f2a72a95
+FAIL  report-mode. a planted defect made the check fail at bin/aops:5812: edit: Allow a zero-day report. (exit 1)
+F..
+======================================================================
+FAIL: test_report_day_range_does_not_change_legacy_day_parsing (test_usage_report.UsageReportTests.test_report_day_range_does_not_change_legacy_day_parsing) (days='0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_usage_report.py", line 244, in test_report_day_range_does_not_change_legacy_day_parsing
+    error = self.usage("--days", days, "--report", error=True)
+  File "<project>/tests/test_usage_report.py", line 42, in usage
+    self.assertEqual(result.returncode, 2 if error else 0, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2 : 
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.505s
+
+FAILED (failures=1)

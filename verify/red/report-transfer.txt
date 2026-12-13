@@ -1,0 +1,24 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k reads_ledger_once test_usage_report
+# defect: bin/aops:5821 edit: Read a different ledger snapshot at each limit.
+# exit: 1
+# digest: bdb1910d941d0248
+FAIL  report-transfer. a planted defect made the check fail at bin/aops:5821: edit: Read a different ledger snapshot at each limit. (exit 1)
+F
+======================================================================
+FAIL: test_reads_ledger_once_for_the_entire_report (test_usage_report.UsageReportTests.test_reads_ledger_once_for_the_entire_report)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_usage_report.py", line 133, in test_reads_ledger_once_for_the_entire_report
+    report = json.loads(self.usage("--report", audit=audit))
+                        ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_usage_report.py", line 42, in usage
+    self.assertEqual(result.returncode, 2 if error else 0, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : expected one ledger open, got 10
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.080s
+
+FAILED (failures=1)

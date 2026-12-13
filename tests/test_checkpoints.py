@@ -11,8 +11,9 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "bin/aops"
 BRIEF = "Check the pending change in fixture-817."
+TIMEOUT_REPLY = "private-timeout-reply-817"
 FAKE = r"""#!/usr/bin/env python3
-import os, signal, sys, time
+import json, os, signal, sys, time
 from pathlib import Path
 
 prompt = sys.stdin.read()
@@ -20,7 +21,22 @@ note = os.environ.get("AOPS_CHECKPOINT_FILE")
 base = Path(__file__).parent
 index = len(list(base.glob("prompt-*")))
 (base / ("prompt-%d" % index)).write_text(prompt)
-if "VERDICT: APPROVE" in prompt:
+stop = os.environ.get("STOP")
+if stop == "metadata":
+    keys = ("AOPS_ROLE", "AOPS_ACCESS", "AOPS_RUN_ID", "AOPS_OPERATOR", "AOPS_DEPTH")
+    print(json.dumps({key: os.environ.get(key) for key in keys}))
+    if "VERDICT: APPROVE" in prompt:
+        print("VERDICT: APPROVE")
+elif index == 0 and stop in ("timeout-output", "timeout-answer-file"):
+    response = "VERDICT: APPROVE\nprivate-timeout-reply-817"
+    if stop == "timeout-answer-file":
+        Path(sys.argv[sys.argv.index("--answer-file") + 1]).write_text(response)
+    else:
+        print(response, flush=True)
+    time.sleep(10)
+elif "VERDICT: APPROVE" in prompt and stop == "timeout-output":
+    print("VERDICT: REQUEST_CHANGES")
+elif "VERDICT: APPROVE" in prompt:
     print("unexpected note" if note else "VERDICT: APPROVE")
 elif "raw" in sys.argv or not note:
     print("no note" if not note else "unexpected note")
@@ -114,6 +130,28 @@ class CheckpointTests(unittest.TestCase):
     def checkpoint_records(self):
         return list((self.root / "checkpoints").glob("*/*.json"))
 
+    def add_route(self, task, access, operators):
+        routing = self.root / "routing.yaml"
+        with routing.open("a") as f:
+            f.write(f"  {task}:\n    access: {access}\n    route:\n")
+            for operator in operators:
+                f.write(f"      - operator: {operator}\n        model: local\n")
+
+    def add_backup_operator(self):
+        fake = self.root / "fixture-backup"
+        fake.write_text(FAKE)
+        fake.chmod(0o700)
+        registry = self.root / "operators.yaml"
+        entry = registry.read_text().split("operators:\n", 1)[1]
+        with registry.open("a") as f:
+            f.write(entry.replace("  mock:\n", "  backup:\n").replace("fixture-worker", "fixture-backup"))
+
+    def review_process(self, *args, code=0):
+        artifact = self.work / "review.txt"
+        artifact.write_text("Check this review artifact.")
+        return self.cli_process("review", "--builder", "human", "--allow-unknown-builder",
+                                "--artifact", str(artifact), "--json", "--max-wait", "0", *args, code=code)
+
     def assert_handoff(self):
         prompt = (self.root / "prompt-1").read_text()
         self.assertIn("Finished parser. Next run tests.", prompt)
@@ -170,8 +208,85 @@ class CheckpointTests(unittest.TestCase):
         out = json.loads(self.route(*key, "--timeout", "1", "--no-fallback", code=4))
         self.assertTrue(out["resume_available"])
         self.assertEqual(out["outcome"], "timeout")
+        self.assertEqual(out["attempts"][0]["reason"], "no answer within the time limit")
+        saved = json.loads(self.cli("checkpoint", "show", "parser"))
+        self.assertNotIn("timeout_with_output", saved["history"][0])
         self.route(*key, "--resume")
-        self.assertIn("timeout", self.assert_handoff())
+        prompt = self.assert_handoff()
+        self.assertIn("timeout", prompt)
+        self.assertNotIn("Output was captured", prompt)
+
+    def test_timeout_with_answer_file_warns_on_resume_without_releasing_answer(self):
+        registry = self.root / "operators.yaml"
+        registry.write_text(registry.read_text().replace("argv: []", 'argv: ["--answer-file", "{out_file}"]')
+                            .replace("    models:", "    output:\n      answer_file: true\n    models:"))
+        self.env["STOP"] = "timeout-answer-file"
+        key = ("--task-key", "parser")
+        p = self.route_process(*key, "--timeout", "1", "--no-fallback", code=4)
+        out = json.loads(p.stdout)
+        self.assertEqual((out["ok"], out["outcome"], out["answer"]), (False, "timeout", ""))
+        self.assertTrue(out["resume_available"])
+        attempt, = out["attempts"]
+        reason = attempt["reason"]
+        self.assertIn("Output was captured", reason)
+        self.assertIn("completion could not be confirmed", reason)
+        self.assertIn("Verify the workspace and any side effects before retrying", reason)
+        saved = self.cli("checkpoint", "show", "parser")
+        entry, = json.loads(saved)["history"]
+        self.assertEqual(set(entry), {"operator", "outcome", "recorded_at", "timeout_with_output"})
+        self.assertIs(entry["timeout_with_output"], True)
+        resumed = json.loads(self.route(*key, "--resume"))
+        self.assertEqual(resumed["answer"], "finished")
+        prompt = (self.root / "prompt-1").read_text()
+        self.assertIn(reason, prompt)
+        self.assertNotIn(TIMEOUT_REPLY, p.stdout + p.stderr + saved + prompt)
+        self.assertNotIn("VERDICT: APPROVE", p.stdout + p.stderr + saved + prompt)
+
+    def test_timeout_with_stdout_warns_in_fallback_handoff(self):
+        self.add_backup_operator()
+        self.env["STOP"] = "timeout-output"
+        p = self.route_process("--timeout", "1")
+        out = json.loads(p.stdout)
+        timed_out, successful = out["attempts"]
+        self.assertEqual((timed_out["outcome"], successful["operator"], out["answer"]),
+                         ("timeout", "backup", "finished"))
+        prompt = (self.root / "prompt-1").read_text()
+        handoff = prompt.split("[handoff]", 1)[1].split("[checkpoint]", 1)[0]
+        self.assertIn("Verify the workspace and any side effects before retrying", timed_out["reason"])
+        self.assertIn(timed_out["reason"], handoff)
+        self.assertNotIn(TIMEOUT_REPLY, p.stdout + p.stderr + prompt)
+
+    def test_review_timeout_cannot_approve_or_influence_fallback(self):
+        self.add_backup_operator()
+        self.add_route("code-review", "read", ["mock", "backup"])
+        self.env["STOP"] = "timeout-output"
+        p = self.review_process("--timeout", "1")
+        out = json.loads(p.stdout)
+        timed_out, successful = out["attempts"]
+        self.assertEqual((timed_out["outcome"], successful["operator"], out["verdict"]),
+                         ("timeout", "backup", "REQUEST_CHANGES"))
+        self.assertIn("Output was captured", timed_out["reason"])
+        prompt = (self.root / "prompt-1").read_text()
+        self.assertNotIn(timed_out["reason"], prompt)
+        self.assertNotIn(TIMEOUT_REPLY, p.stdout + p.stderr + prompt)
+
+    def test_child_environment_uses_task_metadata(self):
+        self.add_route("code-review", "read", ["mock"])
+        registry = self.root / "operators.yaml"
+        registry.write_text(registry.read_text().replace("        args: [alpha]", """        args: [alpha]
+        env:
+          AOPS_ROLE: stale-account-role
+        env_file: """ + str(self.root / "account.env")))
+        (self.root / "account.env").write_text("AOPS_ACCESS=stale-account-access\n")
+        self.env.update(STOP="metadata", AOPS_ROLE="stale-parent-role", AOPS_ACCESS="stale-parent-access")
+        for run, role, access in ((self.route, "build", "write"),
+                                  (lambda: self.route(task="lookup"), "build", "read"),
+                                  (lambda: self.review_process().stdout, "review", "read")):
+            with self.subTest(role=role, access=access):
+                out = json.loads(run())
+                actual = json.loads(out["answer"].splitlines()[0])
+                self.assertEqual(actual, {"AOPS_ROLE": role, "AOPS_ACCESS": access, "AOPS_DEPTH": "1",
+                                          "AOPS_RUN_ID": out["run_id"], "AOPS_OPERATOR": "mock"})
 
     def test_auto_timeout_resume_skips_git_and_cleans_up(self):
         self.set_auto_checkpoint()

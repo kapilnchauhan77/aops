@@ -22,11 +22,11 @@ Give aops a brief and a working directory. It chooses an available login for the
 Use Python 3.10+ on macOS, Linux or WSL. If you have Git and [uv](https://docs.astral.sh/uv/), install the CLI in an isolated environment.
 
 ```sh
-uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.6.0
+uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.6.1
 aops init
 ```
 
-If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.6.0/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.6.0), make it executable and put it on your `PATH`.
+If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.6.1/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.6.1), make it executable and put it on your `PATH`.
 
 `aops init` creates two configuration files in `~/.agent-ops`. It leaves an existing pair alone and stops if one file is missing. Both providers and automatic discovery start disabled. [Choose your CLIs](#configure-accounts) when you're ready.
 
@@ -286,6 +286,7 @@ Keyed records live under `$AOPS_HOME/checkpoints/`. They store selected progress
 | Claude cannot reach its API | Check network connectivity and service availability. Changing logins alone may leave the problem in place. |
 | Empty reply | Run the CLI directly to check its output. Inspect the checkpoint before retrying. |
 | Timeout or interruption | Look at the last saved milestone. For a large task, split the remaining work or set a longer `--timeout` in seconds per attempt. |
+| Timeout with output | A worker returned text but aops could not confirm completion. Inspect the workspace and any external actions before retrying. Look for `timeout_with_output: true` in the attempt or saved history. |
 | Missing or conflicting review verdict | Use a single `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES` line for text reviews. Claude Code also supports [structured verdicts](#get-a-structured-verdict-from-claude-code). |
 
 
@@ -316,6 +317,20 @@ Check that `claude --help` lists `--json-schema`. In `operators.yaml`, add `revi
 Run `aops validate` and use `aops review` as usual. The operator must already invoke Claude with `--output-format json`. Let aops supply the schema. Other task types and operators keep their current format.
 
 aops checks the decision and each finding. A valid structured review can have an empty text reply. A missing structured decision, a conflicting verdict line, or an approval with a major or critical finding fails that attempt. The next eligible reviewer can still try. The CLI and JSON output keep the same `APPROVE` and `REQUEST_CHANGES` values.
+
+### Keep build reminders out of read-only reviews
+
+A reviewer can start in the same checkout as a writer. A hook that scans the whole checkout may ask the reviewer to deploy the writer's changes. I saw that reminder replace a review verdict.
+
+aops gives each worker `AOPS_RUN_ID`, `AOPS_OPERATOR`, `AOPS_ROLE` and `AOPS_ACCESS`. If you own a hook that only reminds writers about build steps, put this check before it scans the checkout or records a reminder.
+
+```sh
+if [ -n "${AOPS_RUN_ID:-}" ] && [ "${AOPS_ROLE:-}" = review ] && [ "${AOPS_ACCESS:-}" = read ]; then
+  exit 0
+fi
+```
+
+This leaves the reminder active for writers and interactive sessions. These values describe how the task was routed. Anyone who starts a process can set environment variables, so keep permission checks and security controls independent of them.
 
 ### Check the review inputs
 

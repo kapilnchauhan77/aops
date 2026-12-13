@@ -1,11 +1,11 @@
 $ cd tests && python3 -B -m unittest -k lists_every_exact test_checkpoint_find
 mutate find-state
 files bin/aops
-planted 1 edits from the list you wrote.
-killed    1. The check failed on a planted defect.
+planted 2 edits from the list you wrote.
+killed    2. The check failed on a planted defect.
 survived  0. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     1 of 1 caught of the defects that ran, 100%.
+score     2 of 2 caught of the defects that ran, 100%.
 
 What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
 A count is about the defects planted and says nothing about the ones that were not.
@@ -14,3 +14,4 @@ The automatic edits read JavaScript and TypeScript. --edits takes a list of edit
 
 every defect
   killed    bin/aops:1010  edit: Hide a saved note from the caller.. exit 1
+  killed    bin/aops:1010  edit: Report timed out runs as still running.. exit 1

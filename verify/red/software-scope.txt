@@ -2,7 +2,7 @@
 # command: cd tests && python3 -B -m unittest test_100x.OptionalTests.test_nonsoftware_and_raw_runs_ignore_even_a_broken_suite
 # defect: bin/aops:3277 edit: Run proof checks on writing requests
 # exit: 1
-# digest: 0fdb8c2c7b2f9e0b
+# digest: 724971a6091758b0
 FAIL  software-scope. a planted defect made the check fail at bin/aops:3277: edit: Run proof checks on writing requests (exit 1)
 F
 ======================================================================
@@ -12,9 +12,9 @@ Traceback (most recent call last):
   File "<project>/tests/test_100x.py", line 114, in test_nonsoftware_and_raw_runs_ignore_even_a_broken_suite
     self.assertNotIn("tools", self.route(**kwargs))
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: 'tools' unexpectedly found in {'ok': True, 'run_id': '20261213-193140-b9d4b5', 'task_type': 'writing', 'role': 'build', 'operator': 'codex', 'account': 'test', 'model': 'fixture', 'answer': 'worker finished', 'outcome': 'ok', 'attempts': [{'operator': 'codex', 'account': 'test', 'model': 'fixture', 'effort': None, 'outcome': 'ok', 'reason': '', 'duration_s': 0.2, 'tokens_in': None, 'tokens_out': None, 'list_cost_usd': None, 'log': '<tmp>/tmp0gp_c02q/home/logs/2026-12-13/20261213-193140-b9d4b5/01-codex.log'}], 'log_dir': '<tmp>/tmp0gp_c02q/home/logs/2026-12-13/20261213-193140-b9d4b5', 'tools': [], 'total_list_cost_usd': None, 'list_cost_reported_attempts': 0, 'elapsed_s': 0.249}
+AssertionError: 'tools' unexpectedly found in {'ok': True, 'run_id': '20261213-211557-87b022', 'task_type': 'writing', 'role': 'build', 'operator': 'codex', 'account': 'test', 'model': 'fixture', 'answer': 'worker finished', 'outcome': 'ok', 'attempts': [{'operator': 'codex', 'account': 'test', 'model': 'fixture', 'effort': None, 'outcome': 'ok', 'reason': '', 'duration_s': 0.1, 'tokens_in': None, 'tokens_out': None, 'list_cost_usd': None, 'log': '<tmp>/tmp1_r2ehzq/home/logs/2026-12-13/20261213-211557-87b022/01-codex.log'}], 'log_dir': '<tmp>/tmp1_r2ehzq/home/logs/2026-12-13/20261213-211557-87b022', 'tools': [], 'total_list_cost_usd': None, 'list_cost_reported_attempts': 0, 'elapsed_s': 0.084}
 
 ----------------------------------------------------------------------
-Ran 1 test in 2.467s
+Ran 1 test in 0.915s
 
 FAILED (failures=1)

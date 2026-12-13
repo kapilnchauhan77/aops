@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k stalled_worker test_demo
+# defect: bin/aops:4918 edit: Let a stalled worker consume the outer router deadline.
+# exit: 1
+# digest: 8276b8ff5798f39b
+FAIL  demo-time. a planted defect made the check fail at bin/aops:4918: edit: Let a stalled worker consume the outer router deadline. (exit 1)
+F
+======================================================================
+FAIL: test_stalled_worker_fails_and_cleans_up (test_demo.DemoTests.test_stalled_worker_fails_and_cleans_up)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_demo.py", line 136, in test_stalled_worker_fails_and_cleans_up
+    self.assertIn("demo worker timed out", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'demo worker timed out' not found in 'aops: demo router timed out\n'
+
+----------------------------------------------------------------------
+Ran 1 test in 8.202s
+
+FAILED (failures=1)

@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "aops demo uses two simulated local accounts.",
+    "replace": "aops demo uses your provider accounts.",
+    "why": "Pass off the simulated accounts as real."
+  }
+]

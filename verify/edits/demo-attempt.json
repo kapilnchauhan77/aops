@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "progress = json.loads(context[\"note\"])",
+    "replace": "progress = {}",
+    "why": "Discard progress after a quota failure."
+  },
+  {
+    "file": "bin/aops",
+    "find": "sys.exit(\"429: usage limit reached\")",
+    "replace": "sys.exit(\"unexpected worker exit\")",
+    "why": "Remove the required quota classification."
+  }
+]

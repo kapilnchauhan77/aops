@@ -2,7 +2,7 @@
 # command: cd tests && python3 -B -m unittest test_100x.OptionalTests.test_without_setup_legacy_run_needs_no_node_or_network
 # defect: bin/aops:3279 edit: Treat an uninstalled suite as installed
 # exit: 1
-# digest: 4398dd119032c8cf
+# digest: 8686cec1b84e3ea7
 FAIL  suite-state. a planted defect made the check fail at bin/aops:3279: edit: Treat an uninstalled suite as installed (exit 1)
 F
 ======================================================================
@@ -25,6 +25,6 @@ aops:   -> error: The CLI returned no answer (exit code 1). Run the CLI directly
 
 
 ----------------------------------------------------------------------
-Ran 1 test in 0.729s
+Ran 1 test in 0.299s
 
 FAILED (failures=1)

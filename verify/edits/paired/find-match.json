@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if saved_signature != signature:",
+    "replace": "if False:",
+    "why": "Ignore the saved signature and match a different prompt."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if status in (\"ok\", \"interactive\"):\n                        continue",
+    "replace": "if status == \"interactive\":\n                        continue",
+    "why": "Allow a completed task to match the original brief."
+  }
+]

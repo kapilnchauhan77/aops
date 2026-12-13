@@ -1,39 +1,34 @@
 # aops
 
-**Automatically route coding tasks across multiple AI providers, models, and accounts.**
+**aops automatically routes coding tasks across multiple accounts, models and providers.**
 
-Give aops a brief and a working directory. It chooses an available login for the task, passes progress to the next eligible CLI when a worker stops, and records each attempt.
+Give aops a brief and a working directory. If a Codex or Claude Code account hits its limit, aops can pass the task and its progress note to the next available worker. A different CLI can review the result. [Compare failed time and reported costs by model](#compare-costs) before you change the routing order.
 
-**[Explore a handoff in your browser](https://kapilnchauhan77.github.io/aops/)** · See what the next worker received after a quota limit, an expired login, or a timeout. These recordings use the real router and mock accounts.
-
-[Run the experiment in Google Colab](https://colab.research.google.com/github/kapilnchauhan77/aops/blob/main/examples/agent-handoff.ipynb) or [read the notebook on GitHub](examples/agent-handoff.ipynb). Compare a quota failure with and without a task key, then resume a timed-out task. The notebook uses mock workers and needs no API keys.
-
-| Goal | What aops does | What you control |
-| --- | --- | --- |
-| Keep work moving | Spreads concurrent runs across available accounts and skips those in cooldown. | Which accounts can run and how many tasks each can handle. |
-| Resume interrupted work | [Continue a Claude conversation](#continue-a-claude-code-conversation) or pass a progress note to the next worker. [Save failed runs automatically](#save-progress-automatically-on-failed-writes) for selected write tasks. | Which tasks to retain and [which checkpoint to inspect](#find-a-checkpoint-after-losing-the-key). |
-| Catch mistakes | Excludes the builder from review and requires an explicit verdict. [Check batch results for missing IDs](#check-one-decision-per-id). | The acceptance criteria, tests, and changes the reviewer sees. |
-| Limit retry time | [Compare retry limits](https://kapilnchauhan77.github.io/aops/friction.html#retry) to see which failures and recoveries it would skip. | How much time to allow for failed attempts before stopping retries. |
-| Track costs | [Compare failed time and list prices by model](#compare-costs) or [explore a sample failure report](https://kapilnchauhan77.github.io/aops/friction.html). | Which models to try first and where to reduce repeat work. |
-
-[Install aops](#install-aops) · [Try the offline demo](#try-the-offline-demo) · [Codex plugin](#codex-plugin) · [Claude Code plugin](#claude-code-plugin) · [Configure accounts](#configure-accounts) · [Resume work](#resume-after-an-account-switch) · [Review a change](#review-a-change) · [Find repeated failures](#find-repeated-failures) · [Compare costs](#compare-costs)
-
-## Install aops
-
-Use Python 3.10+ on macOS, Linux or WSL. If you have Git and [uv](https://docs.astral.sh/uv/), install the current main branch in an isolated environment. For a published build, use the [latest release](https://github.com/kapilnchauhan77/aops/releases/latest).
-
-```sh
-uv tool install git+https://github.com/kapilnchauhan77/aops.git@main
-aops init
-```
-
-If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/latest/download/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/latest), make it executable and put it on your `PATH`.
-
-`aops init` creates two configuration files in `~/.agent-ops`. It leaves an existing pair alone and stops if one file is missing. Both providers and automatic discovery start disabled. [Choose your CLIs](#configure-accounts) when you're ready.
+[Explore a handoff in your browser](https://kapilnchauhan77.github.io/aops/) · [Compare retry limits](https://kapilnchauhan77.github.io/aops/friction.html#retry) · [Install aops](#install-aops)
 
 ## Try the offline demo
 
-You need Bash and Python 3.10+ on macOS, Linux, or WSL. The router uses the Python standard library. Once you have the checkout, the demo runs offline without API keys or agent subscriptions.
+With Git and [uv](https://docs.astral.sh/uv/) on macOS, Linux or WSL, run this command. The first download needs internet access. The demo itself runs offline without API keys or provider accounts.
+
+```sh
+uvx --isolated --from git+https://github.com/kapilnchauhan77/aops.git@main aops demo
+```
+
+If `aops --help` lists `demo`, run `aops demo` directly, even before `aops init`. Older installations such as v0.14.0 lack this command. Use the `uvx` command above to try it without replacing your installation.
+
+```text
+aops demo uses two simulated local accounts.
+Task: Add 8, 13, and 5.
+Alpha saved 8 + 13 = 21, then hit its quota.
+Beta verified the subtotal and finished with 21 + 5 = 26.
+```
+
+The demo runs the real router in a temporary directory. Alpha saves a subtotal and a unique marker in its note. Beta has to return that marker with the correct total. If the note goes missing, the demo reports an error.
+
+<details>
+<summary>Run more offline examples from a Git checkout</summary>
+
+These examples need Bash and Python 3.10+ on macOS, Linux, or WSL. Once you have the checkout, the scripts run offline without API keys or agent subscriptions. The router uses the Python standard library.
 
 ```sh
 git clone https://github.com/kapilnchauhan77/aops.git
@@ -61,10 +56,9 @@ Run 3 with --retry-budget 0
   Stopped after one failure. No call to beta-one.
 ```
 
-**Why did the second run take one fewer attempt?** The first login hit its quota, so aops skipped it during cooldown. A missing tool calls for a different response. When the second login reports `CANNOT`, aops passes the task and the reason to the next CLI.
+On the second run, aops skips the login that hit its quota because it is still in cooldown. When a worker reports `CANNOT` because a tool is missing, aops passes the task and the reason to the next CLI.
 
-<details>
-<summary>Try a single handoff and watch the terminal recording</summary>
+For a shorter example, run the two-worker demo.
 
 ```sh
 bash examples/demo.sh
@@ -82,17 +76,47 @@ The demo runs the real router with two local mock operators. The first deliberat
 
 [Watch the 52-second walkthrough](https://youtu.be/xWbYDPRttZw) · [Download the demos](https://github.com/kapilnchauhan77/aops/releases/tag/v0.1.0)
 
+To reproduce the [browser examples](https://kapilnchauhan77.github.io/aops/), run `python3 examples/handoff.py` from this checkout. Add `--check` to compare all three runs with the published data.
+
 </details>
 
-To reproduce the [browser examples](https://kapilnchauhan77.github.io/aops/), run `python3 examples/handoff.py` from this checkout. Add `--check` to compare all three runs with the published data.
+[Run the experiment in Google Colab](https://colab.research.google.com/github/kapilnchauhan77/aops/blob/main/examples/agent-handoff.ipynb) or [read the notebook on GitHub](examples/agent-handoff.ipynb). Compare a quota failure with and without a task key, then resume a timed-out task. The notebook uses mock workers and needs no API keys.
+
+| Goal | What aops does | What you control |
+| --- | --- | --- |
+| Keep work moving | Spreads concurrent runs across available accounts and skips those in cooldown. | Which accounts can run and how many tasks each can handle. |
+| Resume interrupted work | [Continue a Claude conversation](#continue-a-claude-code-conversation) or pass a progress note to the next worker. [Save failed runs automatically](#save-progress-automatically-on-failed-writes) for selected write tasks. | Which tasks to retain and [which checkpoint to inspect](#find-a-checkpoint-after-losing-the-key). |
+| Catch mistakes | Excludes the builder from review and requires an explicit verdict. [Check batch results for missing IDs](#check-one-decision-per-id). | The acceptance criteria, tests, and changes the reviewer sees. |
+| Limit retry time | [Compare retry limits](https://kapilnchauhan77.github.io/aops/friction.html#retry) to see which failures and recoveries it would skip. | How much time to allow for failed attempts before stopping retries. |
+| Track costs | [Compare failed time and list prices by model](#compare-costs) or [explore a sample failure report](https://kapilnchauhan77.github.io/aops/friction.html). | Which models to try first and where to reduce repeat work. |
+
+[Install aops](#install-aops) · [Try the offline demo](#try-the-offline-demo) · [Codex plugin](#codex-plugin) · [Claude Code plugin](#claude-code-plugin) · [Configure accounts](#configure-accounts) · [Resume work](#resume-after-an-account-switch) · [Review a change](#review-a-change) · [Find repeated failures](#find-repeated-failures) · [Compare costs](#compare-costs)
+
+## Install aops
+
+To install aops on macOS, Linux or WSL, use Python 3.10+. With Git and uv, you can install the current main branch in an isolated environment. For a published build, use the [latest release](https://github.com/kapilnchauhan77/aops/releases/latest).
+
+```sh
+uv tool install git+https://github.com/kapilnchauhan77/aops.git@main
+```
+
+If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/latest/download/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/latest), make it executable and put it on your `PATH`.
+
+To route tasks to real provider CLIs, initialize aops.
+
+```sh
+aops init
+```
+
+This creates two configuration files in `~/.agent-ops`. It leaves an existing pair alone and stops if one file is missing. Both providers and automatic discovery start disabled. [Choose your CLIs](#configure-accounts) when you're ready.
 
 ## Configure accounts
 
 An **operator** is a CLI such as Codex or Claude Code. An **account** selects a login for that CLI. A **route** lists the operators and models to try for a task type.
 
-If you cloned the repository for the demo, run `export PATH="$PWD/bin:$PATH"` from the checkout root and then `aops init`. Skip this step if you already installed and initialized aops.
+For real provider routing, sign in to the provider CLIs you want to use. If you run aops from a Git checkout, run `export PATH="$PWD/bin:$PATH"` from the checkout root. Run `aops init` if you have yet to initialize aops.
 
-Sign in to the CLIs you want to use. Run only the enable commands for those CLIs, then check your setup.
+Enable only the CLIs you want to use, then check your setup.
 
 ```sh
 aops operator enable codex
@@ -107,7 +131,7 @@ aops account add codex work --env "CODEX_HOME=$HOME/.codex-work"
 aops accounts
 ```
 
-This adds a profile alongside the default login. For Claude Code, use `CLAUDE_CONFIG_DIR`. Only pool accounts authorized for the same work. If two profiles share a login, give them the same `account_key` under that operator in `operators.yaml` so they share a concurrency limit and cooldown.
+This adds a named CLI profile alongside the default login. For Claude Code, use `CLAUDE_CONFIG_DIR`. Selecting a CLI profile in aops does not switch your desktop app login. Only pool accounts authorized for the same work. If two profiles share a login, give them the same `account_key` under that operator in `operators.yaml` so they share a concurrency limit and cooldown.
 
 <details>
 <summary>Use a separate configuration or change discovery settings</summary>

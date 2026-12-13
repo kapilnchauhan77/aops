@@ -6,6 +6,7 @@ Documentation: https://github.com/kapilnchauhan77/aops
 """
 import argparse
 import atexit
+from contextlib import contextmanager
 import datetime
 import copy
 import difflib
@@ -3568,6 +3569,13 @@ def review_head(cwd, args):
     return head
 
 
+def _stream_sha256(stream):
+    digest = hashlib.sha256()
+    for chunk in iter(lambda: stream.read(65536), b""):
+        digest.update(chunk)
+    return digest.hexdigest()
+
+
 def verify_review_files(cwd, specs):
     expected = {}
     for spec in specs:
@@ -3590,21 +3598,111 @@ def verify_review_files(cwd, specs):
                 raise AopsError(f"--expect-file path escapes --cwd: {name!r}")
             if not full.is_file():
                 raise AopsError(f"--expect-file path is not a regular file: {name!r}")
-            actual = hashlib.sha256()
             with full.open("rb") as f:
-                for chunk in iter(lambda: f.read(65536), b""):
-                    actual.update(chunk)
+                actual = _stream_sha256(f)
         except FileNotFoundError as exc:
             raise AopsError(f"--expect-file file not found: {name!r}") from exc
         except (OSError, RuntimeError) as exc:
             raise AopsError(f"--expect-file could not read {name!r}") from exc
-        if actual.hexdigest() != digest:
+        if actual != digest:
             raise AopsError(f"--expect-file SHA256 mismatch for {name!r}")
         verified[name] = digest
     return verified
 
 
+@contextmanager
+def _open_manifest_file(name, *, dir_fd=None):
+    fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=dir_fd)
+    with os.fdopen(fd, "rb") as stream:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise AopsError("manifest input must be a regular file")
+        yield stream
+
+
+def _export_manifest(cwd):
+    if cwd.name.casefold() == ".git":
+        raise AopsError("Use an export without Git metadata")
+    files = {}
+
+    def scan(directory, prefix="", *, parent_fd=None):
+        fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent_fd)
+        try:
+            with os.scandir(fd) as entries:
+                for entry in entries:
+                    name = prefix + entry.name
+                    if entry.name.casefold() == ".git":
+                        raise AopsError("found a .git entry. Use an export without Git metadata")
+                    mode = entry.stat(follow_symlinks=False).st_mode
+                    if stat.S_ISDIR(mode):
+                        scan(entry.name, name + "/", parent_fd=fd)
+                    elif stat.S_ISREG(mode):
+                        with _open_manifest_file(entry.name, dir_fd=fd) as stream:
+                            files[name] = _stream_sha256(stream)
+                    else:
+                        raise AopsError(f"export contains a symlink or special file at {name!r}. Remove it and retry")
+        finally:
+            os.close(fd)
+
+    try:
+        scan(cwd)
+    except (OSError, RecursionError) as exc:
+        raise AopsError("could not read the export. Check --cwd and read access to the whole tree") from exc
+    return files
+
+
+def _manifest_bytes(files):
+    return (json.dumps(files, sort_keys=True, ensure_ascii=True, separators=(",", ":")) + "\n").encode("ascii")
+
+
+def cmd_manifest(args):
+    if not args.cwd:
+        raise AopsError("manifest requires --cwd pointing to an export directory")
+    cwd = Path(os.path.realpath(os.path.expanduser(args.cwd)))
+    sys.stdout.write(_manifest_bytes(_export_manifest(cwd)).decode("ascii"))
+
+
+def _verify_review_manifest(cwd, reference):
+    try:
+        path = Path(os.path.expanduser(reference))
+        path = path.parent.resolve(strict=True) / path.name
+        if path == cwd or any(parent.samefile(cwd) for parent in path.parents):
+            raise AopsError("--expect-manifest file must be outside the export")
+        if not stat.S_ISREG(path.lstat().st_mode):
+            raise AopsError("--expect-manifest requires a regular local file outside the export")
+        with _open_manifest_file(path) as stream:
+            expected = json.load(stream, object_pairs_hook=_unique_review_keys)
+    except (ValueError, RecursionError) as exc:
+        raise AopsError("--expect-manifest requires a valid JSON object with unique paths") from exc
+    except (OSError, RuntimeError) as exc:
+        raise AopsError("could not read --expect-manifest. Check the local reference file and --cwd") from exc
+    if not isinstance(expected, dict):
+        raise AopsError("--expect-manifest requires a JSON object mapping paths to SHA256 hashes")
+    for name, digest in expected.items():
+        if "\0" in name or any(part in ("", ".", "..") for part in name.split("/")):
+            raise AopsError("--expect-manifest paths must be canonical relative POSIX paths")
+        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise AopsError("--expect-manifest values must be lowercase SHA256 hashes")
+
+    actual = _export_manifest(cwd)
+    if actual != expected:
+        missing = len(expected.keys() - actual.keys())
+        added = len(actual.keys() - expected.keys())
+        changed = sum(actual[name] != expected[name] for name in actual.keys() & expected.keys())
+        raise AopsError(f"--expect-manifest mismatch ({missing} missing, {added} added, {changed} changed). "
+                        "Check the export against the trusted reference")
+    return {"sha256": hashlib.sha256(_manifest_bytes(actual)).hexdigest(), "file_count": len(actual)}
+
+
 def cmd_review(args):
+    cwd = os.path.abspath(os.path.expanduser(args.cwd or os.getcwd()))
+    resolved_cwd = Path(os.path.realpath(cwd))
+    manifest = None
+    if args.expect_manifest is not None:
+        if not args.cwd:
+            raise AopsError("--expect-manifest requires explicit --cwd")
+        if args.working_tree or args.git_range is not None or args.expect_head is not None:
+            raise AopsError("--expect-manifest cannot be used with --working-tree, --git-range or --expect-head")
+        manifest = _verify_review_manifest(resolved_cwd, args.expect_manifest)
     reg = Registry()
     key, task = reg.task("code-review")
     builder = (args.builder or "").strip()
@@ -3613,9 +3711,9 @@ def cmd_review(args):
     if builder not in reg.operators and not args.allow_unknown_builder:
         raise AopsError("unknown builder operator '%s'. Known: %s. Use --allow-unknown-builder for a human or "
                         "an unregistered tool." % (builder, ", ".join(sorted(reg.operators))))
-    cwd = os.path.abspath(os.path.expanduser(args.cwd or os.getcwd()))
-    resolved_cwd = Path(os.path.realpath(cwd))
-    head = review_head(resolved_cwd, args) if args.json or args.expect_head is not None else None
+    head = None
+    if manifest is None and (args.json or args.expect_head is not None):
+        head = review_head(resolved_cwd, args)
     verified_files = verify_review_files(resolved_cwd, args.expect_file or [])
     parts = []
     if args.diff_file:
@@ -3678,6 +3776,8 @@ def cmd_review(args):
             "artifact_sha256": hashlib.sha256(artifact.encode("utf-8", "replace")).hexdigest(),
             "verified_files": verified_files,
         }
+        if manifest is not None:
+            out["review_input"]["manifest"] = manifest
     text = out["answer"]
     if out["ok"] and not args.json:
         text = "[reviewer: %s / %s, builder: %s]\n%s" % (out["operator"], out["model"], builder, out["answer"])
@@ -4057,6 +4157,12 @@ def build_parser():
                    "capacity (seconds, or 90s, 30m, 2h; default 2h; 0 = do not wait)")
     s.set_defaults(fn=cmd_run)
 
+    s = sub.add_parser("manifest", help="print SHA256 hashes for a static export",
+                       description="Print a JSON manifest for a static export. Save it to a trusted local file "
+                                   "outside the export for use with review --expect-manifest.")
+    s.add_argument("--cwd", required=True, metavar="DIR", help="directory containing the static export")
+    s.set_defaults(fn=cmd_manifest)
+
     s = sub.add_parser("review", help="independent review by an operator other than the builder")
     s.add_argument("--builder", required=True, help="operator that produced the work (never chosen as reviewer)")
     s.add_argument("--allow-unknown-builder", action="store_true")
@@ -4073,6 +4179,9 @@ def build_parser():
     s.add_argument("--expect-head", help="require a full Git HEAD SHA at the checkout root")
     s.add_argument("--expect-file", action="append", metavar="PATH=SHA256",
                    help="verify the SHA256 of a file relative to --cwd (repeat for each file)")
+    s.add_argument("--expect-manifest", metavar="PATH",
+                   help="verify the whole export in explicit --cwd against a trusted local JSON file "
+                        "outside the export")
     s.add_argument("--timeout", type=int)
     s.add_argument("--json", action="store_true", help="include attempts and provider-reported USD list costs")
     s.add_argument("--out")

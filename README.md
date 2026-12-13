@@ -22,11 +22,11 @@ Give aops a brief and a working directory. It chooses an available login for the
 Use Python 3.10+ on macOS, Linux or WSL. If you have Git and [uv](https://docs.astral.sh/uv/), install the CLI in an isolated environment.
 
 ```sh
-uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.6.1
+uv tool install git+https://github.com/kapilnchauhan77/aops.git@v0.7.0
 aops init
 ```
 
-If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.6.1/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.6.1), make it executable and put it on your `PATH`.
+If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/download/v0.7.0/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/tag/v0.7.0), make it executable and put it on your `PATH`.
 
 `aops init` creates two configuration files in `~/.agent-ops`. It leaves an existing pair alone and stops if one file is missing. Both providers and automatic discovery start disabled. [Choose your CLIs](#configure-accounts) when you're ready.
 
@@ -351,6 +351,22 @@ print(hashlib.sha256(data).hexdigest())')
 ```
 
 Repeat `--expect-file` for each file you want to check. A missing file or a mismatched hash stops the review before dispatch. The JSON `review_input` records the working directory, Git revision at the checkout root or for Git-based reviews, checked files and a hash of the supplied artifact text after any truncation. The hash excludes the brief and focus instructions. Keep that output private. These checks describe the inputs at the start. Files can change later, and the report cannot tell you which files the reviewer opened.
+
+### Catch a stale file elsewhere in an export
+
+Checking `handoff.html` alone missed an outdated `handoff.css` in our test. For a whole folder, create a manifest from a trusted export. Keep the manifest outside both folders. Compare it with the copy the reviewer will use.
+
+```sh
+aops manifest --cwd ./trusted-export > expected.json
+aops review --builder codex --cwd ./review-copy --expect-manifest expected.json \
+  --task-file brief.txt --diff-file change.diff --json
+```
+
+The first command works offline without a configured operator. It lists each relative file path and the SHA256 of its bytes, including hidden files. Use a dedicated export that contains only material you intend the reviewer to see. Keep the manifest private. A copy made from the wrong source can match itself.
+
+A missing, added, renamed or modified file stops the review before a model call. The error gives counts. To locate differences locally, run `aops manifest --cwd ./review-copy > actual.json` and compare the two JSON files. On a match, `review_input.manifest` records the file count and SHA256 of the sorted, compact JSON with its final newline. The check does not add the listing to the prompt.
+
+Both folders must be static exports without `.git`, symlinks or special files. File modes and empty directories are outside the comparison. Use Git checks separately. Keep the copy read-only while the review runs. The check runs once at the start, so it cannot catch later edits or tell you which files the reviewer opened.
 
 ## Find repeated failures
 

@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "timeout_with_output=res.get(\"timeout_with_output\", False)",
+    "replace": "timeout_with_output=False",
+    "why": "Lose the marker when recording an attempt in checkpoint history."
+  }
+]

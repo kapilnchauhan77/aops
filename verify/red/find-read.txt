@@ -2,7 +2,7 @@
 # command: cd tests && python3 -B -m unittest -k empty_workspace test_checkpoint_find
 # defect: bin/aops:1037 edit: Create a checkpoint directory on an empty lookup.
 # exit: 1
-# digest: 3e22c544fec85bb2
+# digest: 051301f372ad2427
 FAIL  find-read. a planted defect made the check fail at bin/aops:1037: edit: Create a checkpoint directory on an empty lookup. (exit 1)
 F
 ======================================================================
@@ -12,10 +12,10 @@ Traceback (most recent call last):
   File "<project>/tests/test_checkpoint_find.py", line 219, in test_empty_workspace_and_invalid_inputs_leave_no_checkpoint_root
     self.assertEqual(self.snapshot(), before)
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: {Posi[26 chars]7178740155997843, None), PosixPath('brief.txt'[1619 chars]one)} != {Posi[26 chars]7178739937970187, None), PosixPath('brief.txt'[1420 chars]\n')}
+AssertionError: {Posi[28 chars]80022340393435, None), PosixPath('brief.txt'):[1617 chars]one)} != {Posi[28 chars]80022180035272, None), PosixPath('brief.txt'):[1418 chars]\n')}
 Diff is 3260 characters long. Set self.maxDiff to None to see it.
 
 ----------------------------------------------------------------------
-Ran 1 test in 1.311s
+Ran 1 test in 1.135s
 
 FAILED (failures=1)

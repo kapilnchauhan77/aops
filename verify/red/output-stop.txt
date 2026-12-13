@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k retry_budget_prevents_review test_checkpoints
+# defect: bin/aops:2179 edit: Skip the marker when a review times out.
+# exit: 1
+# digest: e3a63dcf01805c90
+FAIL  output-stop. a planted defect made the check fail at bin/aops:2179: edit: Skip the marker when a review times out. (exit 1)
+F
+======================================================================
+FAIL: test_retry_budget_prevents_review_after_timeout_with_output (test_checkpoints.CheckpointTests.test_retry_budget_prevents_review_after_timeout_with_output) (attempt=1, source='ledger')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_checkpoints.py", line 174, in assert_timeout_flags
+    self.assertIs(record.get("timeout_with_output"), True)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None is not True
+
+----------------------------------------------------------------------
+Ran 1 test in 1.142s
+
+FAILED (failures=1)

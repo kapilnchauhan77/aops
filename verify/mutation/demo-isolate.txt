@@ -13,5 +13,5 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
-  killed    bin/aops:4919  edit: Use the caller’s registry instead of the disposable configuration.. exit 1
-  killed    bin/aops:4900  edit: Let the caller’s PATH choose the interpreter that starts the router.. exit 1
+  killed    bin/aops:4921  edit: Use the caller’s registry instead of the disposable configuration.. exit 1
+  killed    bin/aops:4902  edit: Let the caller’s PATH choose the interpreter that starts the router.. exit 1

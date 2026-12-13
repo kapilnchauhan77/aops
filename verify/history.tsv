@@ -252,3 +252,117 @@ ts	id	event	commit	hash	note	result
 2026-12-13T16:19:36Z	demo-receipt	sync	5c04262	bb14786a5f65c694	Reviewed price parsing for resumed sessions and historical usage filtering. The demo-receipt contract still applies. Reran its CLI check and caught the targeted mutations.	holds
 2026-12-13T16:19:53Z	demo-router	mutate	5c04262	f5f95f73641f3ce6	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/demo-router.txt	killed 2 of 2
 2026-12-13T16:19:53Z	demo-router	sync	5c04262	f5f95f73641f3ce6	Reviewed price parsing for resumed sessions and historical usage filtering. The demo-router contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:35:18Z	suite-state	run	6cb5365	5998ce41614e6ef3	exit 0, 0.5 s	holds
+2026-12-13T16:35:19Z	software-scope	run	6cb5365	1531174533032882	exit 0, 2.4 s	holds
+2026-12-13T16:35:21Z	worker-result	run	6cb5365	7177d56180923da6	exit 0, 1.2 s	holds
+2026-12-13T16:35:22Z	checkpoint-resume	run	6cb5365	de31590957c853da	exit 0, 5.2 s	holds
+2026-12-13T16:35:28Z	named-files	run	6cb5365	04625725b5e15a6f	exit 0, 3.7 s	holds
+2026-12-13T16:35:31Z	editor-stop	run	6cb5365	24729841a8427f12	exit 0, 4.7 s	holds
+2026-12-13T16:35:36Z	find-state	run	6cb5365	70ef9f5fa0704630	exit 0, 3.8 s	holds
+2026-12-13T16:35:40Z	find-replace	run	6cb5365	567d1fc5a6719925	exit 0, 1 s	holds
+2026-12-13T16:35:41Z	find-caller	run	6cb5365	7ac2fabb4525fde8	exit 0, 1 s	holds
+2026-12-13T16:35:42Z	find-match	run	6cb5365	a6cd4d4076fdbafd	exit 0, 2.5 s	holds
+2026-12-13T16:35:44Z	find-read	run	6cb5365	527f55ecf6d8ebb6	exit 0, 1.4 s	holds
+2026-12-13T16:35:46Z	find-clear	run	6cb5365	b1c287fe5fb78d1d	exit 0, 1.3 s	holds
+2026-12-13T16:35:47Z	demo-state	run	6cb5365	b9057ae8cb6dc327	exit 0, 0.7 s	holds
+2026-12-13T16:35:47Z	demo-attempt	run	6cb5365	400a6335f6776489	exit 0, 1 s	holds
+2026-12-13T16:35:49Z	demo-caller	run	6cb5365	c536cd5507467ffb	exit 0, 1.3 s	holds
+2026-12-13T16:35:50Z	demo-complete	run	6cb5365	2050387dacef96f6	exit 0, 1.1 s	holds
+2026-12-13T16:35:51Z	demo-isolate	run	6cb5365	3d47750702138763	exit 0, 1.1 s	holds
+2026-12-13T16:35:52Z	demo-time	run	6cb5365	fdb6a3152e8bde7c	exit 0, 2.4 s	holds
+2026-12-13T16:35:55Z	demo-receipt	run	6cb5365	faf23cfa56dbc8b8	exit 0, 0.5 s	holds
+2026-12-13T16:35:55Z	demo-router	run	6cb5365	94bee6ef175c4ff8	exit 0, 8.2 s	holds
+2026-12-13T16:36:03Z	price-session	run	6cb5365	2ab1dcfe1f76ec9d	exit 0, 2.1 s	holds
+2026-12-13T16:36:05Z	price-followup	run	6cb5365	ade7df0732cb6b06	exit 0, 1.8 s	holds
+2026-12-13T16:36:07Z	price-native	run	6cb5365	f8377ce1e3c8dd47	exit 0, 1.1 s	holds
+2026-12-13T16:36:08Z	price-history	run	6cb5365	a3934654d843e06f	exit 0, 0.7 s	holds
+2026-12-13T16:36:09Z	price-total	run	6cb5365	9d4161e500fdab24	exit 0, 0.9 s	holds
+2026-12-13T16:36:10Z	price-timeout	run	6cb5365	4362b5919fdd08b3	exit 0, 5.3 s	holds
+2026-12-13T16:36:16Z	output-state	add	6cb5365	be28e7ba186537df	When a worker returns text but times out, the matching attempt and ledger row report a boolean warning even without a task key.	unchecked
+2026-12-13T16:36:17Z	output-state	run	6cb5365	be28e7ba186537df	exit 0, 1.7 s	holds
+2026-12-13T16:36:24Z	output-state	mutate	6cb5365	be28e7ba186537df	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/output-state.txt	killed 2 of 2
+2026-12-13T16:36:24Z	output-bound	add	6cb5365	c77d4a03cf9ecec1	A timeout with no parsed answer, including whitespace, has no captured-output marker.	unchecked
+2026-12-13T16:36:25Z	output-bound	run	6cb5365	c77d4a03cf9ecec1	exit 0, 3.1 s	holds
+2026-12-13T16:36:35Z	output-bound	mutate	6cb5365	c77d4a03cf9ecec1	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/output-bound.txt	killed 1 of 1
+2026-12-13T16:36:36Z	output-next	add	6cb5365	afa9e1882ce386a6	A timeout followed by a successful fallback leaves the warning on the timed-out attempt alone.	unchecked
+2026-12-13T16:36:37Z	output-next	run	6cb5365	afa9e1882ce386a6	exit 0, 1.5 s	holds
+2026-12-13T16:36:44Z	output-next	mutate	6cb5365	afa9e1882ce386a6	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/output-next.txt	killed 2 of 2
+2026-12-13T16:36:44Z	output-resume	add	6cb5365	e1aff5f91e888fb1	After resuming from a timed-out answer file, the checkpoint keeps the warning on the original attempt and the resumed result stays unmarked.	unchecked
+2026-12-13T16:36:45Z	output-resume	run	6cb5365	e1aff5f91e888fb1	exit 0, 2.4 s	holds
+2026-12-13T16:36:53Z	output-resume	mutate	6cb5365	e1aff5f91e888fb1	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/output-resume.txt	killed 1 of 1
+2026-12-13T16:36:53Z	output-private	add	6cb5365	d64084929c1fdd26	The timeout flag must not reveal the partial answer or allow an unconfirmed verdict to influence a fallback review.	unchecked
+2026-12-13T16:36:54Z	output-private	run	6cb5365	d64084929c1fdd26	exit 0, 1.5 s	holds
+2026-12-13T16:37:00Z	output-private	mutate	6cb5365	d64084929c1fdd26	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/output-private.txt	killed 2 of 2
+2026-12-13T16:37:01Z	output-stop	add	6cb5365	db751d9c72445a9a	With a responsive system and a spent retry budget, the CLI returns the timeout warning without starting a second review or accepting the partial answer.	unchecked
+2026-12-13T16:37:02Z	output-stop	run	6cb5365	db751d9c72445a9a	exit 0, 1.5 s	holds
+2026-12-13T16:37:06Z	output-stop	mutate	6cb5365	db751d9c72445a9a	killed 0, survived 1, invalid 0. 1 planted. Report in verify/mutation/output-stop.txt	killed 0 of 1
+2026-12-13T16:37:44Z	output-stop	run	6cb5365	b2a8ec3e929b2acc	exit 0, 1.2 s	holds
+2026-12-13T16:38:14Z	output-stop	mutate	6cb5365	b2a8ec3e929b2acc	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/output-stop.txt	killed 1 of 1
+2026-12-13T16:38:14Z	output-stop	sync	6cb5365	b2a8ec3e929b2acc	The timeout-budget test now requires the original warning in both CLI JSON and the ledger. Reproduced the prior surviving review omission and confirmed that the strengthened test catches it.	holds
+2026-12-13T16:38:15Z	output-state	run	6cb5365	b184929cff05a725	exit 0, 1.3 s	holds
+2026-12-13T16:38:21Z	output-state	mutate	6cb5365	b184929cff05a725	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/output-state.txt	killed 2 of 2
+2026-12-13T16:38:22Z	output-bound	run	6cb5365	b29708e6527b9bb0	exit 0, 3 s	holds
+2026-12-13T16:38:31Z	output-bound	mutate	6cb5365	b29708e6527b9bb0	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/output-bound.txt	killed 1 of 1
+2026-12-13T16:38:32Z	output-next	run	6cb5365	9df547dc8fd8fdcf	exit 0, 1.6 s	holds
+2026-12-13T16:38:39Z	output-next	mutate	6cb5365	9df547dc8fd8fdcf	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/output-next.txt	killed 2 of 2
+2026-12-13T16:38:39Z	output-resume	run	6cb5365	588c737c88328a72	exit 0, 2.2 s	holds
+2026-12-13T16:38:46Z	output-resume	mutate	6cb5365	588c737c88328a72	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/output-resume.txt	killed 1 of 1
+2026-12-13T16:38:47Z	output-private	run	6cb5365	2cf2dddf716485f3	exit 0, 1.5 s	holds
+2026-12-13T16:38:54Z	output-private	mutate	6cb5365	2cf2dddf716485f3	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/output-private.txt	killed 2 of 2
+2026-12-13T16:38:54Z	output-state	sync	6cb5365	b184929cff05a725	Reviewed the added retry-limit assertion in the shared test module. Existing output-state expectations are unchanged. Reran the relevant scenarios and planted defects.	holds
+2026-12-13T16:38:55Z	output-bound	sync	6cb5365	b29708e6527b9bb0	Reviewed the added retry-limit assertion in the shared test module. Existing output-bound expectations are unchanged. Reran the relevant scenarios and planted defects.	holds
+2026-12-13T16:38:56Z	output-next	sync	6cb5365	9df547dc8fd8fdcf	Reviewed the added retry-limit assertion in the shared test module. Existing output-next expectations are unchanged. Reran the relevant scenarios and planted defects.	holds
+2026-12-13T16:38:56Z	output-resume	sync	6cb5365	588c737c88328a72	Reviewed the added retry-limit assertion in the shared test module. Existing output-resume expectations are unchanged. Reran the relevant scenarios and planted defects.	holds
+2026-12-13T16:38:57Z	output-private	sync	6cb5365	2cf2dddf716485f3	Reviewed the added retry-limit assertion in the shared test module. Existing output-private expectations are unchanged. Reran the relevant scenarios and planted defects.	holds
+2026-12-13T16:38:59Z	suite-state	mutate	6cb5365	5998ce41614e6ef3	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/suite-state.txt	killed 2 of 2
+2026-12-13T16:39:00Z	suite-state	sync	6cb5365	5998ce41614e6ef3	Reviewed optional attempt flags, ledger output and the updated session marker edit. The suite-state contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:39:05Z	software-scope	mutate	6cb5365	1531174533032882	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/software-scope.txt	killed 2 of 2
+2026-12-13T16:39:05Z	software-scope	sync	6cb5365	1531174533032882	Reviewed optional attempt flags, ledger output and the updated session marker edit. The software-scope contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:39:07Z	worker-result	mutate	6cb5365	7177d56180923da6	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/worker-result.txt	killed 2 of 2
+2026-12-13T16:39:08Z	worker-result	sync	6cb5365	7177d56180923da6	Reviewed optional attempt flags, ledger output and the updated session marker edit. The worker-result contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:39:17Z	checkpoint-resume	mutate	6cb5365	de31590957c853da	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/checkpoint-resume.txt	killed 2 of 2
+2026-12-13T16:39:18Z	checkpoint-resume	sync	6cb5365	de31590957c853da	Reviewed optional attempt flags, ledger output and the updated session marker edit. The checkpoint-resume contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:39:30Z	named-files	mutate	6cb5365	04625725b5e15a6f	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/named-files.txt	killed 2 of 2
+2026-12-13T16:39:31Z	named-files	sync	6cb5365	04625725b5e15a6f	Reviewed optional attempt flags, ledger output and the updated session marker edit. The named-files contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:39:48Z	editor-stop	mutate	6cb5365	24729841a8427f12	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/editor-stop.txt	killed 2 of 2
+2026-12-13T16:39:50Z	editor-stop	sync	6cb5365	24729841a8427f12	Reviewed optional attempt flags, ledger output and the updated session marker edit. The editor-stop contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:40:04Z	find-state	mutate	6cb5365	70ef9f5fa0704630	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/find-state.txt	killed 2 of 2
+2026-12-13T16:40:05Z	find-state	sync	6cb5365	70ef9f5fa0704630	Reviewed optional attempt flags, ledger output and the updated session marker edit. The find-state contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:40:09Z	find-replace	mutate	6cb5365	567d1fc5a6719925	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/find-replace.txt	killed 2 of 2
+2026-12-13T16:40:09Z	find-replace	sync	6cb5365	567d1fc5a6719925	Reviewed optional attempt flags, ledger output and the updated session marker edit. The find-replace contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:40:13Z	find-caller	mutate	6cb5365	7ac2fabb4525fde8	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/find-caller.txt	killed 2 of 2
+2026-12-13T16:40:14Z	find-caller	sync	6cb5365	7ac2fabb4525fde8	Reviewed optional attempt flags, ledger output and the updated session marker edit. The find-caller contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:40:19Z	find-match	mutate	6cb5365	a6cd4d4076fdbafd	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/find-match.txt	killed 2 of 2
+2026-12-13T16:40:20Z	find-match	sync	6cb5365	a6cd4d4076fdbafd	Reviewed optional attempt flags, ledger output and the updated session marker edit. The find-match contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:40:24Z	find-read	mutate	6cb5365	527f55ecf6d8ebb6	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/find-read.txt	killed 2 of 2
+2026-12-13T16:40:24Z	find-read	sync	6cb5365	527f55ecf6d8ebb6	Reviewed optional attempt flags, ledger output and the updated session marker edit. The find-read contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:40:28Z	find-clear	mutate	6cb5365	b1c287fe5fb78d1d	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/find-clear.txt	killed 2 of 2
+2026-12-13T16:40:29Z	find-clear	sync	6cb5365	b1c287fe5fb78d1d	Reviewed optional attempt flags, ledger output and the updated session marker edit. The find-clear contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:40:33Z	demo-state	mutate	6cb5365	b9057ae8cb6dc327	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/demo-state.txt	killed 1 of 1
+2026-12-13T16:40:34Z	demo-state	sync	6cb5365	b9057ae8cb6dc327	Reviewed optional attempt flags, ledger output and the updated session marker edit. The demo-state contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:40:37Z	demo-attempt	mutate	6cb5365	400a6335f6776489	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/demo-attempt.txt	killed 2 of 2
+2026-12-13T16:40:37Z	demo-attempt	sync	6cb5365	400a6335f6776489	Reviewed optional attempt flags, ledger output and the updated session marker edit. The demo-attempt contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:40:42Z	demo-caller	mutate	6cb5365	c536cd5507467ffb	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/demo-caller.txt	killed 2 of 2
+2026-12-13T16:40:43Z	demo-caller	sync	6cb5365	c536cd5507467ffb	Reviewed optional attempt flags, ledger output and the updated session marker edit. The demo-caller contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:40:45Z	demo-complete	mutate	6cb5365	2050387dacef96f6	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/demo-complete.txt	killed 1 of 1
+2026-12-13T16:40:46Z	demo-complete	sync	6cb5365	2050387dacef96f6	Reviewed optional attempt flags, ledger output and the updated session marker edit. The demo-complete contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:40:49Z	demo-isolate	mutate	6cb5365	3d47750702138763	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/demo-isolate.txt	killed 2 of 2
+2026-12-13T16:40:49Z	demo-isolate	sync	6cb5365	3d47750702138763	Reviewed optional attempt flags, ledger output and the updated session marker edit. The demo-isolate contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:41:01Z	demo-time	mutate	6cb5365	fdb6a3152e8bde7c	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/demo-time.txt	killed 1 of 1
+2026-12-13T16:41:02Z	demo-time	sync	6cb5365	fdb6a3152e8bde7c	Reviewed optional attempt flags, ledger output and the updated session marker edit. The demo-time contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:41:08Z	demo-receipt	mutate	6cb5365	faf23cfa56dbc8b8	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/demo-receipt.txt	killed 2 of 2
+2026-12-13T16:41:08Z	demo-receipt	sync	6cb5365	faf23cfa56dbc8b8	Reviewed optional attempt flags, ledger output and the updated session marker edit. The demo-receipt contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:41:25Z	demo-router	mutate	6cb5365	94bee6ef175c4ff8	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/demo-router.txt	killed 2 of 2
+2026-12-13T16:41:26Z	demo-router	sync	6cb5365	94bee6ef175c4ff8	Reviewed optional attempt flags, ledger output and the updated session marker edit. The demo-router contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:41:31Z	price-session	mutate	6cb5365	2ab1dcfe1f76ec9d	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/price-session.txt	killed 2 of 2
+2026-12-13T16:41:31Z	price-session	sync	6cb5365	2ab1dcfe1f76ec9d	Reviewed optional attempt flags, ledger output and the updated session marker edit. The price-session contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:41:35Z	price-followup	mutate	6cb5365	ade7df0732cb6b06	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/price-followup.txt	killed 2 of 2
+2026-12-13T16:41:35Z	price-followup	sync	6cb5365	ade7df0732cb6b06	Reviewed optional attempt flags, ledger output and the updated session marker edit. The price-followup contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:41:37Z	price-native	mutate	6cb5365	f8377ce1e3c8dd47	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/price-native.txt	killed 2 of 2
+2026-12-13T16:41:38Z	price-native	sync	6cb5365	f8377ce1e3c8dd47	Reviewed optional attempt flags, ledger output and the updated session marker edit. The price-native contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:41:40Z	price-history	mutate	6cb5365	a3934654d843e06f	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/price-history.txt	killed 2 of 2
+2026-12-13T16:41:40Z	price-history	sync	6cb5365	a3934654d843e06f	Reviewed optional attempt flags, ledger output and the updated session marker edit. The price-history contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:41:42Z	price-total	mutate	6cb5365	9d4161e500fdab24	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/price-total.txt	killed 2 of 2
+2026-12-13T16:41:42Z	price-total	sync	6cb5365	9d4161e500fdab24	Reviewed optional attempt flags, ledger output and the updated session marker edit. The price-total contract still applies. Reran its CLI check and caught the targeted mutations.	holds
+2026-12-13T16:41:51Z	price-timeout	mutate	6cb5365	4362b5919fdd08b3	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/price-timeout.txt	killed 1 of 1
+2026-12-13T16:41:51Z	price-timeout	sync	6cb5365	4362b5919fdd08b3	Reviewed optional attempt flags, ledger output and the updated session marker edit. The price-timeout contract still applies. Reran its CLI check and caught the targeted mutations.	holds

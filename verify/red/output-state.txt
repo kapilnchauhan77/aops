@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k timeout_with_stdout_warns test_checkpoints
+# defect: bin/aops:3768 edit: Lose the warning in the CLI attempt but keep the ledger record.
+# exit: 1
+# digest: 0ba460c1799f5707
+FAIL  output-state. a planted defect made the check fail at bin/aops:3768: edit: Lose the warning in the CLI attempt but keep the ledger record. (exit 1)
+F
+======================================================================
+FAIL: test_timeout_with_stdout_warns_in_fallback_handoff (test_checkpoints.CheckpointTests.test_timeout_with_stdout_warns_in_fallback_handoff) (attempt=1, source='JSON')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_checkpoints.py", line 174, in assert_timeout_flags
+    self.assertIs(record.get("timeout_with_output"), True)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None is not True
+
+----------------------------------------------------------------------
+Ran 1 test in 1.350s
+
+FAILED (failures=1)

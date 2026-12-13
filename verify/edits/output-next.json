@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "(\"list_cost_scope\", \"timeout_with_output\") if k in a}",
+    "replace": "(\"list_cost_scope\", \"timeout_with_output\") if k in a} | ({\"timeout_with_output\": True} if attempts[0].get(\"timeout_with_output\") else {})",
+    "why": "Copy the first attempt’s marker to every later worker."
+  },
+  {
+    "file": "bin/aops",
+    "find": "result.get(\"timeout_with_output\") is True",
+    "replace": "result.get(\"timeout_with_output\") is True or result.get(\"outcome\") == \"ok\"",
+    "why": "Mark successful ledger rows as timeouts."
+  }
+]

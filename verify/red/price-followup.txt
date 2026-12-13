@@ -2,7 +2,7 @@
 # command: cd tests && python3 -B -m unittest -k cumulative_receipts test_claude_session
 # defect: bin/aops:1839 edit: Treat a cumulative receipt as the current turn’s price.
 # exit: 1
-# digest: 5ebf3ed8a105f16e
+# digest: 1affd35a25c9e765
 FAIL  price-followup. a planted defect made the check fail at bin/aops:1839: edit: Treat a cumulative receipt as the current turn’s price. (exit 1)
 FFFF
 ======================================================================
@@ -42,6 +42,6 @@ Traceback (most recent call last):
 AssertionError: 3 != 0
 
 ----------------------------------------------------------------------
-Ran 1 test in 1.329s
+Ran 1 test in 0.860s
 
 FAILED (failures=4)

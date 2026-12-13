@@ -1,9 +1,9 @@
 # made by 100x verify mutate
 # command: cd tests && python3 -B -m unittest -k usage_excludes_tagged test_claude_session
-# defect: bin/aops:5593 edit: Count prices from legacy rows that have a session field.
+# defect: bin/aops:5595 edit: Count prices from legacy rows that have a session field.
 # exit: 1
-# digest: 95a4f9b45f073bc2
-FAIL  price-history. a planted defect made the check fail at bin/aops:5593: edit: Count prices from legacy rows that have a session field. (exit 1)
+# digest: 0a7887266453476e
+FAIL  price-history. a planted defect made the check fail at bin/aops:5595: edit: Count prices from legacy rows that have a session field. (exit 1)
 F
 ======================================================================
 FAIL: test_usage_excludes_tagged_history_without_rewriting_or_guessing (test_claude_session.ClaudeSessionTests.test_usage_excludes_tagged_history_without_rewriting_or_guessing)
@@ -40,6 +40,6 @@ AssertionError: {'runs': 6, 'ok': 1, 'tokens_in': 18, 'toke[170 chars]': 4} != {
    'total_list_cost_usd': None}
 
 ----------------------------------------------------------------------
-Ran 1 test in 0.198s
+Ran 1 test in 0.154s
 
 FAILED (failures=1)

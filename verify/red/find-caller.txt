@@ -2,7 +2,7 @@
 # command: cd tests && python3 -B -m unittest -k routed_worker test_checkpoint_find
 # defect: bin/aops:1110 edit: Let a routed worker list the test caller’s matches.
 # exit: 1
-# digest: 596c13c08cc35709
+# digest: 8ae1953bea731c22
 FAIL  find-caller. a planted defect made the check fail at bin/aops:1110: edit: Let a routed worker list the test caller’s matches. (exit 1)
 F
 ======================================================================
@@ -22,6 +22,6 @@ Traceback (most recent call last):
 AssertionError: 0 != 2 : 
 
 ----------------------------------------------------------------------
-Ran 1 test in 0.700s
+Ran 1 test in 0.908s
 
 FAILED (failures=1)

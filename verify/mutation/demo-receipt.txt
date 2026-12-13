@@ -13,5 +13,5 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
-  killed    bin/aops:4960  edit: Present a router crash as a lost note.. exit 1
-  killed    bin/aops:4928  edit: Confuse a failed launch with a bad reply.. exit 1
+  killed    bin/aops:4962  edit: Present a router crash as a lost note.. exit 1
+  killed    bin/aops:4930  edit: Confuse a failed launch with a bad reply.. exit 1

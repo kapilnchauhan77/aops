@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "result.get(\"timeout_with_output\") is True",
+    "replace": "result.get(\"timeout_with_output\") is True and meta.get(\"role\") != \"review\"",
+    "why": "Skip the marker when a review times out."
+  }
+]

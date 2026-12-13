@@ -1,0 +1,21 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k timeout_with_answer_file test_checkpoints
+# defect: bin/aops:3670 edit: Lose the marker when recording an attempt in checkpoint history.
+# exit: 1
+# digest: bbf3cc7a95951bdf
+FAIL  output-resume. a planted defect made the check fail at bin/aops:3670: edit: Lose the marker when recording an attempt in checkpoint history. (exit 1)
+F
+======================================================================
+FAIL: test_timeout_with_answer_file_warns_on_resume_without_releasing_answer (test_checkpoints.CheckpointTests.test_timeout_with_answer_file_warns_on_resume_without_releasing_answer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_checkpoints.py", line 342, in test_timeout_with_answer_file_warns_on_resume_without_releasing_answer
+    self.assertEqual(set(entry), {"operator", "outcome", "recorded_at", "timeout_with_output"})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the second set but not the first:
+'timeout_with_output'
+
+----------------------------------------------------------------------
+Ran 1 test in 1.540s
+
+FAILED (failures=1)

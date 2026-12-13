@@ -1,0 +1,56 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k timeout_with_whitespace -k timeout_can_resume test_checkpoints
+# defect: bin/aops:2403 edit: Label a silent timeout as one with a captured answer.
+# exit: 1
+# digest: 23131510aba727b8
+FAIL  output-bound. a planted defect made the check fail at bin/aops:2403: edit: Label a silent timeout as one with a captured answer. (exit 1)
+FFFFF
+======================================================================
+FAIL: test_timeout_can_resume (test_checkpoints.CheckpointTests.test_timeout_can_resume) (attempt=1, source='JSON')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_checkpoints.py", line 176, in assert_timeout_flags
+    self.assertNotIn("timeout_with_output", record)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'timeout_with_output' unexpectedly found in {'operator': 'mock', 'account': 'alpha', 'model': 'local', 'effort': None, 'outcome': 'timeout', 'reason': 'no answer within the time limit', 'duration_s': 1.0, 'tokens_in': None, 'tokens_out': None, 'list_cost_usd': None, 'log': '<tmp>/tmppz3gdg_k/logs/2026-12-13/20261213-220829-88b96c/01-mock.log', 'timeout_with_output': True}
+
+======================================================================
+FAIL: test_timeout_can_resume (test_checkpoints.CheckpointTests.test_timeout_can_resume) (attempt=1, source='ledger')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_checkpoints.py", line 176, in assert_timeout_flags
+    self.assertNotIn("timeout_with_output", record)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'timeout_with_output' unexpectedly found in {'operator': 'mock', 'account': 'alpha', 'model': 'local', 'outcome': 'timeout', 'reason': 'no answer within the time limit', 'tokens_in': None, 'tokens_out': None, 'list_cost_usd': None, 'duration_s': 1.0, 'log': '<tmp>/tmppz3gdg_k/logs/2026-12-13/20261213-220829-88b96c/01-mock.log', 'timeout_with_output': True, 'run_id': '20261213-220829-88b96c', 'task_type': 'demo', 'role': 'build', 'cwd': '<tmp>/tmppz3gdg_k/work', 'attempt': 1, 'ts': '2026-12-13T22:08:30+05:30'}
+
+======================================================================
+FAIL: test_timeout_can_resume (test_checkpoints.CheckpointTests.test_timeout_can_resume)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_checkpoints.py", line 319, in test_timeout_can_resume
+    self.assertNotIn("timeout_with_output", saved["history"][0])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'timeout_with_output' unexpectedly found in {'operator': 'mock', 'outcome': 'timeout', 'recorded_at': '2026-12-13T16:38:30.245+00:00', 'timeout_with_output': True}
+
+======================================================================
+FAIL: test_timeout_with_whitespace_has_no_flag (test_checkpoints.CheckpointTests.test_timeout_with_whitespace_has_no_flag) (attempt=1, source='JSON')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_checkpoints.py", line 176, in assert_timeout_flags
+    self.assertNotIn("timeout_with_output", record)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'timeout_with_output' unexpectedly found in {'operator': 'mock', 'account': 'alpha', 'model': 'local', 'effort': None, 'outcome': 'timeout', 'reason': 'no answer within the time limit', 'duration_s': 1.0, 'tokens_in': None, 'tokens_out': None, 'list_cost_usd': None, 'log': '<tmp>/tmp4d_y82b6/logs/2026-12-13/20261213-220830-594823/01-mock.log', 'timeout_with_output': True}
+
+======================================================================
+FAIL: test_timeout_with_whitespace_has_no_flag (test_checkpoints.CheckpointTests.test_timeout_with_whitespace_has_no_flag) (attempt=1, source='ledger')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_checkpoints.py", line 176, in assert_timeout_flags
+    self.assertNotIn("timeout_with_output", record)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'timeout_with_output' unexpectedly found in {'operator': 'mock', 'account': 'alpha', 'model': 'local', 'outcome': 'timeout', 'reason': 'no answer within the time limit', 'tokens_in': None, 'tokens_out': None, 'list_cost_usd': None, 'duration_s': 1.0, 'log': '<tmp>/tmp4d_y82b6/logs/2026-12-13/20261213-220830-594823/01-mock.log', 'timeout_with_output': True, 'run_id': '20261213-220830-594823', 'task_type': 'demo', 'role': 'build', 'cwd': '<tmp>/tmp4d_y82b6/work', 'attempt': 1, 'ts': '2026-12-13T22:08:31+05:30'}
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.581s
+
+FAILED (failures=5)

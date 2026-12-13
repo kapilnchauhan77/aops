@@ -2,7 +2,7 @@
 # command: cd tests && python3 -B -m unittest -k post_dispatch_failures test_claude_session
 # defect: bin/aops:2178 edit: Return a zero price after a worker timed out without a receipt.
 # exit: 1
-# digest: a130ae4a8baccac6
+# digest: cc155ef3f68eaac8
 FAIL  price-timeout. a planted defect made the check fail at bin/aops:2178: edit: Return a zero price after a worker timed out without a receipt. (exit 1)
 F
 ======================================================================
@@ -15,6 +15,6 @@ Traceback (most recent call last):
 AssertionError: 0 is not None
 
 ----------------------------------------------------------------------
-Ran 1 test in 4.601s
+Ran 1 test in 3.897s
 
 FAILED (failures=1)

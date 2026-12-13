@@ -13,5 +13,5 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
-  killed    bin/aops:6020  edit: Accept an abbreviated help flag.. exit 1
-  killed    bin/aops:4895  edit: Allow a routed review process to start a demo.. exit 1
+  killed    bin/aops:6022  edit: Accept an abbreviated help flag.. exit 1
+  killed    bin/aops:4897  edit: Allow a routed review process to start a demo.. exit 1

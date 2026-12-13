@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "result[\"timeout_with_output\"] = True",
+    "replace": "result[\"timeout_with_output\"] = answer",
+    "why": "Expose answer text instead of the boolean in a review attempt."
+  },
+  {
+    "file": "bin/aops",
+    "find": "row[\"timeout_with_output\"] = True",
+    "replace": "row[\"timeout_with_output\"] = result[\"reason\"]",
+    "why": "Store diagnostic prose in place of the boolean."
+  }
+]

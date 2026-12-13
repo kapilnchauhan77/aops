@@ -1,9 +1,9 @@
 # made by 100x verify mutate
 # command: cd tests && python3 -B -m unittest -k standalone_demo test_demo
-# defect: bin/aops:4974 edit: Pass off the simulated accounts as real.
+# defect: bin/aops:4976 edit: Pass off the simulated accounts as real.
 # exit: 1
-# digest: 69485ca7d8e8049a
-FAIL  demo-state. a planted defect made the check fail at bin/aops:4974: edit: Pass off the simulated accounts as real. (exit 1)
+# digest: 08cbcffbf380f49c
+FAIL  demo-state. a planted defect made the check fail at bin/aops:4976: edit: Pass off the simulated accounts as real. (exit 1)
 F
 ======================================================================
 FAIL: test_standalone_demo_transfers_progress_and_finishes (test_demo.DemoTests.test_standalone_demo_transfers_progress_and_finishes)
@@ -32,6 +32,6 @@ First differing element 0:
    'Beta verified the subtotal and finished with 21 + 5 = 26.']
 
 ----------------------------------------------------------------------
-Ran 1 test in 0.377s
+Ran 1 test in 0.492s
 
 FAILED (failures=1)

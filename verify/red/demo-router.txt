@@ -1,9 +1,9 @@
 # made by 100x verify mutate
 # command: cd tests && python3 -B -m unittest -k stalled_router test_demo
-# defect: bin/aops:4935 edit: Report a stall in the router as a worker deadline.
+# defect: bin/aops:4937 edit: Report a stall in the router as a worker deadline.
 # exit: 1
-# digest: 4ad1b068e6b318d2
-FAIL  demo-router. a planted defect made the check fail at bin/aops:4935: edit: Report a stall in the router as a worker deadline. (exit 1)
+# digest: 89e59e50bb90f9af
+FAIL  demo-router. a planted defect made the check fail at bin/aops:4937: edit: Report a stall in the router as a worker deadline. (exit 1)
 F
 ======================================================================
 FAIL: test_stalled_router_stops_active_worker_and_cleans_up (test_demo.DemoTests.test_stalled_router_stops_active_worker_and_cleans_up)
@@ -20,6 +20,6 @@ AssertionError: 'aops: demo worker timed out\n' != 'aops: demo router timed out\
 
 
 ----------------------------------------------------------------------
-Ran 1 test in 8.116s
+Ran 1 test in 8.117s
 
 FAILED (failures=1)

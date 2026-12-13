@@ -7,8 +7,8 @@
   },
   {
     "file": "bin/aops",
-    "find": "\"list_cost_scope\") if k in a}",
-    "replace": "\"list_cost_scope\") if k in a and k != \"list_cost_scope\"}",
+    "find": "(\"list_cost_scope\", \"timeout_with_output\") if k in a}",
+    "replace": "(\"timeout_with_output\",) if k in a}",
     "why": "Drop the scope from the caller’s JSON."
   }
 ]

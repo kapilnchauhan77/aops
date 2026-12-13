@@ -1,9 +1,9 @@
 # made by 100x verify mutate
 # command: cd tests && python3 -B -m unittest test_100x.OptionalTests.test_without_setup_legacy_run_needs_no_node_or_network
-# defect: bin/aops:3282 edit: Treat an uninstalled suite as installed
+# defect: bin/aops:3284 edit: Treat an uninstalled suite as installed
 # exit: 1
-# digest: 5c1679b1004af537
-FAIL  suite-state. a planted defect made the check fail at bin/aops:3282: edit: Treat an uninstalled suite as installed (exit 1)
+# digest: 8578a7d82aa781d6
+FAIL  suite-state. a planted defect made the check fail at bin/aops:3284: edit: Treat an uninstalled suite as installed (exit 1)
 F
 ======================================================================
 FAIL: test_without_setup_legacy_run_needs_no_node_or_network (test_100x.OptionalTests.test_without_setup_legacy_run_needs_no_node_or_network)
@@ -25,6 +25,6 @@ aops:   -> error: The CLI returned no answer (exit code 1). Run the CLI directly
 
 
 ----------------------------------------------------------------------
-Ran 1 test in 0.244s
+Ran 1 test in 0.331s
 
 FAILED (failures=1)

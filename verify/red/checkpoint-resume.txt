@@ -2,7 +2,7 @@
 # command: test -n "$AOPS_TEST_100X_CHECKOUT" && cd tests && python3 -B -m unittest test_100x.RealEngineTests.test_checkpoint_resume_checks_earlier_edits_after_process_exit
 # defect: bin/aops:3049 edit: Replace the original snapshot on resume
 # exit: 1
-# digest: 6d2c0794f64664b8
+# digest: d2633eff6414de0e
 FAIL  checkpoint-resume. a planted defect made the check fail at bin/aops:3049: edit: Replace the original snapshot on resume (exit 1)
 F
 ======================================================================
@@ -26,6 +26,6 @@ aops: tools after: 100x empty (no ledger entries, coverage checked for 0, missin
 
 
 ----------------------------------------------------------------------
-Ran 1 test in 14.323s
+Ran 1 test in 3.800s
 
 FAILED (failures=1)

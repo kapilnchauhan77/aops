@@ -2,7 +2,7 @@
 # command: test -n "$AOPS_TEST_100X_CHECKOUT" && cd tests && python3 -B -m unittest test_100x.RealEngineTests.test_verify_only_followup_detects_missing_evidence_and_quoted_opt_out
 # defect: bin/aops:3062 edit: Drop named files from the final evidence check
 # exit: 1
-# digest: bf3343e4c1a92f5b
+# digest: ee4df0cd24e0c22d
 FAIL  named-files. a planted defect made the check fail at bin/aops:3062: edit: Drop named files from the final evidence check (exit 1)
 FFF
 ======================================================================
@@ -66,6 +66,6 @@ aops: tools after: 100x empty (no ledger entries, coverage checked for 0, missin
 
 
 ----------------------------------------------------------------------
-Ran 1 test in 10.723s
+Ran 1 test in 2.701s
 
 FAILED (failures=3)

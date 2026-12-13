@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "help=\"try an offline handoff between simulated accounts\", allow_abbrev=False",
+    "replace": "help=\"try an offline handoff between simulated accounts\", allow_abbrev=True",
+    "why": "Accept an abbreviated help flag."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if \"AOPS_DEPTH\" in os.environ or \"AOPS_ROLE\" in os.environ:\n        raise DepthError(\"aops refused: a routed worker cannot start the demo.\")",
+    "replace": "if \"AOPS_DEPTH\" in os.environ:\n        raise DepthError(\"aops refused: a routed worker cannot start the demo.\")",
+    "why": "Allow a routed review process to start a demo."
+  }
+]

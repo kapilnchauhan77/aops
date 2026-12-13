@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "raise AopsError(\"a checkpoint changed during the scan. Retry the lookup\")",
+    "replace": "continue",
+    "why": "Silently discard a replacement and print an incomplete list."
+  },
+  {
+    "file": "bin/aops",
+    "find": "raise AopsError(\"a checkpoint changed during the scan. Retry the lookup\")",
+    "replace": "return matches",
+    "why": "Return earlier matches when a later record was replaced."
+  }
+]

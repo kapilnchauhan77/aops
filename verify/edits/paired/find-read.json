@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "matches = checkpoint_matches(cwd, checkpoint_signature",
+    "replace": "checkpoint_dir(cwd)\n    matches = checkpoint_matches(cwd, checkpoint_signature",
+    "why": "Create a checkpoint directory on an empty lookup."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if not body.strip():\n        raise AopsError(\"the prompt is empty\")\n    matches = checkpoint_matches",
+    "replace": "if not body:\n        raise AopsError(\"the prompt is empty\")\n    matches = checkpoint_matches",
+    "why": "Accept a blank brief made entirely of whitespace."
+  }
+]

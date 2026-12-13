@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "raise AopsError(\"demo router timed out\") from None",
+    "replace": "raise AopsError(\"demo worker timed out\") from None",
+    "why": "Report a stall in the router as a worker deadline."
+  },
+  {
+    "file": "bin/aops",
+    "find": "stdout, _ = router.communicate(timeout=8)",
+    "replace": "stdout, _ = router.communicate(timeout=0)",
+    "why": "Cancel the demo before Alpha can start work."
+  }
+]

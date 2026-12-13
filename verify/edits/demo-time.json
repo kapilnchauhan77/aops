@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "\"--timeout\", \"2\", \"--max-wait\", \"0\"",
+    "replace": "\"--timeout\", \"60\", \"--max-wait\", \"0\"",
+    "why": "Let a stalled worker consume the outer router deadline."
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "\"PATH\": str(root), \"AOPS_HOME\": str(registry)",
+    "replace": "\"PATH\": str(root), \"AOPS_HOME\": os.environ[\"AOPS_HOME\"]",
+    "why": "Use the caller’s registry instead of the disposable configuration."
+  },
+  {
+    "file": "bin/aops",
+    "find": "python = os.path.abspath(sys.executable)\n    with tempfile.TemporaryDirectory(prefix=\"aops-demo-\")",
+    "replace": "python = shutil.which(\"python3\")\n    with tempfile.TemporaryDirectory(prefix=\"aops-demo-\")",
+    "why": "Let the caller’s PATH choose the interpreter that starts the router."
+  }
+]

@@ -2,7 +2,7 @@
 # command: cd tests && python3 -B -m unittest test_100x.OptionalTests.test_missing_engine_preserves_worker_result
 # defect: bin/aops:3771 edit: Return success despite an unavailable checker
 # exit: 1
-# digest: 8972a66b190803b8
+# digest: df727f22270006d0
 FAIL  worker-result. a planted defect made the check fail at bin/aops:3771: edit: Return success despite an unavailable checker (exit 1)
 F
 ======================================================================
@@ -26,6 +26,6 @@ aops: tools after: 100x error (Could not inspect 100x evidence (ValueError). Che
 
 
 ----------------------------------------------------------------------
-Ran 1 test in 1.814s
+Ran 1 test in 0.354s
 
 FAILED (failures=1)

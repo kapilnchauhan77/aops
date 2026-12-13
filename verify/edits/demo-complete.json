@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "or answer != {\"subtotal\": 21, \"handoff\": handoff, \"total\": 26}",
+    "replace": "or not isinstance(answer, dict) or answer.get(\"total\") != 26",
+    "why": "Accept the expected total without confirming that the worker received the saved progress."
+  }
+]

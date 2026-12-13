@@ -2,7 +2,7 @@
 # command: cd tests && python3 -B -m unittest -k record_replaced_after_open test_checkpoint_find
 # defect: bin/aops:988 edit: Silently discard a replacement and print an incomplete list.
 # exit: 1
-# digest: 3d7b98516626f83b
+# digest: b4f974abd2cf1330
 FAIL  find-replace. a planted defect made the check fail at bin/aops:988: edit: Silently discard a replacement and print an incomplete list. (exit 1)
 F
 ======================================================================
@@ -25,6 +25,6 @@ Traceback (most recent call last):
 AssertionError: 0 != 2 : 
 
 ----------------------------------------------------------------------
-Ran 1 test in 1.051s
+Ran 1 test in 0.405s
 
 FAILED (failures=1)

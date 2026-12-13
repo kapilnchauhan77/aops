@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "continue  # A concurrent clear can remove a record after enumeration.",
+    "replace": "raise ValueError()",
+    "why": "Abort the lookup when another process clears a record."
+  },
+  {
+    "file": "bin/aops",
+    "find": "except FileNotFoundError:\n                                continue\n                            raise AopsError(\"a checkpoint changed",
+    "replace": "except FileNotFoundError:\n                                raise ValueError()\n                            raise AopsError(\"a checkpoint changed",
+    "why": "Treat a checkpoint cleared after open as a scan failure."
+  }
+]

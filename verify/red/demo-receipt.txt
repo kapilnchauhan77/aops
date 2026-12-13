@@ -1,0 +1,35 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k crashed_router -k incomplete_receipt -k launch_failure test_demo
+# defect: bin/aops:4956 edit: Present a router crash as a lost note.
+# exit: 1
+# digest: 7f5732a6449867f3
+FAIL  demo-receipt. a planted defect made the check fail at bin/aops:4956: edit: Present a router crash as a lost note. (exit 1)
+FF.
+======================================================================
+FAIL: test_crashed_router_suppresses_private_stderr (test_demo.DemoTests.test_crashed_router_suppresses_private_stderr)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_demo.py", line 140, in test_crashed_router_suppresses_private_stderr
+    self.assertEqual(result.stderr, "aops: demo router exited without a valid receipt\n")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'aops: demo could not verify the quota handoff\n' != 'aops: demo router exited without a valid receipt\n'
+- aops: demo could not verify the quota handoff
++ aops: demo router exited without a valid receipt
+
+
+======================================================================
+FAIL: test_incomplete_receipt_is_a_router_error (test_demo.DemoTests.test_incomplete_receipt_is_a_router_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_demo.py", line 151, in test_incomplete_receipt_is_a_router_error
+    self.assertEqual(result.stderr, "aops: demo router exited without a valid receipt\n")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'aops: demo could not verify the quota handoff\n' != 'aops: demo router exited without a valid receipt\n'
+- aops: demo could not verify the quota handoff
++ aops: demo router exited without a valid receipt
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 3.125s
+
+FAILED (failures=2)

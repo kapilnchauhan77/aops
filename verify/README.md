@@ -1,10 +1,12 @@
 # AOPS verification
 
-The [ledger](ledger.tsv) tracks 12 sampled checks. Each runs the CLI in a disposable project with simulated workers. None contacts a provider.
+The [ledger](ledger.tsv) tracks 20 sampled checks. Each runs the CLI in a disposable project with simulated workers. None contacts a provider.
 
 Six checks cover 100x setup, software task selection, worker results, checkpoint recovery, named files and stop reminders. The editor tests simulate Claude Code, Codex and Antigravity events.
 
 Six checks cover `aops checkpoint find`. They test saved note indicators, exact matches, access from routed workers, empty workspaces and records cleared or replaced during a lookup. If a record changes during the scan, the replacement test checks that the caller sees no partial results and can retry.
+
+Eight checks cover `aops demo`. They exercise a standalone copy with a simulated quota limit, a missing progress note, a wrong marker and a stalled worker. They distinguish a failed router launch from a bad reply and check that a stalled router releases its active worker. They also check that the caller’s files stay unchanged and that routed workers cannot start the demo.
 
 The [history](history.tsv) records each run. Entries marked `no-commit` came from an export without Git history. The [failure records](red/) show the first assertion each test caught. The [mutation reports](mutation/) list the [seeded defects](edits/) that ran.
 
@@ -19,9 +21,10 @@ aops tools verify status
 aops tools 100x proof bin/aops
 ```
 
-To reproduce a lookup failure, run the matching edit in a disposable checkout. The [paired edits](edits/paired/) reproduce the integration checks after the lookup change.
+Run the matching edits in a disposable checkout to reproduce the failures. The [paired edits](edits/paired/) cover the 100x integration and checkpoint lookup.
 
 ```sh
-aops tools verify mutate find-replace --edits verify/edits/find-replace.json --min 100 --timeout 120
+aops tools verify mutate demo-complete --edits verify/edits/demo-complete.json --min 100 --timeout 120
+aops tools verify mutate find-replace --edits verify/edits/paired/find-replace.json --min 100 --timeout 120
 aops tools verify mutate checkpoint-resume --edits verify/edits/paired/checkpoint-resume.json --min 100 --timeout 120
 ```

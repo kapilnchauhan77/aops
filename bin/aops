@@ -4860,6 +4860,119 @@ def cmd_run(args):
         raise AopsError(f"Could not report the Claude follow-up result. {CLAUDE_RESUME_RETRY}") from exc
 
 
+DEMO_WORKER = r"""
+import json
+import os
+from pathlib import Path
+import re
+import sys
+
+prompt = sys.stdin.read()
+first, middle, last = map(int, re.findall(r"\d+", prompt.rsplit("[task]\n", 1)[1]))
+if sys.argv[1] == "Alpha":
+    note = json.dumps({"subtotal": first + middle, "handoff": os.environ["DEMO_HANDOFF"]})
+    Path(os.environ["AOPS_CHECKPOINT_FILE"]).write_text(note, encoding="utf-8")
+    sys.exit("429: usage limit reached")
+
+try:
+    context = json.loads(prompt.split("\n[checkpoint] ", 1)[1].splitlines()[1])
+    progress = json.loads(context["note"])
+    subtotal = progress["subtotal"]
+    handoff = progress["handoff"]
+    if context["status"] != "quota" or subtotal != first + middle or not handoff:
+        raise ValueError
+except (IndexError, KeyError, TypeError, ValueError):
+    sys.exit("CANNOT: Missing or invalid subtotal from Alpha.")
+print(json.dumps({"subtotal": subtotal, "handoff": handoff, "total": subtotal + last}))
+"""
+
+
+def cmd_demo(_args):
+    if "AOPS_DEPTH" in os.environ or "AOPS_ROLE" in os.environ:
+        raise DepthError("aops refused: a routed worker cannot start the demo.")
+
+    task = "Add 8, 13, and 5."
+    handoff = uuid.uuid4().hex
+    python = os.path.abspath(sys.executable)
+    with tempfile.TemporaryDirectory(prefix="aops-demo-") as directory:
+        root = Path(directory).resolve()
+        workspace = root / "workspace"
+        registry = root / "registry"
+        workspace.mkdir()
+        registry.mkdir()
+        operator = {
+            "cli": python, "enabled": True, "models": [{"id": "local"}],
+            "invoke": {"prefix": ["-I", "-S", "-c", DEMO_WORKER], "stdin": "prompt", "access": {"write": []}},
+            # Only Alpha gets the marker in its environment. Beta reads it from the progress note.
+            "accounts": [{"name": "Alpha", "args": ["Alpha"], "env": {"DEMO_HANDOFF": handoff}},
+                         {"name": "Beta", "args": ["Beta"]}],
+        }
+        operators = {"defaults": {"slot_wait_seconds": 0}, "operators": {"simulated": operator}}
+        routes = {"task_types": {"demo": {"access": "write", "route": [{"operator": "simulated", "model": "local"}]}}}
+        (registry / "operators.yaml").write_text(yaml_dump(operators), encoding="utf-8")
+        (registry / "routing.yaml").write_text(yaml_dump(routes), encoding="utf-8")
+
+        env = {"HOME": str(root), "TMPDIR": str(root), "PATH": str(root), "AOPS_HOME": str(registry),
+               "AOPS_NO_DISCOVER": "1", "AOPS_NO_TOOLS": "1"}
+        command = [python, "-I", "-S", str(Path(__file__).resolve()), "run", "--task-type", "demo",
+                   "--prompt", task, "--json", "--quiet", "--timeout", "2", "--max-wait", "0"]
+        try:
+            router = subprocess.Popen(command, cwd=workspace, env=env, stdin=subprocess.DEVNULL,
+                                      stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                      start_new_session=True)
+        except OSError:
+            raise AopsError("demo could not launch the router") from None
+
+        # Close the pipe without Popen's unbounded wait on context exit.
+        with router.stdout:
+            try:
+                stdout, _ = router.communicate(timeout=8)
+            except subprocess.TimeoutExpired:
+                raise AopsError("demo router timed out") from None
+            finally:
+                if router.poll() is None:
+                    # The router's SIGTERM handler stops workers in their own process groups.
+                    router.terminate()
+                    try:
+                        router.wait(timeout=2)
+                    except subprocess.TimeoutExpired:
+                        router.kill()
+                        try:
+                            router.wait(timeout=1)
+                        except subprocess.TimeoutExpired:
+                            pass  # Keep the original failure if the OS has not reaped the router.
+
+        try:
+            receipt = json.loads(stdout)
+            ok, account, answer_text = receipt["ok"], receipt["account"], receipt["answer"]
+            if (not isinstance(ok, bool) or router.returncode != (0 if ok else 4)
+                    or (account is not None and not isinstance(account, str))
+                    or not isinstance(answer_text, str) or not isinstance(receipt["attempts"], list)):
+                raise ValueError
+            attempts = [(a["operator"], a["account"], a["outcome"]) for a in receipt["attempts"]]
+            if not all(isinstance(field, str) for attempt in attempts for field in attempt):
+                raise ValueError
+        except (KeyError, RecursionError, TypeError, ValueError):
+            raise AopsError("demo router exited without a valid receipt") from None
+
+        if any(outcome == "timeout" for _, _, outcome in attempts):
+            raise AopsError("demo worker timed out")
+        try:
+            answer = json.loads(answer_text)
+        except (RecursionError, ValueError):
+            answer = None
+        if (not ok or account != "Beta"
+                or attempts != [("simulated", "Alpha", "quota"), ("simulated", "Beta", "ok")]
+                or answer != {"subtotal": 21, "handoff": handoff, "total": 26}):
+            raise AopsError("demo could not verify the quota handoff")
+
+    subtotal, total = answer["subtotal"], answer["total"]
+    print("aops demo uses two simulated local accounts.")
+    print(f"Task: {task}")
+    print(f"Alpha saved 8 + 13 = {subtotal}, then hit its quota.")
+    print(f"Beta verified the subtotal and finished with {subtotal} + 5 = {total}.")
+
+
 REVIEW_TEXT_FORMAT = """Start your final answer with exactly one standalone verdict line. Choose either `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES` and write it as plain text. Include it in your final answer even if a tool writes a report.
 Follow the verdict with findings in this format:
 F1 [critical|major|minor] <file:line or artifact part>: <defect>. Failure scenario: <concrete input or state and the wrong result>.
@@ -5896,6 +6009,9 @@ def build_parser(parser_class=argparse.ArgumentParser):
     s.add_argument("--max-wait", help="when every account is out of usage or busy, wait up to this long for "
                    "capacity (seconds, or 90s, 30m, 2h; default 2h; 0 = do not wait)")
     s.set_defaults(fn=cmd_run)
+
+    s = sub.add_parser("demo", help="try an offline handoff between simulated accounts", allow_abbrev=False)
+    s.set_defaults(fn=cmd_demo)
 
     s = sub.add_parser("manifest", help="print SHA256 hashes for a static export",
                        description="Print a JSON manifest for a static export. Save it to a trusted local file "

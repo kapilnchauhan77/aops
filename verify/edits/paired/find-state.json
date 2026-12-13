@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "has_note=bool(note)",
+    "replace": "has_note=False",
+    "why": "Hide a saved note from the caller."
+  },
+  {
+    "file": "bin/aops",
+    "find": "matches.append(dict(key=key, status=status, updated=updated, has_note=bool(note)))",
+    "replace": "matches.append(dict(key=key, status=\"running\", updated=updated, has_note=bool(note)))",
+    "why": "Report timed out runs as still running."
+  }
+]

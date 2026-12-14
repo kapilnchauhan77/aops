@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "stdout_complete and stdout_drained_utf8 and not claude_session",
+    "replace": "stdout_complete and not claude_session",
+    "why": "Accept invalid UTF-8 as a clean event stream."
+  },
+  {
+    "file": "bin/aops",
+    "find": "resumed = \"resume\" in cli_args",
+    "replace": "resumed = False",
+    "why": "Use a resumed Codex result as current input."
+  }
+]

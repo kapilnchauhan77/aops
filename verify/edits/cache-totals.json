@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "total += read + write",
+    "replace": "total += read",
+    "why": "Omit tokens written to the Claude cache from total input."
+  },
+  {
+    "file": "bin/aops",
+    "find": "Fraction(100 * read, total)",
+    "replace": "Fraction(100 * read * group[\"reported_attempts\"], total * group[\"attempts\"])",
+    "why": "Dilute the measured share with unreported attempts."
+  }
+]

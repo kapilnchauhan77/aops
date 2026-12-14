@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k test_claude_failure_and_session test_cache_reads
+# defect: bin/aops:2024 edit: Treat an omitted cache write count as zero.
+# exit: 1
+# digest: 2f187489fc705ba0
+FAIL  cache-claude. a planted defect made the check fail at bin/aops:2024: edit: Treat an omitted cache write count as zero. (exit 1)
+F
+======================================================================
+FAIL: test_claude_failure_and_session_paths_do_not_create_attempt_counts (test_cache_reads.CacheReadsTests.test_claude_failure_and_session_paths_do_not_create_attempt_counts) (item={'type': 'result', 'subtype': 'success', 'is_error': False, 'result': 'finished', 'total_cost_usd': 0.25, 'usage': {'input_tokens': 10, 'cache_read_input_tokens': 65, 'output_tokens': 7}, 'session_id': '249b3491-3121-483a-bff6-f54caaffde94'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_cache_reads.py", line 235, in test_claude_failure_and_session_paths_do_not_create_attempt_counts
+    self.assertNotIn("input_cache", row)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'input_cache' unexpectedly found in {'operator': 'claude', 'account': 'fixture', 'model': 'sample', 'outcome': 'ok', 'reason': '', 'tokens_in': 10, 'tokens_out': 7, 'list_cost_usd': 0.25, 'duration_s': 0.3, 'log': '<tmp>/tmp1dliepv3/aops/logs/2026-12-14/20261214-190612-792aec/01-claude.log', 'run_id': '20261214-190612-792aec', 'task_type': 'fixture', 'role': 'build', 'cwd': '<tmp>/tmp1dliepv3', 'attempt': 1, 'input_cache': {'input_tokens': 75, 'read_tokens': 65}, 'ts': '2026-12-14T19:06:12+05:30'}
+
+----------------------------------------------------------------------
+Ran 1 test in 28.589s
+
+FAILED (failures=1)

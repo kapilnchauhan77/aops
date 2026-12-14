@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if self.dest in self.conflicts[\"cache_reads\"]:",
+    "replace": "if self.dest == \"cache_reads\":",
+    "why": "Forget to reject conflicting options after the cache flag."
+  },
+  {
+    "file": "bin/aops",
+    "find": "\"cache_reads\": (\"friction\", \"health\", \"by_model\", \"retry_budget\",",
+    "replace": "\"cache_reads\": (\"friction\", \"health\", \"by_model\",",
+    "why": "Accept the retry budget flag in a cache report."
+  }
+]

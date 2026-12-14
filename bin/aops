@@ -1923,12 +1923,16 @@ def _sum_paths(objs, paths, per_event=False):
     if not isinstance(paths, list):
         paths = [paths]
     total, found = 0, False
-    for p in paths:
-        vals = [v for v in (_dig(o, p) for o in objs) if isinstance(v, (int, float)) and not isinstance(v, bool)]
-        if vals:
-            total += sum(vals) if per_event else vals[-1]
-            found = True
-    return int(total) if found else None
+    try:
+        for p in paths:
+            vals = [v for v in (_dig(o, p) for o in objs) if isinstance(v, (int, float)) and not isinstance(v, bool)]
+            if vals:
+                total += sum(vals) if per_event else vals[-1]
+                found = True
+        return int(total) if found else None
+    except (OverflowError, ValueError):
+        # A malformed token subtotal should not discard the reply or the other subtotal.
+        return None
 
 
 def parse_output(op, stdout, out_file, *, include_list_cost=True):
@@ -1972,6 +1976,58 @@ def parse_output(op, stdout, out_file, *, include_list_cost=True):
         if text.strip():
             answer = text
     return (answer or "").strip(), tin, tout, failed, errmsg, list_cost_usd
+
+
+INPUT_CACHE_RECEIPTS = {"codex": "turn.completed", "claude": "result"}
+MAX_CACHE_TOKENS = 2**63 - 1
+
+
+def cache_token_count(value):
+    return type(value) is int and 0 <= value <= MAX_CACHE_TOKENS
+
+
+def _invalid_json_constant(_value):
+    raise ValueError("invalid JSON constant")
+
+
+def native_input_cache(operator, fmt, stdout):
+    """Read a single terminal receipt independently of the registry's token paths."""
+    receipt_type = INPUT_CACHE_RECEIPTS.get(operator)
+    if receipt_type is None or fmt not in ("json", "jsonl") or (operator == "codex" and fmt != "jsonl"):
+        return None
+    receipt = None
+    try:
+        for line in stdout.split("\n") if fmt == "jsonl" else [stdout]:
+            if not line.strip(" \t\r\n"):
+                continue
+            event = json.loads(line, object_pairs_hook=_unique_json_keys, parse_constant=_invalid_json_constant)
+            if not isinstance(event, dict) or not isinstance(event.get("type"), str) or receipt is not None:
+                return None
+            if event["type"] == receipt_type:
+                receipt = event
+            elif "usage" in event or event["type"] == "turn.failed":
+                return None
+    except (ValueError, RecursionError):
+        return None
+    if receipt is None or not isinstance(receipt.get("usage"), dict):
+        return None
+    if (receipt.get("is_error", False) is not False or receipt.get("subtype", "success") != "success"
+            or receipt.get("error") or receipt.get("errors")):
+        return None
+    usage = receipt["usage"]
+    total = usage.get("input_tokens")
+    if operator == "codex":
+        read, write = usage.get("cached_input_tokens"), usage.get("cache_write_input_tokens", 0)
+        if not all(map(cache_token_count, (total, read, write))) or read + write > total:
+            return None
+    else:
+        read, write = usage.get("cache_read_input_tokens"), usage.get("cache_creation_input_tokens")
+        if not all(map(cache_token_count, (total, read, write))):
+            return None
+        total += read + write
+        if total > MAX_CACHE_TOKENS:
+            return None
+    return {"input_tokens": total, "read_tokens": read}
 
 
 def summarize_list_costs(costs):
@@ -2280,7 +2336,7 @@ def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeo
               "outcome": "error", "reason": "", "answer": "", "tokens_in": None, "tokens_out": None,
               "list_cost_usd": None, "duration_s": 0, "log": log_path}
 
-    def finish():
+    def finish(input_cache=None):
         if claude_session and claude_session.attempted and result["outcome"] != "ok":
             result["reason"] = f'{result["reason"]} {CLAUDE_RESUME_RETRY}'
         result["duration_s"] = round(time.monotonic() - started, 1)
@@ -2292,6 +2348,8 @@ def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeo
             row["timeout_with_output"] = True
         row.update(meta)
         row["attempt"] = attempt
+        if input_cache is not None:
+            row["input_cache"] = input_cache
         ledger_append(row)
         return result
 
@@ -2444,11 +2502,18 @@ def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeo
             return finish()
         _LIVE.add(proc.pid)
         bufs = {"out": [], "err": []}
+        stdout_drained_utf8 = False
 
         def pump(stream, tag):
+            nonlocal stdout_drained_utf8
             scrubber = LineScrubber()
+            valid_utf8 = True
             for raw in iter(stream.readline, b""):
-                line = raw.decode("utf-8", "replace")
+                try:
+                    line = raw.decode("utf-8")
+                except UnicodeDecodeError:
+                    line = raw.decode("utf-8", "replace")
+                    valid_utf8 = False
                 bufs[tag].append(line)
                 if claude_session:
                     continue  # Claude can print conversation turns or profile diagnostics.
@@ -2458,6 +2523,8 @@ def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeo
                 with log_lock:
                     log.write("[%s] %s" % (tag, clean))
                     log.flush()
+            if tag == "out":
+                stdout_drained_utf8 = valid_utf8
             stream.close()
 
         threads = [threading.Thread(target=pump, args=(proc.stdout, "out")),
@@ -2583,7 +2650,18 @@ def invoke(reg, op_name, account_name, model, effort, access, prompt, cwd, timeo
             log.write("# exit=%s outcome=%s reason=%s tokens_in=%s tokens_out=%s\n" % (
                 proc.returncode, outcome, scrub(reason), tin, tout))
             log.close()
-        return finish()
+        input_cache = None
+        if (op_name in INPUT_CACHE_RECEIPTS and outcome == "ok" and proc.returncode == 0
+                and not timed_out and stdout_complete and stdout_drained_utf8 and not claude_session):
+            cli_args = [arg.split("=", 1)[0] for arg in shown[len(guard) + 1:]]
+            if op_name == "claude":
+                resumed = any(arg in {"--resume", "--continue", "--from-pr", "--fork-session", "--teleport"}
+                              or re.match(r"^-[A-Za-z]*[cr]", arg) for arg in cli_args)
+            else:
+                resumed = "resume" in cli_args
+            if not resumed:
+                input_cache = native_input_cache(op_name, output.get("format"), stdout)
+        return finish(input_cache)
     finally:
         slots.release()
         try:
@@ -7422,6 +7500,49 @@ def usage_by_model(args, rows):
     return 0
 
 
+def usage_cache_reads(args, rows):
+    groups = {}
+    for _, row in rows:
+        key = tuple(value if isinstance(value, str) else None
+                    for value in (row.get("operator"), row.get("model"), row.get("task_type")))
+        operator, model, task_type = key
+        group = groups.setdefault(key, dict(operator=operator, model=model, task_type=task_type,
+                                           attempts=0, reported_attempts=0, reported_input_tokens=None,
+                                           reported_cache_read_tokens=None, cache_read_percent=None))
+        group["attempts"] += 1
+        counts = row.get("input_cache")
+        if (operator not in INPUT_CACHE_RECEIPTS or row.get("outcome") != "ok"
+                or row.get("list_cost_scope") == "session" or row.get("claude_session")
+                or not isinstance(counts, dict) or counts.keys() != {"input_tokens", "read_tokens"}):
+            continue
+        total, read = counts["input_tokens"], counts["read_tokens"]
+        if not cache_token_count(total) or not cache_token_count(read) or read > total:
+            continue
+        group["reported_attempts"] += 1
+        group["reported_input_tokens"] = (group["reported_input_tokens"] or 0) + total
+        group["reported_cache_read_tokens"] = (group["reported_cache_read_tokens"] or 0) + read
+
+    results = [groups[key] for key in sorted(groups, key=lambda key: tuple(map(str, key)))]
+    if not results:
+        emit(args, [], "no ledger rows in the last %d days" % args.days)
+        return 0
+
+    lines = []
+    for group in results:
+        total, read = group["reported_input_tokens"], group["reported_cache_read_tokens"]
+        percent = float(round(Fraction(100 * read, total), 2)) if total else None
+        group["cache_read_percent"] = percent
+        rate = f"{percent:.2f}%" if percent is not None else "unknown"
+        attempts, reported = group["attempts"], group["reported_attempts"]
+        label = " / ".join(group[field] or "(missing)" for field in ("operator", "model", "task_type"))
+        lines.append(f"{label}  {reported}/{attempts} attempts reported ({attempts - reported} unknown)"
+                     f"  Cache reads {read if read is not None else 'unknown'}"
+                     f"  Input tokens {total if total is not None else 'unknown'}  Cache read share {rate}")
+    lines.append("Percentages cover only attempts with reported counts. Other input may include cache writes. Prices can differ.")
+    emit(args, results, "\n".join(lines))
+    return 0
+
+
 class UsageModeAction(argparse.Action):
     conflicts = {
         "retry_budget": ("friction", "health", "by_model", "report", "token_coverage"),
@@ -7430,10 +7551,14 @@ class UsageModeAction(argparse.Action):
         "by_model": ("friction", "health", "retry_budget", "report", "token_coverage"),
         "report": ("friction", "health", "by_model", "retry_budget", "token_coverage"),
         "token_coverage": ("friction", "retry_budget", "report", "by_model"),
+        "cache_reads": ("friction", "health", "by_model", "retry_budget", "report", "token_coverage"),
     }
 
     def __call__(self, parser, namespace, values, option_string=None):
-        for dest in self.conflicts[self.dest]:
+        conflicts = self.conflicts[self.dest]
+        if self.dest in self.conflicts["cache_reads"]:
+            conflicts += ("cache_reads",)
+        for dest in conflicts:
             value = getattr(namespace, dest, None)
             if value is not None and value is not False:
                 flag = dest.replace("_", "-")
@@ -7445,6 +7570,8 @@ def cmd_usage(args):
     if getattr(args, "report", False):
         return usage_report(args)
     rows = usage_rows(args)
+    if getattr(args, "cache_reads", False):
+        return usage_cache_reads(args, rows)
     if getattr(args, "by_model", False):
         return usage_by_model(args, rows)
     if getattr(args, "retry_budget", None) is not None:
@@ -7767,6 +7894,8 @@ def build_parser(parser_class=argparse.ArgumentParser):
                    help="export failed attempts and retry replays from one ledger snapshot as JSON")
     s.add_argument("--token-coverage", action=UsageModeAction, nargs=0, default=False,
                    help="show token receipt coverage for each input and output total")
+    s.add_argument("--cache-reads", action=UsageModeAction, nargs=0, default=False,
+                   help="show reported cache-read tokens and their share of reported input tokens")
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_usage)
     return p

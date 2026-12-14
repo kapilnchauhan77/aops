@@ -1,0 +1,31 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k test_malformed_token test_token_coverage
+# defect: bin/aops:6249 edit: Treat a Boolean value as a token count.
+# exit: 1
+# digest: 6f3edc804f2d8ac1
+FAIL  tokens-input. a planted defect made the check fail at bin/aops:6249: edit: Treat a Boolean value as a token count. (exit 1)
+F
+======================================================================
+FAIL: test_malformed_token_values_do_not_count_or_hide_the_other_side (test_token_coverage.TokenCoverageTests.test_malformed_token_values_do_not_count_or_hide_the_other_side)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_token_coverage.py", line 105, in test_malformed_token_values_do_not_count_or_hide_the_other_side
+    self.assertEqual((default["tokens_in"], default["tokens_out"]), (count, count))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (13, 13) != (12, 12)
+
+First differing element 0:
+13
+12
+
+- (13, 13)
+?   ^   ^
+
++ (12, 12)
+?   ^   ^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.341s
+
+FAILED (failures=1)

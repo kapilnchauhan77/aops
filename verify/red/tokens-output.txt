@@ -1,0 +1,33 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k test_json_adds test_token_coverage
+# defect: bin/aops:6276 edit: Treat a subtotal from one receipt as the complete total.
+# exit: 1
+# digest: eb96f56aa53ce1ed
+FAIL  tokens-output. a planted defect made the check fail at bin/aops:6276: edit: Treat a subtotal from one receipt as the complete total. (exit 1)
+F
+======================================================================
+FAIL: test_json_adds_only_requested_fields_and_keeps_normal_prices (test_token_coverage.TokenCoverageTests.test_json_adds_only_requested_fields_and_keeps_normal_prices)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_token_coverage.py", line 88, in test_json_adds_only_requested_fields_and_keeps_normal_prices
+    self.assertEqual(json.loads(self.usage("--json", "--token-coverage")), [
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        dict(expected[0], tokens_in_reported_attempts=1, tokens_out_reported_attempts=2,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+             total_tokens_in=0, total_tokens_out=None),
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ])
+    ^^
+AssertionError: Lists differ: [{'runs': 2, 'ok': 1, 'tokens_in': 17, 'toke[623 chars]one}] != [{'operator': 'codex', 'model': 'sample', 't[621 chars]one}]
+
+First differing element 0:
+{'runs': 2, 'ok': 1, 'tokens_in': 17, 'toke[294 chars]': 3}
+{'operator': 'codex', 'model': 'sample', 't[294 chars]': 3}
+
+Diff is 951 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 1 test in 0.779s
+
+FAILED (failures=1)

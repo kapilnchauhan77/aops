@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "label = str(g[field]) if reported else \"unknown\"",
+    "replace": "label = str(g[field])",
+    "why": "Display zero for a count that no attempt reported."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if args.token_coverage or 0 < reported < g[\"runs\"]:",
+    "replace": "if args.token_coverage:",
+    "why": "Show incomplete subtotals as if all attempts reported."
+  }
+]

@@ -1,10 +1,18 @@
 # aops
 
-**aops automatically routes coding tasks across multiple accounts, models and providers.**
+**aops routes coding tasks across accounts and models in Codex, Claude Code and Antigravity.** If a Codex or Claude Code account hits its limit, the next available worker can continue from a saved progress note.
 
-Give aops a brief and a working directory. If a Codex or Claude Code account hits its limit, aops can pass the task and its progress note to the next available worker. A different CLI can review the result. [Compare failed time and reported costs by model](#compare-costs) before you change the routing order.
+[Install aops](#install-aops) · [Try the offline demo](#try-the-offline-demo) · [Explore a handoff in your browser](https://kapilnchauhan77.github.io/aops/) · [Compare retry limits](https://kapilnchauhan77.github.io/aops/friction.html#retry) · [Compare costs](#compare-costs)
 
-[Explore a handoff in your browser](https://kapilnchauhan77.github.io/aops/) · [Compare retry limits](https://kapilnchauhan77.github.io/aops/friction.html#retry) · [Install aops](#install-aops)
+
+- After setup, **[aops selects tools automatically](#use-the-optional-tools)**. A frontend edit can trigger browser checks at phone and desktop widths. The 11 commands include nine adapters plus `aops tools 100x` and `aops tools verify`.
+- **[Kapil UI](#kapil-ui)** applies your locally saved project preferences to frontend builds and UI checks.
+- For **[independent review](#automatic-software-review)**, a second CLI checks changes against your brief in read-only mode. The Prashanth format ranks findings by severity and explains each problem, its impact and the fix. The builder can make up to two repairs.
+- After setup, **[100x](#verify-software-changes-with-100x)** checks evidence for changed source files on frontend builds, backend builds and UI checks. An [acceptance file](#check-a-release-against-the-brief) ties your brief to the properties and user journey that must pass before aops reports release readiness.
+
+**[v0.15.0 results at `1dfae52`](https://github.com/kapilnchauhan77/aops/tree/1dfae52af085e9330f40232af9e51fe6d434ce1d/verify)** · All **86 verification checks** passed. A separate run passed **120 tests**. Of the 86 checks, 85 used samples and one covered all 64 combinations of the [release decision’s six inputs](https://github.com/kapilnchauhan77/aops/blob/1dfae52af085e9330f40232af9e51fe6d434ce1d/tests/test_shipment.py#L28-L35).
+
+In a live test on a sample page, Codex changed a contact link’s label. Design and browser checks ran before and after the edit. Claude Code approved the change. With no acceptance file, `shipment.ready` stayed `false`. Antigravity tests used simulated responses because a quota limit blocked the live run.
 
 ## Try the offline demo
 

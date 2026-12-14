@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "count = row.get(field)\n            if type(count) is int",
+    "replace": "count = row.get(field) if row.get(\"list_cost_usd\") is not None else None\n            if type(count) is int",
+    "why": "Discard token counts when the price belongs to a session."
+  },
+  {
+    "file": "bin/aops",
+    "find": "rows = usage_rows(args)\n    if getattr(args, \"by_model\", False):",
+    "replace": "args.health = False\n    rows = usage_rows(args)\n    if getattr(args, \"by_model\", False):",
+    "why": "Drop requested health attempts from the token report."
+  }
+]

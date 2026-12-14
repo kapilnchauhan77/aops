@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if type(count) is int and count >= 0:",
+    "replace": "if isinstance(count, int) and count >= 0:",
+    "why": "Treat a Boolean value as a token count."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if type(count) is int and count >= 0:",
+    "replace": "if type(count) is int:",
+    "why": "Let a negative receipt reduce reported usage."
+  }
+]

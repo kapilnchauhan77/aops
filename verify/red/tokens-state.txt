@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k test_plain_table test_token_coverage
+# defect: bin/aops:6277 edit: Display zero for a count that no attempt reported.
+# exit: 1
+# digest: 7c721da61ecbf249
+FAIL  tokens-state. a planted defect made the check fail at bin/aops:6277: edit: Display zero for a count that no attempt reported. (exit 1)
+F
+======================================================================
+FAIL: test_plain_table_reports_partial_counts_and_preserves_complete_zero (test_token_coverage.TokenCoverageTests.test_plain_table_reports_partial_counts_and_preserves_complete_zero)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_token_coverage.py", line 61, in test_plain_table_reports_partial_counts_and_preserves_complete_zero
+    self.assertRegex(table[2], r"\bone-sided\s+backend-build\s+1\s+1\s+unknown\s+8\s+2\s*$")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Regex didn't match: '\\bone-sided\\s+backend-build\\s+1\\s+1\\s+unknown\\s+8\\s+2\\s*$' not found in 'codex        one-sided                    backend-build       1    1          0         8       2  '
+
+----------------------------------------------------------------------
+Ran 1 test in 0.672s
+
+FAILED (failures=1)

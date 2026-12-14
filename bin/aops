@@ -6209,11 +6209,12 @@ def usage_by_model(args, rows):
 
 class UsageModeAction(argparse.Action):
     conflicts = {
-        "retry_budget": ("friction", "health", "by_model", "report"),
-        "friction": ("retry_budget", "by_model", "report"),
+        "retry_budget": ("friction", "health", "by_model", "report", "token_coverage"),
+        "friction": ("retry_budget", "by_model", "report", "token_coverage"),
         "health": ("retry_budget", "by_model", "report"),
-        "by_model": ("friction", "health", "retry_budget", "report"),
-        "report": ("friction", "health", "by_model", "retry_budget"),
+        "by_model": ("friction", "health", "retry_budget", "report", "token_coverage"),
+        "report": ("friction", "health", "by_model", "retry_budget", "token_coverage"),
+        "token_coverage": ("friction", "retry_budget", "report", "by_model"),
     }
 
     def __call__(self, parser, namespace, values, option_string=None):
@@ -6236,28 +6237,60 @@ def cmd_usage(args):
     if getattr(args, "friction", False):
         return usage_friction(args, rows)
     groups = {}
+    token_fields = ("tokens_in", "tokens_out")
     for _, row in rows:
         g = groups.setdefault((row.get("operator"), row.get("model"), row.get("task_type")), {
             "runs": 0, "ok": 0, "tokens_in": 0, "tokens_out": 0, "seconds": 0.0, "fail": {},
-            "list_costs": []})
+            "list_costs": [], "tokens_in_reported_attempts": 0, "tokens_out_reported_attempts": 0})
         g["runs"] += 1
         g["seconds"] += row.get("duration_s") or 0
-        g["tokens_in"] += row.get("tokens_in") or 0
-        g["tokens_out"] += row.get("tokens_out") or 0
+        for field in token_fields:
+            count = row.get(field)
+            if type(count) is int and count >= 0:
+                g[field] += count
+                g[f"{field}_reported_attempts"] += 1
         g["list_costs"].append(row.get("list_cost_usd"))
         if row.get("outcome") == "ok":
             g["ok"] += 1
         else:
             g["fail"][row.get("outcome")] = g["fail"].get(row.get("outcome"), 0) + 1
-    obj, lines = [], ["%-12s %-28s %-15s %5s %4s %10s %9s %7s  %s" % (
-        "operator", "model", "task type", "runs", "ok", "tokens in", "out", "avg s", "failures")]
+    if not groups:
+        emit(args, [], "no ledger rows in the last %d days" % args.days)
+        return 0
+
+    obj = []
+    table = [("operator", "model", "task type", "runs", "ok", "tokens in", "out", "avg s", "failures")]
+    in_width, out_width = 10, 9
+    incomplete = False
     for (op, model, task), g in sorted(groups.items(), key=lambda kv: [str(x) for x in kv[0]]):
         costs = summarize_list_costs(g.pop("list_costs"))
-        obj.append(dict(g, operator=op, model=model, task_type=task, **costs))
-        lines.append("%-12s %-28s %-15s %5d %4d %10d %9d %7.0f  %s" % (
-            op, model, task, g["runs"], g["ok"], g["tokens_in"], g["tokens_out"], g["seconds"] / g["runs"],
+        coverage = {}
+        labels = []
+        for field in token_fields:
+            reported_field = f"{field}_reported_attempts"
+            reported = g.pop(reported_field)
+            complete = reported == g["runs"]
+            incomplete = incomplete or not complete
+            if args.token_coverage:
+                coverage[reported_field] = reported
+                coverage[f"total_{field}"] = g[field] if complete else None
+            label = str(g[field]) if reported else "unknown"
+            if args.token_coverage or 0 < reported < g["runs"]:
+                label += f" ({reported}/{g['runs']})"
+            labels.append(label)
+        obj.append(dict(g, operator=op, model=model, task_type=task, **costs, **coverage))
+        tokens_in, tokens_out = labels
+        in_width = max(in_width, len(tokens_in))
+        out_width = max(out_width, len(tokens_out))
+        table.append((
+            op, model, task, g["runs"], g["ok"], tokens_in, tokens_out, f"{g['seconds'] / g['runs']:.0f}",
             ", ".join("%s=%d" % kv for kv in sorted(g["fail"].items()))))
-    emit(args, obj, "\n".join(lines) if groups else "no ledger rows in the last %d days" % args.days)
+    columns = f"%-12s %-28s %-15s %5s %4s %{in_width}s %{out_width}s %7s  %s"
+    lines = [columns % row for row in table]
+    if incomplete:
+        lines.append("Token counts are reported per attempt. Fractions show reporting attempts out of all attempts. "
+                     "Billable counts may differ.")
+    emit(args, obj, "\n".join(lines))
     return 0
 
 
@@ -6491,6 +6524,8 @@ def build_parser(parser_class=argparse.ArgumentParser):
                    help="rank models by failed worker time and show list costs")
     s.add_argument("--report", action=UsageModeAction, nargs=0, default=False,
                    help="export failed attempts and retry replays from one ledger snapshot as JSON")
+    s.add_argument("--token-coverage", action=UsageModeAction, nargs=0, default=False,
+                   help="show token receipt coverage for each input and output total")
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_usage)
     return p

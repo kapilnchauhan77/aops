@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "coverage[f\"total_{field}\"] = g[field] if complete else None",
+    "replace": "coverage[f\"total_{field}\"] = g[field] if reported else None",
+    "why": "Treat a subtotal from one receipt as the complete total."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if args.token_coverage:\n                coverage[reported_field] = reported",
+    "replace": "if True:\n                coverage[reported_field] = reported",
+    "why": "Change the default JSON contract for existing consumers."
+  }
+]

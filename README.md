@@ -624,6 +624,15 @@ aops usage --days 7 --json
 
 Usage groups attempts by operator, routed model, and task type. For a single run, read `attempts` in the JSON response. It includes failed attempts as well as the successful one. `elapsed_s` includes time waiting for capacity.
 
+On `main` after v0.14.3, `aops usage` shows how many attempts reported token counts. If a timeout reports no input count and a retry reports 17, you’ll see `17 (1/2)` under `tokens in`. If neither attempt reports a count, you’ll see `unknown`. A reported zero counts. Input and output coverage can differ.
+
+```sh
+aops usage --days 2 --token-coverage
+aops usage --days 2 --token-coverage --json
+```
+
+With `--token-coverage`, the table includes fractions for every group, even `0/2` and `2/2`. In JSON, `tokens_in` and `tokens_out` keep their original numeric subtotals. A subtotal of zero alone cannot tell you whether any attempt reported a count. The flag adds `tokens_in_reported_attempts` and `tokens_out_reported_attempts` plus `total_tokens_in` and `total_tokens_out`. Each total is `null` if any attempt omitted that count. Use this flag with the task breakdown. Other report modes such as `--by-model` have their own summaries.
+
 | Field | Meaning |
 | --- | --- |
 | `list_cost_usd` | The provider's reported list price for one attempt, when available. |

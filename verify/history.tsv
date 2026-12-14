@@ -1305,3 +1305,167 @@ ts	id	event	commit	hash	note	result
 2026-12-14T05:58:29Z	login-expiry	sync	eadc15c	f1619b3ecbab7116	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
 2026-12-14T05:58:29Z	login-replace	run	eadc15c	03adb37b706c9013	exit 0, 1.2 s	holds
 2026-12-14T05:58:31Z	login-replace	sync	eadc15c	03adb37b706c9013	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T08:14:45Z	tokens-state	add	c2229b8	97dec805821d6eda	The plain usage table distinguishes complete counts, partial sums, unreported counts and zero, independently for input and output.	unchecked
+2026-12-14T08:14:45Z	tokens-state	run	c2229b8	97dec805821d6eda	exit 0, 0.7 s	holds
+2026-12-14T08:14:50Z	tokens-state	mutate	c2229b8	97dec805821d6eda	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/tokens-state.txt	killed 2 of 2
+2026-12-14T08:14:52Z	tokens-state	sync	c2229b8	97dec805821d6eda	Checked the token coverage rule against its CLI test and the supplied errors.	holds
+2026-12-14T08:14:54Z	tokens-input	add	c2229b8	a1b1c39e7648a11a	Only nonnegative integer counts contribute to token coverage. A malformed count on one side leaves the other side available.	unchecked
+2026-12-14T08:14:56Z	tokens-input	run	c2229b8	a1b1c39e7648a11a	exit 0, 0.9 s	holds
+2026-12-14T08:15:00Z	tokens-input	mutate	c2229b8	a1b1c39e7648a11a	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/tokens-input.txt	killed 2 of 2
+2026-12-14T08:15:02Z	tokens-input	sync	c2229b8	a1b1c39e7648a11a	Checked the token coverage rule against its CLI test and the supplied errors.	holds
+2026-12-14T08:15:03Z	tokens-output	add	c2229b8	a533c8cff8eeba38	The JSON option adds counts and independent nullable totals without changing the original subtotals, pricing or default keys.	unchecked
+2026-12-14T08:15:04Z	tokens-output	run	c2229b8	a533c8cff8eeba38	exit 0, 0.7 s	holds
+2026-12-14T08:15:07Z	tokens-output	mutate	c2229b8	a533c8cff8eeba38	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/tokens-output.txt	killed 2 of 2
+2026-12-14T08:15:08Z	tokens-output	sync	c2229b8	a533c8cff8eeba38	Checked the token coverage rule against its CLI test and the supplied errors.	holds
+2026-12-14T08:15:09Z	tokens-filters	add	c2229b8	5468c1ae63500c03	Usage counts match eligible attempts across health, date and fallback filters. Missing session prices do not invalidate token counts.	unchecked
+2026-12-14T08:15:11Z	tokens-filters	run	c2229b8	5468c1ae63500c03	exit 0, 1.3 s	holds
+2026-12-14T08:15:16Z	tokens-filters	mutate	c2229b8	5468c1ae63500c03	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/tokens-filters.txt	killed 2 of 2
+2026-12-14T08:15:17Z	tokens-filters	sync	c2229b8	5468c1ae63500c03	Checked the token coverage rule against its CLI test and the supplied errors.	holds
+2026-12-14T08:15:18Z	tokens-compat	add	c2229b8	787acfd783ec6005	The next usage command sees appended attempts, keeps gaps from earlier failures and leaves the ledger unchanged.	unchecked
+2026-12-14T08:15:19Z	tokens-compat	run	c2229b8	787acfd783ec6005	exit 0, 1.3 s	holds
+2026-12-14T08:15:25Z	tokens-compat	mutate	c2229b8	787acfd783ec6005	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/tokens-compat.txt	killed 2 of 2
+2026-12-14T08:15:27Z	tokens-compat	sync	c2229b8	787acfd783ec6005	Checked the token coverage rule against its CLI test and the supplied errors.	holds
+2026-12-14T08:15:28Z	tokens-flags	add	c2229b8	dca0452599fe7ddc	The parser rejects incompatible report modes in either order, including a zero retry budget. A missing ledger stays empty.	unchecked
+2026-12-14T08:15:29Z	tokens-flags	run	c2229b8	dca0452599fe7ddc	exit 0, 9.5 s	holds
+2026-12-14T08:16:01Z	tokens-flags	mutate	c2229b8	dca0452599fe7ddc	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/tokens-flags.txt	killed 2 of 2
+2026-12-14T08:16:04Z	tokens-flags	sync	c2229b8	dca0452599fe7ddc	Checked the token coverage rule against its CLI test and the supplied errors.	holds
+2026-12-14T08:16:07Z	suite-state	run	c2229b8	db7f5054672409a5	exit 0, 3.2 s	holds
+2026-12-14T08:16:12Z	suite-state	sync	c2229b8	db7f5054672409a5	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:16:14Z	software-scope	run	c2229b8	fba104445fa99d4f	exit 0, 3.3 s	holds
+2026-12-14T08:16:19Z	software-scope	sync	c2229b8	fba104445fa99d4f	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:16:20Z	worker-result	run	c2229b8	7868ce79f96c8ff4	exit 0, 1.1 s	holds
+2026-12-14T08:16:22Z	worker-result	sync	c2229b8	7868ce79f96c8ff4	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:16:23Z	checkpoint-resume	run	c2229b8	412086567655c9c4	exit 0, 6.5 s	holds
+2026-12-14T08:16:31Z	checkpoint-resume	sync	c2229b8	412086567655c9c4	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:16:33Z	named-files	run	c2229b8	06c0093881d0c828	exit 0, 5.4 s	holds
+2026-12-14T08:16:40Z	named-files	sync	c2229b8	06c0093881d0c828	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:16:41Z	editor-stop	run	c2229b8	1a6e84e864033c31	exit 0, 5.8 s	holds
+2026-12-14T08:16:48Z	editor-stop	sync	c2229b8	1a6e84e864033c31	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:16:48Z	find-state	run	c2229b8	90d8ca7a3bb16cb7	exit 0, 4.5 s	holds
+2026-12-14T08:16:54Z	find-state	sync	c2229b8	90d8ca7a3bb16cb7	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:16:55Z	find-replace	run	c2229b8	c53b0b12c52386ef	exit 0, 1.8 s	holds
+2026-12-14T08:16:57Z	find-replace	sync	c2229b8	c53b0b12c52386ef	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:16:58Z	find-caller	run	c2229b8	15bfe2bdebca9b3b	exit 0, 1.2 s	holds
+2026-12-14T08:17:01Z	find-caller	sync	c2229b8	15bfe2bdebca9b3b	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:17:01Z	find-match	run	c2229b8	66221c72b4acb9a1	exit 0, 4.5 s	holds
+2026-12-14T08:17:07Z	find-match	sync	c2229b8	66221c72b4acb9a1	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:17:08Z	find-read	run	c2229b8	3e2f9b56e82f49ff	exit 0, 2.2 s	holds
+2026-12-14T08:17:11Z	find-read	sync	c2229b8	3e2f9b56e82f49ff	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:17:11Z	find-clear	run	c2229b8	89ae459ca154abb1	exit 0, 1.1 s	holds
+2026-12-14T08:17:13Z	find-clear	sync	c2229b8	89ae459ca154abb1	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:17:14Z	demo-state	run	c2229b8	d34f3c570820e2f1	exit 0, 0.7 s	holds
+2026-12-14T08:17:15Z	demo-state	sync	c2229b8	d34f3c570820e2f1	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:17:17Z	demo-attempt	run	c2229b8	48c7a18725ce7d59	exit 0, 1.5 s	holds
+2026-12-14T08:17:19Z	demo-attempt	sync	c2229b8	48c7a18725ce7d59	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:17:19Z	demo-caller	run	c2229b8	40418d0c0789ef69	exit 0, 2.2 s	holds
+2026-12-14T08:17:22Z	demo-caller	sync	c2229b8	40418d0c0789ef69	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:17:23Z	demo-complete	run	c2229b8	7b933d49c190702d	exit 0, 1.1 s	holds
+2026-12-14T08:17:25Z	demo-complete	sync	c2229b8	7b933d49c190702d	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:17:25Z	demo-isolate	run	c2229b8	8857854d7e1d5e10	exit 0, 1.7 s	holds
+2026-12-14T08:17:28Z	demo-isolate	sync	c2229b8	8857854d7e1d5e10	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:17:29Z	demo-time	run	c2229b8	5ce1a1f17c696d96	exit 0, 2.9 s	holds
+2026-12-14T08:17:34Z	demo-time	sync	c2229b8	5ce1a1f17c696d96	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:17:35Z	demo-receipt	run	c2229b8	8ba3d8b2cd5e0176	exit 0, 3.1 s	holds
+2026-12-14T08:17:40Z	demo-receipt	sync	c2229b8	8ba3d8b2cd5e0176	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:17:41Z	demo-router	run	c2229b8	95b710dd1281f5e2	exit 0, 8.7 s	holds
+2026-12-14T08:17:51Z	demo-router	sync	c2229b8	95b710dd1281f5e2	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:17:53Z	price-session	run	c2229b8	5af80969c52ff3c1	exit 0, 4.5 s	holds
+2026-12-14T08:17:59Z	price-session	sync	c2229b8	5af80969c52ff3c1	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:18:01Z	price-followup	run	c2229b8	34d897623f8088e2	exit 0, 4.6 s	holds
+2026-12-14T08:18:07Z	price-followup	sync	c2229b8	34d897623f8088e2	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:18:09Z	price-native	run	c2229b8	28125d376060e7ff	exit 0, 2.9 s	holds
+2026-12-14T08:18:13Z	price-native	sync	c2229b8	28125d376060e7ff	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:18:14Z	price-history	run	c2229b8	a04b3af18491c28d	exit 0, 1.9 s	holds
+2026-12-14T08:18:17Z	price-history	sync	c2229b8	a04b3af18491c28d	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:18:19Z	price-total	run	c2229b8	733afc2674ea596b	exit 0, 2.7 s	holds
+2026-12-14T08:18:24Z	price-total	sync	c2229b8	733afc2674ea596b	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:18:25Z	price-timeout	run	c2229b8	a8a1aeb98cb82890	exit 0, 14.4 s	holds
+2026-12-14T08:18:44Z	price-timeout	sync	c2229b8	a8a1aeb98cb82890	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:18:49Z	output-state	run	c2229b8	66d9fc828d57f384	exit 0, 3 s	holds
+2026-12-14T08:18:55Z	output-state	sync	c2229b8	66d9fc828d57f384	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:18:58Z	output-bound	run	c2229b8	745037d064a6b85a	exit 0, 8.3 s	holds
+2026-12-14T08:19:10Z	output-bound	sync	c2229b8	745037d064a6b85a	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:19:12Z	output-next	run	c2229b8	cda4a30bd6ca3adb	exit 0, 2.6 s	holds
+2026-12-14T08:19:16Z	output-next	sync	c2229b8	cda4a30bd6ca3adb	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:19:18Z	output-resume	run	c2229b8	04ea19d08f7ed5ab	exit 0, 5.2 s	holds
+2026-12-14T08:19:25Z	output-resume	sync	c2229b8	04ea19d08f7ed5ab	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:19:31Z	output-private	run	c2229b8	473789e49dc65b1b	exit 0, 4.7 s	holds
+2026-12-14T08:19:41Z	output-private	sync	c2229b8	473789e49dc65b1b	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:19:44Z	output-stop	run	c2229b8	cb92793218fbd2db	exit 0, 2.2 s	holds
+2026-12-14T08:19:48Z	output-stop	sync	c2229b8	cb92793218fbd2db	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:19:49Z	report-state	run	c2229b8	91596116b9f00f4a	exit 0, 1.2 s	holds
+2026-12-14T08:19:52Z	report-state	sync	c2229b8	91596116b9f00f4a	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:19:53Z	report-mode	run	c2229b8	4785f9473ef3d150	exit 0, 11.6 s	holds
+2026-12-14T08:20:06Z	report-mode	sync	c2229b8	4785f9473ef3d150	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:20:07Z	report-transfer	run	c2229b8	4be6665663bab9e2	exit 0, 0.7 s	holds
+2026-12-14T08:20:09Z	report-transfer	sync	c2229b8	4be6665663bab9e2	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:20:11Z	report-runs	run	c2229b8	4ce07820d6e459ae	exit 0, 5.8 s	holds
+2026-12-14T08:20:18Z	report-runs	sync	c2229b8	4ce07820d6e459ae	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:20:20Z	report-privacy	run	c2229b8	4f9246fc8354becd	exit 0, 6.2 s	holds
+2026-12-14T08:20:28Z	report-privacy	sync	c2229b8	4f9246fc8354becd	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:20:29Z	report-guard	run	c2229b8	16ee4d6fb057c3de	exit 0, 10 s	holds
+2026-12-14T08:20:41Z	report-guard	sync	c2229b8	16ee4d6fb057c3de	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:20:43Z	report-ready	run	c2229b8	e3831494ce637e9a	exit 0, 1.7 s	holds
+2026-12-14T08:20:47Z	report-ready	sync	c2229b8	e3831494ce637e9a	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:20:50Z	report-reset	run	c2229b8	0535a2f6730c8671	exit 0, 1.9 s	holds
+2026-12-14T08:20:53Z	report-reset	sync	c2229b8	0535a2f6730c8671	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:20:55Z	claude-reset-clock	run	c2229b8	8fdd3a0f89c2fb34	exit 0, 0.8 s	holds
+2026-12-14T08:20:57Z	claude-reset-clock	sync	c2229b8	8fdd3a0f89c2fb34	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:20:59Z	claude-reset-guard	run	c2229b8	e0995dd301d1cb47	exit 0, 1.5 s	holds
+2026-12-14T08:21:04Z	claude-reset-guard	sync	c2229b8	e0995dd301d1cb47	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:21:07Z	claude-reset-source	run	c2229b8	a33c13e7494a4908	exit 0, 1.6 s	holds
+2026-12-14T08:21:11Z	claude-reset-source	sync	c2229b8	a33c13e7494a4908	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:21:14Z	claude-reset-health	run	c2229b8	3473abf4f0f09801	exit 0, 2.9 s	holds
+2026-12-14T08:21:18Z	claude-reset-health	sync	c2229b8	3473abf4f0f09801	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:21:20Z	claude-reset-review	run	c2229b8	81ac8235cf2e7f2a	exit 0, 6 s	holds
+2026-12-14T08:21:28Z	claude-reset-review	sync	c2229b8	81ac8235cf2e7f2a	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:21:30Z	claude-reset-wait	run	c2229b8	136d6eaaa6bd29c3	exit 0, 6 s	holds
+2026-12-14T08:21:37Z	claude-reset-wait	sync	c2229b8	136d6eaaa6bd29c3	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:21:39Z	worktree-state	run	c2229b8	ce8336e96b819065	exit 0, 2.5 s	holds
+2026-12-14T08:21:44Z	worktree-state	sync	c2229b8	ce8336e96b819065	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:21:46Z	worktree-preflight	run	c2229b8	147a57f523619a8a	exit 0, 4.3 s	holds
+2026-12-14T08:21:51Z	worktree-preflight	sync	c2229b8	147a57f523619a8a	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:21:52Z	worktree-unsafe	run	c2229b8	3afbb7363ffa8154	exit 0, 4.3 s	holds
+2026-12-14T08:21:57Z	worktree-unsafe	sync	c2229b8	3afbb7363ffa8154	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:21:58Z	worktree-failure	run	c2229b8	c0223b3fb9002786	exit 0, 2.4 s	holds
+2026-12-14T08:22:01Z	worktree-failure	sync	c2229b8	c0223b3fb9002786	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:22:03Z	worktree-change	run	c2229b8	2f36fcf251fb563f	exit 0, 12.8 s	holds
+2026-12-14T08:22:16Z	worktree-change	sync	c2229b8	2f36fcf251fb563f	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:22:17Z	worktree-dispatch	run	c2229b8	83a449a0a30b7353	exit 0, 4.9 s	holds
+2026-12-14T08:22:23Z	worktree-dispatch	sync	c2229b8	83a449a0a30b7353	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:22:24Z	worktree-stable	run	c2229b8	2bd8d21900fcac4e	exit 0, 7 s	holds
+2026-12-14T08:22:32Z	worktree-stable	sync	c2229b8	2bd8d21900fcac4e	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:22:33Z	worktree-recheck	run	c2229b8	821f66b2f4c2b2ed	exit 0, 3.4 s	holds
+2026-12-14T08:22:37Z	worktree-recheck	sync	c2229b8	821f66b2f4c2b2ed	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:22:37Z	login-state	run	c2229b8	ed08600acd07b308	exit 0, 1.1 s	holds
+2026-12-14T08:22:39Z	login-state	sync	c2229b8	ed08600acd07b308	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:22:40Z	login-envelope	run	c2229b8	f9928c0ab04fd111	exit 0, 8.4 s	holds
+2026-12-14T08:22:48Z	login-envelope	sync	c2229b8	f9928c0ab04fd111	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:22:49Z	login-source	run	c2229b8	3aa7c090f105dfcf	exit 0, 2.7 s	holds
+2026-12-14T08:22:52Z	login-source	sync	c2229b8	3aa7c090f105dfcf	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:22:53Z	login-recovery	run	c2229b8	19f217d47777d37a	exit 0, 4.7 s	holds
+2026-12-14T08:22:58Z	login-recovery	sync	c2229b8	19f217d47777d37a	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:22:58Z	login-race	run	c2229b8	e7a0ff1d4e40a466	exit 0, 0.9 s	holds
+2026-12-14T08:22:59Z	login-race	sync	c2229b8	e7a0ff1d4e40a466	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:23:00Z	login-expiry	run	c2229b8	4ad759c691b94e2c	exit 0, 0.7 s	holds
+2026-12-14T08:23:01Z	login-expiry	sync	c2229b8	4ad759c691b94e2c	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:23:01Z	login-replace	run	c2229b8	e2a41530007c8e8f	exit 0, 2.7 s	holds
+2026-12-14T08:23:04Z	login-replace	sync	c2229b8	e2a41530007c8e8f	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:25:50Z	tokens-state	run	c2229b8	cb7087402ed9008f	exit 0, 2.6 s	holds
+2026-12-14T08:25:58Z	tokens-state	mutate	c2229b8	cb7087402ed9008f	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/tokens-state.txt	killed 2 of 2
+2026-12-14T08:26:00Z	tokens-state	sync	c2229b8	cb7087402ed9008f	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:26:01Z	tokens-input	run	c2229b8	5ff4a4e1088645ef	exit 0, 1.9 s	holds
+2026-12-14T08:26:08Z	tokens-input	mutate	c2229b8	5ff4a4e1088645ef	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/tokens-input.txt	killed 2 of 2
+2026-12-14T08:26:10Z	tokens-input	sync	c2229b8	5ff4a4e1088645ef	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:26:11Z	tokens-output	run	c2229b8	f0b3cc6d53750424	exit 0, 1.4 s	holds
+2026-12-14T08:26:20Z	tokens-output	mutate	c2229b8	f0b3cc6d53750424	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/tokens-output.txt	killed 2 of 2
+2026-12-14T08:26:21Z	tokens-output	sync	c2229b8	f0b3cc6d53750424	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:26:23Z	tokens-filters	run	c2229b8	d3f9cc3724e5769d	exit 0, 2.1 s	holds
+2026-12-14T08:26:34Z	tokens-filters	mutate	c2229b8	d3f9cc3724e5769d	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/tokens-filters.txt	killed 2 of 2
+2026-12-14T08:26:35Z	tokens-filters	sync	c2229b8	d3f9cc3724e5769d	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:26:38Z	tokens-compat	run	c2229b8	8d7783317337ad32	exit 0, 2.2 s	holds
+2026-12-14T08:26:49Z	tokens-compat	mutate	c2229b8	8d7783317337ad32	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/tokens-compat.txt	killed 2 of 2
+2026-12-14T08:26:52Z	tokens-compat	sync	c2229b8	8d7783317337ad32	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-14T08:26:54Z	tokens-flags	run	c2229b8	00f888d780db7ddc	exit 0, 8.9 s	holds
+2026-12-14T08:27:40Z	tokens-flags	mutate	c2229b8	00f888d780db7ddc	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/tokens-flags.txt	killed 2 of 2
+2026-12-14T08:27:44Z	tokens-flags	sync	c2229b8	00f888d780db7ddc	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds

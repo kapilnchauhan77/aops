@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "\"token_coverage\": (\"friction\", \"retry_budget\", \"report\", \"by_model\"),",
+    "replace": "\"token_coverage\": (\"friction\", \"report\", \"by_model\"),",
+    "why": "Accept a prior retry budget in the task coverage report."
+  },
+  {
+    "file": "bin/aops",
+    "find": "\"report\": (\"friction\", \"health\", \"by_model\", \"retry_budget\", \"token_coverage\"),",
+    "replace": "\"report\": (\"friction\", \"health\", \"by_model\", \"retry_budget\"),",
+    "why": "Allow the report export to override the token option."
+  }
+]

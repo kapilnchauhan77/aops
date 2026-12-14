@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if op_name == \"claude\":\n            logins = state.get(\"_claude_login_cooldowns\") or {}",
+    "replace": "if op_name == \"claude\" and snapshot is not None:\n            logins = state.get(\"_claude_login_cooldowns\") or {}",
+    "why": "Carry an old sign-in pause into a replacement profile."
+  },
+  {
+    "file": "bin/aops",
+    "find": "clear_cooldown(args.operator, args.name, key_to_clear if args.action == \"enable\" else None)",
+    "replace": "clear_cooldown(args.operator, args.name, key_to_clear if args.action == \"enable\" else None, snapshot={} if args.action == \"enable\" else None)",
+    "why": "Keep the old sign-in pause after explicitly re-enabling the profile."
+  }
+]

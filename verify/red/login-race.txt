@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k test_earlier_successful test_claude_login
+# defect: bin/aops:1243 edit: Rely on the timestamp to distinguish simultaneous sign-in failures.
+# exit: 1
+# digest: eac57de28fda2a71
+FAIL  login-race. a planted defect made the check fail at bin/aops:1243: edit: Rely on the timestamp to distinguish simultaneous sign-in failures. (exit 1)
+F
+======================================================================
+FAIL: test_earlier_successful_probe_cannot_clear_new_failure_with_same_deadline (test_claude_login.ClaudeLoginTests.test_earlier_successful_probe_cannot_clear_new_failure_with_same_deadline)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_login.py", line 280, in test_earlier_successful_probe_cannot_clear_new_failure_with_same_deadline
+    self.assertFalse(self.accounts()["affected"]["logged_in"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 1 test in 0.632s
+
+FAILED (failures=1)

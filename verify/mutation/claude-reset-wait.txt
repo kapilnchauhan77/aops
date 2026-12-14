@@ -13,6 +13,6 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
-  killed    bin/aops:2481  edit: Read Claude notices from other operators.. exit 1
-  killed    bin/aops:2481  edit: Use a message outside JSON mode.. exit 1
-  killed    bin/aops:2482  edit: Use an untrusted message from stderr.. exit 1
+  killed    bin/aops:2520  edit: Read Claude notices from other operators.. exit 1
+  killed    bin/aops:2520  edit: Use a message outside JSON mode.. exit 1
+  killed    bin/aops:2521  edit: Use an untrusted message from stderr.. exit 1

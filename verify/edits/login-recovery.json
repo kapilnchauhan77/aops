@@ -1,0 +1,20 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "snapshot=state_before)",
+    "replace": "snapshot=state_before if args.account else {})",
+    "why": "Report a successful live check during a sweep but leave the profile paused."
+  },
+  {
+    "file": "bin/aops",
+    "find": "\"aops health --operator claude --account=\" + shlex.quote(profile)",
+    "replace": "\"aops health --operator claude --account=\" + profile",
+    "why": "Split a profile name containing spaces across multiple arguments."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if len(reason) > 160 or not profile.isprintable() or scrub(reason) != reason:",
+    "replace": "if len(profile) > 80 or not profile.isprintable() or scrub(reason) != reason:",
+    "why": "Check the raw name length and truncate the printed recovery command after quoting."
+  }
+]

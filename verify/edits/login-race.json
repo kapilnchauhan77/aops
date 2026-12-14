@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "logins[account] = {\"until\": until, \"observation\": uuid.uuid4().hex}",
+    "replace": "logins[account] = {\"until\": until}",
+    "why": "Rely on the timestamp to distinguish simultaneous sign-in failures."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if snapshot is None or logins.get(account) == (before.get(\"_claude_login_cooldowns\") or {}).get(account):",
+    "replace": "if snapshot is None or account in logins:",
+    "why": "Accept a success that predates the latest failure."
+  }
+]

@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k test_health_extends test_claude_login
+# defect: bin/aops:1242 edit: Ignore a longer configured pause.
+# exit: 1
+# digest: fb3dde794d344aca
+FAIL  login-state. a planted defect made the check fail at bin/aops:1242: edit: Ignore a longer configured pause. (exit 1)
+F
+======================================================================
+FAIL: test_health_extends_to_configured_floor_and_keeps_longer_shared_quota (test_claude_login.ClaudeLoginTests.test_health_extends_to_configured_floor_and_keeps_longer_shared_quota)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_login.py", line 257, in test_health_extends_to_configured_floor_and_keeps_longer_shared_quota
+    self.assertFalse(rows["affected"]["logged_in"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 1 test in 0.517s
+
+FAILED (failures=1)

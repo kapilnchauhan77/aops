@@ -1,9 +1,9 @@
 # made by 100x verify mutate
 # command: cd tests && python3 -B -m unittest -k converts_complete_notices test_claude_reset
-# defect: bin/aops:1765 edit: Ignore the provider time zone.
+# defect: bin/aops:1803 edit: Ignore the provider time zone.
 # exit: 1
-# digest: 769ff73032042271
-FAIL  claude-reset-clock. a planted defect made the check fail at bin/aops:1765: edit: Ignore the provider time zone. (exit 1)
+# digest: 402b54e2bfe751f1
+FAIL  claude-reset-clock. a planted defect made the check fail at bin/aops:1803: edit: Ignore the provider time zone. (exit 1)
 FFFFFFFF
 ======================================================================
 FAIL: test_converts_complete_notices_to_utc_with_their_own_time_windows (test_claude_reset.ClaudeResetParsingTests.test_converts_complete_notices_to_utc_with_their_own_time_windows) (message="You've hit your 5-hour limit · resets 1:50am (Asia/Calcutta)", now='2026-12-13T18:00')
@@ -94,6 +94,6 @@ Traceback (most recent call last):
 AssertionError: 1772942400.0 != 1772956800.0
 
 ----------------------------------------------------------------------
-Ran 1 test in 0.039s
+Ran 1 test in 0.055s
 
 FAILED (failures=8)

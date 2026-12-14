@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k test_review_sets_pause test_claude_login
+# defect: bin/aops:1204 edit: Keep a profile paused at the exact time it becomes eligible.
+# exit: 1
+# digest: 1e8f10722d5d63a7
+FAIL  login-expiry. a planted defect made the check fail at bin/aops:1204: edit: Keep a profile paused at the exact time it becomes eligible. (exit 1)
+F
+======================================================================
+FAIL: test_review_sets_pause_and_expiry_returns_to_normal_eligibility (test_claude_login.ClaudeLoginTests.test_review_sets_pause_and_expiry_returns_to_normal_eligibility)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_login.py", line 222, in test_review_sets_pause_and_expiry_returns_to_normal_eligibility
+    self.assertTrue(row["logged_in"])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 1 test in 0.509s
+
+FAILED (failures=1)

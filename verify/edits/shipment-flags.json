@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "return built and approved and scoped and proven and journey and unchanged",
+    "replace": "return built and approved and scoped and proven and journey",
+    "why": "Ignore concurrent changes"
+  },
+  {
+    "file": "bin/aops",
+    "find": "return built and approved and scoped and proven and journey and unchanged",
+    "replace": "return built and approved and scoped and proven and unchanged",
+    "why": "Drop the customer journey"
+  }
+]

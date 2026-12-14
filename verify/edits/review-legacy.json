@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "    return body\n",
+    "replace": "    return PRASHANTH_RUBRIC + body\n",
+    "why": "Send a second severity scale to a legacy reviewer"
+  }
+]

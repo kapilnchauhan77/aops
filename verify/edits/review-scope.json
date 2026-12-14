@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "key not in (\"frontend-build\", \"backend-build\", \"ui-check\")",
+    "replace": "key not in (\"frontend-build\", \"backend-build\", \"ui-check\", \"writing\")",
+    "why": "Send writing tasks to a code reviewer"
+  },
+  {
+    "file": "bin/aops",
+    "find": "(?:credentials?|secrets?|service[-_]?account)",
+    "replace": "(?:secrets?|service[-_]?account)",
+    "why": "Include a private credentials file in the review artifact"
+  }
+]

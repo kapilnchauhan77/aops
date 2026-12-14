@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "self.before = checkpoint.data.setdefault(\"review_baseline\", initial)",
+    "replace": "self.before = initial",
+    "why": "Forget the initial review snapshot after a restart"
+  }
+]

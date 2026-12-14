@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "artifact += _review_proofs(scope.root, scope.acceptance)",
+    "replace": "artifact += \"\"",
+    "why": "Hide model and journey assertions from the independent reviewer"
+  }
+]

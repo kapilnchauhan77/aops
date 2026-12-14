@@ -1,0 +1,31 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_shipment.ReleasePredicate.test_all_readiness_states
+# defect: bin/aops:5218 edit: Ignore concurrent changes
+# exit: 1
+# digest: 3de82ed85cdd5562
+FAIL  shipment-flags. a planted defect made the check fail at bin/aops:5218: edit: Ignore concurrent changes (exit 1)
+F
+======================================================================
+FAIL: test_all_readiness_states (test_shipment.ReleasePredicate.test_all_readiness_states)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_shipment.py", line 35, in test_all_readiness_states
+    self.assertEqual(approved, [(True, True, True, True, True, True)])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [(True, True, True, True, True, False), (True, True, True, True, True, True)] != [(True, True, True, True, True, True)]
+
+First differing element 0:
+(True, True, True, True, True, False)
+(True, True, True, True, True, True)
+
+First list contains 1 additional elements.
+First extra element 1:
+(True, True, True, True, True, True)
+
+- [(True, True, True, True, True, False), (True, True, True, True, True, True)]
++ [(True, True, True, True, True, True)]
+
+----------------------------------------------------------------------
+Ran 1 test in 0.326s
+
+FAILED (failures=1)

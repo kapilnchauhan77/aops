@@ -1,0 +1,8 @@
+[
+  {
+    "file": "aops_tools/documents.py",
+    "find": "result[\"emails\"].append(part.strip())",
+    "replace": "result[\"phones\"].append(part.strip())",
+    "why": "Mislabel an address as a phone number"
+  }
+]

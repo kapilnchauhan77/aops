@@ -1,0 +1,27 @@
+# made by 100x verify mutate
+# command: test -n "$AOPS_TEST_TOOLKIT_HOME" && cd tests && python3 -B -m unittest test_auto_tools.Router.test_real_installed_tools
+# defect: aops_tools/documents.py:35 edit: Mislabel an address as a phone number
+# exit: 1
+# digest: d2fee36ac516474c
+FAIL  installed-tools. a planted defect made the check fail at aops_tools/documents.py:35: edit: Mislabel an address as a phone number (exit 1)
+F
+======================================================================
+FAIL: test_real_installed_tools (test_auto_tools.Router.test_real_installed_tools)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_auto_tools.py", line 119, in test_real_installed_tools
+    self.assertEqual(json.loads(run("leads", "index.html"))["pages"][0]["emails"], ["hi@example.org"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['hi@example.org']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'hi@example.org'
+
+- []
++ ['hi@example.org']
+
+----------------------------------------------------------------------
+Ran 1 test in 8.115s
+
+FAILED (failures=1)

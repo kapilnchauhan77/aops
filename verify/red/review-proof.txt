@@ -1,0 +1,23 @@
+# made by 100x verify mutate
+# command: test -n "$AOPS_TEST_100X_CHECKOUT" && cd tests && python3 -B -m unittest test_auto_review.ReviewFlow.test_repair_rechecks_real_100x_and_preserves_the_failure
+# defect: bin/aops:5493 edit: Misreport a proof failure as an operator failure
+# exit: 1
+# digest: 56fcc8330b681b20
+FAIL  review-proof. a planted defect made the check fail at bin/aops:5493: edit: Misreport a proof failure as an operator failure (exit 1)
+F
+======================================================================
+FAIL: test_repair_rechecks_real_100x_and_preserves_the_failure (test_auto_review.ReviewFlow.test_repair_rechecks_real_100x_and_preserves_the_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_auto_review.py", line 279, in test_repair_rechecks_real_100x_and_preserves_the_failure
+    self.assertEqual(out["outcome"], "verification_required")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'review_required' != 'verification_required'
+- review_required
++ verification_required
+
+
+----------------------------------------------------------------------
+Ran 1 test in 2.509s
+
+FAILED (failures=1)

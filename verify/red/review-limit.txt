@@ -1,0 +1,32 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_auto_review.ReviewFlow.test_stops_after_two_repairs_or_no_progress
+# defect: bin/aops:5447 edit: Deny the second allowed repair even after progress
+# exit: 1
+# digest: 25368c038a8389ad
+FAIL  review-limit. a planted defect made the check fail at bin/aops:5447: edit: Deny the second allowed repair even after progress (exit 1)
+FF
+======================================================================
+FAIL: test_stops_after_two_repairs_or_no_progress (test_auto_review.ReviewFlow.test_stops_after_two_repairs_or_no_progress) (case='limit')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_auto_review.py", line 205, in test_stops_after_two_repairs_or_no_progress
+    self.assertEqual(len(self.calls()), count)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 6
+
+======================================================================
+FAIL: test_stops_after_two_repairs_or_no_progress (test_auto_review.ReviewFlow.test_stops_after_two_repairs_or_no_progress) (case='repeat')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_auto_review.py", line 204, in test_stops_after_two_repairs_or_no_progress
+    self.assertEqual(out["review"]["status"], status)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'changes_requested' != 'stalled'
+- changes_requested
++ stalled
+
+
+----------------------------------------------------------------------
+Ran 1 test in 1.472s
+
+FAILED (failures=2)

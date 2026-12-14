@@ -15,6 +15,7 @@ task_types:
         model: sonnet
   code-review:
     access: read
+    prashanth: true
     route:
       - operator: claude
         model: sonnet

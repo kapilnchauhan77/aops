@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if number == 3 or not paths or task.get(\"access\", \"write\") != \"write\":",
+    "replace": "if number == 2 or not paths or task.get(\"access\", \"write\") != \"write\":",
+    "why": "Deny the second allowed repair even after progress"
+  },
+  {
+    "file": "bin/aops",
+    "find": "if issues in previous:",
+    "replace": "if False:",
+    "why": "Keep repairing identical material findings"
+  }
+]

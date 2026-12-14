@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if latest[\"outcome\"] == \"verification_required\":",
+    "replace": "if False:",
+    "why": "Misreport a proof failure as an operator failure"
+  },
+  {
+    "file": "bin/aops",
+    "find": "For direct software edits without a completed review, run aops review --prashanth ",
+    "replace": "For direct software edits, skip review. ",
+    "why": "Omit independent review from direct editor reminders"
+  }
+]

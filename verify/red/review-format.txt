@@ -1,0 +1,51 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_auto_review.ReviewFlow.test_freeform_review_preserves_caller_format_and_task_rules
+# defect: bin/aops:4882 edit: Force the structured output validator on a custom review brief
+# exit: 1
+# digest: 507455d43b265a7d
+FAIL  review-format. a planted defect made the check fail at bin/aops:4882: edit: Force the structured output validator on a custom review brief (exit 1)
+F
+======================================================================
+FAIL: test_freeform_review_preserves_caller_format_and_task_rules (test_auto_review.ReviewFlow.test_freeform_review_preserves_caller_format_and_task_rules) (flags=())
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_auto_review.py", line 365, in test_freeform_review_preserves_caller_format_and_task_rules
+    result = self.run_task(*flags, task="code-review", prompt=brief, case="legacy")
+  File "<project>/tests/test_auto_review.py", line 147, in run_task
+    return self.cli(
+           ~~~~~~~~^
+        "run",
+        ^^^^^^
+    ...<8 lines>...
+        **kwargs,
+        ^^^^^^^^^
+    )
+    ^
+  File "<project>/tests/test_auto_review.py", line 141, in cli
+    self.assertEqual(proc.returncode, code, proc.stderr or proc.stdout[:450])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 0 : {
+ "ok": false,
+ "run_id": "20261213-210344-db0956",
+ "task_type": "code-review",
+ "role": "build",
+ "operator": null,
+ "account": null,
+ "model": null,
+ "answer": "",
+ "outcome": "error",
+ "attempts": [
+  {
+   "operator": "codex",
+   "account": "fixture",
+   "model": "demo",
+   "effort": null,
+   "outcome": "error",
+   "reason": "Invalid Prashanth review. Supply one complete JSON report with a consistent verdict.",
+   "duration_s": 0.1,
+   "toke
+
+----------------------------------------------------------------------
+Ran 1 test in 1.355s
+
+FAILED (failures=1)

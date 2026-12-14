@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "detailed = args.prashanth is True",
+    "replace": "detailed = args.prashanth is not False and key == \"code-review\" and not args.raw",
+    "why": "Force the structured output validator on a custom review brief"
+  }
+]

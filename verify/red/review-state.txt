@@ -1,0 +1,27 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_auto_review.ReviewFlow.test_ranked_report_and_structured_provider
+# defect: bin/aops:5018 edit: Put advisory items above blockers
+# exit: 1
+# digest: 1201cefb52b8315e
+FAIL  review-state. a planted defect made the check fail at bin/aops:5018: edit: Put advisory items above blockers (exit 1)
+F
+======================================================================
+FAIL: test_ranked_report_and_structured_provider (test_auto_review.ReviewFlow.test_ranked_report_and_structured_provider)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_auto_review.py", line 177, in test_ranked_report_and_structured_provider
+    self.assertEqual([item["severity"] for item in report["findings"]], ["Blocker", "Should fix", "Nit"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['Nit', 'Should fix', 'Blocker'] != ['Blocker', 'Should fix', 'Nit']
+
+First differing element 0:
+'Nit'
+'Blocker'
+
+- ['Nit', 'Should fix', 'Blocker']
++ ['Blocker', 'Should fix', 'Nit']
+
+----------------------------------------------------------------------
+Ran 1 test in 0.457s
+
+FAILED (failures=1)

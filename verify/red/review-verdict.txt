@@ -1,0 +1,48 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_auto_review.ReviewFlow.test_refuses_invalid_reports
+# defect: bin/aops:5020 edit: Accept approval with material findings
+# exit: 1
+# digest: f4ca163e5add20c8
+FAIL  review-verdict. a planted defect made the check fail at bin/aops:5020: edit: Accept approval with material findings (exit 1)
+F
+======================================================================
+FAIL: test_refuses_invalid_reports (test_auto_review.ReviewFlow.test_refuses_invalid_reports) (case='conflict')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_auto_review.py", line 191, in test_refuses_invalid_reports
+    result = self.run_task(case=case, code=4)
+  File "<project>/tests/test_auto_review.py", line 131, in run_task
+    return self.cli("run", "--task-type", task, "--operator", operator, "--no-fallback",
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    "--prompt", prompt, *options, **kwargs)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_auto_review.py", line 127, in cli
+    self.assertEqual(proc.returncode, code, proc.stderr or proc.stdout[:450])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 4 : {
+ "ok": true,
+ "run_id": "20261213-200924-dea647",
+ "task_type": "backend-build",
+ "role": "build",
+ "operator": "codex",
+ "account": "fixture",
+ "model": "demo",
+ "answer": "private builder reasoning",
+ "outcome": "ok",
+ "attempts": [
+  {
+   "operator": "codex",
+   "account": "fixture",
+   "model": "demo",
+   "effort": null,
+   "outcome": "ok",
+   "reason": "",
+   "duration_s": 0.2,
+   "tokens_in": null,
+   "tokens_out": null,
+   "list_cost_usd
+
+----------------------------------------------------------------------
+Ran 1 test in 1.453s
+
+FAILED (failures=1)

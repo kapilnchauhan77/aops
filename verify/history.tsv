@@ -1469,3 +1469,263 @@ ts	id	event	commit	hash	note	result
 2026-12-14T08:26:54Z	tokens-flags	run	c2229b8	00f888d780db7ddc	exit 0, 8.9 s	holds
 2026-12-14T08:27:40Z	tokens-flags	mutate	c2229b8	00f888d780db7ddc	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/tokens-flags.txt	killed 2 of 2
 2026-12-14T08:27:44Z	tokens-flags	sync	c2229b8	00f888d780db7ddc	Checked the usage table, opt-in JSON fields and option conflicts against the earlier behavior.	holds
+2026-12-13T14:39:02Z	review-state	add	dce70f8	f1bcc3f8b0661fd0	A structured report ranks Blocker, Should fix and Nit findings and gives strengths, locations, impact and fixes.	unchecked
+2026-12-13T14:39:02Z	review-scope	add	dce70f8	430ad9bcc507e261	Non-software tasks and explicit opt-outs do not trigger review, and a private input cannot enter automatic review.	unchecked
+2026-12-13T14:39:03Z	review-independent	add	dce70f8	5f4b1569baf2dae5	For all three builder routes a different reviewer gets the changed source and requirement without builder reasoning. Only material findings go to the repair.	unchecked
+2026-12-13T14:39:03Z	review-verdict	add	dce70f8	e06c63914baaf4fc	A contradictory approval, duplicate verdict or incomplete finding cannot authorize a repair or finish successfully.	unchecked
+2026-12-13T14:39:04Z	review-limit	add	dce70f8	e3c17c271d344791	The loop stops on repeated findings, no change, failure or after at most two repairs and three reviews.	unchecked
+2026-12-13T14:39:05Z	review-proof	add	dce70f8	835a69d7f444a67b	A repair that introduces unverified logic stops before approval. Native edit hooks request both proof and review once.	unchecked
+2026-12-13T14:39:08Z	review-state	mutate	dce70f8	f1bcc3f8b0661fd0	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/review-state.txt	killed 1 of 1
+2026-12-13T14:39:14Z	review-scope	mutate	dce70f8	430ad9bcc507e261	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/review-scope.txt	killed 1 of 1
+2026-12-13T14:39:21Z	review-independent	mutate	dce70f8	5f4b1569baf2dae5	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/review-independent.txt	killed 2 of 2
+2026-12-13T14:39:25Z	review-verdict	mutate	dce70f8	e06c63914baaf4fc	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/review-verdict.txt	killed 1 of 1
+2026-12-13T14:39:31Z	review-limit	mutate	dce70f8	e3c17c271d344791	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/review-limit.txt	killed 2 of 2
+2026-12-13T14:39:44Z	review-proof	mutate	dce70f8	835a69d7f444a67b	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/review-proof.txt	killed 2 of 2
+2026-12-13T14:42:14Z	review-state	run	dce70f8	38393532dd0e5687	exit 0, 2.1 s	holds
+2026-12-13T14:42:16Z	review-scope	run	dce70f8	5a85fa0dbe557551	exit 0, 3.5 s	holds
+2026-12-13T14:42:19Z	review-independent	run	dce70f8	c4b62307f403341d	exit 0, 2 s	holds
+2026-12-13T14:42:21Z	review-verdict	run	dce70f8	3f348cc2696087fd	exit 0, 1.6 s	holds
+2026-12-13T14:42:23Z	review-limit	run	dce70f8	732d80c45585455e	exit 0, 2.6 s	holds
+2026-12-13T14:42:26Z	review-proof	run	dce70f8	1297d003e2277729	exit 0, 7.5 s	holds
+2026-12-13T14:42:42Z	review-state	sync	dce70f8	38393532dd0e5687	The report parser still validates all fields and sorts by severity. Native reminders and test formatting do not change the required report.	holds
+2026-12-13T14:42:42Z	review-scope	sync	dce70f8	5a85fa0dbe557551	The dispatch guard still skips non-software work and opt-outs. Direct editor reminders now also cover style and test files.	holds
+2026-12-13T14:42:43Z	review-independent	sync	dce70f8	c4b62307f403341d	Routed reviews exclude the builder and aliases. The direct hook extension leaves the routing test and filtered repair input intact.	holds
+2026-12-13T14:42:44Z	review-verdict	sync	dce70f8	3f348cc2696087fd	The report parser still rejects incomplete findings, duplicate keys and inconsistent verdicts before a repair.	holds
+2026-12-13T14:42:45Z	review-limit	sync	dce70f8	732d80c45585455e	The three-pass loop still allows two repairs and stops on unchanged sources, repeated findings or failure. Hook changes do not affect this bound.	holds
+2026-12-13T14:42:46Z	review-proof	sync	dce70f8	1297d003e2277729	Direct editor coverage now includes CSS without requiring a logic proof. Edited logic still needs evidence, including after repair.	holds
+2026-12-13T14:47:24Z	review-state	run	dce70f8	7faf2e1e20c75113	exit 0, 1.2 s	holds
+2026-12-13T14:47:25Z	review-scope	run	dce70f8	1b51dc18e68d2f94	exit 0, 3 s	holds
+2026-12-13T14:47:28Z	review-independent	run	dce70f8	c3bb8408716c13e9	exit 0, 1.7 s	holds
+2026-12-13T14:47:30Z	review-verdict	run	dce70f8	1fbcbc9c0127c0e5	exit 0, 1.4 s	holds
+2026-12-13T14:47:31Z	review-limit	run	dce70f8	7971de1268b9471c	exit 0, 2.3 s	holds
+2026-12-13T14:47:34Z	review-proof	run	dce70f8	e9b6f8e2f34c7a97	exit 0, 5.8 s	holds
+2026-12-13T14:47:48Z	review-state	sync	dce70f8	7faf2e1e20c75113	The report parser still validates all fields and sorts by severity. Native reminders and test formatting do not change the required report.	holds
+2026-12-13T14:47:50Z	review-scope	sync	dce70f8	1b51dc18e68d2f94	The dispatch guard still skips non-software work and opt-outs. Direct editor reminders now also cover style and test files.	holds
+2026-12-13T14:47:50Z	review-independent	sync	dce70f8	c3bb8408716c13e9	Routed reviews exclude the builder and aliases. The direct hook extension leaves the routing test and filtered repair input intact.	holds
+2026-12-13T14:47:52Z	review-verdict	sync	dce70f8	1fbcbc9c0127c0e5	The report parser still rejects incomplete findings, duplicate keys and inconsistent verdicts before a repair.	holds
+2026-12-13T14:47:52Z	review-limit	sync	dce70f8	7971de1268b9471c	The three-pass loop still allows two repairs and stops on unchanged sources, repeated findings or failure. Hook changes do not affect this bound.	holds
+2026-12-13T14:47:53Z	review-proof	sync	dce70f8	e9b6f8e2f34c7a97	Direct editor coverage now includes CSS without requiring a logic proof. Edited logic still needs evidence, including after repair.	holds
+2026-12-13T15:17:24Z	review-legacy	add	dce70f8	95b696e02f74ad27	Explicit opt-outs and existing registries retain the original severity scale and release round without a Prashanth rubric.	unchecked
+2026-12-13T15:17:59Z	review-legacy	mutate	dce70f8	95b696e02f74ad27	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/review-legacy.txt	killed 1 of 1
+2026-12-13T15:21:44Z	review-state	run	dce70f8	f8249aee5c51c327	exit 0, 10.3 s	holds
+2026-12-13T15:21:54Z	review-scope	run	dce70f8	feabcfe09820c331	exit 0, 46.9 s	holds
+2026-12-13T15:22:41Z	review-independent	run	dce70f8	c7c6e96d6d60ad7c	exit 0, 15.5 s	holds
+2026-12-13T15:22:57Z	review-verdict	run	dce70f8	394332493bea3a00	exit 0, 13.3 s	holds
+2026-12-13T15:23:10Z	review-limit	run	dce70f8	770cc06906ac6944	exit 0, 20.9 s	holds
+2026-12-13T15:23:31Z	review-proof	run	dce70f8	908b638c672756c0	exit 0, 62.2 s	holds
+2026-12-13T15:24:33Z	review-legacy	run	dce70f8	95b696e02f74ad27	exit 0, 7.5 s	holds
+2026-12-13T15:25:43Z	review-state	sync	dce70f8	f8249aee5c51c327	The review prompt now adds the rubric only for ranked reports. The parser still validates all fields and sorts by severity.	holds
+2026-12-13T15:25:46Z	review-scope	sync	dce70f8	feabcfe09820c331	The dispatch guard still skips opt-outs. The narrower file-name guard allows design tokens and still blocks credential stores and sensitive content.	holds
+2026-12-13T15:25:50Z	review-independent	sync	dce70f8	c7c6e96d6d60ad7c	The rubric moved to the detailed prompt. Exclusions, per-task scope and the filtered material repair input remain in place.	holds
+2026-12-13T15:25:52Z	review-verdict	sync	dce70f8	394332493bea3a00	The report parser still rejects incomplete findings, duplicate keys and inconsistent verdicts before a repair.	holds
+2026-12-13T15:25:55Z	review-limit	sync	dce70f8	770cc06906ac6944	The three-pass loop still allows two repairs and stops on unchanged sources, repeated findings or failure. Hook changes do not affect this bound.	holds
+2026-12-13T15:25:57Z	review-proof	sync	dce70f8	908b638c672756c0	The 100x instructions specify the project ledger explicitly. Edited logic still requires evidence after a repair, and a direct edit gets one reminder.	holds
+2026-12-13T15:33:12Z	review-format	add	dce70f8	e97654cadfb7c28d	A caller-defined review answer stays intact in a configured registry. The opt-out keeps task rules and a raw request omits them.	unchecked
+2026-12-13T15:33:13Z	review-boundary	add	dce70f8	6d042171cd5c0a8a	An alias of the builder cannot review the change. Concurrent edits invalidate the verdict and prevent repairs.	unchecked
+2026-12-13T15:33:14Z	review-resume	add	dce70f8	265cf69888f6fe11	After a checkpoint restart, the review includes the edit made before the interruption.	unchecked
+2026-12-13T15:33:45Z	review-format	mutate	dce70f8	e97654cadfb7c28d	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/review-format.txt	killed 1 of 1
+2026-12-13T15:33:52Z	review-boundary	mutate	dce70f8	6d042171cd5c0a8a	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/review-boundary.txt	killed 2 of 2
+2026-12-13T15:33:57Z	review-resume	mutate	dce70f8	265cf69888f6fe11	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/review-resume.txt	killed 1 of 1
+2026-12-13T15:34:11Z	review-scope	mutate	dce70f8	82dc47fbec978775	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/review-scope.txt	killed 2 of 2
+2026-12-13T15:34:59Z	review-state	run	dce70f8	d05855a85f482551	exit 0, 3.2 s	holds
+2026-12-13T15:35:02Z	review-scope	run	dce70f8	82dc47fbec978775	exit 0, 6.3 s	holds
+2026-12-13T15:35:08Z	review-independent	run	dce70f8	e09194401fcdd099	exit 0, 3.3 s	holds
+2026-12-13T15:35:12Z	review-verdict	run	dce70f8	307582d8178034b3	exit 0, 3.2 s	holds
+2026-12-13T15:35:15Z	review-limit	run	dce70f8	ede35d3aa65a1ee0	exit 0, 3.8 s	holds
+2026-12-13T15:35:19Z	review-proof	run	dce70f8	542c8d90efa048c5	exit 0, 8.5 s	holds
+2026-12-13T15:35:27Z	review-legacy	run	dce70f8	1bf40061c207f786	exit 0, 1.4 s	holds
+2026-12-13T15:35:29Z	review-format	run	dce70f8	e97654cadfb7c28d	exit 0, 1.5 s	holds
+2026-12-13T15:35:30Z	review-boundary	run	dce70f8	6d042171cd5c0a8a	exit 0, 1.2 s	holds
+2026-12-13T15:35:31Z	review-resume	run	dce70f8	265cf69888f6fe11	exit 0, 1.3 s	holds
+2026-12-13T15:35:45Z	review-state	sync	dce70f8	d05855a85f482551	The review prompt now adds the rubric only for ranked reports. The parser still validates all fields and sorts by severity.	holds
+2026-12-13T15:35:47Z	review-scope	sync	dce70f8	82dc47fbec978775	The dispatch guard still skips opt-outs. The narrower file-name guard allows design tokens and still blocks credential stores and sensitive content.	holds
+2026-12-13T15:35:48Z	review-independent	sync	dce70f8	e09194401fcdd099	The rubric moved to the detailed prompt. Exclusions, per-task scope and the filtered material repair input remain in place.	holds
+2026-12-13T15:35:50Z	review-verdict	sync	dce70f8	307582d8178034b3	The report parser still rejects incomplete findings, duplicate keys and inconsistent verdicts before a repair.	holds
+2026-12-13T15:35:51Z	review-limit	sync	dce70f8	ede35d3aa65a1ee0	The three-pass loop still allows two repairs and stops on unchanged sources, repeated findings or failure. Hook changes do not affect this bound.	holds
+2026-12-13T15:35:53Z	review-proof	sync	dce70f8	542c8d90efa048c5	The 100x instructions specify the project ledger explicitly. Edited logic still requires evidence after a repair, and a direct edit gets one reminder.	holds
+2026-12-13T15:35:55Z	review-legacy	sync	dce70f8	1bf40061c207f786	The legacy report keeps its own verdict contract. The automatic and explicit Prashanth paths still use the new rubric.	holds
+2026-12-14T08:39:13Z	ui-preferences	add	646f4ab	c98b4415bee7cdef	Only frontend and UI tasks receive the current skill and matching local design preferences. A parent can change or forget a setting.	unchecked
+2026-12-14T08:39:15Z	automatic-tools	add	646f4ab	eb75bc1f8eda54ae	Every provider receives relevant automatic tool results. Raw runs and opt-outs skip automatic tools. Reviews cannot select local inputs.	unchecked
+2026-12-14T08:39:17Z	installed-tools	add	646f4ab	bd717ab962a0c24d	With dependencies installed, local inputs reach the document, lead, log, video and review tools. The UI route runs both design and browser checks. A private library query is refused.	unchecked
+2026-12-14T08:39:20Z	tool-permissions	add	646f4ab	f6edfb7e11c185c3	The optional bundle leaves 100x to the parent, refuses routed setup and keeps the doctor local.	unchecked
+2026-12-14T08:39:23Z	shipment-flags	add	646f4ab	2cc6e16da78fad35	For all 64 combinations of six Boolean conditions, only a completed, approved, scoped, proven, unchanged result with a passing journey can be ready.	unchecked
+2026-12-14T08:39:26Z	model-evidence	add	646f4ab	4cd0b2aa9ea2d934	The release check rejects the wrong brief, sampled or incomplete checks, changed scripts, a fabricated report and stale evidence.	unchecked
+2026-12-14T08:39:29Z	release-journey	add	646f4ab	fb84b56e2493a3a2	A reviewed software run can pass the caller's model and journey. A mismatched property blocks readiness without replaying the operator.	unchecked
+2026-12-14T08:39:38Z	shipment-flags	mutate	646f4ab	2cc6e16da78fad35	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/shipment-flags.txt	killed 2 of 2
+2026-12-14T08:39:44Z	tool-permissions	mutate	646f4ab	f6edfb7e11c185c3	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/tool-permissions.txt	killed 1 of 1
+2026-12-14T08:40:11Z	automatic-tools	mutate	646f4ab	eb75bc1f8eda54ae	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/automatic-tools.txt	killed 1 of 1
+2026-12-14T08:40:41Z	ui-preferences	mutate	646f4ab	c98b4415bee7cdef	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/ui-preferences.txt	killed 1 of 1
+2026-12-14T08:41:17Z	installed-tools	mutate	646f4ab	bd717ab962a0c24d	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/installed-tools.txt	killed 1 of 1
+2026-12-14T08:42:32Z	model-evidence	mutate	646f4ab	4cd0b2aa9ea2d934	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/model-evidence.txt	killed 1 of 1
+2026-12-14T08:43:36Z	release-journey	mutate	646f4ab	fb84b56e2493a3a2	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/release-journey.txt	killed 1 of 1
+2026-12-14T08:48:00Z	operator-results	add	646f4ab	43b697966ae5eb72	The executable determines access to private tool results. Interrupting a review leaves the completed build recoverable and unapproved.	unchecked
+2026-12-14T08:48:08Z	operator-results	mutate	646f4ab	43b697966ae5eb72	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/operator-results.txt	killed 2 of 2
+2026-12-14T08:48:09Z	suite-state	run	646f4ab	4b4b2e2fded75bad	exit 0, 2.2 s	holds
+2026-12-14T08:48:11Z	software-scope	run	646f4ab	9d4bfd2e7c4f387f	exit 0, 2.8 s	holds
+2026-12-14T08:48:14Z	worker-result	run	646f4ab	413e08e5882fb0bf	exit 0, 1 s	holds
+2026-12-14T08:48:15Z	checkpoint-resume	run	646f4ab	00cb63ad9a63dcdb	exit 0, 7.9 s	holds
+2026-12-14T08:48:23Z	named-files	run	646f4ab	28eac34c4518fa05	exit 0, 9.9 s	holds
+2026-12-14T08:48:33Z	editor-stop	run	646f4ab	2035b10ac14b2f9a	exit 0, 12.6 s	holds
+2026-12-14T08:48:46Z	find-state	run	646f4ab	f036c98dd5bfe12c	exit 0, 9.4 s	holds
+2026-12-14T08:48:55Z	find-replace	run	646f4ab	9346a481f52283b7	exit 0, 4.2 s	holds
+2026-12-14T08:48:59Z	find-caller	run	646f4ab	1da2631f81fd55e9	exit 0, 3.4 s	holds
+2026-12-14T08:49:02Z	find-match	run	646f4ab	a07cacf6be31d130	exit 0, 5.9 s	holds
+2026-12-14T08:49:08Z	find-read	run	646f4ab	ef182edc4c47331e	exit 0, 1.8 s	holds
+2026-12-14T08:49:10Z	find-clear	run	646f4ab	032ff7a1b04a7cb9	exit 0, 1.6 s	holds
+2026-12-14T08:49:12Z	demo-state	run	646f4ab	f9fd29e4a9eb6ef9	exit 0, 1.2 s	holds
+2026-12-14T08:49:13Z	demo-attempt	run	646f4ab	f2b8f724607acd50	exit 0, 2.2 s	holds
+2026-12-14T08:49:15Z	demo-caller	run	646f4ab	72cb4703d8bd02c7	exit 0, 2 s	holds
+2026-12-14T08:49:17Z	demo-complete	run	646f4ab	32233f528af3c318	exit 0, 1.9 s	holds
+2026-12-14T08:49:19Z	demo-isolate	run	646f4ab	108474054856408e	exit 0, 2 s	holds
+2026-12-14T08:49:21Z	demo-time	run	646f4ab	d15511709f89c306	exit 0, 3.1 s	holds
+2026-12-14T08:49:24Z	demo-receipt	run	646f4ab	407679b981d2d373	exit 0, 4 s	holds
+2026-12-14T08:49:28Z	demo-router	run	646f4ab	ccc15ffedbdb26a4	exit 0, 8.9 s	holds
+2026-12-14T08:49:37Z	price-session	run	646f4ab	cfc38951fecdaf3f	exit 0, 4.4 s	holds
+2026-12-14T08:49:42Z	price-followup	run	646f4ab	cf53a3e717cdbe03	exit 0, 4.8 s	holds
+2026-12-14T08:49:46Z	price-native	run	646f4ab	df37681aca7bbcba	exit 0, 2.3 s	holds
+2026-12-14T08:49:49Z	price-history	run	646f4ab	00f9a82bf2cb4ab8	exit 0, 1.5 s	holds
+2026-12-14T08:49:50Z	price-total	run	646f4ab	16a50520f500db59	exit 0, 2.3 s	holds
+2026-12-14T08:49:52Z	price-timeout	run	646f4ab	72abdeef1f721d14	exit 0, 9.8 s	holds
+2026-12-14T08:50:02Z	output-state	run	646f4ab	a3f8f39445cd163a	exit 0, 2.9 s	holds
+2026-12-14T08:50:05Z	output-bound	run	646f4ab	0def307115c1c468	exit 0, 5.4 s	holds
+2026-12-14T08:50:10Z	output-next	run	646f4ab	e6b722c7fc9ae64a	exit 0, 1.8 s	holds
+2026-12-14T08:50:12Z	output-resume	run	646f4ab	665c2f046d67c140	exit 0, 2.7 s	holds
+2026-12-14T08:50:15Z	output-private	run	646f4ab	3638b3e9901ba8c8	exit 0, 1.7 s	holds
+2026-12-14T08:50:17Z	output-stop	run	646f4ab	8e620d889b6f3a07	exit 0, 1.4 s	holds
+2026-12-14T08:50:18Z	report-state	run	646f4ab	dbd2bd0d97bc3618	exit 0, 0.7 s	holds
+2026-12-14T08:50:19Z	report-mode	run	646f4ab	91fbe0d121196f62	exit 0, 7.1 s	holds
+2026-12-14T08:50:26Z	report-transfer	run	646f4ab	f6e428adc6d70286	exit 0, 0.7 s	holds
+2026-12-14T08:50:27Z	report-runs	run	646f4ab	c99e044b04869832	exit 0, 9.1 s	holds
+2026-12-14T08:50:36Z	report-privacy	run	646f4ab	08829484be0a0765	exit 0, 7.9 s	holds
+2026-12-14T08:50:44Z	report-import	run	646f4ab	84b2319b56b32480	exit 0, 2.2 s	holds
+2026-12-14T08:50:46Z	report-guard	run	646f4ab	4a1ee924e66731a4	exit 0, 16.7 s	holds
+2026-12-14T08:51:03Z	report-ready	run	646f4ab	e192d7d257c05b61	exit 0, 1.3 s	holds
+2026-12-14T08:51:04Z	report-reset	run	646f4ab	fa88c0bbca0277c2	exit 0, 1.2 s	holds
+2026-12-14T08:51:05Z	claude-reset-clock	run	646f4ab	cbbe0864123a460a	exit 0, 1.4 s	holds
+2026-12-14T08:51:07Z	claude-reset-guard	run	646f4ab	618ddeea0ff48ba1	exit 0, 0.9 s	holds
+2026-12-14T08:51:07Z	claude-reset-source	run	646f4ab	2514392aa9b989d7	exit 0, 0.8 s	holds
+2026-12-14T08:51:08Z	claude-reset-health	run	646f4ab	07c683468a7034e5	exit 0, 2.3 s	holds
+2026-12-14T08:51:10Z	claude-reset-review	run	646f4ab	2d0fba623531a276	exit 0, 2.8 s	holds
+2026-12-14T08:51:13Z	claude-reset-wait	run	646f4ab	e85f3ead8641bf34	exit 0, 4.3 s	holds
+2026-12-14T08:51:18Z	worktree-state	run	646f4ab	47d2188d9a976862	exit 0, 1.9 s	holds
+2026-12-14T08:51:19Z	worktree-preflight	run	646f4ab	debf7e13cc1f0af6	exit 0, 2.7 s	holds
+2026-12-14T08:51:22Z	worktree-unsafe	run	646f4ab	cfaf67dcbabd4b8a	exit 0, 2.1 s	holds
+2026-12-14T08:51:24Z	worktree-failure	run	646f4ab	f746725fd382486f	exit 0, 1.1 s	holds
+2026-12-14T08:51:25Z	worktree-change	run	646f4ab	832d973125100589	exit 0, 6.1 s	holds
+2026-12-14T08:51:31Z	worktree-dispatch	run	646f4ab	ea0025747100a236	exit 0, 4.1 s	holds
+2026-12-14T08:51:35Z	worktree-stable	run	646f4ab	61bb8e93cd739108	exit 0, 3.5 s	holds
+2026-12-14T08:51:39Z	worktree-recheck	run	646f4ab	fe0263e97b94eabd	exit 0, 4.5 s	holds
+2026-12-14T08:51:43Z	login-state	run	646f4ab	bfdeb71fe81196dd	exit 0, 2.6 s	holds
+2026-12-14T08:51:46Z	login-envelope	run	646f4ab	f6537398605389b0	exit 0, 23.6 s	holds
+2026-12-14T08:52:10Z	login-source	run	646f4ab	f0a08d43ffb968fa	exit 0, 7.6 s	holds
+2026-12-14T08:52:17Z	login-recovery	run	646f4ab	e250b2d48be865f7	exit 0, 13.2 s	holds
+2026-12-14T08:52:31Z	login-race	run	646f4ab	94b7df58d9f9a5cc	exit 0, 2.2 s	holds
+2026-12-14T08:52:33Z	login-expiry	run	646f4ab	9ab44a0c668c8718	exit 0, 1.4 s	holds
+2026-12-14T08:52:34Z	login-replace	run	646f4ab	0524a4dcf508f65a	exit 0, 2.7 s	holds
+2026-12-14T08:52:37Z	tokens-state	run	646f4ab	22a3422ff4675cd7	exit 0, 0.5 s	holds
+2026-12-14T08:52:37Z	tokens-input	run	646f4ab	c8ddd9cdf7f2852b	exit 0, 0.7 s	holds
+2026-12-14T08:52:38Z	tokens-output	run	646f4ab	5c0408c4f61ce0af	exit 0, 0.6 s	holds
+2026-12-14T08:52:39Z	tokens-filters	run	646f4ab	66a02424f7d208a4	exit 0, 0.8 s	holds
+2026-12-14T08:52:39Z	tokens-compat	run	646f4ab	51582d55f6c5134f	exit 0, 1 s	holds
+2026-12-14T08:52:40Z	tokens-flags	run	646f4ab	8dec610e93f2afc2	exit 0, 3.8 s	holds
+2026-12-14T08:52:44Z	review-state	run	646f4ab	518fe88969737397	exit 0, 1.1 s	holds
+2026-12-14T08:52:45Z	review-scope	run	646f4ab	f568df16116b8b23	exit 0, 2.7 s	holds
+2026-12-14T08:52:48Z	review-independent	run	646f4ab	566103e3f276243c	exit 0, 1.5 s	holds
+2026-12-14T08:52:50Z	review-verdict	run	646f4ab	3b898f50eaf5263e	exit 0, 1.1 s	holds
+2026-12-14T08:52:51Z	review-limit	run	646f4ab	fcd200715c9558bf	exit 0, 1.4 s	holds
+2026-12-14T08:52:52Z	review-proof	run	646f4ab	400b507825a36772	exit 0, 8.6 s	holds
+2026-12-14T08:53:01Z	review-legacy	run	646f4ab	8bc8572db946e1b9	exit 0, 1 s	holds
+2026-12-14T08:53:02Z	review-format	run	646f4ab	c708ee99f0f5bbed	exit 0, 1 s	holds
+2026-12-14T08:53:03Z	review-boundary	run	646f4ab	bea90c0ee2ece988	exit 0, 2.3 s	holds
+2026-12-14T08:53:05Z	review-resume	run	646f4ab	476475fb24e245c5	exit 0, 1.6 s	holds
+2026-12-14T08:53:06Z	ui-preferences	run	646f4ab	7369c408592f256d	exit 0, 4.1 s	holds
+2026-12-14T08:53:11Z	automatic-tools	run	646f4ab	5f60161fdcd9c4e5	exit 0, 2.3 s	holds
+2026-12-14T08:53:13Z	installed-tools	run	646f4ab	0038683b0f597dd3	exit 0, 12.8 s	holds
+2026-12-14T08:53:26Z	tool-permissions	run	646f4ab	f6edfb7e11c185c3	exit 0, 1 s	holds
+2026-12-14T08:53:27Z	shipment-flags	run	646f4ab	f301a3e76c908fb4	exit 0, 0.4 s	holds
+2026-12-14T08:53:27Z	model-evidence	run	646f4ab	a0829107cd847941	exit 0, 13.1 s	holds
+2026-12-14T08:53:40Z	release-journey	run	646f4ab	d17c17f24c27e7b5	exit 0, 8.5 s	holds
+2026-12-14T08:53:49Z	operator-results	run	646f4ab	43b697966ae5eb72	exit 0, 2.3 s	holds
+2026-12-14T08:53:52Z	suite-state	sync	646f4ab	4b4b2e2fded75bad	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The original checks still exercise their named cases on the merged implementation.	holds
+2026-12-14T08:53:52Z	software-scope	sync	646f4ab	9d4bfd2e7c4f387f	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The original checks still exercise their named cases on the merged implementation.	holds
+2026-12-14T08:53:53Z	worker-result	sync	646f4ab	413e08e5882fb0bf	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The original checks still exercise their named cases on the merged implementation.	holds
+2026-12-14T08:53:53Z	checkpoint-resume	sync	646f4ab	00cb63ad9a63dcdb	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The original checks still exercise their named cases on the merged implementation.	holds
+2026-12-14T08:53:54Z	named-files	sync	646f4ab	28eac34c4518fa05	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The original checks still exercise their named cases on the merged implementation.	holds
+2026-12-14T08:53:54Z	editor-stop	sync	646f4ab	2035b10ac14b2f9a	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The original checks still exercise their named cases on the merged implementation.	holds
+2026-12-14T08:53:55Z	find-state	sync	646f4ab	f036c98dd5bfe12c	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:53:57Z	find-replace	sync	646f4ab	9346a481f52283b7	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:53:58Z	find-caller	sync	646f4ab	1da2631f81fd55e9	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:53:59Z	find-match	sync	646f4ab	a07cacf6be31d130	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:01Z	find-read	sync	646f4ab	ef182edc4c47331e	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:02Z	find-clear	sync	646f4ab	032ff7a1b04a7cb9	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:03Z	demo-state	sync	646f4ab	f9fd29e4a9eb6ef9	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:04Z	demo-attempt	sync	646f4ab	f2b8f724607acd50	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:04Z	demo-caller	sync	646f4ab	72cb4703d8bd02c7	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:05Z	demo-complete	sync	646f4ab	32233f528af3c318	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:05Z	demo-isolate	sync	646f4ab	108474054856408e	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:06Z	demo-time	sync	646f4ab	d15511709f89c306	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:07Z	demo-receipt	sync	646f4ab	407679b981d2d373	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:07Z	demo-router	sync	646f4ab	ccc15ffedbdb26a4	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:08Z	price-session	sync	646f4ab	cfc38951fecdaf3f	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The original checks still exercise their named cases on the merged implementation.	holds
+2026-12-14T08:54:08Z	price-followup	sync	646f4ab	cf53a3e717cdbe03	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The original checks still exercise their named cases on the merged implementation.	holds
+2026-12-14T08:54:09Z	price-native	sync	646f4ab	df37681aca7bbcba	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The original checks still exercise their named cases on the merged implementation.	holds
+2026-12-14T08:54:10Z	price-history	sync	646f4ab	00f9a82bf2cb4ab8	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The original checks still exercise their named cases on the merged implementation.	holds
+2026-12-14T08:54:10Z	price-total	sync	646f4ab	16a50520f500db59	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The original checks still exercise their named cases on the merged implementation.	holds
+2026-12-14T08:54:11Z	price-timeout	sync	646f4ab	72abdeef1f721d14	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The original checks still exercise their named cases on the merged implementation.	holds
+2026-12-14T08:54:11Z	output-state	sync	646f4ab	a3f8f39445cd163a	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The original checks still exercise their named cases on the merged implementation.	holds
+2026-12-14T08:54:12Z	output-bound	sync	646f4ab	0def307115c1c468	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The original checks still exercise their named cases on the merged implementation.	holds
+2026-12-14T08:54:12Z	output-next	sync	646f4ab	e6b722c7fc9ae64a	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The original checks still exercise their named cases on the merged implementation.	holds
+2026-12-14T08:54:13Z	output-resume	sync	646f4ab	665c2f046d67c140	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The original checks still exercise their named cases on the merged implementation.	holds
+2026-12-14T08:54:13Z	output-private	sync	646f4ab	3638b3e9901ba8c8	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The original checks still exercise their named cases on the merged implementation.	holds
+2026-12-14T08:54:14Z	output-stop	sync	646f4ab	8e620d889b6f3a07	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The original checks still exercise their named cases on the merged implementation.	holds
+2026-12-14T08:54:14Z	report-state	sync	646f4ab	dbd2bd0d97bc3618	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:15Z	report-mode	sync	646f4ab	91fbe0d121196f62	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:15Z	report-transfer	sync	646f4ab	f6e428adc6d70286	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:16Z	report-runs	sync	646f4ab	c99e044b04869832	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:17Z	report-privacy	sync	646f4ab	08829484be0a0765	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:17Z	report-guard	sync	646f4ab	4a1ee924e66731a4	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:17Z	report-ready	sync	646f4ab	e192d7d257c05b61	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:18Z	report-reset	sync	646f4ab	fa88c0bbca0277c2	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:18Z	claude-reset-clock	sync	646f4ab	cbbe0864123a460a	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:19Z	claude-reset-guard	sync	646f4ab	618ddeea0ff48ba1	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:19Z	claude-reset-source	sync	646f4ab	2514392aa9b989d7	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:20Z	claude-reset-health	sync	646f4ab	07c683468a7034e5	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:20Z	claude-reset-review	sync	646f4ab	2d0fba623531a276	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:21Z	claude-reset-wait	sync	646f4ab	e85f3ead8641bf34	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:21Z	worktree-state	sync	646f4ab	47d2188d9a976862	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:22Z	worktree-preflight	sync	646f4ab	debf7e13cc1f0af6	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:23Z	worktree-unsafe	sync	646f4ab	cfaf67dcbabd4b8a	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:23Z	worktree-failure	sync	646f4ab	f746725fd382486f	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:24Z	worktree-change	sync	646f4ab	832d973125100589	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:24Z	worktree-dispatch	sync	646f4ab	ea0025747100a236	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:25Z	worktree-stable	sync	646f4ab	61bb8e93cd739108	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:26Z	worktree-recheck	sync	646f4ab	fe0263e97b94eabd	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:27Z	login-state	sync	646f4ab	bfdeb71fe81196dd	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:28Z	login-envelope	sync	646f4ab	f6537398605389b0	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:28Z	login-source	sync	646f4ab	f0a08d43ffb968fa	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:29Z	login-recovery	sync	646f4ab	e250b2d48be865f7	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:30Z	login-race	sync	646f4ab	94b7df58d9f9a5cc	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:31Z	login-expiry	sync	646f4ab	9ab44a0c668c8718	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:32Z	login-replace	sync	646f4ab	0524a4dcf508f65a	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:32Z	tokens-state	sync	646f4ab	22a3422ff4675cd7	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:33Z	tokens-input	sync	646f4ab	c8ddd9cdf7f2852b	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:34Z	tokens-output	sync	646f4ab	5c0408c4f61ce0af	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:35Z	tokens-filters	sync	646f4ab	66a02424f7d208a4	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:36Z	tokens-compat	sync	646f4ab	51582d55f6c5134f	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:36Z	tokens-flags	sync	646f4ab	8dec610e93f2afc2	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Existing account, usage, retry and checkpoint behavior remains under its original CLI assertions.	holds
+2026-12-14T08:54:37Z	review-state	sync	646f4ab	518fe88969737397	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The review ceiling and verdict rules still apply after merging public quota and usage changes.	holds
+2026-12-14T08:54:38Z	review-scope	sync	646f4ab	f568df16116b8b23	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The review ceiling and verdict rules still apply after merging public quota and usage changes.	holds
+2026-12-14T08:54:39Z	review-independent	sync	646f4ab	566103e3f276243c	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The review ceiling and verdict rules still apply after merging public quota and usage changes.	holds
+2026-12-14T08:54:40Z	review-verdict	sync	646f4ab	3b898f50eaf5263e	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The review ceiling and verdict rules still apply after merging public quota and usage changes.	holds
+2026-12-14T08:54:40Z	review-limit	sync	646f4ab	fcd200715c9558bf	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The review ceiling and verdict rules still apply after merging public quota and usage changes.	holds
+2026-12-14T08:54:41Z	review-proof	sync	646f4ab	400b507825a36772	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The review ceiling and verdict rules still apply after merging public quota and usage changes.	holds
+2026-12-14T08:54:41Z	review-legacy	sync	646f4ab	8bc8572db946e1b9	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The review ceiling and verdict rules still apply after merging public quota and usage changes.	holds
+2026-12-14T08:54:42Z	review-format	sync	646f4ab	c708ee99f0f5bbed	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The review ceiling and verdict rules still apply after merging public quota and usage changes.	holds
+2026-12-14T08:54:43Z	review-boundary	sync	646f4ab	bea90c0ee2ece988	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The review ceiling and verdict rules still apply after merging public quota and usage changes.	holds
+2026-12-14T08:54:44Z	review-resume	sync	646f4ab	476475fb24e245c5	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The review ceiling and verdict rules still apply after merging public quota and usage changes.	holds
+2026-12-14T08:54:44Z	ui-preferences	sync	646f4ab	7369c408592f256d	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The original checks still exercise their named cases on the merged implementation.	holds
+2026-12-14T08:54:45Z	automatic-tools	sync	646f4ab	5f60161fdcd9c4e5	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The original checks still exercise their named cases on the merged implementation.	holds
+2026-12-14T08:54:46Z	installed-tools	sync	646f4ab	0038683b0f597dd3	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. The original checks still exercise their named cases on the merged implementation.	holds
+2026-12-14T08:54:47Z	shipment-flags	sync	646f4ab	f301a3e76c908fb4	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Release checks bind caller-approved scripts to the task and replay them on a copied snapshot.	holds
+2026-12-14T08:54:51Z	model-evidence	sync	646f4ab	a0829107cd847941	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Release checks bind caller-approved scripts to the task and replay them on a copied snapshot.	holds
+2026-12-14T08:54:54Z	release-journey	sync	646f4ab	d17c17f24c27e7b5	The shared CLI now routes optional tools, adds UI context and reports shipment evidence separately. Release checks bind caller-approved scripts to the task and replay them on a copied snapshot.	holds

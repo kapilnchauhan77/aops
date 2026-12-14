@@ -1,0 +1,22 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_toolkit
+# defect: aops_tools/kit.py:319 edit: Falsely report successful setup to a worker
+# exit: 1
+# digest: a6dd30ba1c7ed12e
+FAIL  tool-permissions. a planted defect made the check fail at aops_tools/kit.py:319: edit: Falsely report successful setup to a worker (exit 1)
+......usage: kit.py docs [-h] library question
+kit.py docs: error: the following arguments are required: question
+..F
+======================================================================
+FAIL: test_setup_dispatch_refuses_routed_worker (test_toolkit.ToolkitCLITests.test_setup_dispatch_refuses_routed_worker)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_toolkit.py", line 41, in test_setup_dispatch_refuses_routed_worker
+    with self.assertRaisesRegex(ValueError, "parent-only"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.190s
+
+FAILED (failures=1)

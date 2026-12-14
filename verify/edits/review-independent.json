@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "scope.builders | {builder}, args.exclude",
+    "replace": "set(), args.exclude",
+    "why": "Let the builder approve its own change"
+  },
+  {
+    "file": "bin/aops",
+    "find": "required = [f for f in report[\"findings\"] if f[\"severity\"] != \"Nit\"]",
+    "replace": "required = list(report[\"findings\"])",
+    "why": "Send Nits to the builder as mandatory work"
+  }
+]

@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_auto_review.ReviewFlow.test_automatic_review_each_operator
+# defect: bin/aops:5379 edit: Let the builder approve its own change
+# exit: 1
+# digest: 6af1e295a126d16a
+FAIL  review-independent. a planted defect made the check fail at bin/aops:5379: edit: Let the builder approve its own change (exit 1)
+F
+======================================================================
+FAIL: test_automatic_review_each_operator (test_auto_review.ReviewFlow.test_automatic_review_each_operator) (builder='codex')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_auto_review.py", line 157, in test_automatic_review_each_operator
+    self.assertNotEqual(name, builder)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: 'codex' == 'codex'
+
+----------------------------------------------------------------------
+Ran 1 test in 2.065s
+
+FAILED (failures=1)

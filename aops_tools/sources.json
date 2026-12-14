@@ -1,0 +1,8 @@
+{
+  "gstack": "https://github.com/garrytan/gstack/blob/f1f2864c8d2a7c80a115edd58c04e8fde48f1249/review/checklist.md",
+  "taste": "https://github.com/leonxlnx/taste-skill/blob/952435f63acece7d2fcb4b4d3c1786c1c43603e0/skills/taste-skill/scripts/copy-lint.mjs",
+  "webapp-testing": "https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/webapp-testing",
+  "context7": "https://mcp.context7.com/mcp",
+  "local": {"impeccable": "0.1.46", "playwright": "1.58.0"},
+  "dependency_files": ["native.in", "requirements.txt", "npm/package-lock.json"]
+}

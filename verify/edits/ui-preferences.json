@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "body = ui_context(cwd) + body",
+    "replace": "body = body",
+    "why": "Drop UI guidance before dispatch"
+  }
+]

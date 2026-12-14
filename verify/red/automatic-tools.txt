@@ -1,0 +1,27 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_auto_tools.Router.test_automatic_tools_and_opt_out test_auto_tools.Router.test_scope_and_private_data test_auto_tools.Router.test_routed_writes_denied
+# defect: aops_tools/autorun.py:325 edit: Allow an independent review to select files from the supplied text
+# exit: 1
+# digest: 5837a17ccdd10b5c
+FAIL  automatic-tools. a planted defect made the check fail at aops_tools/autorun.py:325: edit: Allow an independent review to select files from the supplied text (exit 1)
+.F.
+======================================================================
+FAIL: test_scope_and_private_data (test_auto_tools.Router.test_scope_and_private_data)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_auto_tools.py", line 74, in test_scope_and_private_data
+    self.assertEqual([cmd[0] for cmd in plan("review")], ["review"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['logs'] != ['review']
+
+First differing element 0:
+'logs'
+'review'
+
+- ['logs']
++ ['review']
+
+----------------------------------------------------------------------
+Ran 3 tests in 4.961s
+
+FAILED (failures=1)

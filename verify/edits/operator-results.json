@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if tool_result_dir and {Path(cli).name, Path(cli).resolve().name} & {\"claude\", \"antigravity\", \"agy\"}:",
+    "replace": "if tool_result_dir and op_name in (\"claude\", \"antigravity\"):",
+    "why": "Decide tool result access by registry alias instead of the executable"
+  },
+  {
+    "file": "bin/aops",
+    "find": "out.setdefault(\"review\", {})[\"status\"] = \"interrupted\"",
+    "replace": "out.setdefault(\"review\", {})[\"status\"] = \"approved\"",
+    "why": "Report an interrupted review as approved"
+  }
+]

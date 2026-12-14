@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "findings.sort(key=lambda f: SEVERITIES.index(f[\"severity\"]))",
+    "replace": "findings.sort(key=lambda f: SEVERITIES.index(f[\"severity\"]), reverse=True)",
+    "why": "Put advisory items above blockers"
+  }
+]

@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "replayed = all(fresh[r[\"script\"]] == models[r[\"report\"]] for r in requirements)",
+    "replace": "replayed = True",
+    "why": "Accept a fabricated model report even when replay disagrees"
+  }
+]

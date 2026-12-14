@@ -1,0 +1,57 @@
+# made by 100x verify mutate
+# command: test -n "$AOPS_TEST_100X_CHECKOUT" && cd tests && python3 -B -m unittest test_shipment.ReleasePredicate.test_incomplete_reports test_shipment.ReleaseFlow.test_current_model_wrong_task_and_drift
+# defect: bin/aops:5431 edit: Accept a fabricated model report even when replay disagrees
+# exit: 1
+# digest: 4bb3ab6772329997
+FAIL  model-evidence. a planted defect made the check fail at bin/aops:5431: edit: Accept a fabricated model report even when replay disagrees (exit 1)
+.F
+======================================================================
+FAIL: test_current_model_wrong_task_and_drift (test_shipment.ReleaseFlow.test_current_model_wrong_task_and_drift)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_shipment.py", line 192, in test_current_model_wrong_task_and_drift
+    self.assertFalse(self.check(4)["replayed"])
+                     ~~~~~~~~~~^^^
+  File "<project>/tests/test_shipment.py", line 161, in check
+    s = self.call(
+        "ship-check",
+    ...<6 lines>...
+        **env,
+    )
+  File "<project>/tests/test_shipment.py", line 76, in call
+    self.assertEqual(p.returncode, code, (p.stdout + p.stderr)[-1200:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 4 : {
+ "task_sha256": "d9c8564904afff0d2dae58d825e5782b3e90269cb0e2e8ce1bbb703314f4f877",
+ "files": [
+  "orders.mjs"
+ ],
+ "replayed": true,
+ "passed": [
+  "paid"
+ ],
+ "missing": [],
+ "uncovered": [],
+ "journey": true,
+ "models": {
+  "verify/order.json": {
+   "model": "order workflow, total 3",
+   "states": 123456,
+   "transitions": 15,
+   "assumptions": [
+    "the total is 3, and a payment is a whole number of units from 1 to 3, so zero, a negative and a fraction must be refused",
+    "one order at a time, with no concurrent callers",
+    "every step that stays possible is eventually taken (strong fairness)"
+   ]
+  }
+ },
+ "proven": true,
+ "unchanged": true,
+ "evidence_ready": true
+}
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 20.594s
+
+FAILED (failures=1)

@@ -1,0 +1,8 @@
+[
+  {
+    "file": "aops_tools/autorun.py",
+    "find": "self.checklist_only = self.review or task == \"code-review\"",
+    "replace": "self.checklist_only = task == \"code-review\"",
+    "why": "Allow an independent review to select files from the supplied text"
+  }
+]

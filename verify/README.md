@@ -1,6 +1,6 @@
 # AOPS verification
 
-The [ledger](ledger.tsv) tracks 68 sampled checks. They exercise the CLI, the report parser and the page scripts with disposable projects or synthetic data. None contacts a provider.
+The [ledger](ledger.tsv) records the checks for this project. They exercise the CLI, the report parser and the page scripts with disposable projects or synthetic data. None contacts a provider.
 
 Six checks cover 100x setup, software task selection, worker results, checkpoint recovery, named files and stop reminders. The editor tests simulate Claude Code, Codex and Antigravity events.
 
@@ -18,9 +18,13 @@ Seven checks cover expired Claude Code logins. They test the exact error, a work
 
 Eight checks cover reviews of uncommitted work. They change individual files, staged entries and the current commit while a mock reviewer waits. They check that aops discards stale replies, leaves earlier output intact, and accepts a stable review. They also cover ignored files, unsupported entries, the Git index and edits during a wait for another reviewer.
 
-Six checks cover token counts in the task breakdown. They distinguish a missing count from a reported zero, check input and output separately and preserve numeric subtotals in existing JSON. They also exercise filters, newly appended attempts and conflicting flags.
-
 Nine checks cover local reports. They compare one export with the failure summary and nine separate retry calculations. They check the file size, labels, missing receipts, conflicting options, and read errors. The browser checks use Node.js with a simulated DOM and clipboard. They cover switching reports, preserving a selection after a bad import, and restoring the sample.
+
+Ten checks cover automatic software review, caller-defined formats and compatibility with the original severity scale. They exercise the three operator routes, severity ranking, conflicting verdicts, opt-outs, the repair limit and the 100x check after a repair. The [review tests](../tests/test_auto_review.py) also cover credential files, changed inputs, aliases and resumed builds. The providers are local fixtures.
+
+The Kapil UI checks exercise scoped memory and operator prompts. The optional toolkit checks use local inputs, a public query validation failure and a browser running in a test environment. They require the prepared dependencies below. The release predicate check enumerates every combination of its six Boolean inputs. The model workflow checks use the pinned 100x example with a seeded defect and simulated operators. The model covers one order with a total of three units.
+
+Six checks cover token counts in the task breakdown. They distinguish a missing count from a reported zero, check input and output separately and preserve numeric subtotals in existing JSON. They also exercise filters, newly appended attempts and conflicting flags.
 
 The [history](history.tsv) records each run. Entries marked `no-commit` came from an export without Git history. The [failure records](red/) show the first assertion each test caught. The [mutation reports](mutation/) list the [seeded defects](edits/) that ran.
 
@@ -30,6 +34,8 @@ Use Python 3.10+ and a recent Node.js with the built-in test runner. Install 100
 
 ```sh
 export AOPS_TEST_100X_CHECKOUT=/absolute/path/to/100x-engineer-skill
+export AOPS_TEST_TOOLKIT_HOME="${AOPS_HOME:-$HOME/.agent-ops}"
+# Prepare dependencies once with aops tools setup and check aops tools doctor.
 aops tools verify run
 aops tools verify status
 aops tools 100x proof bin/aops

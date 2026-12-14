@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if identity(name) in avoid}",
+    "replace": "if name in builders}",
+    "why": "Allow the same executable to review under another name"
+  },
+  {
+    "file": "bin/aops",
+    "find": "return Path(cwd).resolve() == scope.root and current == review_inventory(scope.root)",
+    "replace": "return Path(cwd).resolve() == scope.root",
+    "why": "Treat changed review inputs as current"
+  }
+]

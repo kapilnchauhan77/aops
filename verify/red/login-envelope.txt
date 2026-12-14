@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k test_only_the_exact test_claude_login
+# defect: bin/aops:2526 edit: Treat a missing provider status as an explicit null value.
+# exit: 1
+# digest: 010974f606560caa
+FAIL  login-envelope. a planted defect made the check fail at bin/aops:2526: edit: Treat a missing provider status as an explicit null value. (exit 1)
+F
+======================================================================
+FAIL: test_only_the_exact_single_json_error_gets_the_login_pause (test_claude_login.ClaudeLoginTests.test_only_the_exact_single_json_error_gets_the_login_pause) (label='missing null')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_login.py", line 315, in test_only_the_exact_single_json_error_gets_the_login_pause
+    self.assertNotIn("aops health --operator claude --account", proc.stdout + proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'aops health --operator claude --account' unexpectedly found in '{\n "ok": false,\n "run_id": "20261214-055316-7aa6d1",\n "task_type": "lookup",\n "role": "build",\n "operator": null,\n "account": null,\n "model": null,\n "answer": "",\n "outcome": "auth",\n "attempts": [\n  {\n   "operator": "claude",\n   "account": "affected",\n   "model": "local",\n   "effort": null,\n   "outcome": "auth",\n   "reason": "Sign in to this profile again, then run aops health --operator claude --account=affected",\n   "duration_s": 0.0,\n   "tokens_in": null,\n   "tokens_out": null,\n   "list_cost_usd": null,\n   "log": "<tmp>/tmprbzbk72g/logs/2026-12-14/20261214-055316-7aa6d1/01-claude.log"\n  }\n ],\n "log_dir": "<tmp>/tmprbzbk72g/logs/2026-12-14/20261214-055316-7aa6d1",\n "total_list_cost_usd": null,\n "list_cost_reported_attempts": 0,\n "elapsed_s": 0.037\n}\naops: attempt 1: claude/affected key=shared model=local\naops:   -> auth: Sign in to this profile again, then run aops health --operator claude --account=affected (0s)\n'
+
+----------------------------------------------------------------------
+Ran 1 test in 7.098s
+
+FAILED (failures=1)

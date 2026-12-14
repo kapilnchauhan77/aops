@@ -1,9 +1,9 @@
 # made by 100x verify mutate
 # command: cd tests && python3 -B -m unittest -k refuses_untrusted_json test_claude_reset
-# defect: bin/aops:1748 edit: Accept 429.0 as an integer status.
+# defect: bin/aops:1786 edit: Accept 429.0 as an integer status.
 # exit: 1
-# digest: 338bf6cdcaa6f35f
-FAIL  claude-reset-source. a planted defect made the check fail at bin/aops:1748: edit: Accept 429.0 as an integer status. (exit 1)
+# digest: 6f3169cb65c25b92
+FAIL  claude-reset-source. a planted defect made the check fail at bin/aops:1786: edit: Accept 429.0 as an integer status. (exit 1)
 F
 ======================================================================
 FAIL: test_refuses_untrusted_json_and_messages (test_claude_reset.ClaudeResetParsingTests.test_refuses_untrusted_json_and_messages) (label='status float')
@@ -15,6 +15,6 @@ Traceback (most recent call last):
 AssertionError: 1797469200.0 is not None
 
 ----------------------------------------------------------------------
-Ran 1 test in 0.039s
+Ran 1 test in 0.060s
 
 FAILED (failures=1)

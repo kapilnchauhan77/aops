@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if login and login[\"until\"] > now:",
+    "replace": "if login and login[\"until\"] >= now:",
+    "why": "Keep a profile paused at the exact time it becomes eligible."
+  },
+  {
+    "file": "bin/aops",
+    "find": "now + max(minutes, 360) * 60",
+    "replace": "now + max(minutes, 359) * 60",
+    "why": "Retry a failed login a minute early."
+  }
+]

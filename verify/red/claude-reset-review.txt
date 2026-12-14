@@ -1,9 +1,9 @@
 # made by 100x verify mutate
 # command: cd tests && python3 -B -m unittest -k review_skips_shared test_claude_reset
-# defect: bin/aops:2484 edit: Ignore Claude’s deadline after parsing the notice.
+# defect: bin/aops:2523 edit: Ignore Claude’s deadline after parsing the notice.
 # exit: 1
-# digest: 57b7965bc8bd55a8
-FAIL  claude-reset-review. a planted defect made the check fail at bin/aops:2484: edit: Ignore Claude’s deadline after parsing the notice. (exit 1)
+# digest: 7cac60df15bd51fd
+FAIL  claude-reset-review. a planted defect made the check fail at bin/aops:2523: edit: Ignore Claude’s deadline after parsing the notice. (exit 1)
 F
 ======================================================================
 FAIL: test_review_skips_shared_login_until_reset_and_fresh_health_clears_it (test_claude_reset.ClaudeResetRoutingTests.test_review_skips_shared_login_until_reset_and_fresh_health_clears_it)
@@ -12,15 +12,15 @@ Traceback (most recent call last):
   File "<project>/tests/test_claude_reset.py", line 250, in test_review_skips_shared_login_until_reset_and_fresh_health_clears_it
     self.assertEqual(self.cooldowns(), {SHARED: {"reason": "quota", "until": self.reset.timestamp()}})
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: {'claude/key:login': {'reason': 'quota', 'until': 1797204758.823803}} != {'claude/key:login': {'reason': 'quota', 'until': 1797296400.0}}
-- {'claude/key:login': {'reason': 'quota', 'until': 1797204758.823803}}
-?                                                         ^^^^ ---- -
+AssertionError: {'claude/key:login': {'reason': 'quota', 'until': 1797248859.69855}} != {'claude/key:login': {'reason': 'quota', 'until': 1797382800.0}}
+- {'claude/key:login': {'reason': 'quota', 'until': 1797248859.69855}}
+?                                                        - ^^^ ^^^^^
 
-+ {'claude/key:login': {'reason': 'quota', 'until': 1797296400.0}}
-?                                                        +++ ^
++ {'claude/key:login': {'reason': 'quota', 'until': 1797382800.0}}
+?                                                       ++  ^^ ^
 
 
 ----------------------------------------------------------------------
-Ran 1 test in 0.169s
+Ran 1 test in 0.226s
 
 FAILED (failures=1)

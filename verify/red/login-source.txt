@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k test_text_mode test_claude_login
+# defect: bin/aops:2523 edit: Treat another provider as Claude Code.
+# exit: 1
+# digest: 3d8d29275772d154
+FAIL  login-source. a planted defect made the check fail at bin/aops:2523: edit: Treat another provider as Claude Code. (exit 1)
+F
+======================================================================
+FAIL: test_text_mode_other_operator_and_timeout_keep_normal_handling (test_claude_login.ClaudeLoginTests.test_text_mode_other_operator_and_timeout_keep_normal_handling) (operator='other', fmt='json', outcome='auth')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_login.py", line 331, in test_text_mode_other_operator_and_timeout_keep_normal_handling
+    self.assertNotIn("aops health --operator claude --account", proc.stdout + proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'aops health --operator claude --account' unexpectedly found in '{\n "ok": false,\n "run_id": "20261214-055334-f960ad",\n "task_type": "lookup",\n "role": "build",\n "operator": null,\n "account": null,\n "model": null,\n "answer": "",\n "outcome": "auth",\n "attempts": [\n  {\n   "operator": "other",\n   "account": "affected",\n   "model": "local",\n   "effort": null,\n   "outcome": "auth",\n   "reason": "Sign in to this profile again, then run aops health --operator claude --account=affected",\n   "duration_s": 0.1,\n   "tokens_in": null,\n   "tokens_out": null,\n   "list_cost_usd": null,\n   "log": "<tmp>/tmprgi_elkg/logs/2026-12-14/20261214-055334-f960ad/01-other.log"\n  }\n ],\n "log_dir": "<tmp>/tmprgi_elkg/logs/2026-12-14/20261214-055334-f960ad",\n "total_list_cost_usd": null,\n "list_cost_reported_attempts": 0,\n "elapsed_s": 0.061\n}\naops: attempt 1: other/affected key=shared model=local\naops:   -> auth: Sign in to this profile again, then run aops health --operator claude --account=affected (0s)\n'
+
+----------------------------------------------------------------------
+Ran 1 test in 1.740s
+
+FAILED (failures=1)

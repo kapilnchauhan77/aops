@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k test_run_falls_back test_claude_login
+# defect: bin/aops:4862 edit: Report a successful live check during a sweep but leave the profile paused.
+# exit: 1
+# digest: 062526319d23db2d
+FAIL  login-recovery. a planted defect made the check fail at bin/aops:4862: edit: Report a successful live check during a sweep but leave the profile paused. (exit 1)
+F...
+======================================================================
+FAIL: test_run_falls_back_then_a_live_sweep_restores_the_profile_it_checked (test_claude_login.ClaudeLoginTests.test_run_falls_back_then_a_live_sweep_restores_the_profile_it_checked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_login.py", line 195, in test_run_falls_back_then_a_live_sweep_restores_the_profile_it_checked
+    self.assertNotIn("sign_in_required", row)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'sign_in_required' unexpectedly found in {'operator': 'claude', 'account': 'affected', 'enabled': True, 'account_key': 'shared', 'logged_in': False, 'cooldown_until': '2026-12-14T16:00+00:00', 'cooldown_reason': 'auth', 'in_flight': 0, 'max_parallel': 3, 'sign_in_required': True}
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.323s
+
+FAILED (failures=1)

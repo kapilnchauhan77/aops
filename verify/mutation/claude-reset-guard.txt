@@ -13,6 +13,6 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
-  killed    bin/aops:1779  edit: Accept a clock time during a daylight saving gap or fold.. exit 1
-  killed    bin/aops:1785  edit: Accept a time in the past.. exit 1
-  killed    bin/aops:1784  edit: Trust a reset beyond the stated window.. exit 1
+  killed    bin/aops:1817  edit: Accept a clock time during a daylight saving gap or fold.. exit 1
+  killed    bin/aops:1823  edit: Accept a time in the past.. exit 1
+  killed    bin/aops:1822  edit: Trust a reset beyond the stated window.. exit 1

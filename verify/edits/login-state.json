@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "now + max(minutes, 360) * 60",
+    "replace": "now + 360 * 60",
+    "why": "Ignore a longer configured pause."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if latest is None or login[\"until\"] > latest[\"until\"]:",
+    "replace": "if latest is None or login[\"until\"] < latest[\"until\"]:",
+    "why": "Hide the longer shared quota deadline on the affected profile."
+  }
+]

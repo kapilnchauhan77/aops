@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k test_replacing_or_reenabling test_claude_login
+# defect: bin/aops:1291 edit: Carry an old sign-in pause into a replacement profile.
+# exit: 1
+# digest: 46a86457f4d700b5
+FAIL  login-replace. a planted defect made the check fail at bin/aops:1291: edit: Carry an old sign-in pause into a replacement profile. (exit 1)
+F
+======================================================================
+FAIL: test_replacing_or_reenabling_a_profile_clears_its_old_login_pause (test_claude_login.ClaudeLoginTests.test_replacing_or_reenabling_a_profile_clears_its_old_login_pause)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_claude_login.py", line 232, in test_replacing_or_reenabling_a_profile_clears_its_old_login_pause
+    self.assertNotIn("sign_in_required", replaced)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'sign_in_required' unexpectedly found in {'operator': 'claude', 'account': 'affected', 'enabled': True, 'account_key': None, 'logged_in': False, 'cooldown_until': '2026-12-14T16:00+00:00', 'cooldown_reason': 'auth', 'in_flight': 0, 'max_parallel': 3, 'sign_in_required': True}
+
+----------------------------------------------------------------------
+Ran 1 test in 0.517s
+
+FAILED (failures=1)

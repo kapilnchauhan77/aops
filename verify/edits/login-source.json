@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "elif (op_name == \"claude\" and output.get(\"format\") == \"json\" and outcome == \"auth\"",
+    "replace": "elif (output.get(\"format\") == \"json\" and outcome == \"auth\"",
+    "why": "Treat another provider as Claude Code."
+  },
+  {
+    "file": "bin/aops",
+    "find": "elif (op_name == \"claude\" and output.get(\"format\") == \"json\" and outcome == \"auth\"",
+    "replace": "elif (op_name == \"claude\" and outcome == \"auth\"",
+    "why": "Trust the same words in text mode."
+  }
+]

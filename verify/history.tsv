@@ -909,3 +909,399 @@ ts	id	event	commit	hash	note	result
 2026-12-13T18:01:48Z	worktree-stable	run	67b8280	1308ba3e916456bd	exit 0, 1.1 s	holds
 2026-12-13T18:01:53Z	worktree-stable	mutate	67b8280	1308ba3e916456bd	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/worktree-stable.txt	killed 2 of 2
 2026-12-13T18:01:54Z	worktree-stable	sync	67b8280	1308ba3e916456bd	Reviewed the optional Git worktree check for manual reviews. The earlier CLI check still holds.	holds
+2026-12-14T05:44:33Z	login-state	add	eadc15c	16df40e564cb15d8	A live check can report a sign-in problem on one profile while both profiles keep the longer shared quota deadline.	unchecked
+2026-12-14T05:44:33Z	login-state	run	eadc15c	16df40e564cb15d8	exit 0, 0.5 s	holds
+2026-12-14T05:44:35Z	login-state	mutate	eadc15c	16df40e564cb15d8	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/login-state.txt	killed 2 of 2
+2026-12-14T05:44:36Z	login-state	sync	eadc15c	16df40e564cb15d8	Reviewed the Claude login check and its test. The test detected the supplied errors.	holds
+2026-12-14T05:44:36Z	login-envelope	add	eadc15c	e4d6ca232a68671e	Only the complete Claude login error in one strict JSON result activates the longer wait.	unchecked
+2026-12-14T05:44:36Z	login-envelope	run	eadc15c	e4d6ca232a68671e	exit 0, 4.1 s	holds
+2026-12-14T05:44:55Z	login-envelope	mutate	eadc15c	e4d6ca232a68671e	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/login-envelope.txt	killed 2 of 2
+2026-12-14T05:44:55Z	login-envelope	sync	eadc15c	e4d6ca232a68671e	Reviewed the Claude login check and its test. The test detected the supplied errors.	holds
+2026-12-14T05:44:55Z	login-source	add	eadc15c	7930cefefe69cbea	Other providers, text output and timed out attempts cannot start the extended Claude login pause.	unchecked
+2026-12-14T05:44:56Z	login-source	run	eadc15c	7930cefefe69cbea	exit 0, 1.8 s	holds
+2026-12-14T05:45:03Z	login-source	mutate	eadc15c	7930cefefe69cbea	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/login-source.txt	killed 2 of 2
+2026-12-14T05:45:03Z	login-source	sync	eadc15c	7930cefefe69cbea	Reviewed the Claude login check and its test. The test detected the supplied errors.	holds
+2026-12-14T05:45:04Z	login-recovery	add	eadc15c	d0dd0898bf35dd38	A sibling can finish the task. The affected profile stays paused through routine checks until its own targeted live check succeeds.	unchecked
+2026-12-14T05:45:04Z	login-recovery	run	eadc15c	d0dd0898bf35dd38	exit 0, 1.8 s	holds
+2026-12-14T05:45:11Z	login-recovery	mutate	eadc15c	d0dd0898bf35dd38	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/login-recovery.txt	killed 2 of 2
+2026-12-14T05:45:11Z	login-recovery	sync	eadc15c	d0dd0898bf35dd38	Reviewed the Claude login check and its test. The test detected the supplied errors.	holds
+2026-12-14T05:45:11Z	login-race	add	eadc15c	9803c9118b42e6c1	An earlier successful probe cannot erase a new sign-in failure, even when the two failures set the same deadline.	unchecked
+2026-12-14T05:45:11Z	login-race	run	eadc15c	9803c9118b42e6c1	exit 0, 0.7 s	holds
+2026-12-14T05:45:14Z	login-race	mutate	eadc15c	9803c9118b42e6c1	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/login-race.txt	killed 2 of 2
+2026-12-14T05:45:15Z	login-race	sync	eadc15c	9803c9118b42e6c1	Reviewed the Claude login check and its test. The test detected the supplied errors.	holds
+2026-12-14T05:45:15Z	login-expiry	add	eadc15c	07891034e5caaec9	If no new failure intervenes, a paused profile returns to ordinary review selection at its deadline.	unchecked
+2026-12-14T05:45:15Z	login-expiry	run	eadc15c	07891034e5caaec9	exit 0, 0.6 s	holds
+2026-12-14T05:45:18Z	login-expiry	mutate	eadc15c	07891034e5caaec9	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/login-expiry.txt	killed 2 of 2
+2026-12-14T05:45:18Z	login-expiry	sync	eadc15c	07891034e5caaec9	Reviewed the Claude login check and its test. The test detected the supplied errors.	holds
+2026-12-14T05:45:18Z	login-replace	add	eadc15c	895fdfb34ea9b132	Removing or explicitly enabling a profile clears that profile’s old sign-in pause. Disabling alone leaves it in place.	unchecked
+2026-12-14T05:45:19Z	login-replace	run	eadc15c	895fdfb34ea9b132	exit 0, 1.3 s	holds
+2026-12-14T05:45:23Z	login-replace	mutate	eadc15c	895fdfb34ea9b132	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/login-replace.txt	killed 2 of 2
+2026-12-14T05:45:24Z	login-replace	sync	eadc15c	895fdfb34ea9b132	Reviewed the Claude login check and its test. The test detected the supplied errors.	holds
+2026-12-14T05:45:24Z	suite-state	run	eadc15c	69bba7b7c812331a	exit 0, 0.3 s	holds
+2026-12-14T05:45:25Z	suite-state	sync	eadc15c	69bba7b7c812331a	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:45:25Z	software-scope	run	eadc15c	bcf34df8a387571d	exit 0, 0.6 s	holds
+2026-12-14T05:45:26Z	software-scope	sync	eadc15c	bcf34df8a387571d	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:45:26Z	worker-result	run	eadc15c	fcead1836a637bf0	exit 0, 0.2 s	holds
+2026-12-14T05:45:27Z	worker-result	sync	eadc15c	fcead1836a637bf0	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:45:27Z	checkpoint-resume	run	eadc15c	7829e62459d77066	exit 1, 0.2 s	broken
+2026-12-14T05:46:12Z	checkpoint-resume	run	eadc15c	7829e62459d77066	exit 0, 1.8 s	holds
+2026-12-14T05:46:14Z	checkpoint-resume	sync	eadc15c	7829e62459d77066	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:46:15Z	named-files	run	eadc15c	47b86e9ef87abecc	exit 0, 2.3 s	holds
+2026-12-14T05:46:17Z	named-files	sync	eadc15c	47b86e9ef87abecc	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:46:18Z	editor-stop	run	eadc15c	bcaf1391cc4d9c81	exit 0, 2.8 s	holds
+2026-12-14T05:46:21Z	editor-stop	sync	eadc15c	bcaf1391cc4d9c81	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:46:21Z	find-state	run	eadc15c	cfd7953de4a787b2	exit 0, 3.5 s	holds
+2026-12-14T05:46:25Z	find-state	sync	eadc15c	cfd7953de4a787b2	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:46:25Z	find-replace	run	eadc15c	ebcae9783c311788	exit 0, 0.5 s	holds
+2026-12-14T05:46:26Z	find-replace	sync	eadc15c	ebcae9783c311788	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:46:26Z	find-caller	run	eadc15c	25dde96db7c7dc26	exit 0, 0.4 s	holds
+2026-12-14T05:46:27Z	find-caller	sync	eadc15c	25dde96db7c7dc26	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:46:27Z	find-match	run	eadc15c	8c10d76a5f9a5a8b	exit 0, 1.4 s	holds
+2026-12-14T05:46:29Z	find-match	sync	eadc15c	8c10d76a5f9a5a8b	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:46:29Z	find-read	run	eadc15c	d6c583651cb1dfb1	exit 0, 0.5 s	holds
+2026-12-14T05:46:30Z	find-read	sync	eadc15c	d6c583651cb1dfb1	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:46:30Z	find-clear	run	eadc15c	618959488515e1d7	exit 0, 0.5 s	holds
+2026-12-14T05:46:31Z	find-clear	sync	eadc15c	618959488515e1d7	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:46:31Z	demo-state	run	eadc15c	8b17210b5ac5aceb	exit 0, 0.3 s	holds
+2026-12-14T05:46:32Z	demo-state	sync	eadc15c	8b17210b5ac5aceb	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:46:32Z	demo-attempt	run	eadc15c	4bd510264ee17cff	exit 0, 0.5 s	holds
+2026-12-14T05:46:33Z	demo-attempt	sync	eadc15c	4bd510264ee17cff	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:46:33Z	demo-caller	run	eadc15c	56ac760c5d416d78	exit 0, 0.6 s	holds
+2026-12-14T05:46:34Z	demo-caller	sync	eadc15c	56ac760c5d416d78	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:46:34Z	demo-complete	run	eadc15c	d27684614653a50a	exit 0, 0.5 s	holds
+2026-12-14T05:46:35Z	demo-complete	sync	eadc15c	d27684614653a50a	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:46:35Z	demo-isolate	run	eadc15c	8a84f1a56a6c5901	exit 0, 0.6 s	holds
+2026-12-14T05:46:36Z	demo-isolate	sync	eadc15c	8a84f1a56a6c5901	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:46:36Z	demo-time	run	eadc15c	d3e1f38746c35094	exit 0, 2.3 s	holds
+2026-12-14T05:46:39Z	demo-time	sync	eadc15c	d3e1f38746c35094	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:46:39Z	demo-receipt	run	eadc15c	65f84f8683f4c6b2	exit 0, 0.6 s	holds
+2026-12-14T05:46:40Z	demo-receipt	sync	eadc15c	65f84f8683f4c6b2	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:46:40Z	demo-router	run	eadc15c	dd1e36f0203625eb	exit 0, 8.2 s	holds
+2026-12-14T05:46:49Z	demo-router	sync	eadc15c	dd1e36f0203625eb	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:46:49Z	price-session	run	eadc15c	6aa4758a84d090e4	exit 0, 1.1 s	holds
+2026-12-14T05:46:50Z	price-session	sync	eadc15c	6aa4758a84d090e4	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:46:51Z	price-followup	run	eadc15c	c6108425e0d7bc96	exit 0, 1.1 s	holds
+2026-12-14T05:46:52Z	price-followup	sync	eadc15c	c6108425e0d7bc96	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:46:52Z	price-native	run	eadc15c	6d73060114519846	exit 0, 0.5 s	holds
+2026-12-14T05:46:53Z	price-native	sync	eadc15c	6d73060114519846	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:46:53Z	price-history	run	eadc15c	e0fac024482ee214	exit 0, 0.3 s	holds
+2026-12-14T05:46:54Z	price-history	sync	eadc15c	e0fac024482ee214	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:46:54Z	price-total	run	eadc15c	2960152681d28f96	exit 0, 0.3 s	holds
+2026-12-14T05:46:55Z	price-total	sync	eadc15c	2960152681d28f96	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:46:55Z	price-timeout	run	eadc15c	1999f400e3cfe437	exit 0, 4 s	holds
+2026-12-14T05:46:59Z	price-timeout	sync	eadc15c	1999f400e3cfe437	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:47:00Z	output-state	run	eadc15c	ccbd107ad6fc5e83	exit 0, 1.3 s	holds
+2026-12-14T05:47:01Z	output-state	sync	eadc15c	ccbd107ad6fc5e83	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:47:01Z	output-bound	run	eadc15c	75e2e076b7d7cdca	exit 0, 2.9 s	holds
+2026-12-14T05:47:05Z	output-bound	sync	eadc15c	75e2e076b7d7cdca	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:47:05Z	output-next	run	eadc15c	9ea0ef38d5971e33	exit 0, 1.4 s	holds
+2026-12-14T05:47:07Z	output-next	sync	eadc15c	9ea0ef38d5971e33	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:47:07Z	output-resume	run	eadc15c	cc1a764bbe5c6255	exit 0, 1.7 s	holds
+2026-12-14T05:47:09Z	output-resume	sync	eadc15c	cc1a764bbe5c6255	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:47:09Z	output-private	run	eadc15c	0c383cf29fa93205	exit 0, 1.3 s	holds
+2026-12-14T05:47:11Z	output-private	sync	eadc15c	0c383cf29fa93205	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:47:11Z	output-stop	run	eadc15c	4d0587f58ce26126	exit 0, 1.3 s	holds
+2026-12-14T05:47:13Z	output-stop	sync	eadc15c	4d0587f58ce26126	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:47:13Z	report-state	run	eadc15c	0bdffb946cdc5900	exit 0, 0.3 s	holds
+2026-12-14T05:47:14Z	report-state	sync	eadc15c	0bdffb946cdc5900	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:47:14Z	report-mode	run	eadc15c	7e429ff16a6b548e	exit 0, 2 s	holds
+2026-12-14T05:47:16Z	report-mode	sync	eadc15c	7e429ff16a6b548e	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:47:17Z	report-transfer	run	eadc15c	b61b10a6ed7c5e65	exit 0, 0.2 s	holds
+2026-12-14T05:47:17Z	report-transfer	sync	eadc15c	b61b10a6ed7c5e65	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:47:17Z	report-runs	run	eadc15c	55f72987ccb1e6c3	exit 0, 1 s	holds
+2026-12-14T05:47:19Z	report-runs	sync	eadc15c	55f72987ccb1e6c3	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:47:19Z	report-privacy	run	eadc15c	5f31a70397631865	exit 0, 1.3 s	holds
+2026-12-14T05:47:21Z	report-privacy	sync	eadc15c	5f31a70397631865	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:47:21Z	report-guard	run	eadc15c	d71d09a95d89c4be	exit 0, 2.7 s	holds
+2026-12-14T05:47:24Z	report-guard	sync	eadc15c	d71d09a95d89c4be	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:47:24Z	report-ready	run	eadc15c	87c4eb7808a7e674	exit 0, 0.4 s	holds
+2026-12-14T05:47:25Z	report-ready	sync	eadc15c	87c4eb7808a7e674	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:47:25Z	report-reset	run	eadc15c	646e9759c095d5ad	exit 0, 0.3 s	holds
+2026-12-14T05:47:26Z	report-reset	sync	eadc15c	646e9759c095d5ad	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:47:26Z	claude-reset-clock	run	eadc15c	912c2ab0cb5d3f89	exit 0, 0.2 s	holds
+2026-12-14T05:47:27Z	claude-reset-clock	mutate	eadc15c	912c2ab0cb5d3f89	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/claude-reset-clock.txt	killed 3 of 3
+2026-12-14T05:47:28Z	claude-reset-clock	sync	eadc15c	912c2ab0cb5d3f89	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:47:28Z	claude-reset-guard	run	eadc15c	82dcdbe6b3670ce1	exit 0, 0.2 s	holds
+2026-12-14T05:47:29Z	claude-reset-guard	mutate	eadc15c	82dcdbe6b3670ce1	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/claude-reset-guard.txt	killed 3 of 3
+2026-12-14T05:47:30Z	claude-reset-guard	sync	eadc15c	82dcdbe6b3670ce1	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:47:30Z	claude-reset-source	run	eadc15c	a18e86bfd3873c1c	exit 0, 0.2 s	holds
+2026-12-14T05:47:31Z	claude-reset-source	mutate	eadc15c	a18e86bfd3873c1c	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/claude-reset-source.txt	killed 3 of 3
+2026-12-14T05:47:32Z	claude-reset-source	sync	eadc15c	a18e86bfd3873c1c	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:47:32Z	claude-reset-health	run	eadc15c	a81e13b98daa5cba	exit 0, 0.5 s	holds
+2026-12-14T05:47:36Z	claude-reset-health	mutate	eadc15c	a81e13b98daa5cba	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/claude-reset-health.txt	killed 2 of 2
+2026-12-14T05:47:37Z	claude-reset-health	sync	eadc15c	a81e13b98daa5cba	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:47:37Z	claude-reset-review	run	eadc15c	4c187ca0c5bc187d	exit 0, 0.9 s	holds
+2026-12-14T05:47:40Z	claude-reset-review	mutate	eadc15c	4c187ca0c5bc187d	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/claude-reset-review.txt	killed 2 of 2
+2026-12-14T05:47:40Z	claude-reset-review	sync	eadc15c	4c187ca0c5bc187d	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:47:40Z	claude-reset-wait	run	eadc15c	922c2676f98f9b0e	exit 0, 2.3 s	holds
+2026-12-14T05:47:52Z	claude-reset-wait	mutate	eadc15c	922c2676f98f9b0e	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/claude-reset-wait.txt	killed 3 of 3
+2026-12-14T05:47:52Z	claude-reset-wait	sync	eadc15c	922c2676f98f9b0e	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:47:53Z	worktree-state	run	eadc15c	3ea392c621fa485f	exit 0, 1 s	holds
+2026-12-14T05:47:55Z	worktree-state	sync	eadc15c	3ea392c621fa485f	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:47:55Z	worktree-preflight	run	eadc15c	908edeff9b68d70f	exit 0, 1.8 s	holds
+2026-12-14T05:47:57Z	worktree-preflight	sync	eadc15c	908edeff9b68d70f	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:47:58Z	worktree-unsafe	run	eadc15c	a120a93c6c16e818	exit 0, 1.3 s	holds
+2026-12-14T05:47:59Z	worktree-unsafe	sync	eadc15c	a120a93c6c16e818	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:48:00Z	worktree-failure	run	eadc15c	4293589fc7a353ce	exit 0, 0.9 s	holds
+2026-12-14T05:48:01Z	worktree-failure	sync	eadc15c	4293589fc7a353ce	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:48:01Z	worktree-change	run	eadc15c	cee03d4e6621c808	exit 0, 2.7 s	holds
+2026-12-14T05:48:04Z	worktree-change	sync	eadc15c	cee03d4e6621c808	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:48:05Z	worktree-dispatch	run	eadc15c	66384575b9b964fb	exit 0, 3.2 s	holds
+2026-12-14T05:48:08Z	worktree-dispatch	sync	eadc15c	66384575b9b964fb	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:48:08Z	worktree-stable	run	eadc15c	866aa91f9f3c3274	exit 0, 1.4 s	holds
+2026-12-14T05:48:10Z	worktree-stable	sync	eadc15c	866aa91f9f3c3274	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:48:10Z	worktree-recheck	run	eadc15c	030b76de644da492	exit 0, 2.3 s	holds
+2026-12-14T05:48:13Z	worktree-recheck	sync	eadc15c	030b76de644da492	Reviewed Claude login recovery against the existing CLI checks.	holds
+2026-12-14T05:50:27Z	login-recovery	amend	eadc15c	3823436d7f41968a	was {"property":"A sibling can finish the task. The affected profile stays paused through routine checks until its own targeted live check succeeds.","covers":"bin/aops,tests/test_claude_login.py,verify/edits/login-recovery.json","command":"cd tests && python3 -B -m unittest -k test_run_falls_back test_claude_login","level":"sampled"} evidence: A live sweep returned ok for the affected profile while accounts still showed sign in again. Quick and sibling checks do not prove this profile is usable.	unchecked
+2026-12-14T05:50:37Z	suite-state	run	eadc15c	71c417219fc044d4	exit 0, 0.7 s	holds
+2026-12-14T05:50:38Z	suite-state	sync	eadc15c	71c417219fc044d4	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:50:38Z	software-scope	run	eadc15c	7b5de729e8c90337	exit 0, 0.6 s	holds
+2026-12-14T05:50:39Z	software-scope	sync	eadc15c	7b5de729e8c90337	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:50:40Z	worker-result	run	eadc15c	fec8e2493758134c	exit 0, 0.2 s	holds
+2026-12-14T05:50:40Z	worker-result	sync	eadc15c	fec8e2493758134c	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:50:41Z	checkpoint-resume	run	eadc15c	9e71e0e18e167a4a	exit 0, 1.9 s	holds
+2026-12-14T05:50:43Z	checkpoint-resume	sync	eadc15c	9e71e0e18e167a4a	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:50:43Z	named-files	run	eadc15c	cf5172cd78612c61	exit 0, 2.1 s	holds
+2026-12-14T05:50:46Z	named-files	sync	eadc15c	cf5172cd78612c61	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:50:46Z	editor-stop	run	eadc15c	5d7376f7af9b6331	exit 0, 4.1 s	holds
+2026-12-14T05:50:51Z	editor-stop	sync	eadc15c	5d7376f7af9b6331	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:50:51Z	find-state	run	eadc15c	34f42d616a09e555	exit 0, 3.8 s	holds
+2026-12-14T05:50:55Z	find-state	sync	eadc15c	34f42d616a09e555	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:50:56Z	find-replace	run	eadc15c	94e0e80bf3f19c26	exit 0, 0.9 s	holds
+2026-12-14T05:50:57Z	find-replace	sync	eadc15c	94e0e80bf3f19c26	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:50:58Z	find-caller	run	eadc15c	5d5f2074ca701c37	exit 0, 0.6 s	holds
+2026-12-14T05:50:59Z	find-caller	sync	eadc15c	5d5f2074ca701c37	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:50:59Z	find-match	run	eadc15c	e15b46e3bb840f82	exit 0, 2.1 s	holds
+2026-12-14T05:51:02Z	find-match	sync	eadc15c	e15b46e3bb840f82	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:51:02Z	find-read	run	eadc15c	f69798d7b11d0622	exit 0, 1 s	holds
+2026-12-14T05:51:04Z	find-read	sync	eadc15c	f69798d7b11d0622	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:51:04Z	find-clear	run	eadc15c	37a1882bceddb17e	exit 0, 0.8 s	holds
+2026-12-14T05:51:05Z	find-clear	sync	eadc15c	37a1882bceddb17e	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:51:06Z	demo-state	run	eadc15c	b1fe5ccf0150d2ee	exit 0, 0.5 s	holds
+2026-12-14T05:51:07Z	demo-state	sync	eadc15c	b1fe5ccf0150d2ee	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:51:08Z	demo-attempt	run	eadc15c	3921a5893e49b40b	exit 0, 1.4 s	holds
+2026-12-14T05:51:10Z	demo-attempt	sync	eadc15c	3921a5893e49b40b	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:51:10Z	demo-caller	run	eadc15c	9ae1dd941dd1f8ae	exit 0, 1.2 s	holds
+2026-12-14T05:51:12Z	demo-caller	sync	eadc15c	9ae1dd941dd1f8ae	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:51:12Z	demo-complete	run	eadc15c	e51eaaa3d27f0dbc	exit 0, 1.2 s	holds
+2026-12-14T05:51:14Z	demo-complete	sync	eadc15c	e51eaaa3d27f0dbc	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:51:15Z	demo-isolate	run	eadc15c	4ae63674b6f56b86	exit 0, 1.1 s	holds
+2026-12-14T05:51:16Z	demo-isolate	sync	eadc15c	4ae63674b6f56b86	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:51:17Z	demo-time	run	eadc15c	7e9258fedbbf08ed	exit 0, 2.5 s	holds
+2026-12-14T05:51:20Z	demo-time	sync	eadc15c	7e9258fedbbf08ed	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:51:20Z	demo-receipt	run	eadc15c	7893526b5e0b2cfd	exit 0, 1.3 s	holds
+2026-12-14T05:51:22Z	demo-receipt	sync	eadc15c	7893526b5e0b2cfd	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:51:23Z	demo-router	run	eadc15c	96329e660a5beaf4	exit 0, 8.3 s	holds
+2026-12-14T05:51:32Z	demo-router	sync	eadc15c	96329e660a5beaf4	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:51:32Z	price-session	run	eadc15c	122f2e94b5f863ab	exit 0, 2 s	holds
+2026-12-14T05:51:35Z	price-session	sync	eadc15c	122f2e94b5f863ab	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:51:35Z	price-followup	run	eadc15c	836f8e0a0f9a2d6c	exit 0, 1.7 s	holds
+2026-12-14T05:51:37Z	price-followup	sync	eadc15c	836f8e0a0f9a2d6c	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:51:38Z	price-native	run	eadc15c	a7812b751d8a2e5d	exit 0, 0.9 s	holds
+2026-12-14T05:51:39Z	price-native	sync	eadc15c	a7812b751d8a2e5d	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:51:40Z	price-history	run	eadc15c	8d1d9124dba9bf62	exit 0, 0.6 s	holds
+2026-12-14T05:51:41Z	price-history	sync	eadc15c	8d1d9124dba9bf62	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:51:42Z	price-total	run	eadc15c	fc79966a1b0e53ba	exit 0, 0.8 s	holds
+2026-12-14T05:51:43Z	price-total	sync	eadc15c	fc79966a1b0e53ba	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:51:44Z	price-timeout	run	eadc15c	072b12588689dafd	exit 0, 4.4 s	holds
+2026-12-14T05:51:48Z	price-timeout	sync	eadc15c	072b12588689dafd	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:51:49Z	output-state	run	eadc15c	528d1eb0438c256f	exit 0, 1.5 s	holds
+2026-12-14T05:51:51Z	output-state	sync	eadc15c	528d1eb0438c256f	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:51:51Z	output-bound	run	eadc15c	b42fe1f3faea1a10	exit 0, 3.1 s	holds
+2026-12-14T05:51:55Z	output-bound	sync	eadc15c	b42fe1f3faea1a10	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:51:56Z	output-next	run	eadc15c	12d0807a2284577a	exit 0, 1.4 s	holds
+2026-12-14T05:51:58Z	output-next	sync	eadc15c	12d0807a2284577a	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:51:58Z	output-resume	run	eadc15c	ab5122fc6ecfe2e3	exit 0, 2 s	holds
+2026-12-14T05:52:01Z	output-resume	sync	eadc15c	ab5122fc6ecfe2e3	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:01Z	output-private	run	eadc15c	3a68e8c883bf4b4c	exit 0, 1.4 s	holds
+2026-12-14T05:52:03Z	output-private	sync	eadc15c	3a68e8c883bf4b4c	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:04Z	output-stop	run	eadc15c	e5c2c2d31fe88767	exit 0, 1.4 s	holds
+2026-12-14T05:52:06Z	output-stop	sync	eadc15c	e5c2c2d31fe88767	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:06Z	report-state	run	eadc15c	cbad0b539c9a55f6	exit 0, 0.6 s	holds
+2026-12-14T05:52:08Z	report-state	sync	eadc15c	cbad0b539c9a55f6	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:08Z	report-mode	run	eadc15c	1d9da4a0ebcc050b	exit 0, 3.5 s	holds
+2026-12-14T05:52:12Z	report-mode	sync	eadc15c	1d9da4a0ebcc050b	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:13Z	report-transfer	run	eadc15c	ff159281a33b7dc8	exit 0, 0.3 s	holds
+2026-12-14T05:52:14Z	report-transfer	sync	eadc15c	ff159281a33b7dc8	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:14Z	report-runs	run	eadc15c	be036fee5aa80284	exit 0, 1.9 s	holds
+2026-12-14T05:52:17Z	report-runs	sync	eadc15c	be036fee5aa80284	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:17Z	report-privacy	run	eadc15c	438adfe144569efa	exit 0, 1.6 s	holds
+2026-12-14T05:52:19Z	report-privacy	sync	eadc15c	438adfe144569efa	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:19Z	report-guard	run	eadc15c	7124cd92c2d26236	exit 0, 2.6 s	holds
+2026-12-14T05:52:22Z	report-guard	sync	eadc15c	7124cd92c2d26236	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:23Z	report-ready	run	eadc15c	615820e98c243160	exit 0, 0.6 s	holds
+2026-12-14T05:52:24Z	report-ready	sync	eadc15c	615820e98c243160	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:24Z	report-reset	run	eadc15c	5b01584ff3e121f6	exit 0, 0.5 s	holds
+2026-12-14T05:52:25Z	report-reset	sync	eadc15c	5b01584ff3e121f6	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:26Z	claude-reset-clock	run	eadc15c	658f3e35e412529f	exit 0, 0.2 s	holds
+2026-12-14T05:52:27Z	claude-reset-clock	sync	eadc15c	658f3e35e412529f	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:27Z	claude-reset-guard	run	eadc15c	5a0873e1d177f0ff	exit 0, 0.2 s	holds
+2026-12-14T05:52:27Z	claude-reset-guard	sync	eadc15c	5a0873e1d177f0ff	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:28Z	claude-reset-source	run	eadc15c	8b4879ca3d4f08a5	exit 0, 0.2 s	holds
+2026-12-14T05:52:28Z	claude-reset-source	sync	eadc15c	8b4879ca3d4f08a5	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:29Z	claude-reset-health	run	eadc15c	3f10fcbe44ee76e5	exit 0, 0.7 s	holds
+2026-12-14T05:52:30Z	claude-reset-health	sync	eadc15c	3f10fcbe44ee76e5	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:31Z	claude-reset-review	run	eadc15c	da162fe148170ad0	exit 0, 1 s	holds
+2026-12-14T05:52:32Z	claude-reset-review	sync	eadc15c	da162fe148170ad0	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:33Z	claude-reset-wait	run	eadc15c	4c9fe345d16fff03	exit 0, 2.7 s	holds
+2026-12-14T05:52:36Z	claude-reset-wait	sync	eadc15c	4c9fe345d16fff03	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:36Z	worktree-state	run	eadc15c	eb27b604c91dd283	exit 0, 0.8 s	holds
+2026-12-14T05:52:38Z	worktree-state	sync	eadc15c	eb27b604c91dd283	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:38Z	worktree-preflight	run	eadc15c	5d366b033e530af9	exit 0, 1.6 s	holds
+2026-12-14T05:52:40Z	worktree-preflight	sync	eadc15c	5d366b033e530af9	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:41Z	worktree-unsafe	run	eadc15c	96d2c5c020c8129a	exit 0, 1.5 s	holds
+2026-12-14T05:52:43Z	worktree-unsafe	sync	eadc15c	96d2c5c020c8129a	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:43Z	worktree-failure	run	eadc15c	fcdec558f819523e	exit 0, 0.9 s	holds
+2026-12-14T05:52:44Z	worktree-failure	sync	eadc15c	fcdec558f819523e	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:45Z	worktree-change	run	eadc15c	8bddaf1a66e535ba	exit 0, 3.8 s	holds
+2026-12-14T05:52:49Z	worktree-change	sync	eadc15c	8bddaf1a66e535ba	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:49Z	worktree-dispatch	run	eadc15c	5b914e4858878bd2	exit 0, 3.3 s	holds
+2026-12-14T05:52:53Z	worktree-dispatch	sync	eadc15c	5b914e4858878bd2	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:53Z	worktree-stable	run	eadc15c	56a6cae5e41073de	exit 0, 2 s	holds
+2026-12-14T05:52:56Z	worktree-stable	sync	eadc15c	56a6cae5e41073de	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:56Z	worktree-recheck	run	eadc15c	67ee5261714811e0	exit 0, 2.3 s	holds
+2026-12-14T05:52:59Z	worktree-recheck	sync	eadc15c	67ee5261714811e0	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:52:59Z	login-state	run	eadc15c	402e0fe5a6ab12a9	exit 0, 0.7 s	holds
+2026-12-14T05:53:02Z	login-state	mutate	eadc15c	402e0fe5a6ab12a9	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/login-state.txt	killed 2 of 2
+2026-12-14T05:53:02Z	login-state	sync	eadc15c	402e0fe5a6ab12a9	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:53:03Z	login-envelope	run	eadc15c	338acccb631a4795	exit 0, 5.4 s	holds
+2026-12-14T05:53:28Z	login-envelope	mutate	eadc15c	338acccb631a4795	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/login-envelope.txt	killed 2 of 2
+2026-12-14T05:53:28Z	login-envelope	sync	eadc15c	338acccb631a4795	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:53:29Z	login-source	run	eadc15c	9008182e93931f35	exit 0, 2 s	holds
+2026-12-14T05:53:37Z	login-source	mutate	eadc15c	9008182e93931f35	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/login-source.txt	killed 2 of 2
+2026-12-14T05:53:38Z	login-source	sync	eadc15c	9008182e93931f35	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:53:38Z	login-recovery	run	eadc15c	3823436d7f41968a	exit 0, 3 s	holds
+2026-12-14T05:53:50Z	login-recovery	mutate	eadc15c	3823436d7f41968a	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/login-recovery.txt	killed 2 of 2
+2026-12-14T05:53:50Z	login-recovery	sync	eadc15c	3823436d7f41968a	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:53:51Z	login-race	run	eadc15c	29ad7e20b38abe8c	exit 0, 0.9 s	holds
+2026-12-14T05:53:54Z	login-race	mutate	eadc15c	29ad7e20b38abe8c	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/login-race.txt	killed 2 of 2
+2026-12-14T05:53:54Z	login-race	sync	eadc15c	29ad7e20b38abe8c	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:53:55Z	login-expiry	run	eadc15c	482faef474d11787	exit 0, 0.6 s	holds
+2026-12-14T05:53:58Z	login-expiry	mutate	eadc15c	482faef474d11787	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/login-expiry.txt	killed 2 of 2
+2026-12-14T05:54:00Z	login-expiry	sync	eadc15c	482faef474d11787	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:54:01Z	login-replace	run	eadc15c	975056693ab5f063	exit 0, 5.2 s	holds
+2026-12-14T05:54:10Z	login-replace	mutate	eadc15c	975056693ab5f063	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/login-replace.txt	killed 2 of 2
+2026-12-14T05:54:10Z	login-replace	sync	eadc15c	975056693ab5f063	Checked the sign-in command and per-profile live recovery, including a successful probe in a batch.	holds
+2026-12-14T05:56:11Z	suite-state	run	eadc15c	5d838dd9bc75690d	exit 0, 0.6 s	holds
+2026-12-14T05:56:12Z	suite-state	sync	eadc15c	5d838dd9bc75690d	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:56:13Z	software-scope	run	eadc15c	f05fdb23aed48cf6	exit 0, 0.6 s	holds
+2026-12-14T05:56:14Z	software-scope	sync	eadc15c	f05fdb23aed48cf6	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:56:14Z	worker-result	run	eadc15c	fcb2ced3a530dbe7	exit 0, 0.2 s	holds
+2026-12-14T05:56:14Z	worker-result	sync	eadc15c	fcb2ced3a530dbe7	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:56:15Z	checkpoint-resume	run	eadc15c	8a053f76020478d4	exit 0, 1.6 s	holds
+2026-12-14T05:56:17Z	checkpoint-resume	sync	eadc15c	8a053f76020478d4	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:56:17Z	named-files	run	eadc15c	9bb3ec78ed5184b5	exit 0, 2 s	holds
+2026-12-14T05:56:19Z	named-files	sync	eadc15c	9bb3ec78ed5184b5	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:56:20Z	editor-stop	run	eadc15c	672b98dbc491bff9	exit 0, 2.4 s	holds
+2026-12-14T05:56:22Z	editor-stop	sync	eadc15c	672b98dbc491bff9	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:56:23Z	find-state	run	eadc15c	f60044f9ef0d8aa6	exit 0, 3.6 s	holds
+2026-12-14T05:56:27Z	find-state	sync	eadc15c	f60044f9ef0d8aa6	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:56:27Z	find-replace	run	eadc15c	7651cc28e0ddfde6	exit 0, 0.6 s	holds
+2026-12-14T05:56:28Z	find-replace	sync	eadc15c	7651cc28e0ddfde6	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:56:28Z	find-caller	run	eadc15c	1eabc0b4d98868d1	exit 0, 0.4 s	holds
+2026-12-14T05:56:29Z	find-caller	sync	eadc15c	1eabc0b4d98868d1	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:56:29Z	find-match	run	eadc15c	36bf60e43fe40b38	exit 0, 2 s	holds
+2026-12-14T05:56:32Z	find-match	sync	eadc15c	36bf60e43fe40b38	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:56:32Z	find-read	run	eadc15c	7593bb912ffbd0df	exit 0, 0.9 s	holds
+2026-12-14T05:56:34Z	find-read	sync	eadc15c	7593bb912ffbd0df	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:56:34Z	find-clear	run	eadc15c	e26fa2830e3688cf	exit 0, 0.7 s	holds
+2026-12-14T05:56:35Z	find-clear	sync	eadc15c	e26fa2830e3688cf	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:56:35Z	demo-state	run	eadc15c	be3b4368a8073b7e	exit 0, 0.3 s	holds
+2026-12-14T05:56:36Z	demo-state	sync	eadc15c	be3b4368a8073b7e	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:56:36Z	demo-attempt	run	eadc15c	06f9417dadfdb212	exit 0, 0.7 s	holds
+2026-12-14T05:56:37Z	demo-attempt	sync	eadc15c	06f9417dadfdb212	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:56:38Z	demo-caller	run	eadc15c	08bdfd898efe53cb	exit 0, 0.8 s	holds
+2026-12-14T05:56:39Z	demo-caller	sync	eadc15c	08bdfd898efe53cb	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:56:39Z	demo-complete	run	eadc15c	550dcbc89562e6b0	exit 0, 0.7 s	holds
+2026-12-14T05:56:41Z	demo-complete	sync	eadc15c	550dcbc89562e6b0	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:56:41Z	demo-isolate	run	eadc15c	7334b817bae63a13	exit 0, 0.7 s	holds
+2026-12-14T05:56:42Z	demo-isolate	sync	eadc15c	7334b817bae63a13	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:56:42Z	demo-time	run	eadc15c	be98938ed291a603	exit 0, 2.4 s	holds
+2026-12-14T05:56:45Z	demo-time	sync	eadc15c	be98938ed291a603	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:56:45Z	demo-receipt	run	eadc15c	4589309b9c62a37f	exit 0, 0.8 s	holds
+2026-12-14T05:56:46Z	demo-receipt	sync	eadc15c	4589309b9c62a37f	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:56:47Z	demo-router	run	eadc15c	12a54ca242079ced	exit 0, 8.2 s	holds
+2026-12-14T05:56:55Z	demo-router	sync	eadc15c	12a54ca242079ced	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:56:56Z	price-session	run	eadc15c	79d050c13d476cc0	exit 0, 1.3 s	holds
+2026-12-14T05:56:57Z	price-session	sync	eadc15c	79d050c13d476cc0	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:56:58Z	price-followup	run	eadc15c	b4b7a6952e1cf3e8	exit 0, 1.3 s	holds
+2026-12-14T05:56:59Z	price-followup	sync	eadc15c	b4b7a6952e1cf3e8	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:00Z	price-native	run	eadc15c	5cc1a2618f85bc88	exit 0, 0.6 s	holds
+2026-12-14T05:57:01Z	price-native	sync	eadc15c	5cc1a2618f85bc88	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:01Z	price-history	run	eadc15c	22fadbd7855d80a2	exit 0, 0.5 s	holds
+2026-12-14T05:57:02Z	price-history	sync	eadc15c	22fadbd7855d80a2	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:02Z	price-total	run	eadc15c	7ffa287432cec9c2	exit 0, 0.4 s	holds
+2026-12-14T05:57:03Z	price-total	sync	eadc15c	7ffa287432cec9c2	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:03Z	price-timeout	run	eadc15c	5b185b9061255197	exit 0, 4.7 s	holds
+2026-12-14T05:57:09Z	price-timeout	sync	eadc15c	5b185b9061255197	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:09Z	output-state	run	eadc15c	f8baf778f1f1a99b	exit 0, 1.3 s	holds
+2026-12-14T05:57:11Z	output-state	sync	eadc15c	f8baf778f1f1a99b	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:11Z	output-bound	run	eadc15c	f6a7fffc80f8a577	exit 0, 2.7 s	holds
+2026-12-14T05:57:14Z	output-bound	sync	eadc15c	f6a7fffc80f8a577	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:14Z	output-next	run	eadc15c	9781232697603433	exit 0, 1.3 s	holds
+2026-12-14T05:57:16Z	output-next	sync	eadc15c	9781232697603433	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:16Z	output-resume	run	eadc15c	7e6320e5881c9676	exit 0, 1.6 s	holds
+2026-12-14T05:57:18Z	output-resume	sync	eadc15c	7e6320e5881c9676	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:19Z	output-private	run	eadc15c	622f173eda4a3739	exit 0, 1.3 s	holds
+2026-12-14T05:57:20Z	output-private	sync	eadc15c	622f173eda4a3739	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:21Z	output-stop	run	eadc15c	5886643c2c068723	exit 0, 1.3 s	holds
+2026-12-14T05:57:22Z	output-stop	sync	eadc15c	5886643c2c068723	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:22Z	report-state	run	eadc15c	380aecbdf32bda5c	exit 0, 0.3 s	holds
+2026-12-14T05:57:23Z	report-state	sync	eadc15c	380aecbdf32bda5c	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:23Z	report-mode	run	eadc15c	493ed5694c825afc	exit 0, 2.3 s	holds
+2026-12-14T05:57:26Z	report-mode	sync	eadc15c	493ed5694c825afc	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:27Z	report-transfer	run	eadc15c	0d9b5bffa4258c05	exit 0, 0.3 s	holds
+2026-12-14T05:57:27Z	report-transfer	sync	eadc15c	0d9b5bffa4258c05	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:28Z	report-runs	run	eadc15c	806d8706769864ec	exit 0, 1.4 s	holds
+2026-12-14T05:57:29Z	report-runs	sync	eadc15c	806d8706769864ec	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:30Z	report-privacy	run	eadc15c	df2b54697dde6cb8	exit 0, 1.1 s	holds
+2026-12-14T05:57:31Z	report-privacy	sync	eadc15c	df2b54697dde6cb8	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:32Z	report-guard	run	eadc15c	45c81f63040dddf0	exit 0, 2.6 s	holds
+2026-12-14T05:57:35Z	report-guard	sync	eadc15c	45c81f63040dddf0	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:35Z	report-ready	run	eadc15c	9c98b13906e5c5ec	exit 0, 0.5 s	holds
+2026-12-14T05:57:36Z	report-ready	sync	eadc15c	9c98b13906e5c5ec	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:36Z	report-reset	run	eadc15c	6732b5b2b57d2908	exit 0, 0.3 s	holds
+2026-12-14T05:57:37Z	report-reset	sync	eadc15c	6732b5b2b57d2908	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:37Z	claude-reset-clock	run	eadc15c	5088b61e4c6e8f63	exit 0, 0.2 s	holds
+2026-12-14T05:57:38Z	claude-reset-clock	sync	eadc15c	5088b61e4c6e8f63	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:38Z	claude-reset-guard	run	eadc15c	edba9a70bec8a047	exit 0, 0.2 s	holds
+2026-12-14T05:57:38Z	claude-reset-guard	sync	eadc15c	edba9a70bec8a047	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:39Z	claude-reset-source	run	eadc15c	c8b93fe7917ed239	exit 0, 0.2 s	holds
+2026-12-14T05:57:39Z	claude-reset-source	sync	eadc15c	c8b93fe7917ed239	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:40Z	claude-reset-health	run	eadc15c	8812d98d1f2ed4a4	exit 0, 0.5 s	holds
+2026-12-14T05:57:41Z	claude-reset-health	sync	eadc15c	8812d98d1f2ed4a4	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:41Z	claude-reset-review	run	eadc15c	7f63f4ca53698235	exit 0, 0.8 s	holds
+2026-12-14T05:57:42Z	claude-reset-review	sync	eadc15c	7f63f4ca53698235	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:42Z	claude-reset-wait	run	eadc15c	ac164d8fed70f66a	exit 0, 2.4 s	holds
+2026-12-14T05:57:45Z	claude-reset-wait	sync	eadc15c	ac164d8fed70f66a	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:45Z	worktree-state	run	eadc15c	feff99c3fe623782	exit 0, 0.5 s	holds
+2026-12-14T05:57:46Z	worktree-state	sync	eadc15c	feff99c3fe623782	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:47Z	worktree-preflight	run	eadc15c	af2fe466bf618c15	exit 0, 1.2 s	holds
+2026-12-14T05:57:48Z	worktree-preflight	sync	eadc15c	af2fe466bf618c15	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:48Z	worktree-unsafe	run	eadc15c	20de489c2800d572	exit 0, 1.3 s	holds
+2026-12-14T05:57:50Z	worktree-unsafe	sync	eadc15c	20de489c2800d572	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:50Z	worktree-failure	run	eadc15c	c1179483a4fb3c90	exit 0, 0.9 s	holds
+2026-12-14T05:57:52Z	worktree-failure	sync	eadc15c	c1179483a4fb3c90	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:52Z	worktree-change	run	eadc15c	bd88e8e581faa891	exit 0, 3.2 s	holds
+2026-12-14T05:57:56Z	worktree-change	sync	eadc15c	bd88e8e581faa891	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:57:56Z	worktree-dispatch	run	eadc15c	67bc6c9648c646a8	exit 0, 3.5 s	holds
+2026-12-14T05:58:00Z	worktree-dispatch	sync	eadc15c	67bc6c9648c646a8	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:58:00Z	worktree-stable	run	eadc15c	a31e2f2bcec7ea8c	exit 0, 1.4 s	holds
+2026-12-14T05:58:02Z	worktree-stable	sync	eadc15c	a31e2f2bcec7ea8c	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:58:02Z	worktree-recheck	run	eadc15c	88f8315096e677ae	exit 0, 2.1 s	holds
+2026-12-14T05:58:05Z	worktree-recheck	sync	eadc15c	88f8315096e677ae	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:58:05Z	login-state	run	eadc15c	7e8f83eac1edb898	exit 0, 0.6 s	holds
+2026-12-14T05:58:06Z	login-state	sync	eadc15c	7e8f83eac1edb898	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:58:06Z	login-envelope	run	eadc15c	d48c0555d4132c01	exit 0, 4.3 s	holds
+2026-12-14T05:58:11Z	login-envelope	sync	eadc15c	d48c0555d4132c01	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:58:11Z	login-source	run	eadc15c	dcc0c7e4bfad6deb	exit 0, 1.7 s	holds
+2026-12-14T05:58:13Z	login-source	sync	eadc15c	dcc0c7e4bfad6deb	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:58:13Z	login-recovery	run	eadc15c	84cd27ac2ce72ae7	exit 0, 2.4 s	holds
+2026-12-14T05:58:26Z	login-recovery	mutate	eadc15c	84cd27ac2ce72ae7	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/login-recovery.txt	killed 3 of 3
+2026-12-14T05:58:26Z	login-recovery	sync	eadc15c	84cd27ac2ce72ae7	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:58:27Z	login-race	run	eadc15c	0540ba3a265f8a36	exit 0, 0.7 s	holds
+2026-12-14T05:58:28Z	login-race	sync	eadc15c	0540ba3a265f8a36	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:58:28Z	login-expiry	run	eadc15c	f1619b3ecbab7116	exit 0, 0.7 s	holds
+2026-12-14T05:58:29Z	login-expiry	sync	eadc15c	f1619b3ecbab7116	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds
+2026-12-14T05:58:29Z	login-replace	run	eadc15c	03adb37b706c9013	exit 0, 1.2 s	holds
+2026-12-14T05:58:31Z	login-replace	sync	eadc15c	03adb37b706c9013	Checked the recovery command length after shell quoting and the fallback for a long profile name.	holds

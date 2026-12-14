@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "\"api_error_status\" in record and record[\"api_error_status\"] is None",
+    "replace": "record.get(\"api_error_status\") is None",
+    "why": "Treat a missing provider status as an explicit null value."
+  },
+  {
+    "file": "bin/aops",
+    "find": "record.get(\"result\") == _CLAUDE_LOGIN_EXPIRED",
+    "replace": "_CLAUDE_LOGIN_EXPIRED in str(record.get(\"result\"))",
+    "why": "Act on a quoted example of the login error."
+  }
+]

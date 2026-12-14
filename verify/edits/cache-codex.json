@@ -1,0 +1,26 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "read + write > total",
+    "replace": "read > total",
+    "why": "Ignore writes when validating the number of cached tokens."
+  },
+  {
+    "file": "bin/aops",
+    "find": "str) or receipt is not None:\n                return None\n            if event[\"type\"] == receipt_type:",
+    "replace": "str):\n                return None\n            if event[\"type\"] == receipt_type:",
+    "why": "Keep a receipt after a second result or a later event."
+  },
+  {
+    "file": "bin/aops",
+    "find": "elif \"usage\" in event or event[\"type\"] == \"turn.failed\":",
+    "replace": "elif \"usage\" in event:",
+    "why": "Accept a completion after a failed turn."
+  },
+  {
+    "file": "bin/aops",
+    "find": "or receipt.get(\"error\") or receipt.get(\"errors\")):\n        return None\n    usage = receipt",
+    "replace": "or receipt.get(\"errors\")):\n        return None\n    usage = receipt",
+    "why": "Accept a terminal receipt that reports an error."
+  }
+]

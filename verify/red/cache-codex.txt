@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k test_native_receipt_validation test_cache_reads
+# defect: bin/aops:2021 edit: Ignore writes when validating the number of cached tokens.
+# exit: 1
+# digest: 21d4cfbaad7c12b9
+FAIL  cache-codex. a planted defect made the check fail at bin/aops:2021: edit: Ignore writes when validating the number of cached tokens. (exit 1)
+F
+======================================================================
+FAIL: test_native_receipt_validation (test_cache_reads.CacheReadsTests.test_native_receipt_validation) (stdout='{"type": "turn.completed", "usage": {"input_tokens": 100, "cached_input_tokens": 90, "output_tokens": 7, "cache_write_input_tokens": 11}}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_cache_reads.py", line 200, in test_native_receipt_validation
+    self.assertIsNone(parse("codex", "jsonl", stdout))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'input_tokens': 100, 'read_tokens': 90} is not None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.826s
+
+FAILED (failures=1)

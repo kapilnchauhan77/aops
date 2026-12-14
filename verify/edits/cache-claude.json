@@ -1,0 +1,20 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "usage.get(\"cache_creation_input_tokens\")\n        if not all(map(cache_token_count",
+    "replace": "usage.get(\"cache_creation_input_tokens\", 0)\n        if not all(map(cache_token_count",
+    "why": "Treat an omitted cache write count as zero."
+  },
+  {
+    "file": "bin/aops",
+    "find": "resumed = any(arg in {\"--resume\", \"--continue\", \"--from-pr\",",
+    "replace": "resumed = any(arg in {\"--resume\", \"--from-pr\",",
+    "why": "Treat a continued Claude conversation as a new attempt."
+  },
+  {
+    "file": "bin/aops",
+    "find": "re.match(r\"^-[A-Za-z]*[cr]\", arg)",
+    "replace": "re.fullmatch(r\"-[A-Za-z]*[cr][A-Za-z]*\", arg)",
+    "why": "Count a continuation with a session ID attached to the short flag as a new attempt."
+  }
+]

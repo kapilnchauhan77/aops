@@ -26,6 +26,8 @@ The Kapil UI checks exercise scoped memory and operator prompts. The optional to
 
 Six checks cover token counts in the task breakdown. They distinguish a missing count from a reported zero, check input and output separately and preserve numeric subtotals in existing JSON. They also exercise filters, newly appended attempts and conflicting flags.
 
+Six checks cover `aops usage --cache-reads`. Simulated Codex and Claude runs write to a temporary ledger. The tests remove the logs, read the ledger through the CLI and check the weighted share. They also cover resumed sessions, failed runs, invalid receipts, missing counts and zero input.
+
 The [history](history.tsv) records each run. Entries marked `no-commit` came from an export without Git history. The [failure records](red/) show the first assertion each test caught. The [mutation reports](mutation/) list the [seeded defects](edits/) that ran.
 
 ## Run the checks

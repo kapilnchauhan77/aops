@@ -1,0 +1,106 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k test_conflicts_both_orders test_cache_reads
+# defect: bin/aops:7559 edit: Forget to reject conflicting options after the cache flag.
+# exit: 1
+# digest: 4768c8976c337683
+FAIL  cache-cli. a planted defect made the check fail at bin/aops:7559: edit: Forget to reject conflicting options after the cache flag. (exit 1)
+FFFFFF
+======================================================================
+FAIL: test_conflicts_both_orders_and_empty_reports (test_cache_reads.CacheReadsTests.test_conflicts_both_orders_and_empty_reports) (flags=('--cache-reads', '--report'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_cache_reads.py", line 296, in test_conflicts_both_orders_and_empty_reports
+    self.assertEqual((result.returncode, result.stdout), (2, ""))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (0, '{\n "schema": "aops.report.v1",\n "da[812 chars]}\n') != (2, '')
+
+First differing element 0:
+0
+2
+
+Diff is 1181 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_conflicts_both_orders_and_empty_reports (test_cache_reads.CacheReadsTests.test_conflicts_both_orders_and_empty_reports) (flags=('--cache-reads', '--friction'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_cache_reads.py", line 296, in test_conflicts_both_orders_and_empty_reports
+    self.assertEqual((result.returncode, result.stdout), (2, ""))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (0, 'no ledger rows in the last 7 days\n') != (2, '')
+
+First differing element 0:
+0
+2
+
+- (0, 'no ledger rows in the last 7 days\n')
++ (2, '')
+
+======================================================================
+FAIL: test_conflicts_both_orders_and_empty_reports (test_cache_reads.CacheReadsTests.test_conflicts_both_orders_and_empty_reports) (flags=('--cache-reads', '--retry-budget', '0'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_cache_reads.py", line 296, in test_conflicts_both_orders_and_empty_reports
+    self.assertEqual((result.returncode, result.stdout), (2, ""))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (0, 'no ledger rows in the last 7 days\n') != (2, '')
+
+First differing element 0:
+0
+2
+
+- (0, 'no ledger rows in the last 7 days\n')
++ (2, '')
+
+======================================================================
+FAIL: test_conflicts_both_orders_and_empty_reports (test_cache_reads.CacheReadsTests.test_conflicts_both_orders_and_empty_reports) (flags=('--cache-reads', '--by-model'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_cache_reads.py", line 296, in test_conflicts_both_orders_and_empty_reports
+    self.assertEqual((result.returncode, result.stdout), (2, ""))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (0, 'no ledger rows in the last 7 days\n') != (2, '')
+
+First differing element 0:
+0
+2
+
+- (0, 'no ledger rows in the last 7 days\n')
++ (2, '')
+
+======================================================================
+FAIL: test_conflicts_both_orders_and_empty_reports (test_cache_reads.CacheReadsTests.test_conflicts_both_orders_and_empty_reports) (flags=('--cache-reads', '--token-coverage'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_cache_reads.py", line 296, in test_conflicts_both_orders_and_empty_reports
+    self.assertEqual((result.returncode, result.stdout), (2, ""))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (0, 'no ledger rows in the last 7 days\n') != (2, '')
+
+First differing element 0:
+0
+2
+
+- (0, 'no ledger rows in the last 7 days\n')
++ (2, '')
+
+======================================================================
+FAIL: test_conflicts_both_orders_and_empty_reports (test_cache_reads.CacheReadsTests.test_conflicts_both_orders_and_empty_reports) (flags=('--cache-reads', '--health'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_cache_reads.py", line 296, in test_conflicts_both_orders_and_empty_reports
+    self.assertEqual((result.returncode, result.stdout), (2, ""))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (0, 'no ledger rows in the last 7 days\n') != (2, '')
+
+First differing element 0:
+0
+2
+
+- (0, 'no ledger rows in the last 7 days\n')
++ (2, '')
+
+----------------------------------------------------------------------
+Ran 1 test in 75.550s
+
+FAILED (failures=6)

@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k test_refused_codex test_cache_reads
+# defect: bin/aops:2655 edit: Accept invalid UTF-8 as a clean event stream.
+# exit: 1
+# digest: af2fc0e585310eca
+FAIL  cache-unknown. a planted defect made the check fail at bin/aops:2655: edit: Accept invalid UTF-8 as a clean event stream. (exit 1)
+F
+======================================================================
+FAIL: test_refused_codex_receipts_preserve_answers_and_previous_usage (test_cache_reads.CacheReadsTests.test_refused_codex_receipts_preserve_answers_and_previous_usage) (stdout='{"type":"<bad byte>"}\n{"type": "turn.completed", "usage": {"input_tokens": 100, "cached_input_tokens": 90, "output_tokens": 7}}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_cache_reads.py", line 215, in test_refused_codex_receipts_preserve_answers_and_previous_usage
+    self.assertNotIn("input_cache", row)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'input_cache' unexpectedly found in {'operator': 'codex', 'account': 'fixture', 'model': 'sample', 'outcome': 'ok', 'reason': '', 'tokens_in': 100, 'tokens_out': 7, 'list_cost_usd': None, 'duration_s': 0.3, 'log': '<tmp>/tmp2n3ne1a7/aops/logs/2026-12-14/20261214-190857-f16678/01-codex.log', 'run_id': '20261214-190857-f16678', 'task_type': 'fixture', 'role': 'build', 'cwd': '<tmp>/tmp2n3ne1a7', 'attempt': 1, 'input_cache': {'input_tokens': 100, 'read_tokens': 90}, 'ts': '2026-12-14T19:08:58+05:30'}
+
+----------------------------------------------------------------------
+Ran 1 test in 14.498s
+
+FAILED (failures=1)

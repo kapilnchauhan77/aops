@@ -1,0 +1,33 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k test_report_revalidates test_cache_reads
+# defect: bin/aops:7510 edit: Show zero input for groups with no valid receipt.
+# exit: 1
+# digest: ed589721eb5b0113
+FAIL  cache-table. a planted defect made the check fail at bin/aops:7510: edit: Show zero input for groups with no valid receipt. (exit 1)
+F
+======================================================================
+FAIL: test_report_revalidates_rows_and_distinguishes_zero_and_unknown (test_cache_reads.CacheReadsTests.test_report_revalidates_rows_and_distinguishes_zero_and_unknown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_cache_reads.py", line 275, in test_report_revalidates_rows_and_distinguishes_zero_and_unknown
+    self.assertEqual(json.loads(self.usage("--cache-reads", "--json", "--days", "2")), [
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        dict(operator="alias", model="sample", task_type="fixture", attempts=1, reported_attempts=0,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+             reported_input_tokens=5, reported_cache_read_tokens=0, cache_read_percent=0.0),
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ])
+    ^^
+AssertionError: Lists differ: [{'op[120 chars]ns': 0, 'reported_cache_read_tokens': None, 'c[639 chars]0.0}] != [{'op[120 chars]ns': None, 'reported_cache_read_tokens': None,[642 chars]0.0}]
+
+First differing element 0:
+{'ope[119 chars]ns': 0, 'reported_cache_read_tokens': None, 'c[20 chars]None}
+{'ope[119 chars]ns': None, 'reported_cache_read_tokens': None,[23 chars]None}
+
+Diff is 1041 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 1 test in 14.266s
+
+FAILED (failures=1)

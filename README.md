@@ -765,6 +765,21 @@ Compare **cost per verified result**. Try a cheaper model first for routine look
 
 [How an outdated test directory led to a second review](examples/review-cost.md). The two reviews took 67 seconds and reported $1.52 in list prices. The example includes a local Git check that would have caught the mismatch.
 
+### How much input came from cache?
+
+Run `aops usage --help` to see whether your version supports `--cache-reads`. This option is available on `main` after v0.15.0.
+
+```sh
+aops usage --cache-reads --days 2
+aops usage --cache-reads --days 2 --json
+```
+
+If two of three attempts report 9,900 cached tokens out of 10,000 input tokens, the report shows `2/3` and `99.00%`. The third attempt has unknown counts. Each percentage uses the combined counts for that operator, model and task type.
+
+aops records these counts for new, successful Codex and Claude attempts with one complete usage receipt. Codex includes cache reads in its input total. For Claude, aops adds ordinary input, cache writes and cache reads. The report leaves older attempts and resumed sessions unknown. It reads only the ledger. The share alone cannot tell you what a job cost.
+
+In JSON, `attempts` counts all attempts in the group. Only `reported_attempts` contribute to `reported_input_tokens` and `reported_cache_read_tokens`. Both token counts are `null` if no attempt reported them. The `cache_read_percent` field is also `null` when reported input is zero.
+
 ## Permissions and privacy
 
 Only send work that every eligible provider may receive. Keep credentials in the CLI's login store or use a private `env_file` for an account. Keep your registry, logs, and ledger out of version control.

@@ -1,0 +1,14 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "reported_attempts=0, reported_input_tokens=None,",
+    "replace": "reported_attempts=0, reported_input_tokens=0,",
+    "why": "Show zero input for groups with no valid receipt."
+  },
+  {
+    "file": "bin/aops",
+    "find": "not cache_token_count(read) or read > total:",
+    "replace": "not cache_token_count(read):",
+    "why": "Accept more reads than tokens in a saved record."
+  }
+]

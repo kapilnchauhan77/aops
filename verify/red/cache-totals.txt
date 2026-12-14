@@ -1,0 +1,26 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k test_native_receipts_roundtrip test_cache_reads
+# defect: bin/aops:2027 edit: Omit tokens written to the Claude cache from total input.
+# exit: 1
+# digest: 24ed4a675ea43069
+FAIL  cache-totals. a planted defect made the check fail at bin/aops:2027: edit: Omit tokens written to the Claude cache from total input. (exit 1)
+F
+======================================================================
+FAIL: test_native_receipts_roundtrip_and_default_totals (test_cache_reads.CacheReadsTests.test_native_receipts_roundtrip_and_default_totals)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_cache_reads.py", line 151, in test_native_receipts_roundtrip_and_default_totals
+    self.assertEqual(row["input_cache"], dict(input_tokens=100, read_tokens=65))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'input_tokens': 75, 'read_tokens': 65} != {'input_tokens': 100, 'read_tokens': 65}
+- {'input_tokens': 75, 'read_tokens': 65}
+?                  ^^
+
++ {'input_tokens': 100, 'read_tokens': 65}
+?                  ^^^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 2.902s
+
+FAILED (failures=1)

@@ -1,0 +1,20 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if outcome == \"timeout\" and row.get(\"timeout_with_output\") is True:",
+    "replace": "if outcome == \"timeout\" and row.get(\"timeout_with_output\"):",
+    "why": "Treat nonboolean markers as recorded output."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if outcome == \"timeout\" and row.get(\"timeout_with_output\") is True:",
+    "replace": "if outcome == \"timeout\" and row.get(\"timeout_with_output\") == True:",
+    "why": "Treat numeric one as a recorded output marker."
+  },
+  {
+    "file": "bin/aops",
+    "find": "issue = \"timeout_with_output\"",
+    "replace": "issue = \"timeout\"",
+    "why": "Merge recorded output timeouts into ordinary timeouts."
+  }
+]

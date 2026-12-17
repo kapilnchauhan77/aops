@@ -1,0 +1,14 @@
+[
+  {
+    "file": "docs/friction.js",
+    "find": "[\"timeout_with_output\", [\"Timeout with output\",",
+    "replace": "[\"timeout_with_output\", [\"Timeout\",",
+    "why": "Hide the distinction in the report viewer."
+  },
+  {
+    "file": "docs/friction.js",
+    "find": "Captured text does not establish completion. Check files, checkpoints and external actions before rerunning.",
+    "replace": "Resume the task now.",
+    "why": "Remove the warning and safe retry guidance."
+  }
+]

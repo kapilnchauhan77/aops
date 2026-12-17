@@ -1,0 +1,31 @@
+# made by 100x verify mutate
+# command: node --test tests/friction-report.test.js
+# defect: docs/friction.js:13 edit: Hide the distinction in the report viewer.
+# exit: 1
+# digest: 28ba12d7be7fa5ca
+FAIL  timeout-viewer. a planted defect made the check fail at docs/friction.js:13: edit: Hide the distinction in the report viewer. (exit 1)
+✖ local report export, import and recovery (simulated DOM) (589.889708ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1137.550667
+
+✖ failing tests:
+
+test at tests/friction-report.test.js:39:1
+✖ local report export, import and recovery (simulated DOM) (589.889708ms)
+  AssertionError [ERR_ASSERTION]: Missing Timeout with output group
+      at TestContext.<anonymous> (<project>/tests/friction-report.test.js:130:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

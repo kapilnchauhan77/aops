@@ -694,6 +694,8 @@ For text, run `aops usage --friction --days 2`. On older versions with `--fricti
 
 Find which tasks spent the most time on unsuccessful attempts. The report reads the local usage ledger and groups attempts by operator, task type and issue. A run can have several failed attempts and still get a usable response later. The same run can appear in multiple groups. Attempt times can overlap.
 
+`timeout_with_output` identifies timeouts with a recorded output marker. Captured text does not establish completion. Check files, checkpoints and external actions before retrying. Other timeouts appear as `timeout`, including attempts with no marker. To count all timeouts in scripts, sum attempts for both issue values.
+
 Each group shows how many failed attempts reported a USD list price. With two receipts for three attempts, the subtotal covers only those two. JSON reports the count in `list_cost_reported_attempts` and the subtotal in `reported_list_cost_usd`. The subtotal is `null` without receipts. The full `total_list_cost_usd` stays `null` until every attempt in the group has a price. Your provider's bill can differ.
 
 For repeated review failures, check the brief for competing output instructions or [try structured verdicts](#get-a-structured-verdict-from-claude-code). For recurring timeouts, split the task and [save a checkpoint](#resume-after-an-account-switch).

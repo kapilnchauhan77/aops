@@ -2114,3 +2114,201 @@ ts	id	event	commit	hash	note	result
 2026-12-14T13:43:08Z	cache-cli	run	1dfae52	dc8b99618f82bcc9	exit 0, 86.9 s	holds
 2026-12-14T13:49:15Z	cache-cli	mutate	1dfae52	dc8b99618f82bcc9	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/cache-cli.txt	killed 2 of 2
 2026-12-14T13:49:29Z	cache-cli	sync	1dfae52	dc8b99618f82bcc9	Rechecked the CLI after excluding attached Claude resume flags from per-attempt cache counts.	holds
+2026-12-17T07:26:52Z	timeout-classification	add	e808553	0c50fbe63c56b12f	Only a timeout with the literal true marker enters the output group; other attempts retain their issue and group totals and later successes remain separate.	unchecked
+2026-12-17T07:26:52Z	timeout-viewer	add	e808553	57b0b1d88a9017e4	A local report opens with a distinct timeout with output label and guidance to check files, checkpoints and external actions because captured text does not establish completion.	unchecked
+2026-12-17T07:26:52Z	timeout-classification	run	e808553	0c50fbe63c56b12f	exit 0, 0.4 s	holds
+2026-12-17T07:26:53Z	timeout-viewer	run	e808553	57b0b1d88a9017e4	exit 0, 0.6 s	holds
+2026-12-17T07:27:08Z	timeout-viewer	amend	e808553	4267955ff7f39a02	was {"property":"A local report opens with a distinct timeout with output label and guidance to check files, checkpoints and external actions because captured text does not establish completion.","covers":"docs/friction.js,tests/friction-report.test.js,verify/edits/timeout-report.json","command":"node --test tests/friction-report.test.js","level":"sampled"} evidence: Separate viewer mutations from Python mutations so each check covers its own code.	unchecked
+2026-12-17T07:27:09Z	timeout-viewer	run	e808553	4267955ff7f39a02	exit 0, 0.8 s	holds
+2026-12-17T07:27:15Z	timeout-classification	mutate	e808553	a8b43ea0aed21a23	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/timeout-classification.txt	killed 3 of 3
+2026-12-17T07:27:18Z	timeout-viewer	mutate	e808553	4267955ff7f39a02	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/timeout-viewer.txt	killed 2 of 2
+2026-12-17T07:27:59Z	timeout-classification	run	e808553	a8b43ea0aed21a23	exit 0, 0.7 s	holds
+2026-12-17T07:28:01Z	timeout-classification	sync	e808553	a8b43ea0aed21a23	Read literal boolean classification and mixed synthetic report assertions. Scoped mutations caught all three defects. Split mutation definitions after the first run and reran the unchanged product check.	holds
+2026-12-17T07:28:01Z	timeout-viewer	sync	e808553	4267955ff7f39a02	Read viewer advice and simulated export/import journey. The selected row shows the label and safe retry guidance; both scoped mutations fail.	holds
+2026-12-17T07:29:38Z	suite-state	run	e808553	545553a246fb45cb	exit 0, 0.8 s	holds
+2026-12-17T07:29:40Z	software-scope	run	e808553	1e1a762cf50ddde2	exit 0, 1.6 s	holds
+2026-12-17T07:29:42Z	worker-result	run	e808553	625945cdb459527a	exit 0, 0.5 s	holds
+2026-12-17T07:29:43Z	checkpoint-resume	run	e808553	41d4a83cf98fed6d	exit 0, 1.8 s	holds
+2026-12-17T07:29:45Z	named-files	run	e808553	c13ca845e5afe9b3	exit 0, 3.2 s	holds
+2026-12-17T07:29:49Z	editor-stop	run	e808553	92884f6d19a2106e	exit 0, 7.1 s	holds
+2026-12-17T07:29:58Z	find-state	run	e808553	52a991fb68368c8e	exit 0, 4.1 s	holds
+2026-12-17T07:30:02Z	find-replace	run	e808553	c3cabe476235c849	exit 0, 1.3 s	holds
+2026-12-17T07:30:04Z	find-caller	run	e808553	eb351f8d4b4d42aa	exit 0, 1.1 s	holds
+2026-12-17T07:30:07Z	find-match	run	e808553	5b7677e7237d14b1	exit 0, 2.5 s	holds
+2026-12-17T07:30:10Z	find-read	run	e808553	f8c52afd63ccbc5f	exit 0, 1.4 s	holds
+2026-12-17T07:30:12Z	find-clear	run	e808553	30d88250c02e8b69	exit 0, 1.8 s	holds
+2026-12-17T07:30:15Z	demo-state	run	e808553	c759c9bae9ca3c98	exit 0, 0.8 s	holds
+2026-12-17T07:30:16Z	demo-attempt	run	e808553	ea56e3a3f30dfbbe	exit 0, 0.9 s	holds
+2026-12-17T07:30:17Z	demo-caller	run	e808553	d9c3715e7ca2110b	exit 0, 0.8 s	holds
+2026-12-17T07:30:19Z	demo-complete	run	e808553	5eb3cf66d6646fe7	exit 0, 1.1 s	holds
+2026-12-17T07:30:20Z	demo-isolate	run	e808553	aaa38359d67f5ca6	exit 0, 1.9 s	holds
+2026-12-17T07:30:23Z	demo-time	run	e808553	7953161510595189	exit 0, 2.9 s	holds
+2026-12-17T07:30:27Z	demo-receipt	run	e808553	fac7b0312dfedd79	exit 0, 1.8 s	holds
+2026-12-17T07:30:30Z	demo-router	run	e808553	26a886c483c52be3	exit 0, 8.5 s	holds
+2026-12-17T07:30:39Z	price-session	run	e808553	347587b74a91869a	exit 0, 2.3 s	holds
+2026-12-17T07:30:42Z	price-followup	run	e808553	c032c4506842b32b	exit 0, 2 s	holds
+2026-12-17T07:30:45Z	price-native	run	e808553	f4ee36dd8d8ebaf7	exit 0, 1 s	holds
+2026-12-17T07:30:47Z	price-history	run	e808553	2de80174ba8dbe72	exit 0, 0.7 s	holds
+2026-12-17T07:30:48Z	price-total	run	e808553	76e6318a88310009	exit 0, 0.8 s	holds
+2026-12-17T07:30:49Z	price-timeout	run	e808553	8dddf2ece73c2ef7	exit 0, 4.7 s	holds
+2026-12-17T07:30:55Z	output-state	run	e808553	c2b1a3343de8e85a	exit 0, 1.4 s	holds
+2026-12-17T07:30:57Z	output-bound	run	e808553	e8309daebed7a8ee	exit 0, 2.9 s	holds
+2026-12-17T07:31:00Z	output-next	run	e808553	da2c074f3d6522a1	exit 0, 1.3 s	holds
+2026-12-17T07:31:02Z	output-resume	run	e808553	b5a250409c4ba6ae	exit 0, 1.8 s	holds
+2026-12-17T07:31:04Z	output-private	run	e808553	66ea5adcba3e28b6	exit 0, 1.3 s	holds
+2026-12-17T07:31:06Z	output-stop	run	e808553	21c347736f0570cc	exit 0, 1.2 s	holds
+2026-12-17T07:31:07Z	report-state	run	e808553	25e8cfa250f99ffe	exit 0, 0.4 s	holds
+2026-12-17T07:31:09Z	report-mode	run	e808553	0c8c4122e54a4c5c	exit 0, 3.2 s	holds
+2026-12-17T07:31:12Z	report-transfer	run	e808553	1b13319a9f0adbe2	exit 0, 0.3 s	holds
+2026-12-17T07:31:14Z	report-runs	run	e808553	cbb03b669a66b853	exit 0, 2 s	holds
+2026-12-17T07:31:16Z	report-privacy	run	e808553	c429e636ff503eb8	exit 0, 3 s	holds
+2026-12-17T07:31:20Z	report-guard	run	e808553	25ff82019c083728	exit 0, 6.2 s	holds
+2026-12-17T07:31:27Z	report-ready	run	e808553	9d7a13ecfcf6f965	exit 0, 1.1 s	holds
+2026-12-17T07:31:30Z	report-reset	run	e808553	9f5fa68640000929	exit 0, 0.9 s	holds
+2026-12-17T07:31:31Z	claude-reset-clock	run	e808553	80df18b64cc98eb9	exit 0, 0.3 s	holds
+2026-12-17T07:31:33Z	claude-reset-guard	run	e808553	cbeddbccae5a4f40	exit 0, 0.4 s	holds
+2026-12-17T07:31:34Z	claude-reset-source	run	e808553	b2f803847b26d2dd	exit 0, 0.4 s	holds
+2026-12-17T07:31:35Z	claude-reset-health	run	e808553	e19087f02a0401e9	exit 0, 1.4 s	holds
+2026-12-17T07:31:38Z	claude-reset-review	run	e808553	cee5821e9adfb541	exit 0, 2 s	holds
+2026-12-17T07:31:41Z	claude-reset-wait	run	e808553	0d99b33259a664df	exit 0, 7.6 s	holds
+2026-12-17T07:31:50Z	worktree-state	run	e808553	4ac758e75cf0e45f	exit 0, 3 s	holds
+2026-12-17T07:31:55Z	worktree-preflight	run	e808553	549064b455eafc79	exit 0, 2.8 s	holds
+2026-12-17T07:31:58Z	worktree-unsafe	run	e808553	ce6bd4b661f60346	exit 0, 3.7 s	holds
+2026-12-17T07:32:03Z	worktree-failure	run	e808553	c85bfba8b65f7389	exit 0, 2.3 s	holds
+2026-12-17T07:32:06Z	worktree-change	run	e808553	a80e1ebd8aacb284	exit 0, 7.5 s	holds
+2026-12-17T07:32:14Z	worktree-dispatch	run	e808553	c29111162b88d82a	exit 0, 5.2 s	holds
+2026-12-17T07:32:20Z	worktree-stable	run	e808553	b4a840d6f6a074de	exit 0, 4.2 s	holds
+2026-12-17T07:32:26Z	worktree-recheck	run	e808553	70a53e8d6bb15cea	exit 0, 3.6 s	holds
+2026-12-17T07:32:30Z	login-state	run	e808553	23aedb1d40be8193	exit 0, 2 s	holds
+2026-12-17T07:32:33Z	login-envelope	run	e808553	e9fd78378117355b	exit 0, 18.6 s	holds
+2026-12-17T07:32:53Z	login-source	run	e808553	ee07cfa24858c8c8	exit 0, 3.6 s	holds
+2026-12-17T07:32:57Z	login-recovery	run	e808553	1a84b9bc33b2830e	exit 0, 8.3 s	holds
+2026-12-17T07:33:06Z	login-race	run	e808553	53bd4b00a8899c0e	exit 0, 2.4 s	holds
+2026-12-17T07:33:09Z	login-expiry	run	e808553	671e352075065600	exit 0, 1.6 s	holds
+2026-12-17T07:33:12Z	login-replace	run	e808553	4eecc47c12226cff	exit 0, 4.5 s	holds
+2026-12-17T07:33:18Z	tokens-state	run	e808553	97da61b78fc446f2	exit 0, 1.3 s	holds
+2026-12-17T07:33:21Z	tokens-input	run	e808553	0e2cac21eec30a5f	exit 0, 0.8 s	holds
+2026-12-17T07:33:23Z	tokens-output	run	e808553	1a0d8e8eb32c9f0d	exit 0, 0.6 s	holds
+2026-12-17T07:33:25Z	tokens-filters	run	e808553	13b90a876ca06045	exit 0, 4 s	holds
+2026-12-17T07:33:32Z	tokens-compat	run	e808553	943663f9f7d70ac1	exit 0, 4.8 s	holds
+2026-12-17T07:33:41Z	tokens-flags	run	e808553	34f1286b370d2b9a	exit 0, 4.3 s	holds
+2026-12-17T07:33:46Z	review-state	run	e808553	7e375879eba5ab1c	exit 0, 1.9 s	holds
+2026-12-17T07:33:49Z	review-scope	run	e808553	a914557e807276fc	exit 0, 4.3 s	holds
+2026-12-17T07:33:55Z	review-independent	run	e808553	9b4dbeec21c95609	exit 0, 2.3 s	holds
+2026-12-17T07:33:58Z	review-verdict	run	e808553	2142ed61cd44535f	exit 0, 2.9 s	holds
+2026-12-17T07:34:03Z	review-limit	run	e808553	82ce11d2959d1735	exit 0, 3.3 s	holds
+2026-12-17T07:34:07Z	review-proof	run	e808553	51e21e76c91dc8a7	exit 0, 11.3 s	holds
+2026-12-17T07:34:19Z	review-legacy	run	e808553	6f2de214b60182f1	exit 0, 1.5 s	holds
+2026-12-17T07:34:22Z	review-format	run	e808553	159099affe81c7a9	exit 0, 1.5 s	holds
+2026-12-17T07:34:24Z	review-boundary	run	e808553	fa0e6b5e361d150a	exit 0, 1.1 s	holds
+2026-12-17T07:34:26Z	review-resume	run	e808553	f1a827919c4e7736	exit 0, 1.5 s	holds
+2026-12-17T07:34:29Z	ui-preferences	run	e808553	57f1b7d0c0b95432	exit 0, 8.5 s	holds
+2026-12-17T07:34:38Z	automatic-tools	run	e808553	27272b39e0d6706c	exit 0, 3.8 s	holds
+2026-12-17T07:34:42Z	installed-tools	run	e808553	e99787ea1ad94f68	exit 0, 17.5 s	holds
+2026-12-17T07:35:01Z	shipment-flags	run	e808553	958936a807645d67	exit 0, 0.3 s	holds
+2026-12-17T07:35:02Z	model-evidence	run	e808553	90c7c4448ff71a7a	exit 0, 18.3 s	holds
+2026-12-17T07:35:21Z	release-journey	run	e808553	c1acd58fd7c536a7	exit 0, 18.7 s	holds
+2026-12-17T07:35:41Z	operator-results	run	e808553	2523da743e7f7d75	exit 0, 2.7 s	holds
+2026-12-17T07:35:45Z	cache-codex	run	e808553	02374111ac6153f6	exit 0, 0.3 s	holds
+2026-12-17T07:35:46Z	cache-claude	run	e808553	d9d97cba35eeab28	exit 0, 5.7 s	holds
+2026-12-17T07:35:52Z	cache-unknown	run	e808553	0aaed2a1da884290	exit 0, 2.2 s	holds
+2026-12-17T07:35:56Z	cache-totals	run	e808553	675d600350b529eb	exit 0, 3 s	holds
+2026-12-17T07:36:00Z	cache-table	run	e808553	bceea1500d82a463	exit 0, 1.5 s	holds
+2026-12-17T07:36:02Z	cache-cli	run	e808553	4d3109aad386fdb7	exit 0, 4.5 s	holds
+2026-12-17T07:36:08Z	suite-state	sync	e808553	545553a246fb45cb	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:09Z	software-scope	sync	e808553	1e1a762cf50ddde2	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:09Z	worker-result	sync	e808553	625945cdb459527a	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:10Z	checkpoint-resume	sync	e808553	41d4a83cf98fed6d	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:11Z	named-files	sync	e808553	c13ca845e5afe9b3	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:12Z	editor-stop	sync	e808553	92884f6d19a2106e	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:14Z	find-state	sync	e808553	52a991fb68368c8e	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:15Z	find-replace	sync	e808553	c3cabe476235c849	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:16Z	find-caller	sync	e808553	eb351f8d4b4d42aa	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:16Z	find-match	sync	e808553	5b7677e7237d14b1	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:17Z	find-read	sync	e808553	f8c52afd63ccbc5f	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:18Z	find-clear	sync	e808553	30d88250c02e8b69	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:19Z	demo-state	sync	e808553	c759c9bae9ca3c98	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:21Z	demo-attempt	sync	e808553	ea56e3a3f30dfbbe	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:22Z	demo-caller	sync	e808553	d9c3715e7ca2110b	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:23Z	demo-complete	sync	e808553	5eb3cf66d6646fe7	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:25Z	demo-isolate	sync	e808553	aaa38359d67f5ca6	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:26Z	demo-time	sync	e808553	7953161510595189	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:27Z	demo-receipt	sync	e808553	fac7b0312dfedd79	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:28Z	demo-router	sync	e808553	26a886c483c52be3	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:30Z	price-session	sync	e808553	347587b74a91869a	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:31Z	price-followup	sync	e808553	c032c4506842b32b	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:32Z	price-native	sync	e808553	f4ee36dd8d8ebaf7	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:33Z	price-history	sync	e808553	2de80174ba8dbe72	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:34Z	price-total	sync	e808553	76e6318a88310009	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:35Z	price-timeout	sync	e808553	8dddf2ece73c2ef7	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:36Z	output-state	sync	e808553	c2b1a3343de8e85a	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:38Z	output-bound	sync	e808553	e8309daebed7a8ee	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:39Z	output-next	sync	e808553	da2c074f3d6522a1	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:40Z	output-resume	sync	e808553	b5a250409c4ba6ae	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:42Z	output-private	sync	e808553	66ea5adcba3e28b6	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:43Z	output-stop	sync	e808553	21c347736f0570cc	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:45Z	report-state	sync	e808553	25e8cfa250f99ffe	Checked the timeout split in the CLI export and the local viewer. Retry data and the v1 fields are unchanged.	holds
+2026-12-17T07:36:46Z	report-mode	sync	e808553	0c8c4122e54a4c5c	Checked the timeout split in the CLI export and the local viewer. Retry data and the v1 fields are unchanged.	holds
+2026-12-17T07:36:48Z	report-transfer	sync	e808553	1b13319a9f0adbe2	Checked the timeout split in the CLI export and the local viewer. Retry data and the v1 fields are unchanged.	holds
+2026-12-17T07:36:50Z	report-runs	sync	e808553	cbb03b669a66b853	Checked the timeout split in the CLI export and the local viewer. Retry data and the v1 fields are unchanged.	holds
+2026-12-17T07:36:52Z	report-privacy	sync	e808553	c429e636ff503eb8	Checked the timeout split in the CLI export and the local viewer. Retry data and the v1 fields are unchanged.	holds
+2026-12-17T07:36:53Z	report-guard	sync	e808553	25ff82019c083728	Checked the timeout split in the CLI export and the local viewer. Retry data and the v1 fields are unchanged.	holds
+2026-12-17T07:36:54Z	report-ready	sync	e808553	9d7a13ecfcf6f965	Checked the timeout split in the CLI export and the local viewer. Retry data and the v1 fields are unchanged.	holds
+2026-12-17T07:36:55Z	report-reset	sync	e808553	9f5fa68640000929	Checked the timeout split in the CLI export and the local viewer. Retry data and the v1 fields are unchanged.	holds
+2026-12-17T07:36:56Z	claude-reset-clock	sync	e808553	80df18b64cc98eb9	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:58Z	claude-reset-guard	sync	e808553	cbeddbccae5a4f40	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:36:59Z	claude-reset-source	sync	e808553	b2f803847b26d2dd	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:00Z	claude-reset-health	sync	e808553	e19087f02a0401e9	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:01Z	claude-reset-review	sync	e808553	cee5821e9adfb541	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:02Z	claude-reset-wait	sync	e808553	0d99b33259a664df	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:04Z	worktree-state	sync	e808553	4ac758e75cf0e45f	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:05Z	worktree-preflight	sync	e808553	549064b455eafc79	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:07Z	worktree-unsafe	sync	e808553	ce6bd4b661f60346	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:08Z	worktree-failure	sync	e808553	c85bfba8b65f7389	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:09Z	worktree-change	sync	e808553	a80e1ebd8aacb284	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:10Z	worktree-dispatch	sync	e808553	c29111162b88d82a	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:11Z	worktree-stable	sync	e808553	b4a840d6f6a074de	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:12Z	worktree-recheck	sync	e808553	70a53e8d6bb15cea	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:14Z	login-state	sync	e808553	23aedb1d40be8193	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:15Z	login-envelope	sync	e808553	e9fd78378117355b	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:15Z	login-source	sync	e808553	ee07cfa24858c8c8	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:16Z	login-recovery	sync	e808553	1a84b9bc33b2830e	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:17Z	login-race	sync	e808553	53bd4b00a8899c0e	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:19Z	login-expiry	sync	e808553	671e352075065600	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:20Z	login-replace	sync	e808553	4eecc47c12226cff	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:22Z	tokens-state	sync	e808553	97da61b78fc446f2	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:23Z	tokens-input	sync	e808553	0e2cac21eec30a5f	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:24Z	tokens-output	sync	e808553	1a0d8e8eb32c9f0d	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:26Z	tokens-filters	sync	e808553	13b90a876ca06045	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:28Z	tokens-compat	sync	e808553	943663f9f7d70ac1	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:29Z	tokens-flags	sync	e808553	34f1286b370d2b9a	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:29Z	review-state	sync	e808553	7e375879eba5ab1c	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:30Z	review-scope	sync	e808553	a914557e807276fc	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:31Z	review-independent	sync	e808553	9b4dbeec21c95609	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:32Z	review-verdict	sync	e808553	2142ed61cd44535f	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:33Z	review-limit	sync	e808553	82ce11d2959d1735	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:33Z	review-proof	sync	e808553	51e21e76c91dc8a7	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:34Z	review-legacy	sync	e808553	6f2de214b60182f1	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:35Z	review-format	sync	e808553	159099affe81c7a9	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:36Z	review-boundary	sync	e808553	fa0e6b5e361d150a	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:37Z	review-resume	sync	e808553	f1a827919c4e7736	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:38Z	ui-preferences	sync	e808553	57f1b7d0c0b95432	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:39Z	automatic-tools	sync	e808553	27272b39e0d6706c	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:40Z	installed-tools	sync	e808553	e99787ea1ad94f68	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:40Z	shipment-flags	sync	e808553	958936a807645d67	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:41Z	model-evidence	sync	e808553	90c7c4448ff71a7a	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:42Z	release-journey	sync	e808553	c1acd58fd7c536a7	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:43Z	operator-results	sync	e808553	2523da743e7f7d75	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:44Z	cache-codex	sync	e808553	02374111ac6153f6	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:45Z	cache-claude	sync	e808553	d9d97cba35eeab28	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:46Z	cache-unknown	sync	e808553	0aaed2a1da884290	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:48Z	cache-totals	sync	e808553	675d600350b529eb	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:49Z	cache-table	sync	e808553	bceea1500d82a463	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:37:50Z	cache-cli	sync	e808553	4d3109aad386fdb7	Reviewed the failure report grouping and table warning. The raw timeout outcome, run logic and ledger stay unchanged.	holds
+2026-12-17T07:41:37Z	report-ready	run	e808553	35d22092d39b55f2	exit 0, 1 s	holds
+2026-12-17T07:41:40Z	report-reset	run	e808553	0a2b380ab564f02e	exit 0, 1.9 s	holds
+2026-12-17T07:41:43Z	timeout-viewer	run	e808553	65a4fefb76e3b6c0	exit 0, 2 s	holds
+2026-12-17T07:41:58Z	timeout-viewer	mutate	e808553	65a4fefb76e3b6c0	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/timeout-viewer.txt	killed 2 of 2
+2026-12-17T07:42:12Z	report-ready	sync	e808553	35d22092d39b55f2	Rechecked local report journey after adding plain timeout selection and explicit missing group assertion.	holds
+2026-12-17T07:42:13Z	report-reset	sync	e808553	0a2b380ab564f02e	Rechecked report reset and malformed import behavior with the updated timeout selection test.	holds
+2026-12-17T07:42:14Z	timeout-viewer	sync	e808553	65a4fefb76e3b6c0	Restored plain timeout warning and checked selection clears flagged advice. Both scoped mutations failed.	holds

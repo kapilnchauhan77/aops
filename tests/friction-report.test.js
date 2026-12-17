@@ -78,7 +78,8 @@ test('local report export, import and recovery (simulated DOM)', async t => {
   ];
   writeFileSync(join(home, 'ledger.jsonl'), attempts.map(([run_id, task_type, attempt, outcome, duration_s], index) =>
     JSON.stringify({ ts: new Date(start + index * 1000).toISOString(), operator: 'fixture', role: 'build',
-      run_id, task_type, attempt, outcome, duration_s })).join('\n') + '\n');
+      run_id, task_type, attempt, outcome, duration_s, timeout_with_output: index === 0,
+      reason: 'private-answer' })).join('\n') + '\n');
   const report = execFileSync('python3', ['-B', 'bin/aops', 'usage', '--report', '--days', '4', '--json'], {
     cwd: root, encoding: 'utf8',
     env: { PATH: process.env.PATH, HOME: home, AOPS_HOME: home, AOPS_NO_DISCOVER: '1' },
@@ -97,6 +98,7 @@ test('local report export, import and recovery (simulated DOM)', async t => {
   const cells = label => limitRow(label).children.slice(1).map(cell => cell.textContent);
 
   await open(report);
+  assert.doesNotMatch(report, /private-answer/);
   assert.equal(shown('source'), 'Local report');
   assert.equal(shown('retry-source'), 'Local report.');
   assert.equal(el('retry').hidden, false);
@@ -124,7 +126,21 @@ test('local report export, import and recovery (simulated DOM)', async t => {
   assert.equal(copied, 'aops usage --days 4 --retry-budget 60m');
   assert.equal(shown('retry-command'), copied);
 
-  el('groups').children[1].click();
+  const outputRow = el('groups').children.find(row => row.textContent.includes('Timeout with output'));
+  assert.ok(outputRow, 'Missing Timeout with output group');
+  outputRow.click();
+  assert.equal(shown('reason'), 'Timeout with output');
+  assert.match(shown('tip'), /Captured text does not establish completion/);
+  assert.match(shown('tip'), /files, checkpoints and external actions/);
+  const timeoutRow = el('groups').children.find(row =>
+    row.textContent.includes('Timeout') && !row.textContent.includes('Timeout with output'));
+  assert.ok(timeoutRow, 'Missing plain Timeout group');
+  timeoutRow.click();
+  assert.equal(shown('reason'), 'Timeout');
+  assert.equal(shown('task'), 'fixture / fixture-task');
+  assert.match(shown('tip'), /already taken an external action/);
+  assert.doesNotMatch(shown('tip'), /Captured text does not establish completion/);
+  el('groups').children.find(row => row.textContent.includes('other-task')).click();
   assert.equal(shown('task'), 'fixture / other-task');
   const view = () => ['source', 'totals', 'task', 'elapsed', 'retry-period', 'retry-summary',
     'retry-command', 'retry-exclusions'].map(shown);

@@ -43,6 +43,46 @@ class FrictionTests(unittest.TestCase):
     def friction(self, *flags):
         return json.loads(self.usage("--friction", "--json", *flags))
 
+    def test_timeout_with_output_is_separate(self):
+        self.write(self.row(outcome="timeout", timeout_with_output=True))
+        self.assertEqual(self.friction()[0]["issue"], "timeout_with_output")
+
+    def test_timeout_markers_report_subtotals_and_later_success(self):
+        self.write(
+            self.row(outcome="timeout", timeout_with_output=True, duration_s=12, list_cost_usd=0.25,
+                     reason="private-answer", prompt="private-prompt", log="/private/log"),
+            self.row(outcome="timeout", timeout_with_output=True, duration_s=8),
+            self.row(outcome="timeout", duration_s=1, list_cost_usd=0.5),
+            *(self.row(outcome="timeout", timeout_with_output=flag, duration_s=2)
+              for flag in (False, None, "true", 1, 0)),
+            self.row(outcome="error", timeout_with_output=True, duration_s=3),
+            self.row(outcome="fallback", operator="claude"),
+            self.row(outcome="ok", operator="claude"),
+        )
+        original = self.ledger.read_bytes()
+        machine = self.usage("--friction", "--json")
+        groups = json.loads(machine)
+        self.assertEqual([(g["issue"], g["attempts"], g["runs"], g["runs_with_later_ok"],
+                           g["attempt_seconds"], g["list_cost_reported_attempts"],
+                           g["reported_list_cost_usd"], g["total_list_cost_usd"]) for g in groups], [
+            ("timeout_with_output", 2, 1, 1, 20, 1, 0.25, None),
+            ("timeout", 6, 1, 1, 11, 1, 0.5, None),
+            ("error", 1, 1, 1, 3, 0, None, None),
+        ])
+        report_text = self.usage("--report", "--json")
+        report = json.loads(report_text)
+        self.assertEqual(report["schema"], "aops.report.v1")
+        self.assertEqual(report["groups"], groups)
+        human = self.usage("--friction")
+        self.assertIn("Before retrying a timeout with output", human)
+        self.assertRegex(human, r"timeout_with_output\s+2\s+1\s+1\s+20\.0\s+1/2\s+\$0\.25")
+        for output in (machine, report_text, human):
+            for private in ("private-run", "private-answer", "private-prompt", "/private/log"):
+                self.assertNotIn(private, output)
+        self.assertEqual(self.ledger.read_bytes(), original)
+        self.write(self.row(outcome="timeout", timeout_with_output=False))
+        self.assertNotIn("Before retrying", self.usage("--friction"))
+
     def test_deduplicates_runs_and_only_counts_oks_after_a_group_failure(self):
         self.write(
             self.row(run_id="early-ok", outcome="ok"),

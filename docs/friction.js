@@ -10,6 +10,7 @@ const number = new Intl.NumberFormat("en-US");
 const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const help = new Map([
   ["timeout", ["Timeout", "Check the latest checkpoint and files before restarting. A worker might have finished part of the task or already taken an external action.", "Resume from a checkpoint", "resume-after-an-account-switch"]],
+  ["timeout_with_output", ["Timeout with output", "Captured text does not establish completion. Check files, checkpoints and external actions before rerunning.", "Resume from a checkpoint", "resume-after-an-account-switch"]],
   ["invalid_verdict", ["Invalid verdict", "Look for a second verdict or a build reminder in the review. If you use Claude Code, ask it for a structured decision.", "Check the review format", "get-a-structured-verdict-from-claude-code"]],
   ["auth", ["Login failed", "Sign in again through the affected CLI. Check that the active profile matches the account you meant to use.", "Check the account setup", "configure-accounts"]],
   ["quota", ["Quota reached", "Check when the provider resets its limit. If another eligible worker continued, verify its result before starting the job again.", "Check the fallback route", "configure-accounts"]],

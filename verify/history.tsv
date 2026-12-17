@@ -2312,3 +2312,192 @@ ts	id	event	commit	hash	note	result
 2026-12-17T07:42:12Z	report-ready	sync	e808553	35d22092d39b55f2	Rechecked local report journey after adding plain timeout selection and explicit missing group assertion.	holds
 2026-12-17T07:42:13Z	report-reset	sync	e808553	0a2b380ab564f02e	Rechecked report reset and malformed import behavior with the updated timeout selection test.	holds
 2026-12-17T07:42:14Z	timeout-viewer	sync	e808553	65a4fefb76e3b6c0	Restored plain timeout warning and checked selection clears flagged advice. Both scoped mutations failed.	holds
+2026-12-17T13:24:20Z	path-hints	add	5560523	ef49e6cfc73946af	After a keyed write hits a quota, a missing earlier path or unavailable second scan warns the next account without naming omitted files. Unchanged paths keep the existing empty list.	unchecked
+2026-12-17T13:24:25Z	path-limit	add	5560523	2ff44961fbd3c07c	Edit hooks keep 20 distinct visible paths. The first excess path adds a warning that survives reload and reaches the next session. Duplicates and hidden files do not count.	unchecked
+2026-12-17T13:24:30Z	path-hints	run	5560523	ef49e6cfc73946af	exit 0, 19.4 s	holds
+2026-12-17T13:24:54Z	path-limit	run	5560523	2ff44961fbd3c07c	exit 0, 7.5 s	holds
+2026-12-17T13:26:23Z	path-hints	mutate	5560523	ef49e6cfc73946af	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/path-hints.txt	killed 3 of 3
+2026-12-17T13:27:06Z	path-limit	mutate	5560523	2ff44961fbd3c07c	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/path-limit.txt	killed 3 of 3
+2026-12-17T13:27:52Z	suite-state	run	5560523	b8d38dd6c7b36c5b	exit 0, 7.1 s	holds
+2026-12-17T13:28:06Z	software-scope	run	5560523	152ea2c2d7ee9c3f	exit 0, 9.6 s	holds
+2026-12-17T13:28:19Z	worker-result	run	5560523	ed167fa9121e60a8	exit 0, 4.1 s	holds
+2026-12-17T13:28:27Z	checkpoint-resume	run	5560523	840853207c38e714	exit 0, 33 s	holds
+2026-12-17T13:29:07Z	named-files	run	5560523	122a438d6a0e44f6	exit 0, 36.3 s	holds
+2026-12-17T13:29:49Z	editor-stop	run	5560523	7177bbc84588e4e6	exit 0, 46.3 s	holds
+2026-12-17T13:30:41Z	find-state	run	5560523	6b2931ca8313ed17	exit 0, 15.7 s	holds
+2026-12-17T13:31:01Z	find-replace	run	5560523	1ef99cc443f223f9	exit 0, 7.1 s	holds
+2026-12-17T13:31:15Z	find-caller	run	5560523	5f7836f7ec6110d5	exit 0, 8.2 s	holds
+2026-12-17T13:31:27Z	find-match	run	5560523	a50369d0407ddf70	exit 0, 21.6 s	holds
+2026-12-17T13:31:57Z	find-read	run	5560523	d97af5411a5422ca	exit 0, 9.3 s	holds
+2026-12-17T13:32:11Z	find-clear	run	5560523	7163e4fe447742dd	exit 0, 7 s	holds
+2026-12-17T13:32:21Z	demo-state	run	5560523	df252c070a3b9c90	exit 0, 4 s	holds
+2026-12-17T13:32:28Z	demo-attempt	run	5560523	d217791795078352	exit 0, 4.2 s	holds
+2026-12-17T13:32:35Z	demo-caller	run	5560523	6a407dd725091475	exit 0, 6.9 s	holds
+2026-12-17T13:32:45Z	demo-complete	run	5560523	a8ba36d4c00e4be4	exit 0, 7.9 s	holds
+2026-12-17T13:32:56Z	demo-isolate	run	5560523	2b324ef7e2d74de5	exit 0, 10.2 s	holds
+2026-12-17T13:33:10Z	demo-time	run	5560523	81de7c625349716e	exit 0, 6.3 s	holds
+2026-12-17T13:33:22Z	demo-receipt	run	5560523	d4ceb2adac214e17	exit 0, 7.6 s	holds
+2026-12-17T13:33:32Z	demo-router	run	5560523	c977f0bd6d20412e	exit 0, 12 s	holds
+2026-12-17T13:33:52Z	price-session	run	5560523	0a277353b22ca9d3	exit 0, 19 s	holds
+2026-12-17T13:34:17Z	price-followup	run	5560523	d93ff8c0e96a8dd9	exit 0, 17.1 s	holds
+2026-12-17T13:34:40Z	price-native	run	5560523	6424be49d33271fc	exit 0, 10.7 s	holds
+2026-12-17T13:34:56Z	price-history	run	5560523	dce2fdc9b238776a	exit 0, 6.8 s	holds
+2026-12-17T13:35:09Z	price-total	run	5560523	e1da093c5f05ffa8	exit 0, 5.8 s	holds
+2026-12-17T13:35:20Z	price-timeout	run	5560523	3d3098bb128c4666	exit 0, 18.9 s	holds
+2026-12-17T13:35:44Z	output-state	run	5560523	ea2313ab22e9e4a0	exit 0, 5.3 s	holds
+2026-12-17T13:35:54Z	output-bound	run	5560523	58252f86fb6ed383	exit 0, 15.2 s	holds
+2026-12-17T13:36:15Z	output-next	run	5560523	60a88d928e72f8a2	exit 0, 4.3 s	holds
+2026-12-17T13:36:22Z	output-resume	run	5560523	ae79d7f2cfcde529	exit 0, 9.6 s	holds
+2026-12-17T13:36:35Z	output-private	run	5560523	05bb06de1d178ae5	exit 1, 5.9 s	broken
+2026-12-17T13:36:44Z	output-stop	run	5560523	43e10b3fc73b2373	exit 0, 5 s	holds
+2026-12-17T13:36:53Z	report-state	run	5560523	b17aefbbc826dfe2	exit 0, 3.3 s	holds
+2026-12-17T13:37:00Z	report-mode	run	5560523	3832aede0e9124dd	exit 0, 27.7 s	holds
+2026-12-17T13:37:31Z	report-transfer	run	5560523	e949ee84d8e7ae8c	exit 0, 1.6 s	holds
+2026-12-17T13:37:35Z	report-runs	run	5560523	711a48057bfdd2e5	exit 0, 10.3 s	holds
+2026-12-17T13:37:48Z	report-privacy	run	5560523	639f2743f81e1f88	exit 0, 11.6 s	holds
+2026-12-17T13:38:04Z	report-guard	run	5560523	4d82d0b3cb3d0c3c	exit 0, 18.2 s	holds
+2026-12-17T13:38:24Z	report-ready	run	5560523	dbaf3cad8de0c80a	exit 0, 1.8 s	holds
+2026-12-17T13:38:28Z	report-reset	run	5560523	6f6cd305c95b0a60	exit 0, 2.1 s	holds
+2026-12-17T13:38:33Z	claude-reset-clock	run	5560523	a485a31fcc38f081	exit 0, 1.5 s	holds
+2026-12-17T13:38:38Z	claude-reset-guard	run	5560523	f77e08a9cc085bdb	exit 0, 1.1 s	holds
+2026-12-17T13:38:42Z	claude-reset-source	run	5560523	059e6dc2fe969d3c	exit 0, 1.2 s	holds
+2026-12-17T13:38:45Z	claude-reset-health	run	5560523	6ed6fb7b359e1ac8	exit 0, 5.2 s	holds
+2026-12-17T13:38:54Z	claude-reset-review	run	5560523	ba63588f5ae675d2	exit 0, 6.9 s	holds
+2026-12-17T13:39:03Z	claude-reset-wait	run	5560523	038b258d1127b9a3	exit 0, 8.1 s	holds
+2026-12-17T13:39:13Z	worktree-state	run	5560523	20109862e07d212c	exit 0, 4.8 s	holds
+2026-12-17T13:39:20Z	worktree-preflight	run	5560523	c3d082778def7cf1	exit 0, 8.3 s	holds
+2026-12-17T13:39:30Z	worktree-unsafe	run	5560523	4d80a782f93655c2	exit 0, 10.4 s	holds
+2026-12-17T13:39:44Z	worktree-failure	run	5560523	73def0b4ef4dd6ac	exit 0, 10.2 s	holds
+2026-12-17T13:39:57Z	worktree-change	run	5560523	504e518f98e0b019	exit 0, 30 s	holds
+2026-12-17T13:40:29Z	worktree-dispatch	run	5560523	a3d360f15fbfebea	exit 0, 8.5 s	holds
+2026-12-17T13:40:39Z	worktree-stable	run	5560523	0d632d51ce436f0f	exit 0, 11.3 s	holds
+2026-12-17T13:40:52Z	worktree-recheck	run	5560523	8f8162ca0f4add6f	exit 0, 8.9 s	holds
+2026-12-17T13:41:03Z	login-state	run	5560523	22c8c91791c181fe	exit 0, 4.5 s	holds
+2026-12-17T13:41:10Z	login-envelope	run	5560523	7f1b9fc41721a12a	exit 0, 32.1 s	holds
+2026-12-17T13:41:44Z	login-source	run	5560523	4f5d3376eb864d9b	exit 0, 5.8 s	holds
+2026-12-17T13:41:51Z	login-recovery	run	5560523	08e237e787488f78	exit 0, 12.7 s	holds
+2026-12-17T13:42:05Z	login-race	run	5560523	5e1a9f932f3ba4d2	exit 0, 6.4 s	holds
+2026-12-17T13:42:13Z	login-expiry	run	5560523	6628382ba1b46e6e	exit 0, 2.7 s	holds
+2026-12-17T13:42:18Z	login-replace	run	5560523	9c3c87dd55e86ffd	exit 0, 8.8 s	holds
+2026-12-17T13:42:28Z	tokens-state	run	5560523	a1e0d56ffb8a4055	exit 0, 1.4 s	holds
+2026-12-17T13:42:31Z	tokens-input	run	5560523	199ec5287d424af9	exit 0, 1.6 s	holds
+2026-12-17T13:42:34Z	tokens-output	run	5560523	51e2b522ee17618f	exit 0, 1.9 s	holds
+2026-12-17T13:42:38Z	tokens-filters	run	5560523	42279b1b7adf1aa7	exit 0, 2 s	holds
+2026-12-17T13:42:41Z	tokens-compat	run	5560523	747051c4392e4971	exit 0, 2.2 s	holds
+2026-12-17T13:42:45Z	tokens-flags	run	5560523	d7adfb29fff65a46	exit 0, 8.1 s	holds
+2026-12-17T13:42:54Z	review-state	run	5560523	2545c338c457fd57	exit 0, 2.5 s	holds
+2026-12-17T13:42:58Z	review-scope	run	5560523	eaf39ffe5863fe42	exit 0, 5.7 s	holds
+2026-12-17T13:43:04Z	review-independent	run	5560523	04c754f0708f51e7	exit 0, 4.1 s	holds
+2026-12-17T13:43:10Z	review-verdict	run	5560523	71cf923a3a796d83	exit 0, 3 s	holds
+2026-12-17T13:43:14Z	review-limit	run	5560523	7757567ed5bb3a30	exit 0, 3.6 s	holds
+2026-12-17T13:43:18Z	review-proof	run	5560523	290d7fe76349c40b	exit 0, 16.4 s	holds
+2026-12-17T13:43:36Z	review-legacy	run	5560523	607c85eb999a50fe	exit 0, 2.1 s	holds
+2026-12-17T13:43:40Z	review-format	run	5560523	4a7ba0bf5708bc88	exit 0, 3.1 s	holds
+2026-12-17T13:43:44Z	review-boundary	run	5560523	dc3c03a6f0be750c	exit 0, 3 s	holds
+2026-12-17T13:43:50Z	review-resume	run	5560523	b41b0569c8a0a58e	exit 0, 3.4 s	holds
+2026-12-17T13:43:55Z	ui-preferences	run	5560523	9966ce66f1b299fe	exit 0, 14.3 s	holds
+2026-12-17T13:44:11Z	automatic-tools	run	5560523	a40eb6c378e208b1	exit 0, 8 s	holds
+2026-12-17T13:44:21Z	installed-tools	run	5560523	847a38b34fd50a01	exit 0, 29.2 s	holds
+2026-12-17T13:44:52Z	shipment-flags	run	5560523	a575ab8a3b5dd2d4	exit 0, 0.7 s	holds
+2026-12-17T13:44:55Z	model-evidence	run	5560523	0fc620843ee461c6	exit 0, 34.4 s	holds
+2026-12-17T13:45:31Z	release-journey	run	5560523	6410a1e980f8fd4c	exit 0, 55.5 s	holds
+2026-12-17T13:46:28Z	operator-results	run	5560523	41d4b87417a8e622	exit 0, 17.4 s	holds
+2026-12-17T13:46:49Z	cache-codex	run	5560523	0dc4ee82211338fd	exit 0, 1.8 s	holds
+2026-12-17T13:46:58Z	cache-claude	run	5560523	05f2415bb5df910d	exit 0, 21.8 s	holds
+2026-12-17T13:47:24Z	cache-unknown	run	5560523	5293e03f477f6a21	exit 0, 8.2 s	holds
+2026-12-17T13:47:36Z	cache-totals	run	5560523	aeaab42dd68f4710	exit 0, 11 s	holds
+2026-12-17T13:47:50Z	cache-table	run	5560523	a00a7cf97440b945	exit 0, 4.4 s	holds
+2026-12-17T13:47:59Z	cache-cli	run	5560523	0dab6f5abdf8ae78	exit 0, 19.2 s	holds
+2026-12-17T13:48:22Z	timeout-classification	run	5560523	fb3af477a10400e5	exit 0, 2.2 s	holds
+2026-12-17T13:48:34Z	output-private	run	5560523	05bb06de1d178ae5	exit 0, 2.8 s	holds
+2026-12-17T13:48:50Z	suite-state	sync	5560523	b8d38dd6c7b36c5b	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:48:52Z	software-scope	sync	5560523	152ea2c2d7ee9c3f	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:48:54Z	worker-result	sync	5560523	ed167fa9121e60a8	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:48:56Z	checkpoint-resume	sync	5560523	840853207c38e714	Checked incomplete path hints after a failed write. Existing notes, timeouts and resume checks still apply.	holds
+2026-12-17T13:48:57Z	named-files	sync	5560523	122a438d6a0e44f6	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:49:00Z	editor-stop	sync	5560523	7177bbc84588e4e6	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:49:06Z	find-state	sync	5560523	6b2931ca8313ed17	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:49:11Z	find-replace	sync	5560523	1ef99cc443f223f9	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:49:14Z	find-caller	sync	5560523	5f7836f7ec6110d5	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:49:16Z	find-match	sync	5560523	a50369d0407ddf70	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:49:19Z	find-read	sync	5560523	d97af5411a5422ca	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:49:21Z	find-clear	sync	5560523	7163e4fe447742dd	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:49:23Z	demo-state	sync	5560523	df252c070a3b9c90	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:49:25Z	demo-attempt	sync	5560523	d217791795078352	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:49:27Z	demo-caller	sync	5560523	6a407dd725091475	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:49:29Z	demo-complete	sync	5560523	a8ba36d4c00e4be4	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:49:31Z	demo-isolate	sync	5560523	2b324ef7e2d74de5	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:49:32Z	demo-time	sync	5560523	81de7c625349716e	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:49:34Z	demo-receipt	sync	5560523	d4ceb2adac214e17	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:49:38Z	demo-router	sync	5560523	c977f0bd6d20412e	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:49:40Z	price-session	sync	5560523	0a277353b22ca9d3	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:49:41Z	price-followup	sync	5560523	d93ff8c0e96a8dd9	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:49:43Z	price-native	sync	5560523	6424be49d33271fc	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:49:52Z	price-history	sync	5560523	dce2fdc9b238776a	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:50:08Z	price-total	sync	5560523	e1da093c5f05ffa8	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:50:23Z	price-timeout	sync	5560523	3d3098bb128c4666	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:50:26Z	output-state	sync	5560523	ea2313ab22e9e4a0	Checked incomplete path hints after a failed write. Existing notes, timeouts and resume checks still apply.	holds
+2026-12-17T13:50:30Z	output-bound	sync	5560523	58252f86fb6ed383	Checked incomplete path hints after a failed write. Existing notes, timeouts and resume checks still apply.	holds
+2026-12-17T13:50:32Z	output-next	sync	5560523	60a88d928e72f8a2	Checked incomplete path hints after a failed write. Existing notes, timeouts and resume checks still apply.	holds
+2026-12-17T13:50:33Z	output-resume	sync	5560523	ae79d7f2cfcde529	Checked incomplete path hints after a failed write. Existing notes, timeouts and resume checks still apply.	holds
+2026-12-17T13:50:35Z	output-private	sync	5560523	05bb06de1d178ae5	Checked incomplete path hints after a failed write. Existing notes, timeouts and resume checks still apply.	holds
+2026-12-17T13:50:38Z	output-stop	sync	5560523	43e10b3fc73b2373	Checked incomplete path hints after a failed write. Existing notes, timeouts and resume checks still apply.	holds
+2026-12-17T13:50:40Z	report-state	sync	5560523	b17aefbbc826dfe2	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:50:45Z	report-mode	sync	5560523	3832aede0e9124dd	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:50:58Z	report-transfer	sync	5560523	e949ee84d8e7ae8c	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:51:01Z	report-runs	sync	5560523	711a48057bfdd2e5	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:51:05Z	report-privacy	sync	5560523	639f2743f81e1f88	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:51:11Z	report-guard	sync	5560523	4d82d0b3cb3d0c3c	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:51:14Z	report-ready	sync	5560523	dbaf3cad8de0c80a	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:51:17Z	report-reset	sync	5560523	6f6cd305c95b0a60	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:51:21Z	claude-reset-clock	sync	5560523	a485a31fcc38f081	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:51:24Z	claude-reset-guard	sync	5560523	f77e08a9cc085bdb	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:51:26Z	claude-reset-source	sync	5560523	059e6dc2fe969d3c	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:51:28Z	claude-reset-health	sync	5560523	6ed6fb7b359e1ac8	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:51:30Z	claude-reset-review	sync	5560523	ba63588f5ae675d2	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:51:33Z	claude-reset-wait	sync	5560523	038b258d1127b9a3	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:51:35Z	worktree-state	sync	5560523	20109862e07d212c	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:51:37Z	worktree-preflight	sync	5560523	c3d082778def7cf1	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:51:39Z	worktree-unsafe	sync	5560523	4d80a782f93655c2	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:51:41Z	worktree-failure	sync	5560523	73def0b4ef4dd6ac	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:51:42Z	worktree-change	sync	5560523	504e518f98e0b019	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:51:45Z	worktree-dispatch	sync	5560523	a3d360f15fbfebea	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:51:48Z	worktree-stable	sync	5560523	0d632d51ce436f0f	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:51:50Z	worktree-recheck	sync	5560523	8f8162ca0f4add6f	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:51:53Z	login-state	sync	5560523	22c8c91791c181fe	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:51:58Z	login-envelope	sync	5560523	7f1b9fc41721a12a	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:51:59Z	login-source	sync	5560523	4f5d3376eb864d9b	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:01Z	login-recovery	sync	5560523	08e237e787488f78	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:03Z	login-race	sync	5560523	5e1a9f932f3ba4d2	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:05Z	login-expiry	sync	5560523	6628382ba1b46e6e	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:09Z	login-replace	sync	5560523	9c3c87dd55e86ffd	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:11Z	tokens-state	sync	5560523	a1e0d56ffb8a4055	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:12Z	tokens-input	sync	5560523	199ec5287d424af9	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:15Z	tokens-output	sync	5560523	51e2b522ee17618f	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:17Z	tokens-filters	sync	5560523	42279b1b7adf1aa7	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:19Z	tokens-compat	sync	5560523	747051c4392e4971	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:22Z	tokens-flags	sync	5560523	d7adfb29fff65a46	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:25Z	review-state	sync	5560523	2545c338c457fd57	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:26Z	review-scope	sync	5560523	eaf39ffe5863fe42	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:28Z	review-independent	sync	5560523	04c754f0708f51e7	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:30Z	review-verdict	sync	5560523	71cf923a3a796d83	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:32Z	review-limit	sync	5560523	7757567ed5bb3a30	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:34Z	review-proof	sync	5560523	290d7fe76349c40b	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:35Z	review-legacy	sync	5560523	607c85eb999a50fe	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:37Z	review-format	sync	5560523	4a7ba0bf5708bc88	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:39Z	review-boundary	sync	5560523	dc3c03a6f0be750c	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:46Z	review-resume	sync	5560523	b41b0569c8a0a58e	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:48Z	ui-preferences	sync	5560523	9966ce66f1b299fe	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:51Z	automatic-tools	sync	5560523	a40eb6c378e208b1	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:54Z	installed-tools	sync	5560523	847a38b34fd50a01	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:56Z	shipment-flags	sync	5560523	a575ab8a3b5dd2d4	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:52:59Z	model-evidence	sync	5560523	0fc620843ee461c6	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:53:03Z	release-journey	sync	5560523	6410a1e980f8fd4c	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:53:06Z	operator-results	sync	5560523	41d4b87417a8e622	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:53:08Z	cache-codex	sync	5560523	0dc4ee82211338fd	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:53:10Z	cache-claude	sync	5560523	05f2415bb5df910d	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:53:20Z	cache-unknown	sync	5560523	5293e03f477f6a21	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:53:37Z	cache-totals	sync	5560523	aeaab42dd68f4710	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:53:41Z	cache-table	sync	5560523	a00a7cf97440b945	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:53:45Z	cache-cli	sync	5560523	0dab6f5abdf8ae78	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-17T13:53:48Z	timeout-classification	sync	5560523	fb3af477a10400e5	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds

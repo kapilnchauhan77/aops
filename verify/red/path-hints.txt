@@ -1,0 +1,23 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k files_warning_when -k files_warning_ignores test_checkpoints
+# defect: bin/aops:931 edit: Drop the warning when an earlier path disappears from Git status.
+# exit: 1
+# digest: fbb815505059338d
+FAIL  path-hints. a planted defect made the check fail at bin/aops:931: edit: Drop the warning when an earlier path disappears from Git status. (exit 1)
+..E
+======================================================================
+ERROR: test_files_warning_when_tracked_path_leaves_status (test_checkpoints.CheckpointTests.test_files_warning_when_tracked_path_leaves_status)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_checkpoints.py", line 440, in test_files_warning_when_tracked_path_leaves_status
+    self.check_unlisted_path('Path("tracked.py").write_text("baseline")')
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_checkpoints.py", line 450, in check_unlisted_path
+    self.assertIn("git status", saved["files_warning"])
+                                ~~~~~^^^^^^^^^^^^^^^^^
+KeyError: 'files_warning'
+
+----------------------------------------------------------------------
+Ran 3 tests in 21.221s
+
+FAILED (errors=1)

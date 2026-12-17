@@ -362,6 +362,8 @@ aops run --task-type backend-build --task-key parser-fix \
 
 Resume requires an unfinished task with the same key, workspace, task type, access mode, and brief. Check the branch and any external actions yourself. A checkpoint cannot undo an edit or tell you whether a deployment finished. Run `aops checkpoint clear parser-fix` when you no longer need the record.
 
+On `main` after v0.15.0, check `aops checkpoint show parser-fix` for `files_warning`. The next worker gets the same warning if the list exceeds 20 distinct paths, a previously visible path disappears from Git status, or the second Git scan fails. The checkpoint keeps up to 20 paths. Compare `git status --short` and recent commits with the saved note. Even a clean checkout can be missing an earlier edit.
+
 ### Save progress automatically on failed writes
 
 [Watch a timed-out render resume](https://youtu.be/N0jH0xp193w) or try the [offline test](examples/resume-render.py). Run it from the repository root with Python 3.10+, `ffmpeg` and `ffprobe` on your path.
@@ -720,6 +722,8 @@ aops run --task-type backend-build --prompt-file task.txt --cwd "$PWD" \
 ```
 
 Suppose the first attempt fails after 25 minutes. The next fails after 20 minutes. aops stops there because the failures took 45 minutes in total. If the second attempt had succeeded, you would have received its answer.
+
+With the settings above, an attempt that times out after 30 minutes leaves enough budget to start another full 30-minute attempt. To stop after one full timeout and still allow a retry after a quick quota error, pair `--timeout 1800` with `--retry-budget 30m`.
 
 | Option | What it controls |
 | --- | --- |

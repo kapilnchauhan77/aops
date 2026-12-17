@@ -119,7 +119,9 @@ To install aops on macOS, Linux or WSL, use Python 3.10+. With Git and uv, you c
 uv tool install git+https://github.com/kapilnchauhan77/aops.git@main
 ```
 
-If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`. You can also use the [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/latest/download/aops). Verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/latest), make it executable and put it on your `PATH`.
+If your shell cannot find `aops`, add the executable directory printed by uv to your `PATH`.
+
+The Python package includes [nine optional tool adapters](#use-the-optional-tools). The [standalone Python script](https://github.com/kapilnchauhan77/aops/releases/latest/download/aops) omits them. If you choose the script, verify it against the [release checksums](https://github.com/kapilnchauhan77/aops/releases/latest), make it executable and put it on your `PATH`.
 
 To route tasks to real provider CLIs, initialize aops.
 
@@ -778,7 +780,13 @@ Compare **cost per verified result**. Try a cheaper model first for routine look
 
 ### How much input came from cache?
 
-Run `aops usage --help` to see whether your version supports `--cache-reads`. This option is available on `main` after v0.15.0.
+Run `aops usage --help` and look for `--cache-reads`. If the flag is missing and you installed aops with uv, use Git and uv to update from `main`.
+
+```sh
+uv tool install --reinstall git+https://github.com/kapilnchauhan77/aops.git@main
+```
+
+If you use the standalone script, follow the [download and checksum instructions](#install-aops). Run `aops usage --help` again to confirm that the updated command lists `--cache-reads`.
 
 ```sh
 aops usage --cache-reads --days 2

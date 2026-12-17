@@ -7206,6 +7206,8 @@ def friction_summary(rows):
         if not all(isinstance(label, str) and label for label in (operator, task_type, outcome)):
             continue
         issue = outcome
+        if outcome == "timeout" and row.get("timeout_with_output") is True:
+            issue = "timeout_with_output"
         if outcome == "error":
             reason = str(row.get("reason") or "").lower()
             if row.get("role") == "review" and any(phrase in reason for phrase in (
@@ -7246,7 +7248,7 @@ def friction_summary(rows):
 
 def usage_friction(args, rows):
     results = friction_summary(rows)
-    columns = "%-12s %-18s %-16s %8s %6s %8s %15s %8s %22s"
+    columns = "%-12s %-18s %-19s %8s %6s %8s %15s %8s %22s"
     lines = [columns % ("operator", "task type", "issue", "attempts", "runs", "later ok", "attempt seconds",
                         "receipts", "list cost USD")]
     for group in results:
@@ -7263,6 +7265,8 @@ def usage_friction(args, rows):
                                 group["runs_with_later_ok"], f"{group['attempt_seconds']:.1f}",
                                 f"{receipt_count}/{attempts}", cost_label))
     lines.append("Seconds sum known attempt durations. Later ok counts ledger outcomes. Correctness is unverified.")
+    if any(group["issue"] == "timeout_with_output" for group in results):
+        lines.append("Before retrying a timeout with output, check files, checkpoints and external actions.")
     emit(args, results, "\n".join(lines) if results else f"No failed attempts in the last {args.days} days.")
     return 0
 

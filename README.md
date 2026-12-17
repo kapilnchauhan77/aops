@@ -822,6 +822,16 @@ aops writes state even for read tasks. `$AOPS_HOME/logs/` contains per-attempt o
 
 ## Use aops from a coding agent
 
+Two optional caller-side skills complement [distribute](skills/distribute/SKILL.md):
+
+- [aops-resume-work](skills/aops-resume-work/SKILL.md): verify and resume interrupted work, or decide it has been superseded.
+- [aops-pr-followthrough](skills/aops-pr-followthrough/SKILL.md): prepare a PR, bind checks to its current commit, and use one read-only watcher when requested.
+
+The Codex and Claude Code plugins bundle both skills; the Python package ships their
+files under `share/aops/skills` for manual installation. They do not add hooks,
+watchers, model calls, or permissions on their own. See the [tstack review](docs/tstack-adoption.md)
+for attribution and the selection rationale.
+
 For the skill alone, install the [distribute skill](skills/distribute/SKILL.md) with the Skills CLI. Skip this if you installed the [Codex plugin](#codex-plugin) or [Claude Code plugin](#claude-code-plugin).
 
 ```sh

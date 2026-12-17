@@ -429,6 +429,67 @@ class CheckpointTests(unittest.TestCase):
                 self.assertEqual(actual, {"AOPS_ROLE": role, "AOPS_ACCESS": access, "AOPS_DEPTH": "1",
                                           "AOPS_RUN_ID": out["run_id"], "AOPS_OPERATOR": "mock"})
 
+    def test_files_warning_when_tracked_path_leaves_status(self):
+        tracked = self.work / "tracked.py"
+        tracked.write_text("baseline")
+        subprocess.run(["git", "add", "tracked.py"], cwd=self.work, env=self.env, check=True)
+        subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                        "-c", "commit.gpgsign=false", "commit", "-qm", "baseline"],
+                       cwd=self.work, env=self.env, check=True)
+        tracked.write_text("prior change")
+        self.check_unlisted_path('Path("tracked.py").write_text("baseline")')
+
+    def test_files_warning_when_later_scan_fails(self):
+        self.check_unlisted_path('Path(".git").rename(".unavailable")')
+
+    def check_unlisted_path(self, action):
+        worker = self.root / "fixture-worker"
+        worker.write_text(FAKE.replace('Path("result.py").write_text("ok = True")', action))
+        self.route("--task-key", "lost", "--operator", "mock", "--account", "alpha", "--no-fallback", code=4)
+        saved = json.loads(self.cli("checkpoint", "show", "lost"))
+        self.assertIn("git status", saved["files_warning"])
+        if (self.work / ".unavailable").exists():
+            (self.work / ".unavailable").rename(self.work / ".git")
+        self.route("--task-key", "lost", "--resume")
+        prompt = self.assert_handoff()
+        facts = json.loads(prompt.split("[checkpoint]", 1)[1].splitlines()[1])
+        self.assertNotIn("files", facts)
+        self.assertEqual(facts["files_warning"], saved["files_warning"])
+        for value in ("tracked.py", "prior change", ".unavailable"):
+            self.assertNotIn(value, prompt + json.dumps(saved))
+
+    def test_files_warning_hook_limit_and_reload(self):
+        def hook(event, **fields):
+            payload = dict(cwd=str(self.work), hook_event_name=event, **fields)
+            return self.cli("checkpoint", "hook", "limit", text=json.dumps(payload))
+
+        names = ["file%d.py" % i for i in range(21)]
+        patch = "*** Begin Patch\n" + "".join("*** Add File: %s\n+sample\n" % path
+                                               for path in names[:20] + [".env"]) + "*** End Patch"
+        hook("PostToolUse", tool_name="apply_patch", tool_input={"command": patch})
+        hook("PostToolUse", tool_name="Edit", tool_input={"file_path": names[0]})
+        saved = json.loads(self.cli("checkpoint", "show", "limit"))
+        self.assertEqual(saved["files"], names[:20])
+        self.assertNotIn("files_warning", saved)
+        hook("PostToolUse", tool_name="Edit", tool_input={"file_path": names[20]})
+        saved = json.loads(self.cli("checkpoint", "show", "limit"))
+        self.assertEqual(saved["files"], names[1:])
+        self.assertIn("files_warning", saved)
+        hook("PostToolUse", tool_name="Edit", tool_input={"file_path": names[20]})
+        context = json.loads(hook("SessionStart"))["hookSpecificOutput"]["additionalContext"]
+        self.assertIn(saved["files_warning"], context)
+        for private in (".env", "+sample", names[0]):
+            self.assertNotIn(private, context + json.dumps(saved))
+
+    def test_files_warning_ignores_unchanged_dirty_paths(self):
+        for i in range(21):
+            (self.work / ("file%d.py" % i)).write_text("baseline")
+        self.env["STOP"] = "fail"
+        self.route("--task-key", "unchanged", "--operator", "mock", "--account", "alpha", "--no-fallback", code=4)
+        saved = json.loads(self.cli("checkpoint", "show", "unchanged"))
+        self.assertNotIn("files_warning", saved)
+        self.assertEqual(saved["files"], [])
+
     def test_auto_timeout_resume_skips_git_and_cleans_up(self):
         self.set_auto_checkpoint()
         git_probe = self.root / "git-invoked"

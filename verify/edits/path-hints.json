@@ -1,0 +1,20 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if not self.before.keys() <= after.keys():",
+    "replace": "if False:",
+    "why": "Drop the warning when an earlier path disappears from Git status."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if after is None:\n                self.warn_files()",
+    "replace": "if after is None:\n                pass",
+    "why": "Ignore an unavailable second Git scan."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if not self.before.keys() <= after.keys():",
+    "replace": "if self.before:",
+    "why": "Mistake unrelated changes for missing paths."
+  }
+]

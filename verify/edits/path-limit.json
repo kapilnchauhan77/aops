@@ -1,0 +1,20 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if len(files) > 20:",
+    "replace": "if len(files) > 21:",
+    "why": "Wait until the second overflow before warning."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if len(files) > 20:",
+    "replace": "if len(files) >= 20:",
+    "why": "Warn even when all 20 paths fit."
+  },
+  {
+    "file": "bin/aops",
+    "find": "\"note_warning\", \"files_warning\")",
+    "replace": "\"note_warning\")",
+    "why": "Save the warning but omit it from the next session."
+  }
+]

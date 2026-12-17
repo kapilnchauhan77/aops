@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_checkpoints.CheckpointTests.test_files_warning_hook_limit_and_reload
+# defect: bin/aops:955 edit: Wait until the second overflow before warning.
+# exit: 1
+# digest: f1d0e0d1420daaa7
+FAIL  path-limit. a planted defect made the check fail at bin/aops:955: edit: Wait until the second overflow before warning. (exit 1)
+F
+======================================================================
+FAIL: test_files_warning_hook_limit_and_reload (test_checkpoints.CheckpointTests.test_files_warning_hook_limit_and_reload)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_checkpoints.py", line 477, in test_files_warning_hook_limit_and_reload
+    self.assertIn("files_warning", saved)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'files_warning' not found in {'files': ['file1.py', 'file2.py', 'file3.py', 'file4.py', 'file5.py', 'file6.py', 'file7.py', 'file8.py', 'file9.py', 'file10.py', 'file11.py', 'file12.py', 'file13.py', 'file14.py', 'file15.py', 'file16.py', 'file17.py', 'file18.py', 'file19.py', 'file20.py'], 'status': 'interactive', 'key': 'limit', 'version': 1, 'updated': '2026-12-17T18:56:50+05:30'}
+
+----------------------------------------------------------------------
+Ran 1 test in 6.125s
+
+FAILED (failures=1)

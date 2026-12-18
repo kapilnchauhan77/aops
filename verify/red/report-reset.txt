@@ -1,10 +1,10 @@
 # made by 100x verify mutate
 # command: node --test tests/friction-report.test.js
-# defect: docs/friction.js:382 edit: Reset to sample when a report is invalid.
+# defect: docs/friction.js:383 edit: Reset to sample when a report is invalid.
 # exit: 1
-# digest: 50f6d3b55fcdbbc3
-FAIL  report-reset. a planted defect made the check fail at docs/friction.js:382: edit: Reset to sample when a report is invalid. (exit 1)
-✖ local report export, import and recovery (simulated DOM) (86.952416ms)
+# digest: 9601ef3612575ecf
+FAIL  report-reset. a planted defect made the check fail at docs/friction.js:383: edit: Reset to sample when a report is invalid. (exit 1)
+✖ local report export, import and recovery (simulated DOM) (879.441708ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 0
@@ -12,12 +12,12 @@ FAIL  report-reset. a planted defect made the check fail at docs/friction.js:382
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 180.467875
+ℹ duration_ms 1338.7325
 
 ✖ failing tests:
 
 test at tests/friction-report.test.js:39:1
-✖ local report export, import and recovery (simulated DOM) (86.952416ms)
+✖ local report export, import and recovery (simulated DOM) (879.441708ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
   
@@ -40,7 +40,7 @@ test at tests/friction-report.test.js:39:1
   -   'Across all tasks and operators, the replay excludes 1 run.'
     ]
   
-      at TestContext.<anonymous> (<project>/tests/friction-report.test.js:135:10)
+      at TestContext.<anonymous> (<project>/tests/friction-report.test.js:151:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,

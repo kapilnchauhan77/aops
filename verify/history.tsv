@@ -2501,3 +2501,13 @@ ts	id	event	commit	hash	note	result
 2026-12-17T13:53:41Z	cache-table	sync	5560523	a00a7cf97440b945	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
 2026-12-17T13:53:45Z	cache-cli	sync	5560523	0dab6f5abdf8ae78	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
 2026-12-17T13:53:48Z	timeout-classification	sync	5560523	fb3af477a10400e5	Reviewed the checkpoint path warning and reran this check. File filtering, routing and timeout recovery stay unchanged.	holds
+2026-12-18T12:42:26Z	report-ready	run	14fc9e5	7233d8fd6f44f953	exit 0, 1.9 s	holds
+2026-12-18T12:42:35Z	report-ready	mutate	14fc9e5	7233d8fd6f44f953	killed 4, survived 0, invalid 0. 4 planted. Report in verify/mutation/report-ready.txt	killed 4 of 4
+2026-12-18T12:42:36Z	report-reset	run	14fc9e5	fbfd153fc07fba1b	exit 0, 0.6 s	holds
+2026-12-18T12:42:42Z	report-reset	mutate	14fc9e5	fbfd153fc07fba1b	killed 4, survived 0, invalid 0. 4 planted. Report in verify/mutation/report-reset.txt	killed 4 of 4
+2026-12-18T12:43:16Z	report-ready	run	14fc9e5	2578923420541d2f	exit 0, 1.4 s	holds
+2026-12-18T12:43:27Z	report-ready	mutate	14fc9e5	2578923420541d2f	killed 4, survived 0, invalid 0. 4 planted. Report in verify/mutation/report-ready.txt	killed 4 of 4
+2026-12-18T12:43:28Z	report-ready	sync	14fc9e5	2578923420541d2f	The report head adds a share image and descriptive title. Import and retry commands are unchanged. The extra edit checks that copying a selected limit preserves it.	holds
+2026-12-18T12:43:30Z	report-reset	run	14fc9e5	1bf3c619868949c0	exit 0, 2 s	holds
+2026-12-18T12:43:46Z	report-reset	mutate	14fc9e5	1bf3c619868949c0	killed 4, survived 0, invalid 0. 4 planted. Report in verify/mutation/report-reset.txt	killed 4 of 4
+2026-12-18T12:43:47Z	report-reset	sync	14fc9e5	1bf3c619868949c0	The report metadata leaves the reset flow unchanged. The added edit checks that restoring the sample also restores its source label.	holds

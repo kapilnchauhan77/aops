@@ -824,7 +824,7 @@ aops writes state even for read tasks. `$AOPS_HOME/logs/` contains per-attempt o
 
 Two optional caller-side skills complement [distribute](skills/distribute/SKILL.md):
 
-- [aops-resume-work](skills/aops-resume-work/SKILL.md): verify and resume interrupted work, or decide it has been superseded.
+- [aops-resume-work](skills/aops-resume-work/SKILL.md): check whether to resume interrupted work or retire it. For a read-only check, ask “Which of my largest Git worktrees have open files? Which are only a shell’s working directory?”
 - [aops-pr-followthrough](skills/aops-pr-followthrough/SKILL.md): prepare a PR, bind checks to its current commit, and use one read-only watcher when requested.
 
 The Codex and Claude Code plugins bundle both skills; the Python package ships their

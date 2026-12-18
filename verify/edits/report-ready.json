@@ -16,5 +16,11 @@
     "find": "    loadReport(view, false);",
     "replace": "    loadReport(sample, false);",
     "why": "Show the sample in place of the selected file."
+  },
+  {
+    "file": "docs/friction.js",
+    "find": "\" --retry-budget \" + limit;",
+    "replace": "\" --retry-budget \" + \"40m\";",
+    "why": "Copy the default budget after a different limit is selected"
   }
 ]

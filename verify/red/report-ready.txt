@@ -1,10 +1,10 @@
 # made by 100x verify mutate
 # command: node --test tests/friction-report.test.js
-# defect: docs/friction.html:127 edit: Export only the failure array from the copy button.
+# defect: docs/friction.html:139 edit: Export only the failure array from the copy button.
 # exit: 1
-# digest: 30340e19bab6bebf
-FAIL  report-ready. a planted defect made the check fail at docs/friction.html:127: edit: Export only the failure array from the copy button. (exit 1)
-✖ local report export, import and recovery (simulated DOM) (11.577959ms)
+# digest: abf0164d53daf990
+FAIL  report-ready. a planted defect made the check fail at docs/friction.html:139: edit: Export only the failure array from the copy button. (exit 1)
+✖ local report export, import and recovery (simulated DOM) (102.939667ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 0
@@ -12,12 +12,12 @@ FAIL  report-ready. a planted defect made the check fail at docs/friction.html:1
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 105.866625
+ℹ duration_ms 496.534666
 
 ✖ failing tests:
 
 test at tests/friction-report.test.js:39:1
-✖ local report export, import and recovery (simulated DOM) (11.577959ms)
+✖ local report export, import and recovery (simulated DOM) (102.939667ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   + actual - expected
   

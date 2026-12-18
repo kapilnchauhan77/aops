@@ -16,5 +16,11 @@
     "find": "const available = snaps?.some(snap => snap.excluded || snap.tasks.get(\"\").runs);",
     "replace": "const available = !!snaps;",
     "why": "Show nine empty comparison rows for an empty ledger."
+  },
+  {
+    "file": "docs/friction.js",
+    "find": "  loadReport(sample, true);",
+    "replace": "  loadReport(sample, false);",
+    "why": "Mislabel restored sample data as a local report"
   }
 ]

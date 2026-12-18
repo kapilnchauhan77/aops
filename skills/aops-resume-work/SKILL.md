@@ -1,9 +1,11 @@
 ---
 name: aops-resume-work
-description: Use when taking over, catching up on, or resuming an interrupted aops run, branch, or pull request.
+description: Use when taking over, catching up on, or resuming an interrupted aops run, branch, or pull request. Also use to check which Git worktrees are in use before closing a session.
 ---
 
 # Resume work with aops
+
+For a worktree usage question alone, skip to [Which worktrees are still in use?](#which-worktrees-are-still-in-use).
 
 **Recover the goal before recovering the old implementation.** Capture the
 original requirement, later corrections, and what the current owner wants:
@@ -38,6 +40,30 @@ scoped work, not unrelated GitHub or production actions.
    results, and one next step. Do not repeat steps already proved on the same
    inputs. Use aops's existing independent review when appropriate, not an
    extra council or automatic provider run.
+
+## Which worktrees are still in use?
+
+Run these checks from outside the target directories. Keep the inspection
+read-only.
+
+- Run `git worktree list --porcelain -z` per repository. Note locks. Rank
+  checkouts by allocated space with `du -sk "$path"`, including those with
+  no visible handles.
+- On macOS or Linux, match one `lsof -nP` snapshot to each exact directory
+  and its descendants. Report the time, PID and process. Separate `cwd`
+  (working directory), open file descriptors and mapped files. A shell with
+  only a `cwd` entry can still have running jobs. Check its jobs, owner and
+  `aops claims --json`. Recommend leaving active or unidentified sessions open.
+- Check staged, unstaged, untracked and ignored files with
+  `git --no-optional-locks -C "$path" status --short --branch --ignored=matching`.
+  Count commits ahead of the local upstream reference with
+  `git -C "$path" rev-list --count '@{upstream}..HEAD'`. Report gaps in
+  access, ownership or upstream information as unknown.
+
+A checkout can contain uncommitted changes even when no processes appear.
+Closing a session leaves its checkout on disk. Stopping a process and removing
+a checkout each need explicit authorization. Recheck the target before
+acting.
 
 Adapted from [Theo Browne’s tstack](https://github.com/t3dotgg/tstack/tree/b4260d887cf22bd26617cdf86847138577d46414/skills)
 (`catch-up`, `modernize`, `takeover`); see `LICENSE.tstack`.

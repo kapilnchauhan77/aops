@@ -1,0 +1,32 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_ledger_delta.Dependencies
+# defect: aops_tools/ledger_delta.py:59 compare: == becomes !=
+# exit: 1
+# digest: 3dcc547b54d42c09
+FAIL  ledger-symbols. a planted defect made the check fail at aops_tools/ledger_delta.py:59: compare: == becomes != (exit 1)
+.F.
+======================================================================
+FAIL: test_explicit_dispatch_only_narrows_registered_callbacks (test_ledger_delta.Dependencies.test_explicit_dispatch_only_narrows_registered_callbacks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_ledger_delta.py", line 56, in test_explicit_dispatch_only_narrows_registered_callbacks
+    self.assertEqual(view(SOURCE), view(SOURCE.replace("+ 2", "- 2")))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['5f6[303 chars]': '0b8c0c921fed69f51f65fc09b9686efd90a3991d6d[98 chars]21'}] != ['5f6[303 chars]': '0d04653f744cec3d8a8cb64af7c399bcf76a959c91[98 chars]21'}]
+
+First differing element 1:
+{'ret[234 chars]': '0b8c0c921fed69f51f65fc09b9686efd90a3991d6d[97 chars]721'}
+{'ret[234 chars]': '0d04653f744cec3d8a8cb64af7c399bcf76a959c91[97 chars]721'}
+
+  ['5f66ad97fd79487806aefd5510951f857be7a1e70de8985838b712a368240349',
+   {'BASE': 'ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d',
+    'base': 'd184497041f0ff9bab2a2aec3ea824f8e79bc91fc8cf1de93241fd5436d5a7e2',
+    'parser': '711c778752a30dd463681e7f97f9068c0bf9fa3180a2c7e1c9ed831db4600721',
+-   'partner': '0b8c0c921fed69f51f65fc09b9686efd90a3991d6d9ab25bf6b37bfb8af470c0',
++   'partner': '0d04653f744cec3d8a8cb64af7c399bcf76a959c9190a025e087140b1afac6c4',
+    'retail': '13278cfaf649e8df3b8319217f497cdc4c47418951ebae6f867d2bd99df03627'}]
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.010s
+
+FAILED (failures=1)

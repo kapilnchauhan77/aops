@@ -179,7 +179,8 @@ class DemoTests(unittest.TestCase):
             "        __import__('time').sleep(30)",
         )
         # Pause after the router registers Alpha and before it starts the worker timeout.
-        self.patch_cli("proc.wait(timeout=timeout + grace)", "time.sleep(30)\n            proc.wait(timeout=timeout + grace)")
+        before_wait = "timed_out = False\n        try:\n"
+        self.patch_cli(before_wait, before_wait + "            time.sleep(30)\n")
         result = self.demo()
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, "")

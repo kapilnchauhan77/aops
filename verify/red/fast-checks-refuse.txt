@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k test_invalid test_fast_checks
+# defect: aops_tools/fast_checks.py:298 compare: != becomes ==
+# exit: 1
+# digest: d7b9305ae0c944c4
+FAIL  fast-checks-refuse. a planted defect made the check fail at aops_tools/fast_checks.py:298: compare: != becomes == (exit 1)
+.F
+======================================================================
+FAIL: test_invalid_plans_raise_before_any_process_starts (test_fast_checks.FastChecksCase.test_invalid_plans_raise_before_any_process_starts) [version 2]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_checks.py", line 331, in test_invalid_plans_raise_before_any_process_starts
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.069s
+
+FAILED (failures=1)

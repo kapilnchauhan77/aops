@@ -1,0 +1,40 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k test_deadline -k test_expired -k test_at_most -k test_stray -k test_interrupt test_fast_checks
+# defect: aops_tools/fast_checks.py:49 number: 2 becomes 3
+# exit: 1
+# digest: 534ae01c9fc1128a
+FAIL  fast-checks-deadline. a planted defect made the check fail at aops_tools/fast_checks.py:49: number: 2 becomes 3 (exit 1)
+FF...
+======================================================================
+FAIL: test_at_most_two_checks_run_at_once (test_fast_checks.FastChecksCase.test_at_most_two_checks_run_at_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_checks.py", line 615, in test_at_most_two_checks_run_at_once
+    self.assertEqual(max(seen), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 3 != 2
+
+======================================================================
+FAIL: test_deadline_stops_running_groups_and_skips_queued_checks (test_fast_checks.FastChecksCase.test_deadline_stops_running_groups_and_skips_queued_checks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_checks.py", line 579, in test_deadline_stops_running_groups_and_skips_queued_checks
+    self.assertEqual((by_id["c"]["status"], by_id["c"]["reason"]), ("timeout", "deadline_before_start"))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('timeout', 'deadline_exceeded') != ('timeout', 'deadline_before_start')
+
+First differing element 1:
+'deadline_exceeded'
+'deadline_before_start'
+
+- ('timeout', 'deadline_exceeded')
+?                        ^^ ^^^^
+
++ ('timeout', 'deadline_before_start')
+?                       + ^^^ ^^^^^^
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.251s
+
+FAILED (failures=2)

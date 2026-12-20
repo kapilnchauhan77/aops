@@ -1,0 +1,84 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k check_plan -k plan_replacement -k check_mutation -k automatic_uncovered -k clean_tip -k plugin_state test_fast_review
+# defect: bin/aops:7234 compare: != becomes ==
+# exit: 1
+# digest: c151ba8f7fe77549
+FAIL  fast-review-checks. a planted defect made the check fail at bin/aops:7234: compare: != becomes == (exit 1)
+FFFFF.
+======================================================================
+FAIL: test_automatic_uncovered_check_preserves_build (test_fast_review.FastReview.test_automatic_uncovered_check_preserves_build)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_review.py", line 260, in test_automatic_uncovered_check_preserves_build
+    out = self.run_task(*plan, case="nit", code=4)
+  File "<project>/tests/test_auto_review.py", line 152, in run_task
+    return self.cli(
+           ~~~~~~~~^
+        "run",
+        ^^^^^^
+    ...<8 lines>...
+        **kwargs,
+        ^^^^^^^^^
+    )
+    ^
+  File "<project>/tests/test_auto_review.py", line 146, in cli
+    self.assertEqual(proc.returncode, code, proc.stderr or proc.stdout[:450])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 4 : aops: Check plan changed or exceeds 256 KiB. Inspect and pin the intended file.
+
+
+======================================================================
+FAIL: test_check_mutation_invalidates_approval (test_fast_review.FastReview.test_check_mutation_invalidates_approval)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_review.py", line 212, in test_check_mutation_invalidates_approval
+    out = self.standalone("--working-tree", *plan, code=4)
+  File "<project>/tests/test_fast_review.py", line 25, in standalone
+    return self.cli("review", "--builder", "codex", "--prashanth", *opts, case="nit", **kw)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_auto_review.py", line 146, in cli
+    self.assertEqual(proc.returncode, code, proc.stderr or proc.stdout[:450])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 4 : aops: Check plan changed or exceeds 256 KiB. Inspect and pin the intended file.
+
+
+======================================================================
+FAIL: test_check_plan_binds_execution_and_approval (test_fast_review.FastReview.test_check_plan_binds_execution_and_approval)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_review.py", line 176, in test_check_plan_binds_execution_and_approval
+    tested = self.check_cli("--working-tree", *plan)
+  File "<project>/tests/test_fast_review.py", line 191, in check_cli
+    self.assertEqual(child.returncode, code, child.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : aops: Check plan changed or exceeds 256 KiB. Inspect and pin the intended file.
+
+
+======================================================================
+FAIL: test_clean_tip_required_for_range_checks (test_fast_review.FastReview.test_clean_tip_required_for_range_checks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_review.py", line 347, in test_clean_tip_required_for_range_checks
+    ok = self.standalone(*args)
+  File "<project>/tests/test_fast_review.py", line 25, in standalone
+    return self.cli("review", "--builder", "codex", "--prashanth", *opts, case="nit", **kw)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_auto_review.py", line 146, in cli
+    self.assertEqual(proc.returncode, code, proc.stderr or proc.stdout[:450])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : aops: Check plan changed or exceeds 256 KiB. Inspect and pin the intended file.
+
+
+======================================================================
+FAIL: test_plan_replacement_blocks_checks_and_reviewer (test_fast_review.FastReview.test_plan_replacement_blocks_checks_and_reviewer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_review.py", line 203, in test_plan_replacement_blocks_checks_and_reviewer
+    self.assertEqual(child.returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 2
+
+----------------------------------------------------------------------
+Ran 6 tests in 4.357s
+
+FAILED (failures=5)

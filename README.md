@@ -2,7 +2,11 @@
 
 [![HOL Guard](https://hol.org/api/registry/badges/plugin?slug=kapil-chauhan%2Faops&metric=release&format=svg)](https://hol.org/registry/plugins/kapil-chauhan%2Faops?utm_source=hol_marketplace&utm_medium=plugins_badge&utm_campaign=plugins&utm_content=kapil-chauhan%2Faops&ref=plugin-author-65d535aa)
 
-**aops automatically routes coding tasks across accounts and models in Codex, Claude Code and Antigravity.** You choose which CLIs and models to try first. aops skips accounts in cooldown.
+**AOPS routes work across accounts and models in Codex, Claude Code and Antigravity. A different operator reviews what changed.** Set the order once. AOPS skips accounts in cooldown, preserves progress and tracks reported costs.
+
+**[Sub-minute reviews](#review-only-the-delta)** use one 55-second budget for the reviewer, waits, retries and any [selected tests or proof checks](#run-tests-and-proof-checks). A timeout leaves the work intact and returns no approval. The time limit bounds review work. Provider availability and local execution still determine whether a verdict arrives in time.
+
+In one [84-file trial](verify/README.md#timing-and-proof-scope), four parallel calls found all six planted defects in **38.88 seconds**. Reviewing just the five changed files against a known baseline took **26.07 seconds** with six local checks running alongside the model. The first also raised eight other findings that we have not classified. An unchanged repeat on a separate example took **1.25 seconds and zero model calls**.
 
 Suppose Claude Code edits a parser and hits its quota before running the tests. If Codex is next, it gets the brief, the reason Claude stopped and any saved progress note. With a task key, aops also checks which Git paths changed during the failed write attempt. Codex can inspect the edit and run the tests.
 
@@ -272,6 +276,22 @@ The automatic check reads the ledger, file hashes and recorded failures. It neve
 
 Use `no verification` as a separate instruction in the brief or `100x-mockup` for one exception. The project and global `verify.enabled` settings apply. Raw runs, explicit no-tools briefs and `AOPS_NO_TOOLS=1` skip automatic checks. Use `aops tools 100x skill NAME` to read any installed skill. Run `aops tools 100x browsers` separately if you need screenshots.
 
+### Update only affected checks
+
+With the full package, `aops tools verify plan` shows which rules need a run, a sync or missing evidence. Inspect the commands first. The automatic probe never runs them.
+
+```sh
+aops tools verify plan
+aops tools verify run
+# After checking the changed rules and their results
+aops tools verify sync --changed --note "Reviewed both price calculations against the new rounding rule."
+aops tools verify status
+```
+
+A bare `run` skips current checks and green runs waiting for sync. Repeating it without changes writes nothing. A failed check remains eligible for retry. A missing input blocks the check. Only a successful run against the current inputs can advance the ledger on sync.
+
+By default each rule tracks its covered files. For a large Python file, [declare the functions each rule exercises](verify/README.md#track-python-functions). AOPS can reuse evidence for unrelated edits in that file. It reports the original check time and leaves that rule's ledger row and history untouched. A shared dependency change selects every rule that uses it.
+
 ### Check a release against the brief
 
 A successful build can still have `shipment.ready` set to `false`. For a release, give AOPS a trusted acceptance file before the build. Keep it outside the workspace. Bind it to the UTF-8 task text with a SHA-256 digest, using LF line endings. Each property must match a 100x ledger entry and a named exhaustive check in its version 2 model report. The ledger entry must cover the report and the implementation it checks. The journey entry must cover all listed files with a separate command. Include a trusted SHA-256 hash for each test script in the plan. The ledger must cover each script and use the exact command `node verify/NAME.mjs`. Review the implementation, the tests and their imports before running them.
@@ -505,9 +525,66 @@ Keyed records live under `$AOPS_HOME/checkpoints/`. They store selected progress
 
 ## Review a change
 
+### Review only the delta
+
+Start with a Git branch and the original brief. Use the builder's actual operator name. Keep the same task key and brief as you commit fixes.
+
+```sh
+aops review --builder codex --prashanth --task-file brief.txt \
+  --git-range main...HEAD --task-key parser-fix --json
+```
+
+After an approval, AOPS starts at the approved commit if it still belongs to this history. A rejection never advances the starting point. A changed brief, base, review round or reviewer selection starts a new review. With no new changes, expect `outcome: no_changes`, a null verdict and no model call. Add `--walkthrough` to review the full range and trace the user journey. A rejection on that pass invalidates the old baseline.
+
+A named `--working-tree` or `--diff-file` review can skip unchanged file patches. AOPS records hashes under `$AOPS_HOME/review-cursors`. It falls back to the full input for removed patches, untracked files or unsupported patch formats. Inspect `review_input.range` or `review_input.prior_files` for the scope. Use a walkthrough for changes that might break interactions with earlier code.
+
+The default review budget is **55 seconds**. Set `--review-budget` to 1 through 59 seconds. The budget applies to `review`, `check`, `run --task-type code-review` and the automatic review after a software build. Building, writing repairs and release verification have separate runtimes. Process startup, filesystem operations and cleanup can extend wall time. Use `--effort low` for a supported first reviewer or `--review-effort low` on a software build. The latter leaves the builder's effort unchanged.
+
+AOPS splits inputs over 400,000 bytes at file boundaries, subject to available operator slots. Every part must return a valid verdict. One material finding blocks approval. Reviewers see their own parts, so use a focused follow-up to check contracts across parts. A single item over the limit or more than four parts requires a smaller diff. On a deadline, inspect `review_timing` or `review.status` and retry the unfinished review against the saved work. Keep a previous `--out` report separate from the latest command result.
+
+### Run tests and proof checks
+
+Use the full installation. Keep the plan outside the checkout. For a project with a Python parser and a regression test, an example plan is
+
+```json
+{
+  "version": 1,
+  "checks": [{
+    "id": "parse-amount",
+    "kind": "test",
+    "covers": ["src/parser/**", "tests/test_amount.py"],
+    "claim": "The parser rejects negative amounts.",
+    "argv": ["/usr/bin/python3", "-B", "-m", "unittest", "tests.test_amount"]
+  }]
+}
+```
+
+Review the command, interpreter, dependencies and checkout before you approve them. Save the inspected file's SHA-256 separately in `CHECK_SHA256`. The pin protects the plan bytes only. Commands can execute project code with your permissions. Use a trusted checkout.
+
+```sh
+# Run local checks without a model.
+aops check --working-tree --check-plan ../checks.json --check-sha256 "$CHECK_SHA256" --json
+
+# Run the same checks alongside a reviewer.
+aops review --builder codex --prashanth --task-file ../brief.txt --working-tree \
+  --check-plan ../checks.json --check-sha256 "$CHECK_SHA256" --json
+```
+
+Pass both check flags to `aops run` for a reviewed software build. Range checks require a clean checkout at the requested tip. Working-tree checks use the [checkout guard](#review-a-change) and include untracked paths. Use a checkout without symlinks, submodules or Git environment overrides for checked reviews. AOPS runs up to two matching checks at once. No matches, uncovered files, failures, unavailable tools, changed inputs or expired time prevent approval. Keep claims narrow and list any assumptions in `assumptions`.
+
+| Kind | Approved command | Evidence |
+| --- | --- | --- |
+| `test` | Absolute executable and argument list | The selected command exited successfully. |
+| `100x` | `/path/to/100x proof` | Reads recorded evidence for matched paths. No ledger commands run. |
+| `lean` | `/path/to/lean -j2 /path/to/Proof.lean` | Checks the file and rejects a reported `sorry`. Inspect assumptions, imported axioms and the [link to the implementation](verify/README.md#timing-and-proof-scope). |
+| `rattle` | `/path/to/bazel test --nofetch //tests/runner/stack:stack_test` | Builds or tests explicit targets in a prepared [Rattle workspace](https://github.com/anthropics/rattle/blob/main/rattle/README.md). Requires a compatible toolchain and cached dependencies. |
+| `native` | `/path/to/compiled-test` plus optional arguments | Runs a prebuilt ELF or Mach-O executable on a compatible host. Verify its source revision separately. |
+
+Use the actual Bazel executable. Rattle's source bootstrap takes hours on x86-64 Linux. Do it outside a review. AOPS refuses direct `.dev` targets and code-only build flags. A successful Bazel command alone cannot establish a theorem about the program. Release decisions still use the [task-bound acceptance plan](#check-a-release-against-the-brief).
+
 ### Automatic software review
 
-With a read-only `code-review` route, `aops run` reviews changes from `backend-build`, `frontend-build` and `ui-check` after the builder and any enabled 100x checks succeed. Allow for a separate provider call per review and per repair. Keep the working directory scoped to one task. Files edited there concurrently can be included in the change.
+With a read-only `code-review` route, `aops run` reviews changes from `backend-build`, `frontend-build` and `ui-check` after the builder and any enabled 100x checks succeed. Each review can use up to four concurrent calls plus eligible retries. Repairs use separate builder calls. Keep the working directory scoped to one task. Files edited there concurrently can be included in the change.
 
 AOPS compares the sources, tests and styles in that directory with their contents at the start of the task. It sends the original requirement, scoped changes and available verification or UI evidence to a different operator. The review excludes aliases of the builder, earlier operators that changed the source, builder explanations and previous verdicts. The private checkpoint keeps file metadata. After a restart the reviewer may receive the current file with a note that the earlier contents are unavailable.
 
@@ -517,7 +594,7 @@ AOPS compares the sources, tests and styles in that directory with their content
 | Should fix | A reachable defect gives wrong data, compromises security or leaves a workflow stuck. | Request a fix. |
 | Nit | An advisory improvement or an issue outside the change. | Report it and leave the code alone. |
 
-The original builder can make up to two scoped repairs. Each repair goes through the enabled proof checks and an independent review of the updated change. AOPS stops on stalled progress, an inconsistent or missing verdict with no eligible fallback, changed inputs, or unresolved material findings at the limit. Repair instructions prohibit publishing and repeating external actions. Operator permissions still determine what a worker can do.
+The original builder can make up to two scoped repairs. After a repair the reviewer gets the changed files and files implicated in outstanding findings. A removed file or an ambiguous location restores the full change. Enabled checks still cover the build. AOPS stops on stalled progress, an inconsistent or missing verdict with no eligible fallback, changed inputs, or unresolved material findings at the limit. Repair instructions prohibit publishing and repeating external actions. Operator permissions still determine what a worker can do.
 
 Read `review.status` in the JSON result. Only `approved` means a reviewer cleared the change. `review.rounds` contains each verdict, ranked findings, strengths, evidence digest and Markdown report. `review.repairs` contains the builder responses and proof receipts. The top-level attempts describe the original build. Total time and list cost include the subsequent calls.
 
@@ -535,7 +612,7 @@ For a change built outside the router, give another operator the original requir
 aops review --prashanth --builder codex --task-file brief.txt --working-tree --cwd "$PWD" --json
 ```
 
-New registries set `prashanth: true` under `task_types.code-review`. This gives standalone reviews the same severity scale, strengths, summary table and Problem, Impact and Fix details. Existing registries can add the setting or pass `--prashanth`. Use `aops review --no-prashanth` for the original verdict format. Standalone reviews never start repairs.
+New registries set `prashanth: true` under `task_types.code-review`. The default report ranks findings by severity and gives the problem, impact and fix. Use `--walkthrough` for a complete pass with supported strengths. Existing registries can add the setting or pass `--prashanth`. Use `aops review --no-prashanth` for the original verdict format. Standalone reviews never start repairs.
 
 With `aops run --task-type code-review`, the brief controls the answer format. The configured review style applies where the brief leaves it open. Use `--no-prashanth` to remove that guidance while keeping the task rules. Use `--prashanth` to require a validated report. With `--json`, the original reply stays in `answer`, the parsed findings in `report` and the rendered review in `markdown`. These flags apply to standalone reviews. Software builds trigger independent review automatically.
 

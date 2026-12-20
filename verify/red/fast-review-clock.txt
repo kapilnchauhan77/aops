@@ -1,0 +1,101 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k deadline test_fast_review
+# defect: bin/aops:2341 arithmetic: + becomes -
+# exit: 1
+# digest: 50713e859a59b615
+FAIL  fast-review-clock. a planted defect made the check fail at bin/aops:2341: arithmetic: + becomes - (exit 1)
+EFFE
+======================================================================
+ERROR: test_code_review_run_has_no_build_deadline_or_implicit_second_attempt (test_fast_review.FastReview.test_code_review_run_has_no_build_deadline_or_implicit_second_attempt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_review.py", line 288, in test_code_review_run_has_no_build_deadline_or_implicit_second_attempt
+    self.assertEqual(len(self.calls()), 1)
+                         ~~~~~~~~~~^^
+  File "<project>/tests/test_auto_review.py", line 166, in calls
+    return [json.loads(x) for x in (self.root / "calls").read_text().splitlines()]
+                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py", line 986, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py", line 970, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<tmp>/tmpi9xknp4n/calls'
+
+======================================================================
+ERROR: test_shared_deadline_discards_partial_verdict (test_fast_review.FastReview.test_shared_deadline_discards_partial_verdict)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_review.py", line 50, in test_shared_deadline_discards_partial_verdict
+    self.assertEqual(len(self.calls()), 1)
+                         ~~~~~~~~~~^^
+  File "<project>/tests/test_auto_review.py", line 166, in calls
+    return [json.loads(x) for x in (self.root / "calls").read_text().splitlines()]
+                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py", line 986, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py", line 970, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<tmp>/tmpiplwb2w6/calls'
+
+======================================================================
+FAIL: test_deadline_after_build_keeps_the_work (test_fast_review.FastReview.test_deadline_after_build_keeps_the_work)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_review.py", line 60, in test_deadline_after_build_keeps_the_work
+    self.assertEqual([c[1] for c in self.calls()], ["build", "review"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['build'] != ['build', 'review']
+
+Second list contains 1 additional elements.
+First extra element 1:
+'review'
+
+- ['build']
++ ['build', 'review']
+
+======================================================================
+FAIL: test_repair_time_is_outside_review_deadline (test_fast_review.FastReview.test_repair_time_is_outside_review_deadline)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_review.py", line 210, in test_repair_time_is_outside_review_deadline
+    outcome = self.run_task("--review-budget", "3")
+  File "<project>/tests/test_auto_review.py", line 152, in run_task
+    return self.cli(
+           ~~~~~~~~^
+        "run",
+        ^^^^^^
+    ...<8 lines>...
+        **kwargs,
+        ^^^^^^^^^
+    )
+    ^
+  File "<project>/tests/test_auto_review.py", line 146, in cli
+    self.assertEqual(proc.returncode, code, proc.stderr or proc.stdout[:450])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 0 : {
+ "ok": false,
+ "run_id": "20261220-142848-1f92e9",
+ "task_type": "backend-build",
+ "role": "build",
+ "operator": "codex",
+ "account": "fixture",
+ "model": "demo",
+ "answer": "Review deadline reached. Keep the completed work and retry the review only.\nprivate builder reasoning",
+ "outcome": "review_required",
+ "attempts": [
+  {
+   "operator": "codex",
+   "account": "fixture",
+   "model": "demo",
+   "effort": null,
+   "outcome": "ok",
+   "reason
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.272s
+
+FAILED (failures=2, errors=2)

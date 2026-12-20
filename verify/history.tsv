@@ -2511,3 +2511,510 @@ ts	id	event	commit	hash	note	result
 2026-12-18T12:43:30Z	report-reset	run	14fc9e5	1bf3c619868949c0	exit 0, 2 s	holds
 2026-12-18T12:43:46Z	report-reset	mutate	14fc9e5	1bf3c619868949c0	killed 4, survived 0, invalid 0. 4 planted. Report in verify/mutation/report-reset.txt	killed 4 of 4
 2026-12-18T12:43:47Z	report-reset	sync	14fc9e5	1bf3c619868949c0	The report metadata leaves the reset flow unchanged. The added edit checks that restoring the sample also restores its source label.	holds
+2026-12-20T08:56:48Z	fast-checks-refuse	add	578d27d	2cf5042460d53f03	An invalid plan, changed path, root or deadline raises ValueError before any process starts, including duplicate keys or ids, unsafe argv0, shells, installers and tool shapes outside the allowed lean, rattle and 100x forms.	unchecked
+2026-12-20T08:56:49Z	fast-checks-refuse	run	578d27d	2cf5042460d53f03	exit 0, 0.5 s	holds
+2026-12-20T08:56:53Z	fast-checks-refuse	mutate	578d27d	2cf5042460d53f03	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/fast-checks-refuse.txt	killed 1 of 1
+2026-12-20T08:56:54Z	fast-checks-select	add	578d27d	2cf5042460d53f03	Each plan check runs once when any changed path, deleted paths included, matches its covers. Unmatched paths are listed as uncovered, nothing selected is incomplete and the receipt is sorted.	unchecked
+2026-12-20T08:56:55Z	fast-checks-select	run	578d27d	2cf5042460d53f03	exit 0, 4.2 s	holds
+2026-12-20T08:57:06Z	fast-checks-select	mutate	578d27d	2cf5042460d53f03	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/fast-checks-select.txt	killed 1 of 1
+2026-12-20T08:57:06Z	fast-checks-status	add	578d27d	2cf5042460d53f03	A check or run is passed only when every selected check exited 0 with no Lean sorry report and every changed path is covered. Missing prerequisites are blocked, unknown errors fail, and failed outranks timeout outranks blocked.	unchecked
+2026-12-20T08:57:07Z	fast-checks-status	run	578d27d	2cf5042460d53f03	exit 0, 3.1 s	holds
+2026-12-20T08:57:20Z	fast-checks-status	mutate	578d27d	2cf5042460d53f03	killed 1, survived 0, invalid 0. 1 planted of 3 possible, seed 1. Report in verify/mutation/fast-checks-status.txt	killed 1 of 1
+2026-12-20T08:57:21Z	fast-checks-deadline	add	578d27d	2cf5042460d53f03	Under the shared deadline every check ends. Running process groups are killed and reaped, queued checks do not start, at most two run at once and an interrupt leaves no running group.	unchecked
+2026-12-20T08:57:22Z	fast-checks-deadline	run	578d27d	2cf5042460d53f03	exit 0, 2.8 s	holds
+2026-12-20T08:57:31Z	fast-checks-deadline	mutate	578d27d	2cf5042460d53f03	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/fast-checks-deadline.txt	killed 1 of 1
+2026-12-20T08:57:31Z	fast-checks-isolation	add	578d27d	2cf5042460d53f03	A check receives only allow-listed environment variables and runs in the checkout. Its receipt excludes program output, argv and environment values, while retaining the check ID, claim and assumptions.	unchecked
+2026-12-20T08:57:32Z	fast-checks-isolation	run	578d27d	2cf5042460d53f03	exit 0, 0.3 s	holds
+2026-12-20T08:57:34Z	fast-checks-isolation	mutate	578d27d	2cf5042460d53f03	killed 1, survived 0, invalid 0. 1 planted of 2 possible, seed 1. Report in verify/mutation/fast-checks-isolation.txt	killed 1 of 1
+2026-12-20T08:58:30Z	fast-review-clock	add	578d27d	cdf852ca2db32251	Manual, routed and automatic review share a deadline across attempts. Partial output never approves or replaces a saved review. Completed writes survive. Repair time counts only towards elapsed time.	unchecked
+2026-12-20T08:58:31Z	fast-review-clock	run	578d27d	cdf852ca2db32251	exit 0, 8.4 s	holds
+2026-12-20T08:58:49Z	fast-review-clock	mutate	578d27d	cdf852ca2db32251	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/fast-review-clock.txt	killed 1 of 1
+2026-12-20T08:58:49Z	fast-review-gate	add	578d27d	2166e42ff958d7e4	For three possible reviewer outcomes and four Boolean observations, the decision accepts exactly the one current, timely, complete approval with passing checks. A valid request for changes remains a rejection.	unchecked
+2026-12-20T08:58:50Z	fast-review-gate	run	578d27d	2166e42ff958d7e4	exit 0, 0.6 s	holds
+2026-12-20T08:59:36Z	fast-review-gate	mutate	578d27d	2166e42ff958d7e4	killed 1, survived 0, invalid 0. 1 planted of 12 possible, seed 1. Report in verify/mutation/fast-review-gate.txt	killed 1 of 1
+2026-12-20T08:59:37Z	fast-review-progress	add	578d27d	cdf852ca2db32251	An approval advances a matching baseline. A rejection cannot advance it. Changed requirements, missing paths or a walkthrough restore full scope. A repair preserves unresolved files and omits unaffected ones.	unchecked
+2026-12-20T08:59:39Z	fast-review-progress	run	578d27d	cdf852ca2db32251	exit 0, 19.2 s	holds
+2026-12-20T09:00:31Z	fast-review-progress	mutate	578d27d	cdf852ca2db32251	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/fast-review-progress.txt	killed 1 of 1
+2026-12-20T09:00:32Z	fast-review-parts	add	578d27d	cdf852ca2db32251	All supplied files in a large diff reach a reviewer. A material defect at the end prevents approval.	unchecked
+2026-12-20T09:00:33Z	fast-review-parts	run	578d27d	cdf852ca2db32251	exit 0, 2.5 s	holds
+2026-12-20T09:00:53Z	fast-review-parts	mutate	578d27d	cdf852ca2db32251	killed 0, survived 1, invalid 0. 1 planted. Report in verify/mutation/fast-review-parts.txt	killed 0 of 1
+2026-12-20T09:01:42Z	fast-review-parts	run	578d27d	52b94f9ccd784e4c	exit 1, 3.2 s	broken
+2026-12-20T09:02:25Z	fast-review-parts	run	578d27d	79816de3a2258020	exit 0, 2.2 s	holds
+2026-12-20T09:02:31Z	fast-review-parts	mutate	578d27d	79816de3a2258020	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/fast-review-parts.txt	killed 1 of 1
+2026-12-20T09:02:32Z	fast-review-checks	add	578d27d	6f221d6551e68361	Only a caller-pinned check plan may run. Failed checks, missing coverage, an incorrect checkout or concurrent edits prevent approval and preserve the work. Reviewer state stays outside a guarded checkout by default.	unchecked
+2026-12-20T09:02:34Z	fast-review-checks	run	578d27d	6f221d6551e68361	exit 0, 11.8 s	holds
+2026-12-20T09:03:23Z	fast-review-checks	mutate	578d27d	6f221d6551e68361	killed 1, survived 0, invalid 0. 1 planted of 7 possible, seed 1. Report in verify/mutation/fast-review-checks.txt	killed 1 of 1
+2026-12-20T09:14:23Z	suite-state	run	578d27d	ad6c2369e5a3155e	exit 0, 1.4 s	holds
+2026-12-20T09:14:25Z	software-scope	run	578d27d	5fc2519089d74175	exit 0, 1.6 s	holds
+2026-12-20T09:14:26Z	worker-result	run	578d27d	a438f330af30c654	exit 0, 0.8 s	holds
+2026-12-20T09:14:27Z	checkpoint-resume	run	578d27d	1672b8ea2620868c	exit 0, 4.7 s	holds
+2026-12-20T09:14:32Z	named-files	run	578d27d	b28f365c29687c9c	exit 0, 4.8 s	holds
+2026-12-20T09:14:36Z	editor-stop	run	578d27d	0d732e790e9ca507	exit 0, 5.6 s	holds
+2026-12-20T09:14:42Z	find-state	run	578d27d	abf90c095d2b7b88	exit 0, 4.6 s	holds
+2026-12-20T09:14:47Z	find-replace	run	578d27d	2cc32efa4873d2d6	exit 0, 2 s	holds
+2026-12-20T09:14:49Z	find-caller	run	578d27d	6255c45b7b14b97b	exit 0, 1.1 s	holds
+2026-12-20T09:14:50Z	find-match	run	578d27d	3a67651b912f45f3	exit 0, 4.8 s	holds
+2026-12-20T09:14:54Z	find-read	run	578d27d	b82d0312f30fb6a6	exit 0, 1.7 s	holds
+2026-12-20T09:14:56Z	find-clear	run	578d27d	65b3035eed1ce338	exit 0, 1.7 s	holds
+2026-12-20T09:14:58Z	demo-state	run	578d27d	60180a51a6253ee0	exit 0, 0.8 s	holds
+2026-12-20T09:14:59Z	demo-attempt	run	578d27d	e8bbc56f6b0a9d3b	exit 0, 1.5 s	holds
+2026-12-20T09:15:00Z	demo-caller	run	578d27d	e742240d422a4bb9	exit 0, 2.5 s	holds
+2026-12-20T09:15:03Z	demo-complete	run	578d27d	527531b5fb89aaa2	exit 0, 1.7 s	holds
+2026-12-20T09:15:04Z	demo-isolate	run	578d27d	029d78b8582e19f6	exit 0, 1.6 s	holds
+2026-12-20T09:15:06Z	demo-time	run	578d27d	91cc7c0112e71787	exit 0, 2.9 s	holds
+2026-12-20T09:15:09Z	demo-receipt	run	578d27d	3916c62e4d4751bc	exit 0, 2 s	holds
+2026-12-20T09:15:11Z	demo-router	run	578d27d	39d1a26bbd3d8b42	exit 1, 0.1 s	broken
+2026-12-20T09:15:11Z	price-session	run	578d27d	0c419377078c42ba	exit 0, 2.2 s	holds
+2026-12-20T09:15:13Z	price-followup	run	578d27d	7c307f7399c6a1c3	exit 0, 1.5 s	holds
+2026-12-20T09:15:15Z	price-native	run	578d27d	293e7efc2bb28d54	exit 0, 1.4 s	holds
+2026-12-20T09:15:16Z	price-history	run	578d27d	55869801de3bcb8e	exit 0, 1.6 s	holds
+2026-12-20T09:15:18Z	price-total	run	578d27d	b8579332843dee0c	exit 0, 0.9 s	holds
+2026-12-20T09:15:19Z	price-timeout	run	578d27d	dc57f41930b66bd1	exit 0, 4.8 s	holds
+2026-12-20T09:15:24Z	output-state	run	578d27d	304f5ad00a0fc1fd	exit 0, 1.8 s	holds
+2026-12-20T09:15:25Z	output-bound	run	578d27d	67056fb9fb297b4a	exit 0, 3.6 s	holds
+2026-12-20T09:15:29Z	output-next	run	578d27d	db975f7825e72e00	exit 0, 1.6 s	holds
+2026-12-20T09:15:30Z	output-resume	run	578d27d	7f0192780ddd394d	exit 0, 2.4 s	holds
+2026-12-20T09:15:33Z	output-private	run	578d27d	2c40dec91217d9ee	exit 0, 1.8 s	holds
+2026-12-20T09:15:35Z	output-stop	run	578d27d	aaf18e3c2a95dfe5	exit 0, 1.3 s	holds
+2026-12-20T09:15:36Z	report-state	run	578d27d	66e2e2ef451326a6	exit 0, 0.4 s	holds
+2026-12-20T09:15:36Z	report-mode	run	578d27d	f414d80ca969caa6	exit 0, 5 s	holds
+2026-12-20T09:15:41Z	report-transfer	run	578d27d	01aa5a2635cb10bb	exit 0, 0.4 s	holds
+2026-12-20T09:15:42Z	report-runs	run	578d27d	b7b6807a85a9bc73	exit 0, 3 s	holds
+2026-12-20T09:15:45Z	report-privacy	run	578d27d	d3f4c13af9ea8af5	exit 0, 4.1 s	holds
+2026-12-20T09:15:49Z	report-import	run	578d27d	84b2319b56b32480	exit 0, 0.6 s	holds
+2026-12-20T09:15:50Z	report-guard	run	578d27d	4aae4b797858b618	exit 0, 6.8 s	holds
+2026-12-20T09:15:56Z	report-ready	run	578d27d	ddbda5fdaea9057b	exit 0, 0.9 s	holds
+2026-12-20T09:15:57Z	report-reset	run	578d27d	298704ea92839295	exit 0, 0.6 s	holds
+2026-12-20T09:15:58Z	claude-reset-clock	run	578d27d	fbb63f6105c868af	exit 0, 0.3 s	holds
+2026-12-20T09:15:58Z	claude-reset-guard	run	578d27d	95d2b694f4a80587	exit 0, 0.3 s	holds
+2026-12-20T09:15:59Z	claude-reset-source	run	578d27d	36a2da2c0c7f0670	exit 0, 0.3 s	holds
+2026-12-20T09:15:59Z	claude-reset-health	run	578d27d	0d32456f795f6e3c	exit 0, 1.3 s	holds
+2026-12-20T09:16:00Z	claude-reset-review	run	578d27d	3a39d2d1159ab7a3	exit 0, 2.2 s	holds
+2026-12-20T09:16:02Z	claude-reset-wait	run	578d27d	30b9072ce45a1ec5	exit 0, 3.3 s	holds
+2026-12-20T09:16:06Z	worktree-state	run	578d27d	eaeaa4c68e66c565	exit 0, 1.2 s	holds
+2026-12-20T09:16:07Z	worktree-preflight	run	578d27d	65ac08ab1c5b0740	exit 0, 2.4 s	holds
+2026-12-20T09:16:09Z	worktree-unsafe	run	578d27d	bdf93726b1dbab5f	exit 0, 3 s	holds
+2026-12-20T09:16:12Z	worktree-failure	run	578d27d	c4fadfd70cad36eb	exit 0, 1.8 s	holds
+2026-12-20T09:16:14Z	worktree-change	run	578d27d	fef687fae69e753c	exit 0, 7.2 s	holds
+2026-12-20T09:16:21Z	worktree-dispatch	run	578d27d	45c23986d77f28fc	exit 0, 3.8 s	holds
+2026-12-20T09:16:25Z	worktree-stable	run	578d27d	39146911333d5a01	exit 0, 3.7 s	holds
+2026-12-20T09:16:29Z	worktree-recheck	run	578d27d	39adcd972c9f75ad	exit 0, 2.8 s	holds
+2026-12-20T09:16:31Z	login-state	run	578d27d	686587b135da0941	exit 0, 2 s	holds
+2026-12-20T09:16:33Z	login-envelope	run	578d27d	d09ff60fdb02e75a	exit 0, 14 s	holds
+2026-12-20T09:16:47Z	login-source	run	578d27d	269d2f4f2d092bcc	exit 0, 4.5 s	holds
+2026-12-20T09:16:52Z	login-recovery	run	578d27d	ec6256fe48c685cc	exit 0, 5.1 s	holds
+2026-12-20T09:16:57Z	login-race	run	578d27d	a10d4ba2fe1ebb27	exit 0, 1.9 s	holds
+2026-12-20T09:16:59Z	login-expiry	run	578d27d	63a93b46681057db	exit 0, 2.2 s	holds
+2026-12-20T09:17:01Z	login-replace	run	578d27d	108eba8bca08d4e9	exit 0, 3.5 s	holds
+2026-12-20T09:17:05Z	tokens-state	run	578d27d	c5199f48678050dc	exit 0, 0.8 s	holds
+2026-12-20T09:17:05Z	tokens-input	run	578d27d	87099b100d1c13db	exit 0, 0.6 s	holds
+2026-12-20T09:17:06Z	tokens-output	run	578d27d	cc1250f1b168561e	exit 0, 0.6 s	holds
+2026-12-20T09:17:07Z	tokens-filters	run	578d27d	629118937b7c156a	exit 0, 0.6 s	holds
+2026-12-20T09:17:07Z	tokens-compat	run	578d27d	9212294a9d9485b7	exit 0, 0.6 s	holds
+2026-12-20T09:17:08Z	tokens-flags	run	578d27d	fe8c43541a986731	exit 0, 2.3 s	holds
+2026-12-20T09:17:10Z	review-state	run	578d27d	051cc75e48401e44	exit 0, 1.6 s	holds
+2026-12-20T09:17:12Z	review-scope	run	578d27d	4638a2d9eb4d2594	exit 0, 4.4 s	holds
+2026-12-20T09:17:16Z	review-independent	run	578d27d	536c8f5ec3dfbe4e	exit 0, 2.8 s	holds
+2026-12-20T09:17:19Z	review-verdict	run	578d27d	89ff80d84a82808d	exit 0, 8.5 s	holds
+2026-12-20T09:17:28Z	review-limit	run	578d27d	1f211d1eb2496efc	exit 0, 57.2 s	holds
+2026-12-20T09:18:25Z	review-proof	run	578d27d	7d8b9706e6e4ac8c	exit 0, 78.8 s	holds
+2026-12-20T09:19:44Z	review-legacy	run	578d27d	0d7827fd07540381	exit 0, 2 s	holds
+2026-12-20T09:19:46Z	review-format	run	578d27d	0f6d5c862d82045e	exit 0, 2.5 s	holds
+2026-12-20T09:19:48Z	review-boundary	run	578d27d	b4d6ab22afab8b0e	exit 0, 2.1 s	holds
+2026-12-20T09:19:50Z	review-resume	run	578d27d	a38671b5a69c0530	exit 0, 1.5 s	holds
+2026-12-20T09:19:52Z	ui-preferences	run	578d27d	7f7feed8614a1c9d	exit 0, 12.1 s	holds
+2026-12-20T09:20:04Z	automatic-tools	run	578d27d	e239ea1b5ca2fc8e	exit 0, 5.3 s	holds
+2026-12-20T09:20:09Z	installed-tools	run	578d27d	781e3f498ebbec9d	exit 0, 19.8 s	holds
+2026-12-20T09:20:29Z	tool-permissions	run	578d27d	f6edfb7e11c185c3	exit 0, 0.8 s	holds
+2026-12-20T09:20:30Z	shipment-flags	run	578d27d	cec16ad46f157752	exit 0, 0.4 s	holds
+2026-12-20T09:20:30Z	model-evidence	run	578d27d	b7b8f65f0cb21e34	exit 0, 16.9 s	holds
+2026-12-20T09:20:47Z	release-journey	run	578d27d	861320f864663874	exit 0, 11 s	holds
+2026-12-20T09:20:58Z	operator-results	run	578d27d	868e013af385032d	exit 0, 1.8 s	holds
+2026-12-20T09:21:00Z	cache-codex	run	578d27d	64ce5053f7e2314e	exit 0, 0.2 s	holds
+2026-12-20T09:21:00Z	cache-claude	run	578d27d	178dfd14da1c5b2b	exit 0, 3.7 s	holds
+2026-12-20T09:21:04Z	cache-unknown	run	578d27d	abcaa98ec44bc20b	exit 0, 1.5 s	holds
+2026-12-20T09:21:05Z	cache-totals	run	578d27d	14a1a9ba562872bf	exit 0, 1.6 s	holds
+2026-12-20T09:21:07Z	cache-table	run	578d27d	c49fd3e79d8bd767	exit 0, 0.9 s	holds
+2026-12-20T09:21:08Z	cache-cli	run	578d27d	e8586b40280ddca9	exit 0, 3.2 s	holds
+2026-12-20T09:21:11Z	timeout-classification	run	578d27d	3f0b4a0c0332e2a7	exit 0, 0.3 s	holds
+2026-12-20T09:21:11Z	timeout-viewer	run	578d27d	65a4fefb76e3b6c0	exit 0, 0.6 s	holds
+2026-12-20T09:21:12Z	path-hints	run	578d27d	f2c2bfb43e8c092d	exit 0, 3.3 s	holds
+2026-12-20T09:21:15Z	path-limit	run	578d27d	7efa6622a7393d03	exit 0, 1.5 s	holds
+2026-12-20T09:21:16Z	fast-checks-refuse	run	578d27d	06f279f109079f9d	exit 0, 0.2 s	holds
+2026-12-20T09:21:17Z	fast-checks-select	run	578d27d	06f279f109079f9d	exit 0, 0.8 s	holds
+2026-12-20T09:21:17Z	fast-checks-status	run	578d27d	06f279f109079f9d	exit 0, 2.7 s	holds
+2026-12-20T09:21:20Z	fast-checks-deadline	run	578d27d	06f279f109079f9d	exit 0, 2.6 s	holds
+2026-12-20T09:21:23Z	fast-checks-isolation	run	578d27d	06f279f109079f9d	exit 0, 0.3 s	holds
+2026-12-20T09:21:23Z	fast-review-clock	run	578d27d	7ceebb1d6be38015	exit 0, 12 s	holds
+2026-12-20T09:21:35Z	fast-review-gate	run	578d27d	7c66700a562e1256	exit 0, 0.4 s	holds
+2026-12-20T09:21:35Z	fast-review-progress	run	578d27d	7ceebb1d6be38015	exit 0, 15.3 s	holds
+2026-12-20T09:21:51Z	fast-review-parts	run	578d27d	7ceebb1d6be38015	exit 0, 0.9 s	holds
+2026-12-20T09:21:52Z	fast-review-checks	run	578d27d	3bd9d8afc26f943d	exit 0, 6.8 s	holds
+2026-12-20T09:23:27Z	suite-state	run	578d27d	f5bbe6e3f33d58c6	exit 0, 1.8 s	holds
+2026-12-20T09:23:31Z	software-scope	run	578d27d	4249653eaa20821b	exit 0, 2.6 s	holds
+2026-12-20T09:23:34Z	worker-result	run	578d27d	63a36ef9050bb50c	exit 0, 0.7 s	holds
+2026-12-20T09:23:36Z	checkpoint-resume	run	578d27d	f155d48dccab6d5e	exit 0, 8.3 s	holds
+2026-12-20T09:23:45Z	named-files	run	578d27d	9303adb636997563	exit 0, 7.1 s	holds
+2026-12-20T09:23:54Z	editor-stop	run	578d27d	53f469f454df0655	exit 0, 8 s	holds
+2026-12-20T09:24:03Z	find-state	run	578d27d	b5073269fd0e81d6	exit 0, 4.9 s	holds
+2026-12-20T09:24:09Z	find-replace	run	578d27d	365aa9f6a9ad1e6b	exit 0, 2 s	holds
+2026-12-20T09:24:12Z	find-caller	run	578d27d	437ef52dc3e987c1	exit 0, 1.2 s	holds
+2026-12-20T09:24:13Z	find-match	run	578d27d	cabd4fe10c96c8c7	exit 0, 13.4 s	holds
+2026-12-20T09:24:30Z	find-read	run	578d27d	958f5b25acc92523	exit 0, 6.9 s	holds
+2026-12-20T09:24:38Z	find-clear	run	578d27d	6e98014457407126	exit 0, 3 s	holds
+2026-12-20T09:24:42Z	demo-state	run	578d27d	a9b6ccab29c00f89	exit 0, 1.7 s	holds
+2026-12-20T09:24:45Z	demo-attempt	run	578d27d	e527845c60e05666	exit 0, 2.6 s	holds
+2026-12-20T09:24:48Z	demo-caller	run	578d27d	179a714248c7a18d	exit 0, 1.8 s	holds
+2026-12-20T09:24:50Z	demo-complete	run	578d27d	792a7baf07f1322f	exit 0, 1.3 s	holds
+2026-12-20T09:24:52Z	demo-isolate	run	578d27d	d487acd29faf486c	exit 0, 2.1 s	holds
+2026-12-20T09:24:55Z	demo-time	run	578d27d	d7b0a48b1e1c9afb	exit 0, 2.8 s	holds
+2026-12-20T09:24:59Z	demo-receipt	run	578d27d	60b827a6a98732f5	exit 0, 2.3 s	holds
+2026-12-20T09:25:02Z	demo-router	run	578d27d	4eebfcd38a549371	exit 0, 8.5 s	holds
+2026-12-20T09:25:10Z	price-session	run	578d27d	a30737e9d3c16087	exit 0, 3 s	holds
+2026-12-20T09:25:14Z	price-followup	run	578d27d	ddac3445c72cf878	exit 0, 2.5 s	holds
+2026-12-20T09:25:17Z	price-native	run	578d27d	acd48b83bbaf9729	exit 0, 1.4 s	holds
+2026-12-20T09:25:20Z	price-history	run	578d27d	f3312a69ba768a11	exit 0, 1.1 s	holds
+2026-12-20T09:25:22Z	price-total	run	578d27d	b3fc6be544cef388	exit 0, 1.4 s	holds
+2026-12-20T09:25:24Z	price-timeout	run	578d27d	2f2ba5aab676b6db	exit 0, 5.8 s	holds
+2026-12-20T09:25:30Z	output-state	run	578d27d	be6959f3d0cd7f07	exit 0, 1.9 s	holds
+2026-12-20T09:25:33Z	output-bound	run	578d27d	45aa34d6f8377118	exit 0, 3.8 s	holds
+2026-12-20T09:25:38Z	output-next	run	578d27d	450061b92c4e70b5	exit 0, 1.7 s	holds
+2026-12-20T09:25:40Z	output-resume	run	578d27d	6024e4db88ff0555	exit 0, 2.3 s	holds
+2026-12-20T09:25:43Z	output-private	run	578d27d	39c8fe74bb4c86bf	exit 0, 1.5 s	holds
+2026-12-20T09:25:45Z	output-stop	run	578d27d	5cbf740700176a6e	exit 0, 3.7 s	holds
+2026-12-20T09:25:49Z	report-state	run	578d27d	027300eb27ea44bd	exit 0, 0.6 s	holds
+2026-12-20T09:25:50Z	report-mode	run	578d27d	00b28f1ac377c4b5	exit 0, 4.5 s	holds
+2026-12-20T09:25:55Z	report-transfer	run	578d27d	395edd50716632c4	exit 0, 1 s	holds
+2026-12-20T09:25:57Z	report-runs	run	578d27d	cb8a3f88cbd8940d	exit 0, 3.5 s	holds
+2026-12-20T09:26:01Z	report-privacy	run	578d27d	c1e190915a9641a5	exit 0, 3.5 s	holds
+2026-12-20T09:26:05Z	report-guard	run	578d27d	0e1fd6e6ed612151	exit 0, 5.5 s	holds
+2026-12-20T09:26:11Z	report-ready	run	578d27d	fea38e3274a31999	exit 0, 0.8 s	holds
+2026-12-20T09:26:12Z	report-reset	run	578d27d	3413b1750a7555c9	exit 0, 1.1 s	holds
+2026-12-20T09:26:14Z	claude-reset-clock	run	578d27d	5894ad919af17097	exit 0, 0.4 s	holds
+2026-12-20T09:26:15Z	claude-reset-guard	run	578d27d	36486d987c0ef3d6	exit 0, 0.4 s	holds
+2026-12-20T09:26:16Z	claude-reset-source	run	578d27d	10e4a7f568919765	exit 0, 0.3 s	holds
+2026-12-20T09:26:17Z	claude-reset-health	run	578d27d	c803f389c375ae70	exit 0, 1.1 s	holds
+2026-12-20T09:26:19Z	claude-reset-review	run	578d27d	8e73d81f79e10d8c	exit 0, 1.7 s	holds
+2026-12-20T09:26:21Z	claude-reset-wait	run	578d27d	fc49c59f91ecc149	exit 0, 3.9 s	holds
+2026-12-20T09:26:25Z	worktree-state	run	578d27d	71ec8a8b1eeed723	exit 0, 1.1 s	holds
+2026-12-20T09:26:27Z	worktree-preflight	run	578d27d	f4dff74ebfb69d47	exit 0, 3.2 s	holds
+2026-12-20T09:26:31Z	worktree-unsafe	run	578d27d	be40fe1e0af17501	exit 0, 2.9 s	holds
+2026-12-20T09:26:34Z	worktree-failure	run	578d27d	1b5232a7972ddf7f	exit 0, 1.9 s	holds
+2026-12-20T09:26:37Z	worktree-change	run	578d27d	9f1291d6e06ff98c	exit 0, 6.2 s	holds
+2026-12-20T09:26:43Z	worktree-dispatch	run	578d27d	984da7ec0e8d4152	exit 0, 4 s	holds
+2026-12-20T09:26:48Z	worktree-stable	run	578d27d	f7471c748f6d3443	exit 0, 2.9 s	holds
+2026-12-20T09:26:51Z	worktree-recheck	run	578d27d	3e21308967a45e86	exit 0, 3 s	holds
+2026-12-20T09:26:55Z	login-state	run	578d27d	1e869c6f32e2e94b	exit 0, 2.1 s	holds
+2026-12-20T09:26:58Z	login-envelope	run	578d27d	01894fbba75567f7	exit 0, 11.3 s	holds
+2026-12-20T09:27:09Z	login-source	run	578d27d	d7d14f3c9905d291	exit 0, 2.6 s	holds
+2026-12-20T09:27:13Z	login-recovery	run	578d27d	82cee928a4f37ed7	exit 0, 5.9 s	holds
+2026-12-20T09:27:20Z	login-race	run	578d27d	be2064cbbe830ef9	exit 0, 1.7 s	holds
+2026-12-20T09:27:22Z	login-expiry	run	578d27d	4d65df02007c3c7f	exit 0, 1.3 s	holds
+2026-12-20T09:27:24Z	login-replace	run	578d27d	4b189d0be85cf2e0	exit 0, 3.9 s	holds
+2026-12-20T09:27:28Z	tokens-state	run	578d27d	024520eaaad4debd	exit 0, 0.6 s	holds
+2026-12-20T09:27:29Z	tokens-input	run	578d27d	1862f245205a1bd1	exit 0, 0.5 s	holds
+2026-12-20T09:27:30Z	tokens-output	run	578d27d	219a6bd6d8803ebb	exit 0, 0.6 s	holds
+2026-12-20T09:27:31Z	tokens-filters	run	578d27d	8cba5189d5dbfea4	exit 0, 1.2 s	holds
+2026-12-20T09:27:33Z	tokens-compat	run	578d27d	780d465cbc419eeb	exit 0, 0.9 s	holds
+2026-12-20T09:27:35Z	tokens-flags	run	578d27d	5e3ca636363b98f5	exit 0, 2.6 s	holds
+2026-12-20T09:27:38Z	review-state	run	578d27d	463b99a4e31ad26f	exit 0, 13.9 s	holds
+2026-12-20T09:27:54Z	review-scope	run	578d27d	95e92d93c8eaaa69	exit 0, 4.5 s	holds
+2026-12-20T09:28:00Z	review-independent	run	578d27d	e20a08c6572fef46	exit 0, 2.3 s	holds
+2026-12-20T09:28:02Z	review-verdict	run	578d27d	51ffad77de7750b9	exit 0, 2.2 s	holds
+2026-12-20T09:28:05Z	review-limit	run	578d27d	032bd4c853ba89ca	exit 0, 3.2 s	holds
+2026-12-20T09:28:09Z	review-proof	run	578d27d	f833482d6f154089	exit 0, 8 s	holds
+2026-12-20T09:28:17Z	review-legacy	run	578d27d	115ab66a05e3e246	exit 0, 0.8 s	holds
+2026-12-20T09:28:19Z	review-format	run	578d27d	a30f34e486ebdbe4	exit 0, 0.9 s	holds
+2026-12-20T09:28:20Z	review-boundary	run	578d27d	45c1fcbc72defb59	exit 0, 0.8 s	holds
+2026-12-20T09:28:21Z	review-resume	run	578d27d	485a8ac940d6eb80	exit 0, 1.3 s	holds
+2026-12-20T09:28:23Z	ui-preferences	run	578d27d	ffe81a41a406add6	exit 0, 5.9 s	holds
+2026-12-20T09:28:30Z	automatic-tools	run	578d27d	ea6724e386974cc9	exit 0, 3.2 s	holds
+2026-12-20T09:28:34Z	installed-tools	run	578d27d	f2f928cabdd57b7a	exit 0, 14.4 s	holds
+2026-12-20T09:28:49Z	shipment-flags	run	578d27d	12e38b96a4172b59	exit 0, 0.3 s	holds
+2026-12-20T09:28:49Z	model-evidence	run	578d27d	067e8af6972bb424	exit 0, 14.3 s	holds
+2026-12-20T09:29:45Z	suite-state	run	578d27d	e1c3dbdb795a96bd	exit 0, 0.8 s	holds
+2026-12-20T09:29:46Z	software-scope	run	578d27d	c848eac64ebf383d	exit 0, 1.2 s	holds
+2026-12-20T09:29:48Z	worker-result	run	578d27d	46ec2437624aa441	exit 0, 0.5 s	holds
+2026-12-20T09:29:49Z	checkpoint-resume	run	578d27d	92b3675226a0659c	exit 0, 2.7 s	holds
+2026-12-20T09:29:52Z	named-files	run	578d27d	b62cd9b0772b1444	exit 0, 4 s	holds
+2026-12-20T09:29:57Z	editor-stop	run	578d27d	beaa22e40cbb9746	exit 0, 6.4 s	holds
+2026-12-20T09:30:04Z	find-state	run	578d27d	8d769c608b5bed0c	exit 0, 4.6 s	holds
+2026-12-20T09:30:09Z	find-replace	run	578d27d	f0857e863da6cef9	exit 0, 1.3 s	holds
+2026-12-20T09:30:11Z	find-caller	run	578d27d	81f0061b28301496	exit 0, 1.2 s	holds
+2026-12-20T09:30:13Z	find-match	run	578d27d	1b12008903ded45e	exit 0, 3.3 s	holds
+2026-12-20T09:30:17Z	find-read	run	578d27d	e254a11ea7b9a91e	exit 0, 2 s	holds
+2026-12-20T09:30:20Z	find-clear	run	578d27d	09c10cacf4b7ec33	exit 0, 1.6 s	holds
+2026-12-20T09:30:22Z	demo-state	run	578d27d	5b95b02383b72ea5	exit 0, 0.8 s	holds
+2026-12-20T09:30:24Z	demo-attempt	run	578d27d	5d2b5312b84b19be	exit 0, 1.8 s	holds
+2026-12-20T09:30:26Z	demo-caller	run	578d27d	3a94cf77756652dd	exit 0, 2.3 s	holds
+2026-12-20T09:30:29Z	demo-complete	run	578d27d	3d63dfc46935084e	exit 0, 1.8 s	holds
+2026-12-20T09:30:32Z	demo-isolate	run	578d27d	fa6c81452796a140	exit 0, 1.9 s	holds
+2026-12-20T09:30:35Z	demo-time	run	578d27d	72aadad3ad0f2253	exit 0, 2.8 s	holds
+2026-12-20T09:30:39Z	demo-receipt	run	578d27d	cb8c8338a66a1f6f	exit 0, 2 s	holds
+2026-12-20T09:30:42Z	demo-router	run	578d27d	bccd77fdb29733b5	exit 0, 8.4 s	holds
+2026-12-20T09:30:50Z	price-session	run	578d27d	c3892367060914d9	exit 0, 2.8 s	holds
+2026-12-20T09:30:54Z	price-followup	run	578d27d	fcaeee28bed39064	exit 0, 1.8 s	holds
+2026-12-20T09:30:56Z	price-native	run	578d27d	4f3e20990f84df1e	exit 0, 0.7 s	holds
+2026-12-20T09:30:57Z	price-history	run	578d27d	de728cb8b68fd47d	exit 0, 0.6 s	holds
+2026-12-20T09:30:58Z	price-total	run	578d27d	66a39a60f9f00530	exit 0, 0.8 s	holds
+2026-12-20T09:30:59Z	price-timeout	run	578d27d	45583d804aa6517b	exit 0, 5.4 s	holds
+2026-12-20T09:31:05Z	output-state	run	578d27d	b6939cbd9063749a	exit 0, 1.4 s	holds
+2026-12-20T09:31:07Z	output-bound	run	578d27d	1b516fd78346c155	exit 0, 3.4 s	holds
+2026-12-20T09:31:11Z	output-next	run	578d27d	63ad0a5da0147fe0	exit 0, 1.3 s	holds
+2026-12-20T09:31:13Z	output-resume	run	578d27d	b0da9339c3798289	exit 0, 1.9 s	holds
+2026-12-20T09:31:15Z	output-private	run	578d27d	a2f86dbaf4d4306b	exit 0, 1.7 s	holds
+2026-12-20T09:31:17Z	output-stop	run	578d27d	86e026bf58e6be78	exit 0, 1.4 s	holds
+2026-12-20T09:31:19Z	report-state	run	578d27d	98fba6bee7696ced	exit 0, 0.4 s	holds
+2026-12-20T09:31:20Z	report-mode	run	578d27d	f3402f5c01af7e9a	exit 0, 3.8 s	holds
+2026-12-20T09:31:24Z	report-transfer	run	578d27d	980f7e2c25b1edf3	exit 0, 0.3 s	holds
+2026-12-20T09:31:25Z	report-runs	run	578d27d	f29945e009be8dcd	exit 0, 2.5 s	holds
+2026-12-20T09:31:28Z	report-privacy	run	578d27d	fb617468c4b4a902	exit 0, 2.8 s	holds
+2026-12-20T09:31:32Z	report-guard	run	578d27d	844d82da8fec41a5	exit 0, 5.8 s	holds
+2026-12-20T09:31:38Z	report-ready	run	578d27d	1eebac9a8dac1b54	exit 0, 0.9 s	holds
+2026-12-20T09:31:41Z	release-journey	run	578d27d	786201bb88cc8821	exit 0, 62.3 s	holds
+2026-12-20T09:32:45Z	operator-results	run	578d27d	6307caec1809b330	exit 0, 4 s	holds
+2026-12-20T09:32:50Z	cache-codex	run	578d27d	7aa1d8eee5033c1c	exit 0, 0.3 s	holds
+2026-12-20T09:32:50Z	cache-claude	run	578d27d	75d84a87325cfeb4	exit 0, 4.9 s	holds
+2026-12-20T09:32:57Z	cache-unknown	run	578d27d	e82cdd6b7a0072a4	exit 0, 7.6 s	holds
+2026-12-20T09:33:10Z	cache-totals	run	578d27d	5a5c8d0fbeeef6f2	exit 0, 7.6 s	holds
+2026-12-20T09:33:19Z	cache-table	run	578d27d	ae8f2490f77e7155	exit 0, 3.5 s	holds
+2026-12-20T09:33:23Z	cache-cli	run	578d27d	c952b3bbb0e8914a	exit 0, 3.8 s	holds
+2026-12-20T09:33:27Z	timeout-classification	run	578d27d	cde82a527460a129	exit 0, 0.4 s	holds
+2026-12-20T09:33:29Z	path-hints	run	578d27d	d9c4d43f0aa90158	exit 0, 2.8 s	holds
+2026-12-20T09:33:32Z	path-limit	run	578d27d	bf7420dbff82e5d5	exit 0, 1.6 s	holds
+2026-12-20T09:33:35Z	fast-review-clock	run	578d27d	629556b5f4cd6138	exit 0, 15.6 s	holds
+2026-12-20T09:33:54Z	fast-review-gate	run	578d27d	35181f6023967cdf	exit 0, 0.8 s	holds
+2026-12-20T09:33:56Z	fast-review-progress	run	578d27d	629556b5f4cd6138	exit 0, 29.1 s	holds
+2026-12-20T09:34:27Z	fast-review-parts	run	578d27d	629556b5f4cd6138	exit 0, 1.9 s	holds
+2026-12-20T09:34:30Z	fast-review-checks	run	578d27d	cd29384deb95603b	exit 0, 18.7 s	holds
+2026-12-20T09:36:18Z	fast-checks-status	mutate	578d27d	06f279f109079f9d	killed 1, survived 0, invalid 0. 1 planted of 3 possible, seed 1. Report in verify/mutation/fast-checks-status.txt	killed 1 of 1
+2026-12-20T09:36:30Z	fast-review-gate	mutate	578d27d	35181f6023967cdf	killed 1, survived 0, invalid 0. 1 planted of 12 possible, seed 1. Report in verify/mutation/fast-review-gate.txt	killed 1 of 1
+2026-12-20T09:38:46Z	fast-review-progress	mutate	578d27d	629556b5f4cd6138	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/fast-review-progress.txt	killed 1 of 1
+2026-12-20T09:39:00Z	fast-review-parts	mutate	578d27d	629556b5f4cd6138	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/fast-review-parts.txt	killed 1 of 1
+2026-12-20T09:45:37Z	fast-review-checks	mutate	578d27d	cd29384deb95603b	killed 1, survived 0, invalid 0. 1 planted of 7 possible, seed 9. Report in verify/mutation/fast-review-checks.txt	killed 1 of 1
+2026-12-20T09:45:52Z	suite-state	sync	578d27d	e1c3dbdb795a96bd	Read the changed run and check dispatch. Pinned review checks remain opt-in and the current tool activation and evidence test passed.	holds
+2026-12-20T09:45:58Z	software-scope	sync	578d27d	c848eac64ebf383d	Read the changed run and check dispatch. Pinned review checks remain opt-in and the current tool activation and evidence test passed.	holds
+2026-12-20T09:46:06Z	worker-result	sync	578d27d	46ec2437624aa441	Read the changed run and check dispatch. Pinned review checks remain opt-in and the current tool activation and evidence test passed.	holds
+2026-12-20T09:46:10Z	checkpoint-resume	sync	578d27d	92b3675226a0659c	Reviewed the CLI task and checkpoint paths. Review timing leaves write checkpoints intact. The current checkpoint test passed.	holds
+2026-12-20T09:46:14Z	named-files	sync	578d27d	b62cd9b0772b1444	Read the changed run and check dispatch. Pinned review checks remain opt-in and the current tool activation and evidence test passed.	holds
+2026-12-20T09:46:21Z	editor-stop	sync	578d27d	beaa22e40cbb9746	Read the changed run and check dispatch. Pinned review checks remain opt-in and the current tool activation and evidence test passed.	holds
+2026-12-20T09:46:33Z	find-state	sync	578d27d	8d769c608b5bed0c	Reviewed the CLI task and checkpoint paths. Review timing leaves write checkpoints intact. The current checkpoint test passed.	holds
+2026-12-20T09:46:41Z	find-replace	sync	578d27d	f0857e863da6cef9	Reviewed the CLI task and checkpoint paths. Review timing leaves write checkpoints intact. The current checkpoint test passed.	holds
+2026-12-20T09:46:46Z	find-caller	sync	578d27d	81f0061b28301496	Reviewed the CLI task and checkpoint paths. Review timing leaves write checkpoints intact. The current checkpoint test passed.	holds
+2026-12-20T09:46:52Z	find-match	sync	578d27d	1b12008903ded45e	Reviewed the CLI task and checkpoint paths. Review timing leaves write checkpoints intact. The current checkpoint test passed.	holds
+2026-12-20T09:46:56Z	find-read	sync	578d27d	e254a11ea7b9a91e	Reviewed the CLI task and checkpoint paths. Review timing leaves write checkpoints intact. The current checkpoint test passed.	holds
+2026-12-20T09:47:05Z	find-clear	sync	578d27d	09c10cacf4b7ec33	Reviewed the CLI task and checkpoint paths. Review timing leaves write checkpoints intact. The current checkpoint test passed.	holds
+2026-12-20T09:47:11Z	demo-state	sync	578d27d	5b95b02383b72ea5	Read the wait change and the demo fixture. The pause still follows worker registration. The offline demo exercises the same cleanup and handoff behavior.	holds
+2026-12-20T09:47:19Z	demo-attempt	sync	578d27d	5d2b5312b84b19be	Read the wait change and the demo fixture. The pause still follows worker registration. The offline demo exercises the same cleanup and handoff behavior.	holds
+2026-12-20T09:47:28Z	demo-caller	sync	578d27d	3a94cf77756652dd	Read the wait change and the demo fixture. The pause still follows worker registration. The offline demo exercises the same cleanup and handoff behavior.	holds
+2026-12-20T09:47:32Z	demo-complete	sync	578d27d	3d63dfc46935084e	Read the wait change and the demo fixture. The pause still follows worker registration. The offline demo exercises the same cleanup and handoff behavior.	holds
+2026-12-20T09:47:37Z	demo-isolate	sync	578d27d	fa6c81452796a140	Read the wait change and the demo fixture. The pause still follows worker registration. The offline demo exercises the same cleanup and handoff behavior.	holds
+2026-12-20T09:47:46Z	demo-time	sync	578d27d	72aadad3ad0f2253	Read the wait change and the demo fixture. The pause still follows worker registration. The offline demo exercises the same cleanup and handoff behavior.	holds
+2026-12-20T09:47:53Z	demo-receipt	sync	578d27d	cb8c8338a66a1f6f	Read the wait change and the demo fixture. The pause still follows worker registration. The offline demo exercises the same cleanup and handoff behavior.	holds
+2026-12-20T09:47:59Z	demo-router	sync	578d27d	bccd77fdb29733b5	Read the wait change and the demo fixture. The pause still follows worker registration. The offline demo exercises the same cleanup and handoff behavior.	holds
+2026-12-20T09:48:02Z	price-session	sync	578d27d	c3892367060914d9	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:48:07Z	price-followup	sync	578d27d	fcaeee28bed39064	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:48:12Z	price-native	sync	578d27d	4f3e20990f84df1e	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:48:16Z	price-history	sync	578d27d	de728cb8b68fd47d	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:48:18Z	price-total	sync	578d27d	66a39a60f9f00530	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:48:23Z	price-timeout	sync	578d27d	45583d804aa6517b	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:48:32Z	output-state	sync	578d27d	b6939cbd9063749a	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:48:40Z	output-bound	sync	578d27d	1b516fd78346c155	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:48:51Z	output-next	sync	578d27d	63ad0a5da0147fe0	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:49:01Z	output-resume	sync	578d27d	b0da9339c3798289	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:49:05Z	output-private	sync	578d27d	a2f86dbaf4d4306b	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:49:18Z	output-stop	sync	578d27d	86e026bf58e6be78	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:49:26Z	report-state	sync	578d27d	98fba6bee7696ced	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:49:32Z	report-mode	sync	578d27d	f3402f5c01af7e9a	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:49:36Z	report-transfer	sync	578d27d	980f7e2c25b1edf3	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:49:39Z	report-runs	sync	578d27d	f29945e009be8dcd	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:49:42Z	report-privacy	sync	578d27d	fb617468c4b4a902	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:49:45Z	report-guard	sync	578d27d	844d82da8fec41a5	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:49:50Z	report-ready	sync	578d27d	1eebac9a8dac1b54	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:49:52Z	report-reset	sync	578d27d	3413b1750a7555c9	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:49:54Z	claude-reset-clock	sync	578d27d	5894ad919af17097	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:49:58Z	claude-reset-guard	sync	578d27d	36486d987c0ef3d6	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:50:02Z	claude-reset-source	sync	578d27d	10e4a7f568919765	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:50:05Z	claude-reset-health	sync	578d27d	c803f389c375ae70	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:50:08Z	claude-reset-review	sync	578d27d	8e73d81f79e10d8c	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:50:12Z	claude-reset-wait	sync	578d27d	fc49c59f91ecc149	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:50:16Z	worktree-state	sync	578d27d	71ec8a8b1eeed723	Checked the worktree snapshot before and after review. Expired calls no longer rescan. Accepted results still require stable checkout inputs.	holds
+2026-12-20T09:50:21Z	worktree-preflight	sync	578d27d	f4dff74ebfb69d47	Checked the worktree snapshot before and after review. Expired calls no longer rescan. Accepted results still require stable checkout inputs.	holds
+2026-12-20T09:50:25Z	worktree-unsafe	sync	578d27d	be40fe1e0af17501	Checked the worktree snapshot before and after review. Expired calls no longer rescan. Accepted results still require stable checkout inputs.	holds
+2026-12-20T09:50:31Z	worktree-failure	sync	578d27d	1b5232a7972ddf7f	Checked the worktree snapshot before and after review. Expired calls no longer rescan. Accepted results still require stable checkout inputs.	holds
+2026-12-20T09:50:37Z	worktree-change	sync	578d27d	9f1291d6e06ff98c	Checked the worktree snapshot before and after review. Expired calls no longer rescan. Accepted results still require stable checkout inputs.	holds
+2026-12-20T09:50:41Z	worktree-dispatch	sync	578d27d	984da7ec0e8d4152	Checked the worktree snapshot before and after review. Expired calls no longer rescan. Accepted results still require stable checkout inputs.	holds
+2026-12-20T09:50:47Z	worktree-stable	sync	578d27d	f7471c748f6d3443	Checked the worktree snapshot before and after review. Expired calls no longer rescan. Accepted results still require stable checkout inputs.	holds
+2026-12-20T09:50:54Z	worktree-recheck	sync	578d27d	3e21308967a45e86	Checked the worktree snapshot before and after review. Expired calls no longer rescan. Accepted results still require stable checkout inputs.	holds
+2026-12-20T09:51:00Z	login-state	sync	578d27d	1e869c6f32e2e94b	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:51:06Z	login-envelope	sync	578d27d	01894fbba75567f7	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:51:09Z	login-source	sync	578d27d	d7d14f3c9905d291	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:51:13Z	login-recovery	sync	578d27d	82cee928a4f37ed7	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:51:17Z	login-race	sync	578d27d	be2064cbbe830ef9	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:51:21Z	login-expiry	sync	578d27d	4d65df02007c3c7f	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:51:25Z	login-replace	sync	578d27d	4b189d0be85cf2e0	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:51:29Z	tokens-state	sync	578d27d	024520eaaad4debd	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:51:33Z	tokens-input	sync	578d27d	1862f245205a1bd1	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:51:36Z	tokens-output	sync	578d27d	219a6bd6d8803ebb	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:51:41Z	tokens-filters	sync	578d27d	8cba5189d5dbfea4	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:51:45Z	tokens-compat	sync	578d27d	780d465cbc419eeb	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:51:48Z	tokens-flags	sync	578d27d	5e3ca636363b98f5	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:51:53Z	review-state	sync	578d27d	463b99a4e31ad26f	Read the review diff and the current CLI cases. Scoped reviews still require an independent reviewer and preserve existing interruption and repair semantics.	holds
+2026-12-20T09:51:57Z	review-scope	sync	578d27d	95e92d93c8eaaa69	Read the review diff and the current CLI cases. Scoped reviews still require an independent reviewer and preserve existing interruption and repair semantics.	holds
+2026-12-20T09:52:00Z	review-independent	sync	578d27d	e20a08c6572fef46	Read the review diff and the current CLI cases. Scoped reviews still require an independent reviewer and preserve existing interruption and repair semantics.	holds
+2026-12-20T09:52:02Z	review-verdict	sync	578d27d	51ffad77de7750b9	Read the review diff and the current CLI cases. Scoped reviews still require an independent reviewer and preserve existing interruption and repair semantics.	holds
+2026-12-20T09:52:06Z	review-limit	sync	578d27d	032bd4c853ba89ca	Read the review diff and the current CLI cases. Scoped reviews still require an independent reviewer and preserve existing interruption and repair semantics.	holds
+2026-12-20T09:52:09Z	review-proof	sync	578d27d	f833482d6f154089	Read the review diff and the current CLI cases. Scoped reviews still require an independent reviewer and preserve existing interruption and repair semantics.	holds
+2026-12-20T09:52:12Z	review-legacy	sync	578d27d	115ab66a05e3e246	Read the review diff and the current CLI cases. Scoped reviews still require an independent reviewer and preserve existing interruption and repair semantics.	holds
+2026-12-20T09:52:16Z	review-format	sync	578d27d	a30f34e486ebdbe4	Read the review diff and the current CLI cases. Scoped reviews still require an independent reviewer and preserve existing interruption and repair semantics.	holds
+2026-12-20T09:52:21Z	review-boundary	sync	578d27d	45c1fcbc72defb59	Read the review diff and the current CLI cases. Scoped reviews still require an independent reviewer and preserve existing interruption and repair semantics.	holds
+2026-12-20T09:52:25Z	review-resume	sync	578d27d	485a8ac940d6eb80	Read the review diff and the current CLI cases. Scoped reviews still require an independent reviewer and preserve existing interruption and repair semantics.	holds
+2026-12-20T09:52:32Z	ui-preferences	sync	578d27d	ffe81a41a406add6	Read the changed run and check dispatch. Pinned review checks remain opt-in and the current tool activation and evidence test passed.	holds
+2026-12-20T09:52:35Z	automatic-tools	sync	578d27d	ea6724e386974cc9	Read the changed run and check dispatch. Pinned review checks remain opt-in and the current tool activation and evidence test passed.	holds
+2026-12-20T09:52:40Z	installed-tools	sync	578d27d	f2f928cabdd57b7a	Read the changed run and check dispatch. Pinned review checks remain opt-in and the current tool activation and evidence test passed.	holds
+2026-12-20T09:52:43Z	shipment-flags	sync	578d27d	12e38b96a4172b59	Checked the CLI review changes against the release logic. The build and verified release states remain separate. The recorded check passed on these inputs.	holds
+2026-12-20T09:52:45Z	model-evidence	sync	578d27d	067e8af6972bb424	Checked the CLI review changes against the release logic. The build and verified release states remain separate. The recorded check passed on these inputs.	holds
+2026-12-20T09:52:46Z	release-journey	sync	578d27d	786201bb88cc8821	Checked the CLI review changes against the release logic. The build and verified release states remain separate. The recorded check passed on these inputs.	holds
+2026-12-20T09:52:48Z	operator-results	sync	578d27d	6307caec1809b330	Checked the CLI review changes against the release logic. The build and verified release states remain separate. The recorded check passed on these inputs.	holds
+2026-12-20T09:52:49Z	cache-codex	sync	578d27d	7aa1d8eee5033c1c	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:52:50Z	cache-claude	sync	578d27d	75d84a87325cfeb4	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:52:51Z	cache-unknown	sync	578d27d	e82cdd6b7a0072a4	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:52:53Z	cache-totals	sync	578d27d	5a5c8d0fbeeef6f2	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:52:54Z	cache-table	sync	578d27d	ae8f2490f77e7155	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:52:55Z	cache-cli	sync	578d27d	c952b3bbb0e8914a	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:52:57Z	timeout-classification	sync	578d27d	cde82a527460a129	Checked the CLI invocation and receipt changes. The current tests exercise the recorded provider outcome, price and token handling relevant to this rule.	holds
+2026-12-20T09:52:58Z	path-hints	sync	578d27d	d9c4d43f0aa90158	Reviewed the CLI task and checkpoint paths. Review timing leaves write checkpoints intact. The current checkpoint test passed.	holds
+2026-12-20T09:53:00Z	path-limit	sync	578d27d	bf7420dbff82e5d5	Reviewed the CLI task and checkpoint paths. Review timing leaves write checkpoints intact. The current checkpoint test passed.	holds
+2026-12-20T09:53:01Z	fast-checks-refuse	sync	578d27d	06f279f109079f9d	Read the approved argv checks, process runner and receipts. The current plan tests exercise this rule with bounded subprocesses.	holds
+2026-12-20T09:53:02Z	fast-checks-select	sync	578d27d	06f279f109079f9d	Read the approved argv checks, process runner and receipts. The current plan tests exercise this rule with bounded subprocesses.	holds
+2026-12-20T09:53:03Z	fast-checks-status	sync	578d27d	06f279f109079f9d	Read the approved argv checks, process runner and receipts. The current plan tests exercise this rule with bounded subprocesses.	holds
+2026-12-20T09:53:05Z	fast-checks-deadline	sync	578d27d	06f279f109079f9d	Read the approved argv checks, process runner and receipts. The current plan tests exercise this rule with bounded subprocesses.	holds
+2026-12-20T09:53:06Z	fast-checks-isolation	sync	578d27d	06f279f109079f9d	Read the approved argv checks, process runner and receipts. The current plan tests exercise this rule with bounded subprocesses.	holds
+2026-12-20T09:53:07Z	fast-review-clock	sync	578d27d	629556b5f4cd6138	Checked the CLI review path and regression cases against the current diff. The deadline, decision table and captured scope still implement this rule.	holds
+2026-12-20T09:53:08Z	fast-review-gate	sync	578d27d	35181f6023967cdf	Checked the CLI review path and regression cases against the current diff. The deadline, decision table and captured scope still implement this rule.	holds
+2026-12-20T09:53:09Z	fast-review-progress	sync	578d27d	629556b5f4cd6138	Checked the CLI review path and regression cases against the current diff. The deadline, decision table and captured scope still implement this rule.	holds
+2026-12-20T09:53:11Z	fast-review-parts	sync	578d27d	629556b5f4cd6138	Checked the CLI review path and regression cases against the current diff. The deadline, decision table and captured scope still implement this rule.	holds
+2026-12-20T09:53:12Z	fast-review-checks	sync	578d27d	cd29384deb95603b	Checked the CLI review path and regression cases against the current diff. The deadline, decision table and captured scope still implement this rule.	holds
+2026-12-20T09:54:44Z	fast-review-checks	mutate	578d27d	cd29384deb95603b	killed 1, survived 0, invalid 0. 1 planted of 5 possible, seed 10. Report in verify/mutation/fast-review-checks.txt	killed 1 of 1
+2026-12-20T10:04:30Z	ledger-symbols	add	31826e5	2d673774c8de8624	A rule tracks its declared entry points, module initialization and reachable helpers. An edit to another function body leaves it current. Unknown or dynamic dependencies fall back to file checks.	unchecked
+2026-12-20T10:04:30Z	ledger-update	add	31826e5	2c846d1d1c49322e	Running a changed price rule and syncing it leaves the other rule and its history intact. Both run after a shared change. Repeating with no edits writes nothing.	unchecked
+2026-12-20T10:04:31Z	ledger-refusal	add	31826e5	2c846d1d1c49322e	A broken price rule, changed command or missing input prevents reuse. An inspection never runs a ledger command.	unchecked
+2026-12-20T10:04:32Z	ledger-race	add	31826e5	2c846d1d1c49322e	A concurrent writer or an edit during a check cannot replace the ledger. Corrupt scope data cannot keep stale evidence current.	unchecked
+2026-12-20T10:04:33Z	ledger-symbols	run	31826e5	2d673774c8de8624	exit 0, 0.3 s	holds
+2026-12-20T10:04:35Z	ledger-update	run	31826e5	2c846d1d1c49322e	exit 0, 16.6 s	holds
+2026-12-20T10:04:54Z	ledger-refusal	run	31826e5	2c846d1d1c49322e	exit 0, 10.4 s	holds
+2026-12-20T10:05:06Z	ledger-race	run	31826e5	2c846d1d1c49322e	exit 0, 8.4 s	holds
+2026-12-20T10:05:50Z	ledger-symbols	mutate	31826e5	2d673774c8de8624	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/ledger-symbols.txt	killed 1 of 1
+2026-12-20T10:08:57Z	ledger-update	mutate	31826e5	0f60e75e737eb8d6	killed 1, survived 0, invalid 0. 1 planted of 16 possible, seed 7. Report in verify/mutation/ledger-update.txt	killed 1 of 1
+2026-12-20T10:09:14Z	ledger-refusal	mutate	31826e5	0f60e75e737eb8d6	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/ledger-refusal.txt	killed 1 of 1
+2026-12-20T10:09:32Z	ledger-race	mutate	31826e5	0f60e75e737eb8d6	killed 1, survived 0, invalid 0. 1 planted of 6 possible, seed 1. Report in verify/mutation/ledger-race.txt	killed 1 of 1
+2026-12-20T10:11:48Z	suite-state	run	31826e5	9cd68f62e8cb2458	exit 0, 1.1 s	holds
+2026-12-20T10:11:49Z	software-scope	run	31826e5	aa4005503f9a27e0	exit 0, 1.4 s	holds
+2026-12-20T10:11:50Z	worker-result	run	31826e5	ac49662ca7453c40	exit 0, 0.5 s	holds
+2026-12-20T10:11:51Z	checkpoint-resume	run	31826e5	d329fd3f95e550ff	exit 0, 3.4 s	holds
+2026-12-20T10:11:54Z	named-files	run	31826e5	a19c0b81309fa699	exit 0, 3.8 s	holds
+2026-12-20T10:11:58Z	editor-stop	run	31826e5	891e7f13b2a3632d	exit 0, 4.7 s	holds
+2026-12-20T10:12:03Z	demo-state	run	31826e5	56ef5fd4567d7b24	exit 0, 0.5 s	holds
+2026-12-20T10:12:03Z	demo-attempt	run	31826e5	5575d5eae6777577	exit 0, 0.9 s	holds
+2026-12-20T10:12:04Z	demo-caller	run	31826e5	5f35af20bf3d97aa	exit 0, 1.3 s	holds
+2026-12-20T10:12:05Z	demo-complete	run	31826e5	25b955c8258aa161	exit 0, 1.2 s	holds
+2026-12-20T10:12:07Z	demo-isolate	run	31826e5	194690b22f1ff31c	exit 0, 1 s	holds
+2026-12-20T10:12:08Z	demo-time	run	31826e5	d930949a5e749ec2	exit 0, 2.5 s	holds
+2026-12-20T10:12:10Z	demo-receipt	run	31826e5	ed02a8c7f563f64f	exit 0, 0.9 s	holds
+2026-12-20T10:12:11Z	demo-router	run	31826e5	ae5ea0421867e860	exit 0, 8.3 s	holds
+2026-12-20T10:12:19Z	price-session	run	31826e5	c927e8211e099b67	exit 0, 1.5 s	holds
+2026-12-20T10:12:21Z	price-followup	run	31826e5	1e8d1b9e8ea4f80a	exit 0, 1.5 s	holds
+2026-12-20T10:12:22Z	price-native	run	31826e5	953598f964ab29e4	exit 0, 0.7 s	holds
+2026-12-20T10:12:23Z	price-timeout	run	31826e5	44d431ed2893b2bd	exit 0, 4.3 s	holds
+2026-12-20T10:12:27Z	output-state	run	31826e5	8de8fd9b2d9c7766	exit 0, 1.3 s	holds
+2026-12-20T10:12:29Z	output-bound	run	31826e5	8dfc84cad1ca7bd8	exit 0, 2.7 s	holds
+2026-12-20T10:12:31Z	output-next	run	31826e5	3605764aa153e686	exit 0, 1.5 s	holds
+2026-12-20T10:12:33Z	output-resume	run	31826e5	a78c791884f41dd4	exit 0, 1.9 s	holds
+2026-12-20T10:12:35Z	output-private	run	31826e5	bac0d2befeabbb19	exit 0, 1.3 s	holds
+2026-12-20T10:12:36Z	output-stop	run	31826e5	3d9dc2ae337242c8	exit 0, 1.3 s	holds
+2026-12-20T10:12:37Z	claude-reset-review	run	31826e5	258ff571c0301d63	exit 0, 1.2 s	holds
+2026-12-20T10:12:38Z	claude-reset-wait	run	31826e5	e947a320e38e7abe	exit 0, 2.7 s	holds
+2026-12-20T10:12:41Z	worktree-state	run	31826e5	b45ed4a0c819eb6e	exit 0, 1 s	holds
+2026-12-20T10:12:42Z	worktree-preflight	run	31826e5	7b7424f534370013	exit 0, 1.9 s	holds
+2026-12-20T10:12:44Z	worktree-unsafe	run	31826e5	7dfab78994352132	exit 0, 2.1 s	holds
+2026-12-20T10:12:46Z	worktree-failure	run	31826e5	24cc2ebee311391c	exit 0, 1.3 s	holds
+2026-12-20T10:12:47Z	worktree-change	run	31826e5	43ecb9aea5b77317	exit 0, 4.6 s	holds
+2026-12-20T10:12:52Z	worktree-dispatch	run	31826e5	e521d574f1f2b4fb	exit 0, 3.6 s	holds
+2026-12-20T10:12:56Z	worktree-stable	run	31826e5	55897c44e0126438	exit 0, 3.2 s	holds
+2026-12-20T10:12:59Z	worktree-recheck	run	31826e5	da6daaa6497b6064	exit 0, 3.4 s	holds
+2026-12-20T10:13:02Z	review-scope	run	31826e5	04fb568c6f255c5d	exit 0, 2.8 s	holds
+2026-12-20T10:13:05Z	review-independent	run	31826e5	d9bbca15d75b667c	exit 0, 1.5 s	holds
+2026-12-20T10:13:07Z	review-limit	run	31826e5	d6a13d97fc33b3ae	exit 0, 2.2 s	holds
+2026-12-20T10:13:09Z	review-proof	run	31826e5	2b466c1e305c28f9	exit 0, 7 s	holds
+2026-12-20T10:13:16Z	review-legacy	run	31826e5	b625ec678133900e	exit 0, 1.3 s	holds
+2026-12-20T10:13:17Z	review-format	run	31826e5	f9538d7491cbb3bd	exit 0, 1.1 s	holds
+2026-12-20T10:13:18Z	review-boundary	run	31826e5	a47be3dfeb8df808	exit 0, 1.1 s	holds
+2026-12-20T10:13:19Z	review-resume	run	31826e5	7b776ecb2d518241	exit 0, 1.2 s	holds
+2026-12-20T10:13:20Z	automatic-tools	run	31826e5	fad9caa7eb40e568	exit 0, 3.3 s	holds
+2026-12-20T10:13:24Z	installed-tools	run	31826e5	9ff08703bda751ca	exit 0, 18.6 s	holds
+2026-12-20T10:13:42Z	model-evidence	run	31826e5	9840f988b423f00f	exit 0, 15.3 s	holds
+2026-12-20T10:13:58Z	release-journey	run	31826e5	214570d627dedafb	exit 0, 11.4 s	holds
+2026-12-20T10:14:09Z	operator-results	run	31826e5	c279198511be8dcc	exit 0, 2.2 s	holds
+2026-12-20T10:14:11Z	fast-review-clock	run	31826e5	f90c119c79c01d4e	exit 0, 11.5 s	holds
+2026-12-20T10:14:23Z	fast-review-progress	run	31826e5	f90c119c79c01d4e	exit 0, 10.8 s	holds
+2026-12-20T10:14:34Z	fast-review-parts	run	31826e5	f90c119c79c01d4e	exit 0, 1.1 s	holds
+2026-12-20T10:14:35Z	fast-review-checks	run	31826e5	e9c22f96daad37ef	exit 0, 7.4 s	holds
+2026-12-20T10:14:42Z	ledger-symbols	run	31826e5	ed2068b803de427d	exit 0, 0.1 s	holds
+2026-12-20T10:14:42Z	ledger-update	run	31826e5	a36150fe8a3d827b	exit 0, 14.1 s	holds
+2026-12-20T10:14:56Z	ledger-refusal	run	31826e5	a36150fe8a3d827b	exit 0, 9.5 s	holds
+2026-12-20T10:15:06Z	ledger-race	run	31826e5	a36150fe8a3d827b	exit 0, 7.8 s	holds
+2026-12-20T10:15:31Z	suite-state	sync	31826e5	9cd68f62e8cb2458	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	software-scope	sync	31826e5	aa4005503f9a27e0	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	worker-result	sync	31826e5	ac49662ca7453c40	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	checkpoint-resume	sync	31826e5	d329fd3f95e550ff	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	named-files	sync	31826e5	a19c0b81309fa699	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	editor-stop	sync	31826e5	891e7f13b2a3632d	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	demo-state	sync	31826e5	56ef5fd4567d7b24	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	demo-attempt	sync	31826e5	5575d5eae6777577	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	demo-caller	sync	31826e5	5f35af20bf3d97aa	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	demo-complete	sync	31826e5	25b955c8258aa161	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	demo-isolate	sync	31826e5	194690b22f1ff31c	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	demo-time	sync	31826e5	d930949a5e749ec2	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	demo-receipt	sync	31826e5	ed02a8c7f563f64f	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	demo-router	sync	31826e5	ae5ea0421867e860	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	price-session	sync	31826e5	c927e8211e099b67	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	price-followup	sync	31826e5	1e8d1b9e8ea4f80a	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	price-native	sync	31826e5	953598f964ab29e4	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	price-timeout	sync	31826e5	44d431ed2893b2bd	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	output-state	sync	31826e5	8de8fd9b2d9c7766	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	output-bound	sync	31826e5	8dfc84cad1ca7bd8	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	output-next	sync	31826e5	3605764aa153e686	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	output-resume	sync	31826e5	a78c791884f41dd4	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	output-private	sync	31826e5	bac0d2befeabbb19	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	output-stop	sync	31826e5	3d9dc2ae337242c8	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	claude-reset-review	sync	31826e5	258ff571c0301d63	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	claude-reset-wait	sync	31826e5	e947a320e38e7abe	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	worktree-state	sync	31826e5	b45ed4a0c819eb6e	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	worktree-preflight	sync	31826e5	7b7424f534370013	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	worktree-unsafe	sync	31826e5	7dfab78994352132	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	worktree-failure	sync	31826e5	24cc2ebee311391c	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	worktree-change	sync	31826e5	43ecb9aea5b77317	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	worktree-dispatch	sync	31826e5	e521d574f1f2b4fb	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	worktree-stable	sync	31826e5	55897c44e0126438	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	worktree-recheck	sync	31826e5	da6daaa6497b6064	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	review-scope	sync	31826e5	04fb568c6f255c5d	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	review-independent	sync	31826e5	d9bbca15d75b667c	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	review-limit	sync	31826e5	d6a13d97fc33b3ae	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	review-proof	sync	31826e5	2b466c1e305c28f9	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	review-legacy	sync	31826e5	b625ec678133900e	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	review-format	sync	31826e5	f9538d7491cbb3bd	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	review-boundary	sync	31826e5	a47be3dfeb8df808	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	review-resume	sync	31826e5	7b776ecb2d518241	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	automatic-tools	sync	31826e5	fad9caa7eb40e568	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	installed-tools	sync	31826e5	9ff08703bda751ca	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	model-evidence	sync	31826e5	9840f988b423f00f	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	release-journey	sync	31826e5	214570d627dedafb	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	operator-results	sync	31826e5	c279198511be8dcc	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	fast-review-clock	sync	31826e5	f90c119c79c01d4e	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	fast-review-progress	sync	31826e5	f90c119c79c01d4e	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	fast-review-parts	sync	31826e5	f90c119c79c01d4e	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	fast-review-checks	sync	31826e5	e9c22f96daad37ef	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	ledger-symbols	sync	31826e5	ed2068b803de427d	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:33Z	ledger-update	sync	31826e5	a36150fe8a3d827b	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:33Z	ledger-refusal	sync	31826e5	a36150fe8a3d827b	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:33Z	ledger-race	sync	31826e5	a36150fe8a3d827b	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds

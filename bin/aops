@@ -4,6 +4,12 @@
 Python 3 standard library only. Registry: ~/.agent-ops/operators.yaml and routing.yaml.
 Documentation: https://github.com/kapilnchauhan77/aops
 """
+import time
+
+# Include imports and argument parsing in the short CLI budget. A process
+# launcher and the Python interpreter still start before this file runs.
+_CLI_STARTED = time.monotonic() if __name__ == "__main__" else None
+
 import argparse
 import atexit
 from concurrent.futures import ThreadPoolExecutor
@@ -29,7 +35,6 @@ import subprocess
 import sys
 import tempfile
 import threading
-import time
 import unicodedata
 import uuid
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -2335,10 +2340,12 @@ def read_guard_argv(kind, cwd, allow):
 class ReviewClock:
     """Share one monotonic allowance across queueing, checks, attempts and review parts."""
 
-    def __init__(self, seconds):
-        self.started = time.monotonic()
+    def __init__(self, seconds, started=None):
+        self.started = time.monotonic() if started is None else started
         self.seconds = seconds
-        self.deadline = self.started + seconds
+        # Allow for interpreter startup, stopping a slow reviewer and printing the receipt.
+        self.work_seconds = seconds - 0.5 if started is not None and seconds == 4 else seconds
+        self.deadline = self.started + self.work_seconds
         self.inline = False
 
     def left(self):
@@ -2346,8 +2353,11 @@ class ReviewClock:
 
     def receipt(self):
         # The deadline advances while a builder writes repairs. Count only review time.
-        elapsed = self.seconds + time.monotonic() - self.deadline
-        return {"budget_s": self.seconds, "elapsed_s": round(elapsed, 3), "expired": elapsed >= self.seconds}
+        elapsed = self.work_seconds + time.monotonic() - self.deadline
+        result = {"budget_s": self.seconds, "elapsed_s": round(elapsed, 3), "expired": elapsed >= self.work_seconds}
+        if self.work_seconds != self.seconds:
+            result["work_budget_s"] = self.work_seconds
+        return result
 
     def finish(self, out):
         timing = out["review_timing"] = self.receipt()
@@ -4451,17 +4461,57 @@ class DepthError(AopsError):
 
 
 def sweep_stale_prompts(max_age_seconds=48 * 3600):
-    """Delete prompt files that a killed run left in the log tree."""
-    cutoff = time.time() - max_age_seconds
-    for root, _dirs, files in os.walk(LOG_DIR):
-        for name in files:
-            if name.endswith(".prompt") or name.endswith(".answer"):
-                path = os.path.join(root, name)
-                try:
-                    if os.path.getmtime(path) < cutoff:
-                        os.remove(path)
-                except OSError:
-                    pass
+    """Sweep once across concurrent workers. The empty marker's mtime is the next expiry."""
+    if os.path.islink(LOG_DIR):
+        return
+    fd = None
+    try:
+        try:
+            fd = os.open(os.path.join(LOG_DIR, ".prompt-sweep"),
+                         os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+            info = os.fstat(fd)
+            if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size
+                    or info.st_uid != os.getuid() or info.st_mode & 0o077):
+                raise OSError("unusable sweep marker")
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return
+        except OSError:
+            if fd is not None:
+                os.close(fd)
+                fd = None
+        now = time.time()
+        next_scan = now + 3600
+        if fd is not None and now < os.fstat(fd).st_mtime <= next_scan:
+            return
+
+        def failed(_error):
+            nonlocal next_scan
+            next_scan = now
+
+        for root, _dirs, files in os.walk(LOG_DIR, onerror=failed):
+            for name in files:
+                if name.endswith((".prompt", ".answer")):
+                    path = os.path.join(root, name)
+                    try:
+                        expires = os.lstat(path).st_mtime + max_age_seconds
+                        if expires < now:
+                            os.remove(path)
+                        else:
+                            next_scan = min(next_scan, expires)
+                    except FileNotFoundError:
+                        continue
+                    except OSError as exc:
+                        failed(exc)
+        if fd is not None and next_scan > now:
+            try:
+                os.utime(fd, (now, next_scan))
+            except OSError:
+                pass
+    finally:
+        if fd is not None:
+            os.close(fd)
 
 
 # --------------------------------------------------------------------------
@@ -5421,6 +5471,8 @@ def review_budget_seconds(text):
 
 def review_options(parser):
     check_options(parser)
+    parser.add_argument("--quick", action="store_true",
+                        help="target four seconds for review, run pinned checks first and reuse matching approved diffs")
     parser.add_argument("--review-budget", type=review_budget_seconds, default=DEFAULT_REVIEW_BUDGET,
                         metavar="SECONDS", help="one shared review allowance, including waits and retries (1-59, default 55)")
     parser.add_argument("--walkthrough", action="store_true",
@@ -5784,7 +5836,7 @@ def cmd_run(args):
         raise AopsError("--resume needs --task-key and a non-raw prompt")
     reg = Registry()
     key, task = reg.task(args.task_type)
-    review_clock = ReviewClock(args.review_budget) if key == "code-review" else None
+    review_clock = ReviewClock(args.review_budget, args.quick_started) if key == "code-review" else None
     body = _read_prompt(args)
     if not body.strip():
         raise AopsError("the prompt is empty")
@@ -6474,7 +6526,7 @@ def finish_software_run(args, reg, task, body, cwd, out, scope, max_wait):
                 "repairs": [],
             }
         return
-    clock = ReviewClock(args.review_budget)
+    clock = ReviewClock(args.review_budget, time.monotonic() if args.quick else None)
     started = clock.started
     clock.inline = not args.walkthrough
     previous_blocks = None
@@ -6585,6 +6637,8 @@ def finish_software_run(args, reg, task, body, cwd, out, scope, max_wait):
                 return stop("timeout", "Review deadline reached. Keep the completed work and retry the review only.")
             if checked["outcome"] == "inputs_changed" or not unchanged():
                 return stop("inputs_changed", REVIEW_INPUTS_CHANGED)
+            if checked["outcome"] == "checks_failed":
+                return stop("checks_failed", checked["reason"])
             if not checked["ok"]:
                 return stop(
                     "unavailable", "No independent reviewer returned a valid verdict. Inspect the saved work."
@@ -6981,10 +7035,12 @@ def _review_worktree_snapshot(cwd):
         mode = (cwd / ".git").lstat().st_mode
         if not (stat.S_ISDIR(mode) or stat.S_ISREG(mode)):
             raise AopsError("--guard-worktree requires --cwd at the Git checkout root")
-        top = _worktree_git(cwd, "rev-parse", "--show-toplevel").removesuffix(b"\n")
-        if not cwd.samefile(os.fsdecode(top)):
+        info = _worktree_git(cwd, "rev-parse", "--show-toplevel", "--verify", "HEAD^{commit}")
+        # The root itself can contain newlines. Only the last line is the commit.
+        top, separator, commit = info.removesuffix(b"\n").rpartition(b"\n")
+        if not separator or not cwd.samefile(os.fsdecode(top)):
             raise AopsError("--guard-worktree requires --cwd at the Git checkout root")
-        head = _worktree_git(cwd, "rev-parse", "--verify", "HEAD^{commit}").strip().decode("ascii")
+        head = commit.decode("ascii")
         if not _GIT_COMMIT_SHA.fullmatch(head):
             raise AopsError("--guard-worktree requires a Git commit")
     except (AopsError, OSError, ValueError) as exc:
@@ -7241,19 +7297,18 @@ class ReviewRange:
         tip = self.cursor.saved.get("through")
         if isinstance(tip, str) and _GIT_COMMIT_SHA.fullmatch(tip):
             try:
-                if _git(cwd, "merge-base", tip, self.tip).strip() == tip:
+                if tip == self.tip or _git(cwd, "merge-base", tip, self.tip).strip() == tip:
                     self.start = tip
             except AopsError:
                 pass  # An old, unreachable tip cannot shorten the requested range.
 
     def resolve(self):
         left, dots, right = re.fullmatch(r"(.+?)(\.{2,3})([^.].*)", self.refs).groups()
-        commits = []
-        for ref in (left, right):
-            commit = _git(self.cwd, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}").strip()
-            if not _GIT_COMMIT_SHA.fullmatch(commit):
-                raise AopsError("Expected a Git commit at both ends of the review range.")
-            commits.append(commit)
+        # Resolve both endpoints together. --revs-only can omit an invalid ref.
+        commits = _git(self.cwd, "rev-parse", "--revs-only", "--end-of-options",
+                       left + "^{commit}", right + "^{commit}").splitlines()
+        if len(commits) != 2 or not all(_GIT_COMMIT_SHA.fullmatch(c) for c in commits):
+            raise AopsError("Expected a Git commit at both ends of the review range.")
         base, tip = commits
         if dots == "...":
             base = _git(self.cwd, "merge-base", base, tip).strip()
@@ -7289,6 +7344,7 @@ class LocalChecks:
         if not kit or not kit.with_name("fast_checks.py").is_file():
             raise AopsError("Install the full AOPS package to run local checks.")
         self.root = Path(cwd).resolve(strict=True)
+        self.first = getattr(args, "quick", False)
         file = Path(args.check_plan).expanduser()
         with os.fdopen(os.open(file, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as f:
             if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):
@@ -7327,6 +7383,15 @@ class LocalChecks:
 def review_with_checks(review, checks, paths, clock):
     if not checks:
         return review()
+    if checks.first:
+        evidence = checks.execute(paths, clock)
+        if evidence["status"] != "passed" or not clock.left():
+            return {"ok": False, "outcome": "checks_failed", "operator": None, "model": None,
+                    "answer": "", "attempts": [], "total_list_cost_usd": 0, "checks": evidence,
+                    "reason": "Local checks did not cover and pass the change. No reviewer was called."}
+        result = review()
+        result["checks"] = evidence
+        return result
     with ThreadPoolExecutor(max_workers=1) as pool:
         pending = pool.submit(checks.execute, paths, clock)
         result = review()
@@ -7364,9 +7429,14 @@ def cmd_check(args):
 
 
 def cmd_review(args):
-    clock = ReviewClock(args.review_budget)
+    clock = ReviewClock(args.review_budget, args.quick_started)
     cwd = os.path.abspath(os.path.expanduser(args.cwd or os.getcwd()))
     resolved_cwd = Path(os.path.realpath(cwd))
+    if ((args.quick or args.walkthrough) and args.task_file and not args.task_key
+            and not args.artifact and not args.expect_manifest):
+        # The cursor additionally binds the brief contents, base, reviewer, plan and review round.
+        scope = [str(resolved_cwd), str(Path(args.task_file).expanduser().resolve())]
+        args.task_key = "quick-" + hashlib.sha256(json.dumps(scope).encode()).hexdigest()
     if args.guard_worktree and not args.working_tree:
         raise AopsError("--guard-worktree requires --working-tree")
     manifest = None
@@ -7442,7 +7512,8 @@ def _review_command(args, reg, clock, cwd, resolved_cwd, manifest):
             revision = review_range.start + ".." + review_range.tip
         elif checks:
             raise AopsError("Check an explicit range such as main...HEAD.")
-        diff = _worktree_git(cwd, "diff", "--no-ext-diff", "--no-textconv", revision, "--", text=True)
+        diff = "" if review_range and review_range.start == review_range.tip else _worktree_git(
+            cwd, "diff", "--no-ext-diff", "--no-textconv", revision, "--", text=True)
         parts.append("Diff for %s:\n%s" % (revision, diff))
     if args.working_tree:
         if worktree is not None:
@@ -7524,7 +7595,8 @@ def _review_command(args, reg, clock, cwd, resolved_cwd, manifest):
         args.out = None
         out = {"ok": True, "outcome": "no_changes", "verdict": None, "attempts": [],
                "answer": "No new changes to review. No new verdict.", "total_list_cost_usd": 0,
-               "review_input": {"prior_files": reused}, "review_timing": clock.receipt()}
+               "review_input": {"prior_files": reused}}
+        clock.finish(out)
         if review_range:
             out["review_input"]["range"] = review_range.record()
         return _finish_run(args, out, out["answer"])
@@ -7534,10 +7606,15 @@ def _review_command(args, reg, clock, cwd, resolved_cwd, manifest):
         raise AopsError(REVIEW_INPUTS_CHANGED)
     out = review_with_checks(lambda: review_batch(artifact, args.prashanth, dispatch, clock),
                              checks, paths, clock)
-    current = not guarded or (out["ok"] and clock.left() and review_inputs_match())
-    if out["ok"] and clock.left() and not current:
+    evaluated = out["ok"] or out["outcome"] == "checks_failed"
+    current = not guarded or (evaluated and clock.left() and review_inputs_match())
+    if evaluated and clock.left() and not current:
         out.update(ok=False, outcome="inputs_changed", reason=REVIEW_INPUTS_CHANGED, answer="")
     clock.finish(out)
+    if args.walkthrough and out["outcome"] == "checks_failed":
+        prior = review_range.cursor if review_range else cursor
+        if prior:
+            prior.save(None)
     out["builder"] = builder
     out["reviewer"] = out["operator"]
     if args.prashanth and out["ok"]:
@@ -8531,6 +8608,7 @@ def build_parser(parser_class=argparse.ArgumentParser):
 
 
 def main(argv=None):
+    started = _CLI_STARTED if argv is None and _CLI_STARTED is not None else time.monotonic()
     argv = sys.argv[1:] if argv is None else argv
     # argparse can echo paths and values for invalid arguments.
     if argv and argv[0] == "coverage":
@@ -8541,6 +8619,10 @@ def main(argv=None):
         parser_class = argparse.ArgumentParser
     parser = build_parser(parser_class)
     args = parser.parse_args(argv)
+    args.quick_started = None
+    if getattr(args, "quick", False) and getattr(args, "fn", None) in (cmd_review, cmd_run):
+        args.review_budget = min(4, args.review_budget)
+        args.quick_started = started
     if not getattr(args, "fn", None):
         parser.print_help()
         return 2

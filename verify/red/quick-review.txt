@@ -1,0 +1,84 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_quick_review
+# defect: bin/aops:7388 edit: Dispatch despite a failed check.
+# exit: 1
+# digest: 10b14ca7400e8c12
+FAIL  quick-review. a planted defect made the check fail at bin/aops:7388: edit: Dispatch despite a failed check. (exit 1)
+.FFF.F.
+======================================================================
+FAIL: test_quick_build_preserves_work_on_uncovered_input (test_quick_review.QuickReview.test_quick_build_preserves_work_on_uncovered_input)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_quick_review.py", line 122, in test_quick_build_preserves_work_on_uncovered_input
+    self.assertEqual([v[1] for v in self.calls()], ["build"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['build', 'review'] != ['build']
+
+First list contains 1 additional elements.
+First extra element 1:
+'review'
+
+- ['build', 'review']
++ ['build']
+
+======================================================================
+FAIL: test_quick_change_stops_before_model_then_reviews_fix_and_skips_repeat (test_quick_review.QuickReview.test_quick_change_stops_before_model_then_reviews_fix_and_skips_repeat)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_quick_review.py", line 37, in test_quick_change_stops_before_model_then_reviews_fix_and_skips_repeat
+    self.assertEqual(denied["total_list_cost_usd"], 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 0
+
+======================================================================
+FAIL: test_quick_failed_walkthrough_revokes_previous_range (test_quick_review.QuickReview.test_quick_failed_walkthrough_revokes_previous_range)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_quick_review.py", line 62, in test_quick_failed_walkthrough_revokes_previous_range
+    self.assertEqual(self.standalone(*opts)["verdict"], "APPROVE")
+                     ~~~~~~~~~~~~~~~^^^^^^^
+  File "<project>/tests/test_fast_review.py", line 25, in standalone
+    return self.cli("review", "--builder", "codex", "--prashanth", *opts, case="nit", **kw)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_auto_review.py", line 146, in cli
+    self.assertEqual(proc.returncode, code, proc.stderr or proc.stdout[:450])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 0 : {
+ "ok": false,
+ "outcome": "checks_failed",
+ "operator": null,
+ "model": null,
+ "answer": "",
+ "attempts": [],
+ "total_list_cost_usd": 0,
+ "checks": {
+  "status": "passed",
+  "checks": [
+   {
+    "id": "positive",
+    "kind": "test",
+    "status": "passed",
+    "elapsed_s": 0.055,
+    "exit_code": 0,
+    "reason": "exit_0",
+    "matched": 1,
+    "claim": "The amount must be positive.",
+    "assumptions": [],
+    "proof_limit": "Exit status of an
+
+======================================================================
+FAIL: test_shorter_budget_cannot_turn_a_partial_reply_into_a_saved_approval (test_quick_review.QuickReview.test_shorter_budget_cannot_turn_a_partial_reply_into_a_saved_approval)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_quick_review.py", line 91, in test_shorter_budget_cannot_turn_a_partial_reply_into_a_saved_approval
+    self.assertEqual(out["outcome"], "review_timeout")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'checks_failed' != 'review_timeout'
+- checks_failed
++ review_timeout
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 7.249s
+
+FAILED (failures=4)

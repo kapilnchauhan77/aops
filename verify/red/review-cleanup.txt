@@ -1,0 +1,38 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_review_cleanup
+# defect: bin/aops:4468 edit: Treat a linked marker as safe.
+# exit: 1
+# digest: fc93a904c0621273
+FAIL  review-cleanup. a planted defect made the check fail at bin/aops:4468: edit: Treat a linked marker as safe. (exit 1)
+....FF..F.
+======================================================================
+FAIL: test_repeat_within_interval_skips_walk_then_expiry_is_cleaned_after_it (test_review_cleanup.SweepStalePromptsTests.test_repeat_within_interval_skips_walk_then_expiry_is_cleaned_after_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_review_cleanup.py", line 49, in test_repeat_within_interval_skips_walk_then_expiry_is_cleaned_after_it
+    self.assertTrue(late.exists())
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_sweep_running_elsewhere_is_not_waited_for (test_review_cleanup.SweepStalePromptsTests.test_sweep_running_elsewhere_is_not_waited_for)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_review_cleanup.py", line 63, in test_sweep_running_elsewhere_is_not_waited_for
+    self.assertTrue(stale.exists())
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_unusable_marker_cannot_change_another_file (test_review_cleanup.SweepStalePromptsTests.test_unusable_marker_cannot_change_another_file)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_review_cleanup.py", line 127, in test_unusable_marker_cannot_change_another_file
+    self.assertEqual(other.stat().st_mtime, 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1797769264.862329 != 1
+
+----------------------------------------------------------------------
+Ran 10 tests in 3.203s
+
+FAILED (failures=3)

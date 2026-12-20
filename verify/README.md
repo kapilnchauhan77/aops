@@ -46,6 +46,25 @@ In a separate installed-package test, the reviewer found a conversion failure in
 
 An earlier attempt under heavy CPU load took 63.78 seconds and returned no verdict. That exposed redundant Git scans after timeout. A regression test checks that the router stops launching them once time runs out. Host stalls can still delay process cleanup. A timeout is always an incomplete review.
 
+### Four-second review target
+
+On 20 December 2026 we timed each command from launch to exit on an Apple M4 Mac. The first two rows used the same five-file Git diff and the same six pinned commands. We checked both hashes. All six commands passed on the original code and failed on the changed code.
+
+| Input and mode | Wall time | Model calls | Reported USD | Outcome |
+| --- | ---: | ---: | ---: | --- |
+| Five files, v0.16.0, checks alongside Claude Opus 5.5 | 26.066 s | 1 | 0.1817 | Six failures and six model findings. Approval blocked. |
+| Same files, `--quick`, checks first | 1.738 s | 0 | 0 | Six failures. Approval blocked before dispatch. |
+| Corrected integer label, normal budget, Antigravity | 12.163 s | 1 | Unknown | Approved |
+| Same brief, task key, plan and commit, `--quick` | 0.357 s | 0 | 0 | No change and no new verdict |
+| New commit that treats zero as missing, `--quick` | 0.541 s | 0 | 0 | Pinned check failed |
+| Corrected label in a fresh checkout, `--quick`, Antigravity | 3.814 s | 1 | Unknown | Check passed. Reviewer timed out. No verdict. |
+
+The five-file case returned a rejection about 15 times sooner. It produced no model analysis in quick mode. The label trials used `gemini-4-hydrogen-low`. That provider did not report prices. Zero calls means zero model cost. These figures exclude local compute and do not measure account charges.
+
+A four-second target cannot guarantee a verdict. An earlier build took 7.38 seconds under memory pressure. A separate local Qwen3.5 4B experiment with a warm instruction cache approved a correct two-line example in 3.46 seconds. It also approved an incorrect quantity check in 2.18 seconds. The code allowed zero despite a positive-only requirement. We did not enable that reviewer.
+
+To repeat the workflow, use a clean checkout and the [pinned check plan](../README.md#run-tests-and-proof-checks). Start with a named approval. Repeat with `--quick`, then commit a failing case on the same branch. Compare the exit status, `outcome`, `checks`, `attempts` and `verdict` in the JSON. Include process startup in wall time. The [CLI tests](../tests/test_quick_review.py) use real Git and simulated reviewers to exercise retries, changed inputs, missed paths, shorter deadlines and final reviews.
+
 ### Matched Prashanth review
 
 On 20 December 2026 we ran the same three requests against [the previous CLI](https://github.com/kapilnchauhan77/aops/commit/578d27da608ed4481c4549457204903a6e788bf0) and the new review path on one Mac. Each used Antigravity with `gemini-4-hydrogen-low`, the same brief and Git range, and the same sequence of commits. We timed each command from launch to exit.

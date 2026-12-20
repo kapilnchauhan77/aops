@@ -1,0 +1,27 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_ledger_delta.DeltaCLI.test_only_changed_runs_sync_and_shared_dependencies
+# defect: bin/aops:2855 compare: === becomes !==
+# exit: 1
+# digest: 8b9ff826ee930938
+FAIL  ledger-update. a planted defect made the check fail at bin/aops:2855: compare: === becomes !== (exit 1)
+F
+======================================================================
+FAIL: test_only_changed_runs_sync_and_shared_dependencies (test_ledger_delta.DeltaCLI.test_only_changed_runs_sync_and_shared_dependencies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_ledger_delta.py", line 114, in test_only_changed_runs_sync_and_shared_dependencies
+    self.assertEqual(self.plan()["reused"], ["partner"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['partner']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'partner'
+
+- []
++ ['partner']
+
+----------------------------------------------------------------------
+Ran 1 test in 8.746s
+
+FAILED (failures=1)

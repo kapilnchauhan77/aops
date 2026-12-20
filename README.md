@@ -276,6 +276,22 @@ The automatic check reads the ledger, file hashes and recorded failures. It neve
 
 Use `no verification` as a separate instruction in the brief or `100x-mockup` for one exception. The project and global `verify.enabled` settings apply. Raw runs, explicit no-tools briefs and `AOPS_NO_TOOLS=1` skip automatic checks. Use `aops tools 100x skill NAME` to read any installed skill. Run `aops tools 100x browsers` separately if you need screenshots.
 
+### Update only affected checks
+
+With the full package, `aops tools verify plan` shows which rules need a run, a sync or missing evidence. Inspect the commands first. The automatic probe never runs them.
+
+```sh
+aops tools verify plan
+aops tools verify run
+# After checking the changed rules and their results
+aops tools verify sync --changed --note "Reviewed both price calculations against the new rounding rule."
+aops tools verify status
+```
+
+A bare `run` skips current checks and green runs waiting for sync. Repeating it without changes writes nothing. A failed check remains eligible for retry. A missing input blocks the check. Only a successful run against the current inputs can advance the ledger on sync.
+
+By default each rule tracks its covered files. For a large Python file, [declare the functions each rule exercises](verify/README.md#track-python-functions). AOPS can reuse evidence for unrelated edits in that file. It reports the original check time and leaves that rule's ledger row and history untouched. A shared dependency change selects every rule that uses it.
+
 ### Check a release against the brief
 
 A successful build can still have `shipment.ready` set to `false`. For a release, give AOPS a trusted acceptance file before the build. Keep it outside the workspace. Bind it to the UTF-8 task text with a SHA-256 digest, using LF line endings. Each property must match a 100x ledger entry and a named exhaustive check in its version 2 model report. The ledger entry must cover the report and the implementation it checks. The journey entry must cover all listed files with a separate command. Include a trusted SHA-256 hash for each test script in the plan. The ledger must cover each script and use the exact command `node verify/NAME.mjs`. Review the implementation, the tests and their imports before running them.

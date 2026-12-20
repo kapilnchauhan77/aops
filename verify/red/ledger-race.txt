@@ -1,0 +1,30 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_ledger_delta.DeltaCLI.test_changed_during_check_and_scope_tampering
+# defect: aops_tools/ledger_delta.py:296 logic: || becomes &&
+# exit: 1
+# digest: 596ef357484d761e
+FAIL  ledger-race. a planted defect made the check fail at aops_tools/ledger_delta.py:296: logic: || becomes && (exit 1)
+F
+======================================================================
+FAIL: test_changed_during_check_and_scope_tampering (test_ledger_delta.DeltaCLI.test_changed_during_check_and_scope_tampering)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_ledger_delta.py", line 154, in test_changed_during_check_and_scope_tampering
+    self.verify("run", code=1)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "<project>/tests/test_ledger_delta.py", line 95, in verify
+    return self.call("tools", "verify", *args, **opts)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_100x.py", line 34, in call
+    self.assertEqual(code, proc.returncode, proc.stderr or proc.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : run 1 of 2. Reused 1 by scope.
+$ python3 -B test_price.py retail
+pass  retail. exit 0
+needs sync  retail
+
+
+----------------------------------------------------------------------
+Ran 1 test in 8.308s
+
+FAILED (failures=1)

@@ -2896,3 +2896,125 @@ ts	id	event	commit	hash	note	result
 2026-12-20T09:53:11Z	fast-review-parts	sync	578d27d	629556b5f4cd6138	Checked the CLI review path and regression cases against the current diff. The deadline, decision table and captured scope still implement this rule.	holds
 2026-12-20T09:53:12Z	fast-review-checks	sync	578d27d	cd29384deb95603b	Checked the CLI review path and regression cases against the current diff. The deadline, decision table and captured scope still implement this rule.	holds
 2026-12-20T09:54:44Z	fast-review-checks	mutate	578d27d	cd29384deb95603b	killed 1, survived 0, invalid 0. 1 planted of 5 possible, seed 10. Report in verify/mutation/fast-review-checks.txt	killed 1 of 1
+2026-12-20T10:04:30Z	ledger-symbols	add	31826e5	2d673774c8de8624	A rule tracks its declared entry points, module initialization and reachable helpers. An edit to another function body leaves it current. Unknown or dynamic dependencies fall back to file checks.	unchecked
+2026-12-20T10:04:30Z	ledger-update	add	31826e5	2c846d1d1c49322e	Running a changed price rule and syncing it leaves the other rule and its history intact. Both run after a shared change. Repeating with no edits writes nothing.	unchecked
+2026-12-20T10:04:31Z	ledger-refusal	add	31826e5	2c846d1d1c49322e	A broken price rule, changed command or missing input prevents reuse. An inspection never runs a ledger command.	unchecked
+2026-12-20T10:04:32Z	ledger-race	add	31826e5	2c846d1d1c49322e	A concurrent writer or an edit during a check cannot replace the ledger. Corrupt scope data cannot keep stale evidence current.	unchecked
+2026-12-20T10:04:33Z	ledger-symbols	run	31826e5	2d673774c8de8624	exit 0, 0.3 s	holds
+2026-12-20T10:04:35Z	ledger-update	run	31826e5	2c846d1d1c49322e	exit 0, 16.6 s	holds
+2026-12-20T10:04:54Z	ledger-refusal	run	31826e5	2c846d1d1c49322e	exit 0, 10.4 s	holds
+2026-12-20T10:05:06Z	ledger-race	run	31826e5	2c846d1d1c49322e	exit 0, 8.4 s	holds
+2026-12-20T10:05:50Z	ledger-symbols	mutate	31826e5	2d673774c8de8624	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/ledger-symbols.txt	killed 1 of 1
+2026-12-20T10:08:57Z	ledger-update	mutate	31826e5	0f60e75e737eb8d6	killed 1, survived 0, invalid 0. 1 planted of 16 possible, seed 7. Report in verify/mutation/ledger-update.txt	killed 1 of 1
+2026-12-20T10:09:14Z	ledger-refusal	mutate	31826e5	0f60e75e737eb8d6	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/ledger-refusal.txt	killed 1 of 1
+2026-12-20T10:09:32Z	ledger-race	mutate	31826e5	0f60e75e737eb8d6	killed 1, survived 0, invalid 0. 1 planted of 6 possible, seed 1. Report in verify/mutation/ledger-race.txt	killed 1 of 1
+2026-12-20T10:11:48Z	suite-state	run	31826e5	9cd68f62e8cb2458	exit 0, 1.1 s	holds
+2026-12-20T10:11:49Z	software-scope	run	31826e5	aa4005503f9a27e0	exit 0, 1.4 s	holds
+2026-12-20T10:11:50Z	worker-result	run	31826e5	ac49662ca7453c40	exit 0, 0.5 s	holds
+2026-12-20T10:11:51Z	checkpoint-resume	run	31826e5	d329fd3f95e550ff	exit 0, 3.4 s	holds
+2026-12-20T10:11:54Z	named-files	run	31826e5	a19c0b81309fa699	exit 0, 3.8 s	holds
+2026-12-20T10:11:58Z	editor-stop	run	31826e5	891e7f13b2a3632d	exit 0, 4.7 s	holds
+2026-12-20T10:12:03Z	demo-state	run	31826e5	56ef5fd4567d7b24	exit 0, 0.5 s	holds
+2026-12-20T10:12:03Z	demo-attempt	run	31826e5	5575d5eae6777577	exit 0, 0.9 s	holds
+2026-12-20T10:12:04Z	demo-caller	run	31826e5	5f35af20bf3d97aa	exit 0, 1.3 s	holds
+2026-12-20T10:12:05Z	demo-complete	run	31826e5	25b955c8258aa161	exit 0, 1.2 s	holds
+2026-12-20T10:12:07Z	demo-isolate	run	31826e5	194690b22f1ff31c	exit 0, 1 s	holds
+2026-12-20T10:12:08Z	demo-time	run	31826e5	d930949a5e749ec2	exit 0, 2.5 s	holds
+2026-12-20T10:12:10Z	demo-receipt	run	31826e5	ed02a8c7f563f64f	exit 0, 0.9 s	holds
+2026-12-20T10:12:11Z	demo-router	run	31826e5	ae5ea0421867e860	exit 0, 8.3 s	holds
+2026-12-20T10:12:19Z	price-session	run	31826e5	c927e8211e099b67	exit 0, 1.5 s	holds
+2026-12-20T10:12:21Z	price-followup	run	31826e5	1e8d1b9e8ea4f80a	exit 0, 1.5 s	holds
+2026-12-20T10:12:22Z	price-native	run	31826e5	953598f964ab29e4	exit 0, 0.7 s	holds
+2026-12-20T10:12:23Z	price-timeout	run	31826e5	44d431ed2893b2bd	exit 0, 4.3 s	holds
+2026-12-20T10:12:27Z	output-state	run	31826e5	8de8fd9b2d9c7766	exit 0, 1.3 s	holds
+2026-12-20T10:12:29Z	output-bound	run	31826e5	8dfc84cad1ca7bd8	exit 0, 2.7 s	holds
+2026-12-20T10:12:31Z	output-next	run	31826e5	3605764aa153e686	exit 0, 1.5 s	holds
+2026-12-20T10:12:33Z	output-resume	run	31826e5	a78c791884f41dd4	exit 0, 1.9 s	holds
+2026-12-20T10:12:35Z	output-private	run	31826e5	bac0d2befeabbb19	exit 0, 1.3 s	holds
+2026-12-20T10:12:36Z	output-stop	run	31826e5	3d9dc2ae337242c8	exit 0, 1.3 s	holds
+2026-12-20T10:12:37Z	claude-reset-review	run	31826e5	258ff571c0301d63	exit 0, 1.2 s	holds
+2026-12-20T10:12:38Z	claude-reset-wait	run	31826e5	e947a320e38e7abe	exit 0, 2.7 s	holds
+2026-12-20T10:12:41Z	worktree-state	run	31826e5	b45ed4a0c819eb6e	exit 0, 1 s	holds
+2026-12-20T10:12:42Z	worktree-preflight	run	31826e5	7b7424f534370013	exit 0, 1.9 s	holds
+2026-12-20T10:12:44Z	worktree-unsafe	run	31826e5	7dfab78994352132	exit 0, 2.1 s	holds
+2026-12-20T10:12:46Z	worktree-failure	run	31826e5	24cc2ebee311391c	exit 0, 1.3 s	holds
+2026-12-20T10:12:47Z	worktree-change	run	31826e5	43ecb9aea5b77317	exit 0, 4.6 s	holds
+2026-12-20T10:12:52Z	worktree-dispatch	run	31826e5	e521d574f1f2b4fb	exit 0, 3.6 s	holds
+2026-12-20T10:12:56Z	worktree-stable	run	31826e5	55897c44e0126438	exit 0, 3.2 s	holds
+2026-12-20T10:12:59Z	worktree-recheck	run	31826e5	da6daaa6497b6064	exit 0, 3.4 s	holds
+2026-12-20T10:13:02Z	review-scope	run	31826e5	04fb568c6f255c5d	exit 0, 2.8 s	holds
+2026-12-20T10:13:05Z	review-independent	run	31826e5	d9bbca15d75b667c	exit 0, 1.5 s	holds
+2026-12-20T10:13:07Z	review-limit	run	31826e5	d6a13d97fc33b3ae	exit 0, 2.2 s	holds
+2026-12-20T10:13:09Z	review-proof	run	31826e5	2b466c1e305c28f9	exit 0, 7 s	holds
+2026-12-20T10:13:16Z	review-legacy	run	31826e5	b625ec678133900e	exit 0, 1.3 s	holds
+2026-12-20T10:13:17Z	review-format	run	31826e5	f9538d7491cbb3bd	exit 0, 1.1 s	holds
+2026-12-20T10:13:18Z	review-boundary	run	31826e5	a47be3dfeb8df808	exit 0, 1.1 s	holds
+2026-12-20T10:13:19Z	review-resume	run	31826e5	7b776ecb2d518241	exit 0, 1.2 s	holds
+2026-12-20T10:13:20Z	automatic-tools	run	31826e5	fad9caa7eb40e568	exit 0, 3.3 s	holds
+2026-12-20T10:13:24Z	installed-tools	run	31826e5	9ff08703bda751ca	exit 0, 18.6 s	holds
+2026-12-20T10:13:42Z	model-evidence	run	31826e5	9840f988b423f00f	exit 0, 15.3 s	holds
+2026-12-20T10:13:58Z	release-journey	run	31826e5	214570d627dedafb	exit 0, 11.4 s	holds
+2026-12-20T10:14:09Z	operator-results	run	31826e5	c279198511be8dcc	exit 0, 2.2 s	holds
+2026-12-20T10:14:11Z	fast-review-clock	run	31826e5	f90c119c79c01d4e	exit 0, 11.5 s	holds
+2026-12-20T10:14:23Z	fast-review-progress	run	31826e5	f90c119c79c01d4e	exit 0, 10.8 s	holds
+2026-12-20T10:14:34Z	fast-review-parts	run	31826e5	f90c119c79c01d4e	exit 0, 1.1 s	holds
+2026-12-20T10:14:35Z	fast-review-checks	run	31826e5	e9c22f96daad37ef	exit 0, 7.4 s	holds
+2026-12-20T10:14:42Z	ledger-symbols	run	31826e5	ed2068b803de427d	exit 0, 0.1 s	holds
+2026-12-20T10:14:42Z	ledger-update	run	31826e5	a36150fe8a3d827b	exit 0, 14.1 s	holds
+2026-12-20T10:14:56Z	ledger-refusal	run	31826e5	a36150fe8a3d827b	exit 0, 9.5 s	holds
+2026-12-20T10:15:06Z	ledger-race	run	31826e5	a36150fe8a3d827b	exit 0, 7.8 s	holds
+2026-12-20T10:15:31Z	suite-state	sync	31826e5	9cd68f62e8cb2458	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	software-scope	sync	31826e5	aa4005503f9a27e0	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	worker-result	sync	31826e5	ac49662ca7453c40	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	checkpoint-resume	sync	31826e5	d329fd3f95e550ff	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	named-files	sync	31826e5	a19c0b81309fa699	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	editor-stop	sync	31826e5	891e7f13b2a3632d	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	demo-state	sync	31826e5	56ef5fd4567d7b24	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	demo-attempt	sync	31826e5	5575d5eae6777577	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	demo-caller	sync	31826e5	5f35af20bf3d97aa	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	demo-complete	sync	31826e5	25b955c8258aa161	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	demo-isolate	sync	31826e5	194690b22f1ff31c	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	demo-time	sync	31826e5	d930949a5e749ec2	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	demo-receipt	sync	31826e5	ed02a8c7f563f64f	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:31Z	demo-router	sync	31826e5	ae5ea0421867e860	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	price-session	sync	31826e5	c927e8211e099b67	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	price-followup	sync	31826e5	1e8d1b9e8ea4f80a	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	price-native	sync	31826e5	953598f964ab29e4	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	price-timeout	sync	31826e5	44d431ed2893b2bd	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	output-state	sync	31826e5	8de8fd9b2d9c7766	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	output-bound	sync	31826e5	8dfc84cad1ca7bd8	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	output-next	sync	31826e5	3605764aa153e686	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	output-resume	sync	31826e5	a78c791884f41dd4	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	output-private	sync	31826e5	bac0d2befeabbb19	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	output-stop	sync	31826e5	3d9dc2ae337242c8	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	claude-reset-review	sync	31826e5	258ff571c0301d63	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	claude-reset-wait	sync	31826e5	e947a320e38e7abe	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	worktree-state	sync	31826e5	b45ed4a0c819eb6e	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	worktree-preflight	sync	31826e5	7b7424f534370013	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	worktree-unsafe	sync	31826e5	7dfab78994352132	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	worktree-failure	sync	31826e5	24cc2ebee311391c	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	worktree-change	sync	31826e5	43ecb9aea5b77317	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	worktree-dispatch	sync	31826e5	e521d574f1f2b4fb	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	worktree-stable	sync	31826e5	55897c44e0126438	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	worktree-recheck	sync	31826e5	da6daaa6497b6064	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	review-scope	sync	31826e5	04fb568c6f255c5d	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	review-independent	sync	31826e5	d9bbca15d75b667c	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	review-limit	sync	31826e5	d6a13d97fc33b3ae	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	review-proof	sync	31826e5	2b466c1e305c28f9	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	review-legacy	sync	31826e5	b625ec678133900e	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	review-format	sync	31826e5	f9538d7491cbb3bd	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	review-boundary	sync	31826e5	a47be3dfeb8df808	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	review-resume	sync	31826e5	7b776ecb2d518241	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	automatic-tools	sync	31826e5	fad9caa7eb40e568	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	installed-tools	sync	31826e5	9ff08703bda751ca	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	model-evidence	sync	31826e5	9840f988b423f00f	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	release-journey	sync	31826e5	214570d627dedafb	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	operator-results	sync	31826e5	c279198511be8dcc	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	fast-review-clock	sync	31826e5	f90c119c79c01d4e	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	fast-review-progress	sync	31826e5	f90c119c79c01d4e	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	fast-review-parts	sync	31826e5	f90c119c79c01d4e	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	fast-review-checks	sync	31826e5	e9c22f96daad37ef	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:32Z	ledger-symbols	sync	31826e5	ed2068b803de427d	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:33Z	ledger-update	sync	31826e5	a36150fe8a3d827b	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:33Z	ledger-refusal	sync	31826e5	a36150fe8a3d827b	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds
+2026-12-20T10:15:33Z	ledger-race	sync	31826e5	a36150fe8a3d827b	Reviewed the scoped probe, CLI routing, failure handling and sync guard. The affected checks passed on the changed inputs and the existing rules still apply.	holds

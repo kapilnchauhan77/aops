@@ -1,0 +1,34 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_ledger_delta.DeltaCLI.test_changed_command_missing_evidence_and_broken_rule
+# defect: aops_tools/ledger_delta.py:308 number: 1 becomes 0
+# exit: 1
+# digest: e4b7de4b0cfb1b6b
+FAIL  ledger-refusal. a planted defect made the check fail at aops_tools/ledger_delta.py:308: number: 1 becomes 0 (exit 1)
+F
+======================================================================
+FAIL: test_changed_command_missing_evidence_and_broken_rule (test_ledger_delta.DeltaCLI.test_changed_command_missing_evidence_and_broken_rule)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_ledger_delta.py", line 137, in test_changed_command_missing_evidence_and_broken_rule
+    self.verify("run", code=1)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "<project>/tests/test_ledger_delta.py", line 95, in verify
+    return self.call("tools", "verify", *args, **opts)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_100x.py", line 34, in call
+    self.assertEqual(code, proc.returncode, proc.stderr or proc.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : run 1 of 2. Reused 1 by scope.
+$ python3 -B test_price.py retail
+FAIL  retail. exit 1
+Traceback (most recent call last):
+  File "<tmp>/tmps28qyll5/project/test_price.py", line 7, in <module>
+    assert getattr(prices,name)(10) == {'retail':16, 'partner':17}[name]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+
+----------------------------------------------------------------------
+Ran 1 test in 6.022s
+
+FAILED (failures=1)

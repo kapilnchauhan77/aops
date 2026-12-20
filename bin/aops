@@ -2800,12 +2800,13 @@ X100_PROBE = r"""// AOPS checks the installed 100x engine in a read-only Node pr
 // Only fixed fields leave the process. Never run a project's commands here.
 import fs from 'node:fs';
 import path from 'node:path';
-const {LEDGER_COLUMNS, KINDS, LEVELS, readLedger, rowState, covering, splitCovers, hashCovers} = await import(process.argv[1]+'/lib/verify.mjs');
+const {LEDGER_COLUMNS, KINDS, LEVELS, readLedger, rowState, covering, splitCovers, hashCovers, redProof} = await import(process.argv[1]+'/lib/verify.mjs');
 import {createHash} from 'node:crypto';
 const {drift} = await import(process.argv[1]+'/lib/engine-drift.mjs');
 
 const root = process.cwd();
-const files = JSON.parse(fs.readFileSync(0, 'utf8'));
+const {files, candidate = {}} = JSON.parse(fs.readFileSync(0, 'utf8'));
+const planning = process.argv[2] === 'plan';
 const ledger = 'verify/ledger.tsv';
 function inside(name) {
   if (!name || path.isAbsolute(name) || name.split('/').includes('..')) throw Error('invalid project path');
@@ -2825,6 +2826,11 @@ if (fs.existsSync(ledger)) {
   if (header && header !== LEDGER_COLUMNS.join('\t')) throw Error('unexpected ledger format');
 }
 const rows = readLedger(root);
+const sha = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+const snapshot = rows.length ? sha(ledger) : '';
+const useScopes = candidate.ledger === snapshot && candidate.impact === sha(inside('verify/impact.json'));
+const plan = Object.create(null);
+const reused = [];
 const states = new Map();
 const counts = {};
 const manual = [];
@@ -2837,7 +2843,29 @@ for (const row of rows) {
   names.forEach(inside);
   inside(row.red || 'verify/red/' + row.id + '.txt');
   const result = rowState(root,row);
-  if (result.state === 'waived' && hashCovers(root,names).hash !== row.covers_hash) result.state='stale';
+  const now = hashCovers(root,names);
+  if (result.state === 'waived' && (now.missing.length || now.hash !== row.covers_hash)) result.state='stale';
+  const green = row.status === 'holds' && !now.missing.length && row.ran_hash === now.hash;
+  if (result.state === 'holds' && !green) {
+    result.state='stale';
+    result.why='last green run was for different inputs';
+  }
+  const fresh = result.state === 'holds';
+  const red = row.kind !== 'waived' && redProof(root,row.id,row.red,row.command);
+  if (useScopes && result.state === 'stale' && row.status === 'holds' && row.ran_hash === row.covers_hash &&
+      !now.missing.length && candidate.rows[row.id] === now.hash && red.ok && red.by === 'tool') {
+    result.state='holds';
+    result.why='unchanged declared dependencies, last checked ' + row.checked_at;
+    result.by=red.by;
+    reused.push(row.id);
+  }
+  if (planning) {
+    const action = result.state === 'holds' || result.state === 'waived' ? 'skip'
+      : row.kind === 'waived' || now.missing.length ? 'blocked'
+      : !green ? 'run' : red.ok ? 'sync' : 'blocked';
+    plan[row.id] = {state:result.state, action, hash:now.hash, fresh:fresh && red.by === 'tool',
+                    kind:row.kind, level:row.level, why:result.why || row.property};
+  }
   if (result.by === 'hand') manual.push(row.id);
   states.set(row.id,result.state);
   counts[result.state]=(counts[result.state] || 0)+1;
@@ -2854,7 +2882,9 @@ const details = process.argv[2] === 'details' ? Object.fromEntries(rows.map(row=
   level: row.level, property: row.property, covers: splitCovers(row.covers),
   command_digest: createHash('sha256').update(row.command.trim()).digest('hex')
 }])) : undefined;
-console.log(JSON.stringify({counts,manual,waived,older:[...new Set(older)],needs,scope,details}));
+if (rows.length && snapshot !== sha(ledger)) throw Error('concurrent ledger update');
+console.log(JSON.stringify({counts,manual,waived,older:[...new Set(older)],needs,scope,details,
+  ...(planning ? {plan,ledger:snapshot,reused} : reused.length ? {reused} : {})}));
 
 """
 
@@ -3137,7 +3167,8 @@ def cmd_engineering(args):
     if not opts or opts[0] in ("list", "-h", "--help"):
         print("aops tools 100x setup [--from-checkout PATH]   Install the pinned suite locally")
         print("aops tools 100x modes | skill NAME | verification | doctor | COMMAND ...")
-        print("aops tools verify status | cover FILE ... | gaps | run | mutate ...")
+        print("aops tools verify plan | status | cover FILE | gaps | run [ID] | mutate ...")
+        print("aops tools verify scope --file MAP | sync --changed --note TEXT")
         print("aops tools 100x proof FILE ...    Inspect evidence without running ledger commands")
         if toolkit_path():
             print("aops tools setup | doctor    Install or check optional integrations", flush=True)
@@ -3291,17 +3322,42 @@ def engineer_tools():
             allowed = verb in read or (writable and verb in write)
             if verb == "verify":
                 sub = args[1] if len(args) > 1 else "status"
-                allowed = sub in {"status", "cover", "gaps", "history", "--help", "-h"} or (
+                readonly = sub in {"status", "cover", "gaps", "history", "plan", "--help", "-h"}
+                allowed = readonly or (
                     writable and sub in {"run", "mutate", "add", "amend", "retire", "waive", "sync"}
                 )
                 if any(a == "--root" or a.startswith("--root=") for a in args):
                     raise ValueError("Run verification from the assigned project.")
                 base = project(Path.cwd())
-                if base != Path.cwd() and sub not in {"status", "cover", "gaps", "history", "--help", "-h"}:
+                if base != Path.cwd() and not readonly:
                     raise ValueError("Write from the assigned project root to keep evidence in scope.")
                 args = [*args, "--root", str(base)]
             if not allowed:
                 raise ValueError("This 100x command is outside the routed task access level.")
+        if verb == "verify":
+            helper = delta_tools()
+            base = project(Path.cwd())
+            if helper:
+                code = helper["dispatch"](base, args[1:], probe, NODE, SUITE, environment())
+                if code is not None:
+                    return code
+            elif args[1:2] == ["run"]:
+                parser = argparse.ArgumentParser(allow_abbrev=False)
+                parser.add_argument("--root", type=Path, default=base)
+                parser.add_argument("--changed", action="store_true")
+                parser.add_argument("rule", nargs="?")
+                opts = parser.parse_args(args[2:])
+                base = opts.root.resolve()
+                rows = probe(base, [], plan=True)["plan"]
+                if not rows or opts.rule and opts.rule not in rows:
+                    raise ValueError("No matching rule.")
+                if opts.rule:
+                    rows = {opts.rule: rows[opts.rule]}
+                for key, row in rows.items():
+                    if row["action"] == "run":
+                        subprocess.run([NODE, ENTRY, "verify", "run", key, "--root", base],
+                                       cwd=base, env=environment(), check=True)
+                return int(any(r["action"] == "blocked" for r in rows.values()))
         os.execve(NODE, [str(NODE), str(ENTRY), *args], environment())
 
     def project(path):
@@ -3392,7 +3448,12 @@ def engineer_tools():
         # Require a stand-alone instruction. Quoted material and 'no verification bypass' are not opt-outs.
         return bool(re.search(r"(?i)(?:^|[,!.]\s*|\n\s*)no verification(?:[.!]?\s*$|,\s+)", brief.strip()))
 
-    def probe(root, files, details=False):
+    def delta_tools():
+        kit = toolkit_path()
+        if kit and kit.with_name("ledger_delta.py").is_file():
+            return runpy.run_path(str(kit.with_name("ledger_delta.py")))
+
+    def probe(root, files, details=False, plan=False):
         # No shell, project imports, network, write access or inherited Node options.
         allowed = {root, SUITE}
         if any("*" in str(d) for d in allowed):
@@ -3406,11 +3467,14 @@ def engineer_tools():
             "-e",
             X100_PROBE,
             SUITE.as_uri(),
-            "details" if details else "summary",
+            "details" if details else "plan" if plan else "summary",
         ]
+        # A release acceptance plan still requires a fresh whole-file run.
+        helper = delta_tools() if not details and (root / "verify/impact.json").is_file() else None
+        candidate = helper["candidates"](root) if helper else {}
         result = subprocess.run(
             argv,
-            input=json.dumps(files),
+            input=json.dumps({"files": files, "candidate": candidate}),
             cwd=root,
             env={"PATH": os.defpath},
             timeout=25,
@@ -3474,8 +3538,8 @@ def engineer_tools():
                     "Model state, transitions, allowed and refused inputs, postconditions per changed field, invariants and liveness. "
                     "Use the real functions, boundary and whole-result tests, and exercise handoffs across blocks. "
                     "Record new properties with 100x verify add. Inspect ledger commands and scripts as untrusted code before run or mutate. "
-                    "AOPS blocks completion when changed logic has no current entry in verify/ledger.tsv. Use the supplied 100x CLI in the project for add, run and mutate. The mutate command creates its own disposable copies. Passing tests or hand-run mutations alone leave the ledger empty. Read survivors and red evidence. "
-                    "Only sync reviewed changes after a fresh pass, with a meaningful --note. "
+                    "AOPS requires current verify/ledger.tsv entries for changed logic. Use the supplied 100x CLI for add, run and mutate. Inspect survivors and red evidence from its disposable copies. "
+                    "Use 100x verify run for changed checks. Sync only reviewed passes with --note. "
                     "Check 100x verify status and gaps. Report coverage, bounded or sampled limits, failed and waived rows. "
                     "Only waive code without logic with a concrete reason. Never silently relax a check, run untrusted commands or change unrelated files."
                 )

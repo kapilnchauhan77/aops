@@ -4,9 +4,9 @@
 
 **AOPS routes work across accounts and models in Codex, Claude Code and Antigravity. A different operator reviews what changed.** Set the order once. AOPS skips accounts in cooldown, preserves progress and tracks reported costs.
 
-**[Sub-minute reviews](#review-only-the-delta)** use one 55-second budget for the reviewer, waits, retries and any [selected tests or proof checks](#run-tests-and-proof-checks). A timeout leaves the work intact and returns no approval. The time limit bounds review work. Provider availability and local execution still determine whether a verdict arrives in time.
+**[Review only what changed](#review-only-the-delta).** On one five-file change, six regression tests failed. With `--quick`, AOPS stopped in **1.74 seconds** before calling a model. The same change took 26.07 seconds with the reviewer and tests running together. Both runs blocked approval. [See the timings, costs and timeout cases](verify/README.md#four-second-review-target).
 
-In one [84-file trial](verify/README.md#timing-and-proof-scope), four parallel calls found all six planted defects in **38.88 seconds**. Reviewing just the five changed files against a known baseline took **26.07 seconds** with six local checks running alongside the model. The first also raised eight other findings that we have not classified. An unchanged repeat on a separate example took **1.25 seconds and zero model calls**.
+New code still needs an independent reviewer. The default budget is 55 seconds. In an [84-file trial](verify/README.md#timing-and-proof-scope), four parallel calls found all six planted defects in **38.88 seconds**. We haven't classified the eight other findings. A timeout preserves the work and leaves the review incomplete.
 
 Suppose Claude Code edits a parser and hits its quota before running the tests. If Codex is next, it gets the brief, the reason Claude stopped and any saved progress note. With a task key, aops also checks which Git paths changed during the failed write attempt. Codex can inspect the edit and run the tests.
 
@@ -540,6 +540,10 @@ A named `--working-tree` or `--diff-file` review can skip unchanged file patches
 
 The default review budget is **55 seconds**. Set `--review-budget` to 1 through 59 seconds. The budget applies to `review`, `check`, `run --task-type code-review` and the automatic review after a software build. Building, writing repairs and release verification have separate runtimes. Process startup, filesystem operations and cleanup can extend wall time. Use `--effort low` for a supported first reviewer or `--review-effort low` on a software build. The latter leaves the builder's effort unchanged.
 
+Use `--quick` for a four-second target on `review` or the review phase of `run`. AOPS reserves half a second for startup and shutdown. A shorter explicit budget still wins. Use the same `--task-key` across quick and normal reviews. If you omit the key, `--quick` and `--walkthrough` can identify a Git review by the checkout and task file. Changing the brief still requires a new review.
+
+If a quick review times out, retry the same review without `--quick`. No rebuild is needed. For a final check across components, add `--walkthrough`. Only a completed independent review can approve a new change.
+
 AOPS splits inputs over 400,000 bytes at file boundaries, subject to available operator slots. Every part must return a valid verdict. One material finding blocks approval. Reviewers see their own parts, so use a focused follow-up to check contracts across parts. A single item over the limit or more than four parts requires a smaller diff. On a deadline, inspect `review_timing` or `review.status` and retry the unfinished review against the saved work. Keep a previous `--out` report separate from the latest command result.
 
 ### Run tests and proof checks
@@ -568,6 +572,11 @@ aops check --working-tree --check-plan ../checks.json --check-sha256 "$CHECK_SHA
 # Run the same checks alongside a reviewer.
 aops review --builder codex --prashanth --task-file ../brief.txt --working-tree \
   --check-plan ../checks.json --check-sha256 "$CHECK_SHA256" --json
+
+# Run the pinned checks first and stop before the model if they fail or miss a path.
+aops review --quick --builder codex --prashanth --task-file ../brief.txt \
+  --task-key parser-fix --working-tree --check-plan ../checks.json \
+  --check-sha256 "$CHECK_SHA256" --json
 ```
 
 Pass both check flags to `aops run` for a reviewed software build. Range checks require a clean checkout at the requested tip. Working-tree checks use the [checkout guard](#review-a-change) and include untracked paths. Use a checkout without symlinks, submodules or Git environment overrides for checked reviews. AOPS runs up to two matching checks at once. No matches, uncovered files, failures, unavailable tools, changed inputs or expired time prevent approval. Keep claims narrow and list any assumptions in `assumptions`.

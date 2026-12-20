@@ -1,0 +1,25 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k test_unrelated -k test_result_carries test_fast_checks
+# defect: aops_tools/fast_checks.py:499 word: "PYTHONDONTWRITEBYTECODE" becomes "1"
+# exit: 1
+# digest: e94f9ebb20064f33
+FAIL  fast-checks-isolation. a planted defect made the check fail at aops_tools/fast_checks.py:499: word: "PYTHONDONTWRITEBYTECODE" becomes "1" (exit 1)
+.F
+======================================================================
+FAIL: test_unrelated_credentials_do_not_reach_checks (test_fast_checks.FastChecksCase.test_unrelated_credentials_do_not_reach_checks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_checks.py", line 546, in test_unrelated_credentials_do_not_reach_checks
+    self.assertEqual((self.out / "e.env").read_text(), f"False|{self.root}|1")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Fals[22 chars]/2c/3l_3p1zn5xl2svh83r7_c4nc0000gn/T/tmpnaxp564f/checkout|None' != 'Fals[22 chars]/2c/3l_3p1zn5xl2svh83r7_c4nc0000gn/T/tmpnaxp564f/checkout|1'
+- False|<tmp>/tmpnaxp564f/checkout|None
+?                                                                                     ^^^^
++ False|<tmp>/tmpnaxp564f/checkout|1
+?                                                                                     ^
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.119s
+
+FAILED (failures=1)

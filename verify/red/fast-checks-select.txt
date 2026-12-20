@@ -1,0 +1,106 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k test_selection -k test_deleted -k test_glob -k test_nothing_selected -k test_receipt test_fast_checks
+# defect: aops_tools/fast_checks.py:372 compare: == becomes !=
+# exit: 1
+# digest: e7e5375e6892d2bc
+FAIL  fast-checks-select. a planted defect made the check fail at aops_tools/fast_checks.py:372: compare: == becomes != (exit 1)
+FFFFFFFF..F
+======================================================================
+FAIL: test_deleted_path_selects_and_full_cover_passes (test_fast_checks.FastChecksCase.test_deleted_path_selects_and_full_cover_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_checks.py", line 187, in test_deleted_path_selects_and_full_cover_passes
+    self.assertEqual(result["status"], "passed")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'incomplete' != 'passed'
+- incomplete
++ passed
+
+
+======================================================================
+FAIL: test_glob_boundaries (test_fast_checks.FastChecksCase.test_glob_boundaries) (pattern='src/*.py', path='src/a.py')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_checks.py", line 213, in test_glob_boundaries
+    self.assertEqual(result["uncovered"] == [], expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False != True
+
+======================================================================
+FAIL: test_glob_boundaries (test_fast_checks.FastChecksCase.test_glob_boundaries) (pattern='lib/**/x.c', path='lib/x.c')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_checks.py", line 213, in test_glob_boundaries
+    self.assertEqual(result["uncovered"] == [], expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False != True
+
+======================================================================
+FAIL: test_glob_boundaries (test_fast_checks.FastChecksCase.test_glob_boundaries) (pattern='lib/**/x.c', path='lib/a/b/x.c')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_checks.py", line 213, in test_glob_boundaries
+    self.assertEqual(result["uncovered"] == [], expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False != True
+
+======================================================================
+FAIL: test_glob_boundaries (test_fast_checks.FastChecksCase.test_glob_boundaries) (pattern='q?.txt', path='qa.txt')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_checks.py", line 213, in test_glob_boundaries
+    self.assertEqual(result["uncovered"] == [], expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False != True
+
+======================================================================
+FAIL: test_glob_boundaries (test_fast_checks.FastChecksCase.test_glob_boundaries) (pattern='pre*', path='pre')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_checks.py", line 213, in test_glob_boundaries
+    self.assertEqual(result["uncovered"] == [], expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False != True
+
+======================================================================
+FAIL: test_glob_boundaries (test_fast_checks.FastChecksCase.test_glob_boundaries) (pattern='pre*', path='prefix')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_checks.py", line 213, in test_glob_boundaries
+    self.assertEqual(result["uncovered"] == [], expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False != True
+
+======================================================================
+FAIL: test_glob_boundaries (test_fast_checks.FastChecksCase.test_glob_boundaries) (pattern='a/*/c', path='a/b/c')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_checks.py", line 213, in test_glob_boundaries
+    self.assertEqual(result["uncovered"] == [], expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False != True
+
+======================================================================
+FAIL: test_selection_runs_each_matching_check_once_and_reports_uncovered (test_fast_checks.FastChecksCase.test_selection_runs_each_matching_check_once_and_reports_uncovered)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_checks.py", line 167, in test_selection_runs_each_matching_check_once_and_reports_uncovered
+    self.assertEqual([c["id"] for c in result["checks"]], ["a-src", "zz-docs"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['zz-docs'] != ['a-src', 'zz-docs']
+
+First differing element 0:
+'zz-docs'
+'a-src'
+
+Second list contains 1 additional elements.
+First extra element 1:
+'zz-docs'
+
+- ['zz-docs']
++ ['a-src', 'zz-docs']
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.572s
+
+FAILED (failures=9)

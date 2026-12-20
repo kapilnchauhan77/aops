@@ -1,0 +1,21 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k gate_exhaustive test_fast_review
+# defect: bin/aops:6146 word: "review_timeout" becomes "incomplete"
+# exit: 1
+# digest: 90117c782baadb12
+FAIL  fast-review-gate. a planted defect made the check fail at bin/aops:6146: word: "review_timeout" becomes "incomplete" (exit 1)
+F
+======================================================================
+FAIL: test_gate_exhaustive (test_fast_review.FastReview.test_gate_exhaustive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_review.py", line 370, in test_gate_exhaustive
+    self.assertEqual(lean.split(" → Outcome\n", 1)[1].split("\n\n", 1)[0], "\n".join(observed))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '  | [475 chars] => .review_timeout\n  | .yes, true, false, fa[2120 chars]dict' != '  | [475 chars] => .incomplete\n  | .yes, true, false, false,[2072 chars]dict'
+Diff is 4644 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 1 test in 0.550s
+
+FAILED (failures=1)

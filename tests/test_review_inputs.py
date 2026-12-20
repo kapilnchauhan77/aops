@@ -208,15 +208,17 @@ class ReviewInputTests(unittest.TestCase):
         (self.cwd / "second").write_bytes(b"")
         alias = self.root / "alias"
         alias.symlink_to(self.cwd, target_is_directory=True)
+        # A single oversize item must never earn approval for a truncated UTF-8 prefix.
         with patch.object(aops, "MAX_ARTIFACT_BYTES", 7):
+            self.assert_rejected(r"One review item.*No verdict", cwd=alias)
+        artifact = "Diff:\n" + "é" * 10
+        with patch.object(aops, "MAX_ARTIFACT_BYTES", len(artifact.encode())):
             code, stdout, stderr = self.review("--expect-file", f"./payload={self.digest.upper()}",
                                               "--expect-file", f"second={hashlib.sha256(b'').hexdigest()}",
                                               cwd=alias)
         self.assertEqual((code, stderr), (0, ""))
         result = json.loads(stdout)
         self.assertEqual(result["verdict"], "APPROVE")
-        artifact = ("Diff:\n\n\n[truncated by aops: the artifact is larger than 7 bytes. "
-                    "Read the rest from the working directory.]")
         metadata = result["review_input"]
         self.assertEqual(metadata, {"cwd": str(self.cwd.resolve()), "head": None,
                                     "artifact_sha256": hashlib.sha256(artifact.encode()).hexdigest(),

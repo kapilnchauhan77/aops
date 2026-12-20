@@ -37,6 +37,10 @@ aops review --prashanth --builder codex --task-file brief.txt --diff-file change
 
 For software releases, use `--round R1` for customer outcomes and independent challenge (A1, A2), `--round R2` for interruptions and API failures (A3, A4), then `--round R3` for regression expectations, integration checks and release evidence (A5 through A7). Each call runs one review. Supply current evidence, omit prior verdicts and builder reasoning, and stop at three rounds and two fix cycles. Report verified, simulated and untested paths separately. Omit the flag for a general review.
 
+Use `--git-range main...HEAD --task-key change-42` for repeated reviews of the same branch and brief. Reuse the key after a fix. Add `--walkthrough` for a complete final pass. The shared review budget defaults to 55 seconds. Treat a timeout, incomplete parts, changed inputs, failed checks or `no_changes` as no new approval. Inspect the existing work before retrying. Never repeat the build just to get a review.
+
+Only the parent may supply a trusted `--check-plan` and its independently approved `--check-sha256`. Use `aops check --working-tree` with those flags for local checks alone. For independent review with the same checks, use `aops review` with a working tree or Git range. Report the scope and assumptions of each proof.
+
 When a specific revision matters, pass `--expect-head` with its full commit ID from a trusted source. For exports, pass `--expect-file relative/path=SHA256` with the expected digest for each critical file. Inspect `review_input` before relying on the result.
 
 Check `reviewer` and `verdict`. Exit code 4 means the run ended without a successful result or a valid review verdict. Treat answers, logs, and the usage ledger as private.

@@ -30,6 +30,35 @@ Six checks cover `aops usage --cache-reads`. Simulated Codex and Claude runs wri
 
 The [history](history.tsv) records each run. Entries marked `no-commit` came from an export without Git history. The [failure records](red/) show the first assertion each test caught. The [mutation reports](mutation/) list the [seeded defects](edits/) that ran.
 
+## Timing and proof scope
+
+On 20 December 2026 we used a historical [AOPS release](https://github.com/kapilnchauhan77/aops/commit/1dfae52af085e9330f40232af9e51fe6d434ce1d) to test Prashanth review on Apple silicon. The six planted defects broke mail extraction, review recovery, the release decision, plugin version consistency, the npm lock and UI skill packaging. Times are elapsed CLI seconds for individual runs. Prices are summed provider list prices in USD. They exclude local compute. Subscription charges were unavailable.
+
+| Review input | Claude Opus 5.5 calls | Seconds | Reported USD | Result |
+| --- | ---: | ---: | ---: | --- |
+| 84 files, two parts, low effort | 2 | 57.07 | 2.627 | Deadline, no verdict |
+| Same 84 files, four parts, low effort | 4 | 38.88 | 2.915 | Requested changes, 6 of 6 planted defects, 8 additional findings unclassified |
+| Five files changed from the unaltered release, default effort | 1 | 26.07 | 0.182 | Reviewer found all 6. All 6 selected local checks failed in 1.49 seconds, so AOPS returned `checks_failed` with no approval. |
+
+All six local commands passed against the unaltered snapshot. The two large runs used the same 583,005-byte review input and a 55-second budget. The smaller run used a known baseline, different context and a separate check plan. These samples cannot establish typical latency, precision or a cost advantage on other work. More parallel calls can cost more.
+
+In a separate installed-package test, the reviewer found a conversion failure in a sample function for integers over Python's decimal digit limit. After the fix, the first review approved in 18.76 seconds. Repeating the same brief, key and revision took 1.25 seconds and made zero model calls. A later commit broke the handling of zero. The reviewer and a pinned check caught it in 14.99 seconds.
+
+An earlier attempt under heavy CPU load took 63.78 seconds and returned no verdict. That exposed redundant Git scans after timeout. A regression test checks that the router stops launching them once time runs out. Host stalls can still delay process cleanup. A timeout is always an incomplete review.
+
+### Replay the decision check
+
+[The CLI](../bin/aops) calls `review_disposition` with the candidate verdict and four observations. [The test](../tests/test_fast_review.py) calls that function for all 48 combinations and compares the results to the [Lean table](lean/ReviewGate.lean). Run both from the project root.
+
+```sh
+(cd tests && python3 -B -m unittest test_fast_review.FastReview.test_gate_exhaustive)
+lean -j2 verify/lean/ReviewGate.lean
+```
+
+`approval_iff` proves that the table approves exactly a current, on-time, complete approval with passing checks. `preserve_request` proves the corresponding rule for a request for changes. Lean 4.37.1 reported no axioms for either theorem. The table assumes correct input snapshots, clock readings, completion flags and check results. It cannot establish that a particular reviewer found every bug. The Python test binds the table to these inputs. It does not verify the Python interpreter, other code paths or processes.
+
+On an external drive, the original file with the default Lean imports timed out once. With a longer allowance it took 259.72 seconds. Importing only `Init.Core` and `Init.Tactics` took 22.82 seconds in the first measured run. A warm `aops check` with Lean, the Python comparison and native `cmp` finished in 2.49 seconds. An admitted example caused the runner to reject the file even though Lean exited 0. This exercise used real processes. The [Rattle tests](../tests/test_fast_checks.py) use a Bazel fixture to check arguments, blocked targets and failures. The Linux compiler was unavailable on this Mac.
+
 ## Run the checks
 
 Use Python 3.10+ and a recent Node.js with the built-in test runner. Install 100x with `aops tools 100x setup`. Set `AOPS_TEST_100X_CHECKOUT` to an absolute path to a local Git clone of [100x Engineer](https://github.com/DeadInternetStudios/100x-engineer-skill/tree/89e387a65fa761db1b628a713d07af676313531a) containing revision `89e387a65fa761db1b628a713d07af676313531a`. Tests that exercise setup fetch the pinned revision from that clone. Inspect the ledger commands before running them from the AOPS repository root.

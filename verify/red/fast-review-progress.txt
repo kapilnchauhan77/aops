@@ -1,0 +1,50 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k approved_range -k named_patch -k auto_repair test_fast_review
+# defect: bin/aops:7164 compare: != becomes ==
+# exit: 1
+# digest: 4b5b23e2ada97897
+FAIL  fast-review-progress. a planted defect made the check fail at bin/aops:7164: compare: != becomes == (exit 1)
+....FF
+======================================================================
+FAIL: test_named_patch_follows_head_and_brief_in_both_output_formats (test_fast_review.FastReview.test_named_patch_follows_head_and_brief_in_both_output_formats)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_review.py", line 308, in test_named_patch_follows_head_and_brief_in_both_output_formats
+    changed = self.standalone(*flags, code=4)
+  File "<project>/tests/test_fast_review.py", line 25, in standalone
+    return self.cli("review", "--builder", "codex", "--prashanth", *opts, case="nit", **kw)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_auto_review.py", line 146, in cli
+    self.assertEqual(proc.returncode, code, proc.stderr or proc.stdout[:450])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 4 : {
+ "ok": true,
+ "outcome": "no_changes",
+ "verdict": null,
+ "attempts": [],
+ "answer": "No new changes to review. No new verdict.",
+ "total_list_cost_usd": 0,
+ "review_input": {
+  "prior_files": 1
+ },
+ "review_timing": {
+  "budget_s": 55,
+  "elapsed_s": 0.338,
+  "expired": false
+ }
+}
+
+
+======================================================================
+FAIL: test_named_patch_reuses_only_unchanged_approved_files (test_fast_review.FastReview.test_named_patch_reuses_only_unchanged_approved_files)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_review.py", line 278, in test_named_patch_reuses_only_unchanged_approved_files
+    self.assertEqual(again["review_input"]["prior_files"], 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1
+
+----------------------------------------------------------------------
+Ran 6 tests in 68.762s
+
+FAILED (failures=2)

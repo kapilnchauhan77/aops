@@ -1,0 +1,30 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest -k test_missing_prerequisites -k test_symlink -k test_failures -k test_a_failure -k test_lean -k test_rattle -k test_native -k test_100x -k test_timeout_outranks -k test_unexpected test_fast_checks
+# defect: aops_tools/fast_checks.py:399 word: "100x" becomes "kind"
+# exit: 1
+# digest: 488383c031491def
+FAIL  fast-checks-status. a planted defect made the check fail at aops_tools/fast_checks.py:399: word: "100x" becomes "kind" (exit 1)
+F...........
+======================================================================
+FAIL: test_100x_inspects_only_matching_files_without_executing_ledger_commands (test_fast_checks.FastChecksCase.test_100x_inspects_only_matching_files_without_executing_ledger_commands)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_fast_checks.py", line 546, in test_100x_inspects_only_matching_files_without_executing_ledger_commands
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        json.loads((hundred / "100x.called").read_text()),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        {"argv": ["proof", "./bin/aops"], "cwd": str(self.root)},
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: {'argv': ['proof'], 'cwd': '<tmp>/tmpqp3wud_6/checkout'} != {'argv': ['proof', './bin/aops'], 'cwd': '<tmp>/tmpqp3wud_6/checkout'}
+- {'argv': ['proof'], 'cwd': '<tmp>/tmpqp3wud_6/checkout'}
++ {'argv': ['proof', './bin/aops'], 'cwd': '<tmp>/tmpqp3wud_6/checkout'}
+?                  ++++++++++++++
+
+
+----------------------------------------------------------------------
+Ran 12 tests in 7.059s
+
+FAILED (failures=1)

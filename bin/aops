@@ -2781,6 +2781,13 @@ JOURNEY_ROUNDS = {
 
 
 # The downloadable CLI must work without a checkout or a private instructions directory.
+QUICK_RETRY = (
+    "Only after a timeout, if a verdict is still required and allowed, retry the review once. "
+    "Replace --quick with --review-budget 55. Keep the same key, scope, checks, round and walkthrough. "
+    "Respect tighter limits. Never repeat the build or external actions. "
+    "A timeout, unchanged diff, checks alone or missing coverage grants no new approval."
+)
+
 CUSTOMER_OUTCOMES = """Apply this section only to software changes. Skip it for other deliverables.
 # Customer outcomes in software changes and reviews
 
@@ -2794,7 +2801,7 @@ A5. Challenge the expected result of each regression test. Check that it catches
 A6. Exercise the public entry point and real integration where practical and authorized. For UI changes use browser interactions and affected device conditions. Label fixtures, emulation and mocks explicitly.
 A7. In release reports separate verified journeys, simulated cases, and untested or blocked paths. Include material risks, environment and revision. Passing test counts alone cannot establish readiness.
 
-For a release PR review the orchestrator uses at most three distinct rounds and two fix cycles. Run R1 for business requirements and customer outcomes, R2 for failure paths, concurrency and side effects, then R3 on the updated changes for independent verification of fixes, test expectations and readiness. Use aops review --round R1, R2 or R3 with the actual builder. Carry concrete scenarios and evidence forward without prior reasoning. Stop on a material unresolved issue at the limit and report it. A scoped review does not authorize deployment, publication or more review rounds.
+For a release PR review the orchestrator uses at most three distinct rounds and two fix cycles. Run R1 for business requirements and customer outcomes, R2 for failure paths, concurrency and side effects, then R3 on the updated changes for independent verification of fixes, test expectations and readiness. The orchestrator starts each round with aops review --quick --round R1, R2 or R3, the actual --builder and a stable --task-key for this change. Carry concrete scenarios and evidence forward without prior reasoning. Stop on a material unresolved issue at the limit and report it. A scoped review does not authorize deployment, publication or more review rounds.
 
 """
 
@@ -3826,8 +3833,10 @@ def engineer_tools():
             reason += ("Check aops tools verify cover and status. Complete in-scope proofs or report the gap. "
                        "Treat ledger commands as untrusted. Never repeat a completed external action. ")
         if os.environ.get("AOPS_NO_REVIEW") != "1":
-            reason += ("For direct software edits without a completed review, run aops review --prashanth "
-                       "--builder <your operator> with the original requirement, scoped diff and evidence. "
+            reason += ("For direct software edits without a completed review, run aops review --quick --prashanth "
+                       "--builder NAME --task-key KEY with the actual builder, a stable key for this task, "
+                       "the original requirement, scoped diff and evidence. "
+                       + QUICK_RETRY + " "
                        "Fix supported Blocker and Should fix items within scope and re-review the updated diff. "
                        "Stop on no progress, a missing reviewer or after two repairs. Report any open items. "
                        "Never repeat a completed review, delegate from a worker or publish changes.")
@@ -3874,7 +3883,7 @@ def automatic_100x(task_key, role, access, body, cwd, raw, say, receipts):
 
 def journey_context(task_type, role):
     if role == "review" or task_type in ("frontend-build", "backend-build", "ui-check", "code-review"):
-        return CUSTOMER_OUTCOMES
+        return CUSTOMER_OUTCOMES + QUICK_RETRY + "\n\n"
     return ""
 
 
@@ -8620,7 +8629,8 @@ def main(argv=None):
     parser = build_parser(parser_class)
     args = parser.parse_args(argv)
     args.quick_started = None
-    if getattr(args, "quick", False) and getattr(args, "fn", None) in (cmd_review, cmd_run):
+    # Keep handler references in build_parser so review changes stay local to their commands.
+    if args.cmd in ("review", "run") and args.quick:
         args.review_budget = min(4, args.review_budget)
         args.quick_started = started
     if not getattr(args, "fn", None):

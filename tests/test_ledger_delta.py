@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import shlex
 import subprocess
 import unittest
 
@@ -55,6 +56,32 @@ class Dependencies(unittest.TestCase):
 
         self.assertEqual(view(SOURCE), view(SOURCE.replace("+ 2", "- 2")))
         self.assertNotEqual(view(SOURCE), view(SOURCE.replace("+ BASE", "- BASE")))
+
+
+class QuickGuidance(unittest.TestCase):
+    def test_plugin_commands_start_quick_reviews_with_one_key(self):
+        parser = runpy.run_path(str(toolkit.ROOT / "bin/aops"))["build_parser"]()
+        skill = (toolkit.ROOT / "skills/distribute/SKILL.md").read_text()
+        commands = [parser.parse_args(shlex.split(line)[1:]) for line in skill.splitlines()
+                    if line.startswith(("aops run ", "aops review "))]
+        build, review = commands
+        self.assertEqual((build.cmd, build.task_type), ("run", "backend-build"))
+        self.assertEqual((review.cmd, review.builder), ("review", "codex"))
+        self.assertTrue(build.quick and review.quick and review.prashanth)
+        self.assertTrue(build.task_key)
+        self.assertEqual(build.task_key, review.task_key)
+
+    def test_review_instructions_do_not_invalidate_checkpoint_evidence(self):
+        source = (toolkit.ROOT / "bin/aops").read_bytes()
+        marker = b"A7. In release reports"
+        self.assertEqual(source.count(marker), 1)
+        original = MODULE(source)
+        edited = MODULE(source.replace(marker, b"A7. In all release reports"))
+        for command in ("cmd_checkpoint", "cmd_review", "cmd_run"):
+            with self.subTest(command=command):
+                entry = {"parser": "build_parser", "roots": [command]}
+                same = original.fingerprint(entry) == edited.fingerprint(entry)
+                self.assertEqual(same, command == "cmd_checkpoint")
 
 
 @unittest.skipUnless(toolkit.SOURCE, "set AOPS_TEST_100X_CHECKOUT to the pinned checkout")

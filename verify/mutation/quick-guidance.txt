@@ -1,0 +1,18 @@
+$ cd tests && python3 -B -m unittest test_ledger_delta.QuickGuidance
+mutate quick-guidance
+files bin/aops, skills/distribute/SKILL.md
+planted 3 edits from the list you wrote.
+killed    3. The check failed on a planted defect.
+survived  0. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     3 of 3 caught of the defects that ran, 100%.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    bin/aops:8633  edit: Tie every command to review handlers when selecting quick timing.. exit 1
+  killed    skills/distribute/SKILL.md:15  edit: Run a software build without requesting quick review.. exit 1
+  killed    skills/distribute/SKILL.md:37  edit: Lose the task key between the example build and review.. exit 1

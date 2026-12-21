@@ -3232,3 +3232,214 @@ ts	id	event	commit	hash	note	result
 2026-12-20T11:45:17Z	ledger-race	sync	6932c3a	7303526d54401e5b	Rechecked affected CLI behavior after changing the review timer, Git input capture and startup cleanup. Quick mode preserves the independent verdict and invalidation requirements.	holds
 2026-12-20T11:45:17Z	quick-review	sync	6932c3a	eabfad31f3b85315	Rechecked affected CLI behavior after changing the review timer, Git input capture and startup cleanup. Quick mode preserves the independent verdict and invalidation requirements.	holds
 2026-12-20T11:45:17Z	review-cleanup	sync	6932c3a	3e08ed22e1a341f2	Rechecked affected CLI behavior after changing the review timer, Git input capture and startup cleanup. Quick mode preserves the independent verdict and invalidation requirements.	holds
+2026-12-21T13:14:15Z	quick-guidance	add	8056e85	fffdb265be1380c0	Plugin build and review examples request quick mode with a shared key. Changes to review guidance invalidate review and build evidence while leaving checkpoint evidence intact.	unchecked
+2026-12-21T13:14:17Z	quick-guidance	run	8056e85	fffdb265be1380c0	exit 0, 0.6 s	holds
+2026-12-21T13:14:40Z	quick-guidance	mutate	8056e85	fffdb265be1380c0	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/quick-guidance.txt	killed 3 of 3
+2026-12-21T13:15:36Z	suite-state	run	8056e85	bd2d77497ac674c9	exit 0, 0.8 s	holds
+2026-12-21T13:15:37Z	software-scope	run	8056e85	85ab9002f1fc60c6	exit 0, 1 s	holds
+2026-12-21T13:15:38Z	worker-result	run	8056e85	632d65b8c0b4ceac	exit 0, 0.4 s	holds
+2026-12-21T13:15:39Z	checkpoint-resume	run	8056e85	1d75465cf5cf37c5	exit 0, 6.8 s	holds
+2026-12-21T13:15:45Z	named-files	run	8056e85	7c2d82843d0abf00	exit 0, 3.6 s	holds
+2026-12-21T13:15:49Z	editor-stop	run	8056e85	bfd60cb7c9a2c000	exit 0, 4.1 s	holds
+2026-12-21T13:15:53Z	find-state	run	8056e85	24e3502a48d5be29	exit 0, 4.6 s	holds
+2026-12-21T13:15:58Z	find-replace	run	8056e85	289c4a4b86b1d7e2	exit 0, 1.5 s	holds
+2026-12-21T13:15:59Z	find-caller	run	8056e85	956ec438fb0961b3	exit 0, 1.5 s	holds
+2026-12-21T13:16:01Z	find-match	run	8056e85	862373ea3c6e0fbd	exit 0, 3.8 s	holds
+2026-12-21T13:16:05Z	find-read	run	8056e85	4ce032466d8c5455	exit 0, 2 s	holds
+2026-12-21T13:16:07Z	find-clear	run	8056e85	c0f45d1ee0eae56b	exit 0, 1.5 s	holds
+2026-12-21T13:16:08Z	demo-state	run	8056e85	44fa07c7fa5a60ec	exit 0, 0.7 s	holds
+2026-12-21T13:16:09Z	demo-attempt	run	8056e85	5daaa5e59a1028e1	exit 0, 1.6 s	holds
+2026-12-21T13:16:10Z	demo-caller	run	8056e85	57f581a8d6411cb9	exit 0, 2.1 s	holds
+2026-12-21T13:16:12Z	demo-complete	run	8056e85	65803741afe3a69c	exit 0, 1.6 s	holds
+2026-12-21T13:16:14Z	demo-isolate	run	8056e85	62173349f112a3e4	exit 0, 1.4 s	holds
+2026-12-21T13:16:16Z	demo-time	run	8056e85	7f19370c14e6ad9d	exit 0, 3 s	holds
+2026-12-21T13:16:19Z	demo-receipt	run	8056e85	09bae18187f59764	exit 0, 3.4 s	holds
+2026-12-21T13:16:22Z	demo-router	run	8056e85	5d2b408b00fd2787	exit 0, 9.2 s	holds
+2026-12-21T13:16:31Z	price-session	run	8056e85	8a35493bb0422bca	exit 0, 2.9 s	holds
+2026-12-21T13:16:34Z	price-followup	run	8056e85	4af71044ca52fc68	exit 0, 2.8 s	holds
+2026-12-21T13:16:37Z	price-native	run	8056e85	cd9fff344643c405	exit 0, 1.8 s	holds
+2026-12-21T13:16:39Z	price-history	run	8056e85	6037b9af6362317c	exit 0, 1.4 s	holds
+2026-12-21T13:16:40Z	price-total	run	8056e85	1a8c9abb389a4f7b	exit 0, 1.1 s	holds
+2026-12-21T13:16:41Z	price-timeout	run	8056e85	6eb2d51ff0ee4b79	exit 0, 5.5 s	holds
+2026-12-21T13:16:47Z	output-state	run	8056e85	b5701cbbb8ee24bf	exit 0, 1.5 s	holds
+2026-12-21T13:16:48Z	output-bound	run	8056e85	5c08072986945f57	exit 0, 2.8 s	holds
+2026-12-21T13:16:51Z	output-next	run	8056e85	7e3d80794ce970f4	exit 0, 1.3 s	holds
+2026-12-21T13:16:52Z	output-resume	run	8056e85	0308fe987f73bd56	exit 0, 1.7 s	holds
+2026-12-21T13:16:54Z	output-private	run	8056e85	079061d9cde925ae	exit 0, 1.3 s	holds
+2026-12-21T13:16:55Z	output-stop	run	8056e85	d8b453bd6ea9b0c8	exit 0, 1.3 s	holds
+2026-12-21T13:16:56Z	report-state	run	8056e85	1280858d40bdcdbd	exit 0, 0.7 s	holds
+2026-12-21T13:16:57Z	report-mode	run	8056e85	4710fe0ca321983d	exit 0, 6 s	holds
+2026-12-21T13:17:03Z	report-transfer	run	8056e85	75a50ee8547b40ad	exit 0, 0.4 s	holds
+2026-12-21T13:17:04Z	report-runs	run	8056e85	8b31f2c57d503cf2	exit 0, 2.9 s	holds
+2026-12-21T13:17:07Z	report-privacy	run	8056e85	ea8046fe87149553	exit 0, 3.9 s	holds
+2026-12-21T13:17:10Z	report-guard	run	8056e85	09a43247cbdc754e	exit 0, 5.2 s	holds
+2026-12-21T13:17:16Z	report-ready	run	8056e85	ec1e7b1bef5464d7	exit 0, 0.6 s	holds
+2026-12-21T13:17:16Z	report-reset	run	8056e85	16c084f7ed81e1df	exit 0, 0.6 s	holds
+2026-12-21T13:17:17Z	claude-reset-clock	run	8056e85	798b66df34fcccc3	exit 0, 0.4 s	holds
+2026-12-21T13:17:17Z	claude-reset-guard	run	8056e85	a402a4565c5f6570	exit 0, 0.4 s	holds
+2026-12-21T13:17:18Z	claude-reset-source	run	8056e85	6d88a614369cf498	exit 0, 0.4 s	holds
+2026-12-21T13:17:18Z	claude-reset-health	run	8056e85	02b7fa57423b0ea3	exit 0, 1.2 s	holds
+2026-12-21T13:17:19Z	claude-reset-review	run	8056e85	5cfabd4a9ee064fd	exit 0, 2.4 s	holds
+2026-12-21T13:17:22Z	claude-reset-wait	run	8056e85	2321cfb720597013	exit 0, 3.8 s	holds
+2026-12-21T13:17:25Z	worktree-state	run	8056e85	c21ce72d421fe5d6	exit 0, 1.2 s	holds
+2026-12-21T13:17:27Z	worktree-preflight	run	8056e85	a5977e8d6b814f09	exit 0, 2.6 s	holds
+2026-12-21T13:17:29Z	worktree-unsafe	run	8056e85	ef8288f2077470c4	exit 0, 1.7 s	holds
+2026-12-21T13:17:31Z	worktree-failure	run	8056e85	f6ee5569dc18f56e	exit 0, 1.2 s	holds
+2026-12-21T13:17:32Z	worktree-change	run	8056e85	68f786de893c87f5	exit 0, 7.9 s	holds
+2026-12-21T13:17:40Z	worktree-dispatch	run	8056e85	25ecb875a1dfc5b0	exit 0, 4 s	holds
+2026-12-21T13:17:44Z	worktree-stable	run	8056e85	fd80413016cf4fb7	exit 0, 3.2 s	holds
+2026-12-21T13:17:47Z	worktree-recheck	run	8056e85	f6647e663184e5ef	exit 0, 2.4 s	holds
+2026-12-21T13:17:49Z	login-state	run	8056e85	60bda03a9ba1413d	exit 0, 1 s	holds
+2026-12-21T13:17:51Z	login-envelope	run	8056e85	afe580413849c9b5	exit 0, 8.6 s	holds
+2026-12-21T13:17:59Z	login-source	run	8056e85	faea597b6e04c1e8	exit 0, 2.5 s	holds
+2026-12-21T13:18:02Z	login-recovery	run	8056e85	101a43bf7fbf8be7	exit 0, 6.8 s	holds
+2026-12-21T13:18:08Z	login-race	run	8056e85	199d0dc76d1fd653	exit 0, 1.1 s	holds
+2026-12-21T13:18:09Z	login-expiry	run	8056e85	eda1b0f77cc424e3	exit 0, 1.1 s	holds
+2026-12-21T13:18:11Z	login-replace	run	8056e85	d4f3c340cd597bfe	exit 0, 2.2 s	holds
+2026-12-21T13:18:13Z	tokens-state	run	8056e85	35fe462071c64a82	exit 0, 0.4 s	holds
+2026-12-21T13:18:13Z	tokens-input	run	8056e85	2c4d1974cec1ce5f	exit 0, 0.4 s	holds
+2026-12-21T13:18:14Z	tokens-output	run	8056e85	0fc5a03f6fa64e77	exit 0, 0.4 s	holds
+2026-12-21T13:18:14Z	tokens-filters	run	8056e85	cd4338e3120744d2	exit 0, 0.7 s	holds
+2026-12-21T13:18:15Z	tokens-compat	run	8056e85	70361fc000dc1423	exit 0, 0.8 s	holds
+2026-12-21T13:18:15Z	tokens-flags	run	8056e85	28c6b44e905b9fd7	exit 0, 2.3 s	holds
+2026-12-21T13:18:18Z	review-state	run	8056e85	f2764bb90ba87d4c	exit 0, 0.7 s	holds
+2026-12-21T13:18:19Z	review-scope	run	8056e85	55eefa21b04b1917	exit 0, 2.2 s	holds
+2026-12-21T13:18:21Z	review-independent	run	8056e85	11c80cd9a3cdd040	exit 0, 1.3 s	holds
+2026-12-21T13:18:22Z	review-verdict	run	8056e85	11b7eaa4f5eec5e0	exit 0, 1.1 s	holds
+2026-12-21T13:18:23Z	review-limit	run	8056e85	848b795d4321a9f8	exit 0, 1.4 s	holds
+2026-12-21T13:18:25Z	review-proof	run	8056e85	2324c9cead095513	exit 0, 9.8 s	holds
+2026-12-21T13:18:34Z	review-legacy	run	8056e85	02f22f28b9ea0584	exit 0, 0.9 s	holds
+2026-12-21T13:18:35Z	review-format	run	8056e85	49f7b3dbf3b7e2d1	exit 0, 0.9 s	holds
+2026-12-21T13:18:36Z	review-boundary	run	8056e85	c21c64462c9b3a59	exit 0, 0.9 s	holds
+2026-12-21T13:18:37Z	review-resume	run	8056e85	e2159addfd100d33	exit 0, 1 s	holds
+2026-12-21T13:18:38Z	ui-preferences	run	8056e85	d388e305748d1e7c	exit 0, 7.6 s	holds
+2026-12-21T13:18:46Z	automatic-tools	run	8056e85	e4fd6f9ca66fd567	exit 0, 4.3 s	holds
+2026-12-21T13:18:50Z	installed-tools	run	8056e85	f945e45c605c2e9c	exit 0, 12.3 s	holds
+2026-12-21T13:19:02Z	shipment-flags	run	8056e85	b3772c81091f6fe1	exit 0, 0.5 s	holds
+2026-12-21T13:19:03Z	model-evidence	run	8056e85	7d99627d71341e8b	exit 0, 16.1 s	holds
+2026-12-21T13:19:19Z	release-journey	run	8056e85	4bee266e67daf9ab	exit 0, 9.7 s	holds
+2026-12-21T13:19:29Z	operator-results	run	8056e85	41c763b5ed031d96	exit 0, 1.9 s	holds
+2026-12-21T13:19:30Z	cache-codex	run	8056e85	77be385e3625b2a5	exit 0, 0.2 s	holds
+2026-12-21T13:19:31Z	cache-claude	run	8056e85	7bd6cad91d168501	exit 0, 5.5 s	holds
+2026-12-21T13:19:36Z	cache-unknown	run	8056e85	f313a611f5d6edf3	exit 0, 2.2 s	holds
+2026-12-21T13:19:38Z	cache-totals	run	8056e85	ba2444cc04eb67a1	exit 0, 2.7 s	holds
+2026-12-21T13:19:41Z	cache-table	run	8056e85	fc10b09b5c395570	exit 0, 1.2 s	holds
+2026-12-21T13:19:42Z	cache-cli	run	8056e85	2669fe3aad5b42ed	exit 0, 3.8 s	holds
+2026-12-21T13:19:46Z	timeout-classification	run	8056e85	31123a6a938b1539	exit 0, 0.4 s	holds
+2026-12-21T13:19:46Z	path-hints	run	8056e85	483ba001cdfa0830	exit 0, 3.3 s	holds
+2026-12-21T13:19:50Z	path-limit	run	8056e85	7f46455456420970	exit 0, 1.8 s	holds
+2026-12-21T13:19:52Z	fast-review-clock	run	8056e85	db5c895217da512e	exit 0, 11.5 s	holds
+2026-12-21T13:20:03Z	fast-review-gate	run	8056e85	23b956c65735afb5	exit 0, 0.3 s	holds
+2026-12-21T13:20:03Z	fast-review-progress	run	8056e85	db5c895217da512e	exit 0, 10 s	holds
+2026-12-21T13:20:13Z	fast-review-parts	run	8056e85	db5c895217da512e	exit 0, 1.2 s	holds
+2026-12-21T13:20:15Z	fast-review-checks	run	8056e85	a48c258a9fd3ce2a	exit 0, 7.2 s	holds
+2026-12-21T13:20:22Z	ledger-symbols	run	8056e85	372ff1adb96e0e14	exit 0, 0.2 s	holds
+2026-12-21T13:20:22Z	ledger-update	run	8056e85	fcf41a8360a31b67	exit 0, 25 s	holds
+2026-12-21T13:20:47Z	ledger-refusal	run	8056e85	fcf41a8360a31b67	exit 0, 9.3 s	holds
+2026-12-21T13:20:56Z	ledger-race	run	8056e85	fcf41a8360a31b67	exit 0, 9.8 s	holds
+2026-12-21T13:21:06Z	quick-review	run	8056e85	683dda800a05ee6c	exit 0, 11.6 s	holds
+2026-12-21T13:21:18Z	review-cleanup	run	8056e85	26ebabfe128cd340	exit 0, 0.8 s	holds
+2026-12-21T13:21:39Z	suite-state	sync	8056e85	bd2d77497ac674c9	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:39Z	software-scope	sync	8056e85	85ab9002f1fc60c6	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:39Z	worker-result	sync	8056e85	632d65b8c0b4ceac	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:39Z	checkpoint-resume	sync	8056e85	1d75465cf5cf37c5	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:39Z	named-files	sync	8056e85	7c2d82843d0abf00	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:39Z	editor-stop	sync	8056e85	bfd60cb7c9a2c000	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:39Z	find-state	sync	8056e85	24e3502a48d5be29	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:39Z	find-replace	sync	8056e85	289c4a4b86b1d7e2	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:39Z	find-caller	sync	8056e85	956ec438fb0961b3	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:39Z	find-match	sync	8056e85	862373ea3c6e0fbd	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:39Z	find-read	sync	8056e85	4ce032466d8c5455	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:39Z	find-clear	sync	8056e85	c0f45d1ee0eae56b	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	demo-state	sync	8056e85	44fa07c7fa5a60ec	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	demo-attempt	sync	8056e85	5daaa5e59a1028e1	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	demo-caller	sync	8056e85	57f581a8d6411cb9	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	demo-complete	sync	8056e85	65803741afe3a69c	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	demo-isolate	sync	8056e85	62173349f112a3e4	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	demo-time	sync	8056e85	7f19370c14e6ad9d	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	demo-receipt	sync	8056e85	09bae18187f59764	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	demo-router	sync	8056e85	5d2b408b00fd2787	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	price-session	sync	8056e85	8a35493bb0422bca	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	price-followup	sync	8056e85	4af71044ca52fc68	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	price-native	sync	8056e85	cd9fff344643c405	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	price-history	sync	8056e85	6037b9af6362317c	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	price-total	sync	8056e85	1a8c9abb389a4f7b	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	price-timeout	sync	8056e85	6eb2d51ff0ee4b79	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	output-state	sync	8056e85	b5701cbbb8ee24bf	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	output-bound	sync	8056e85	5c08072986945f57	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	output-next	sync	8056e85	7e3d80794ce970f4	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	output-resume	sync	8056e85	0308fe987f73bd56	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	output-private	sync	8056e85	079061d9cde925ae	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	output-stop	sync	8056e85	d8b453bd6ea9b0c8	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	report-state	sync	8056e85	1280858d40bdcdbd	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	report-mode	sync	8056e85	4710fe0ca321983d	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	report-transfer	sync	8056e85	75a50ee8547b40ad	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	report-runs	sync	8056e85	8b31f2c57d503cf2	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	report-privacy	sync	8056e85	ea8046fe87149553	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	report-guard	sync	8056e85	09a43247cbdc754e	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	report-ready	sync	8056e85	ec1e7b1bef5464d7	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	report-reset	sync	8056e85	16c084f7ed81e1df	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	claude-reset-clock	sync	8056e85	798b66df34fcccc3	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	claude-reset-guard	sync	8056e85	a402a4565c5f6570	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	claude-reset-source	sync	8056e85	6d88a614369cf498	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	claude-reset-health	sync	8056e85	02b7fa57423b0ea3	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	claude-reset-review	sync	8056e85	5cfabd4a9ee064fd	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	claude-reset-wait	sync	8056e85	2321cfb720597013	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	worktree-state	sync	8056e85	c21ce72d421fe5d6	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	worktree-preflight	sync	8056e85	a5977e8d6b814f09	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	worktree-unsafe	sync	8056e85	ef8288f2077470c4	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	worktree-failure	sync	8056e85	f6ee5569dc18f56e	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	worktree-change	sync	8056e85	68f786de893c87f5	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	worktree-dispatch	sync	8056e85	25ecb875a1dfc5b0	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	worktree-stable	sync	8056e85	fd80413016cf4fb7	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	worktree-recheck	sync	8056e85	f6647e663184e5ef	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	login-state	sync	8056e85	60bda03a9ba1413d	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	login-envelope	sync	8056e85	afe580413849c9b5	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	login-source	sync	8056e85	faea597b6e04c1e8	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	login-recovery	sync	8056e85	101a43bf7fbf8be7	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	login-race	sync	8056e85	199d0dc76d1fd653	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	login-expiry	sync	8056e85	eda1b0f77cc424e3	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	login-replace	sync	8056e85	d4f3c340cd597bfe	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	tokens-state	sync	8056e85	35fe462071c64a82	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	tokens-input	sync	8056e85	2c4d1974cec1ce5f	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	tokens-output	sync	8056e85	0fc5a03f6fa64e77	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	tokens-filters	sync	8056e85	cd4338e3120744d2	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	tokens-compat	sync	8056e85	70361fc000dc1423	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	tokens-flags	sync	8056e85	28c6b44e905b9fd7	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	review-state	sync	8056e85	f2764bb90ba87d4c	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	review-scope	sync	8056e85	55eefa21b04b1917	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	review-independent	sync	8056e85	11c80cd9a3cdd040	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	review-verdict	sync	8056e85	11b7eaa4f5eec5e0	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	review-limit	sync	8056e85	848b795d4321a9f8	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	review-proof	sync	8056e85	2324c9cead095513	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	review-legacy	sync	8056e85	02f22f28b9ea0584	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	review-format	sync	8056e85	49f7b3dbf3b7e2d1	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	review-boundary	sync	8056e85	c21c64462c9b3a59	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:40Z	review-resume	sync	8056e85	e2159addfd100d33	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	ui-preferences	sync	8056e85	d388e305748d1e7c	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	automatic-tools	sync	8056e85	e4fd6f9ca66fd567	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	installed-tools	sync	8056e85	f945e45c605c2e9c	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	shipment-flags	sync	8056e85	b3772c81091f6fe1	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	model-evidence	sync	8056e85	7d99627d71341e8b	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	release-journey	sync	8056e85	4bee266e67daf9ab	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	operator-results	sync	8056e85	41c763b5ed031d96	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	cache-codex	sync	8056e85	77be385e3625b2a5	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	cache-claude	sync	8056e85	7bd6cad91d168501	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	cache-unknown	sync	8056e85	f313a611f5d6edf3	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	cache-totals	sync	8056e85	ba2444cc04eb67a1	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	cache-table	sync	8056e85	fc10b09b5c395570	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	cache-cli	sync	8056e85	2669fe3aad5b42ed	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	timeout-classification	sync	8056e85	31123a6a938b1539	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	path-hints	sync	8056e85	483ba001cdfa0830	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	path-limit	sync	8056e85	7f46455456420970	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	fast-review-clock	sync	8056e85	db5c895217da512e	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	fast-review-gate	sync	8056e85	23b956c65735afb5	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	fast-review-progress	sync	8056e85	db5c895217da512e	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	fast-review-parts	sync	8056e85	db5c895217da512e	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	fast-review-checks	sync	8056e85	a48c258a9fd3ce2a	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	ledger-symbols	sync	8056e85	372ff1adb96e0e14	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	ledger-update	sync	8056e85	fcf41a8360a31b67	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	ledger-refusal	sync	8056e85	fcf41a8360a31b67	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	ledger-race	sync	8056e85	fcf41a8360a31b67	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	quick-review	sync	8056e85	683dda800a05ee6c	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
+2026-12-21T13:21:41Z	review-cleanup	sync	8056e85	26ebabfe128cd340	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds

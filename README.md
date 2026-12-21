@@ -6,6 +6,8 @@
 
 **[Review only what changed](#review-only-the-delta).** On one five-file change, six regression tests failed. With `--quick`, AOPS stopped in **1.74 seconds** before calling a model. The same change took 26.07 seconds with the reviewer and tests running together. Both runs blocked approval. [See the timings, costs and timeout cases](verify/README.md#four-second-review-target).
 
+**Would your cart accept an order for zero apples?** [Run the example in Google Colab](https://colab.research.google.com/github/kapilnchauhan77/aops/blob/main/examples/quick-review.ipynb) or [see the test results on GitHub](examples/quick-review.ipynb). The notebook adds one equals sign. AOPS catches the bug before it calls a model. You need no API keys.
+
 New code still needs an independent reviewer. The default budget is 55 seconds. In an [84-file trial](verify/README.md#timing-and-proof-scope), four parallel calls found all six planted defects in **38.88 seconds**. We haven't classified the eight other findings. A timeout preserves the work and leaves the review incomplete.
 
 Suppose Claude Code edits a parser and hits its quota before running the tests. If Codex is next, it gets the brief, the reason Claude stopped and any saved progress note. With a task key, aops also checks which Git paths changed during the failed write attempt. Codex can inspect the edit and run the tests.

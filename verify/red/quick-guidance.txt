@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_ledger_delta.QuickGuidance
+# defect: bin/aops:8633 edit: Tie every command to review handlers when selecting quick timing.
+# exit: 1
+# digest: 54cb84e577f6c85e
+FAIL  quick-guidance. a planted defect made the check fail at bin/aops:8633: edit: Tie every command to review handlers when selecting quick timing. (exit 1)
+.F
+======================================================================
+FAIL: test_review_instructions_do_not_invalidate_checkpoint_evidence (test_ledger_delta.QuickGuidance.test_review_instructions_do_not_invalidate_checkpoint_evidence) (command='cmd_checkpoint')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_ledger_delta.py", line 84, in test_review_instructions_do_not_invalidate_checkpoint_evidence
+    self.assertEqual(same, command == "cmd_checkpoint")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False != True
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.624s
+
+FAILED (failures=1)

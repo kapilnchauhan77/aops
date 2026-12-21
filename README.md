@@ -6,7 +6,7 @@
 
 **[Review only what changed](#review-only-the-delta).** On one five-file change, six regression tests failed. With `--quick`, AOPS stopped in **1.74 seconds** before calling a model. The same change took 26.07 seconds with the reviewer and tests running together. Both runs blocked approval. [See the timings, costs and timeout cases](verify/README.md#four-second-review-target).
 
-**Would your cart accept an order for zero apples?** [Run the example in Google Colab](https://colab.research.google.com/github/kapilnchauhan77/aops/blob/main/examples/quick-review.ipynb) or [see the test results on GitHub](examples/quick-review.ipynb). The notebook adds one equals sign. AOPS catches the bug before it calls a model. You need no API keys.
+**Would your cart accept an order for zero apples?** [Run the example in Google Colab](https://colab.research.google.com/github/kapilnchauhan77/aops/blob/main/examples/quick-review.ipynb), [watch the 65-second walkthrough](https://youtu.be/3C3me8gv2P8) or [see the test results on GitHub](examples/quick-review.ipynb). The notebook adds one equals sign. AOPS catches the bug before it calls a model. You need no API keys.
 
 New code still needs an independent reviewer. The default budget is 55 seconds. In an [84-file trial](verify/README.md#timing-and-proof-scope), four parallel calls found all six planted defects in **38.88 seconds**. We haven't classified the eight other findings. A timeout preserves the work and leaves the review incomplete.
 
@@ -323,7 +323,7 @@ A successful build can still have `shipment.ready` set to `false`. For a release
 ```
 
 ```sh
-aops run --task-type backend-build --prompt-file ../task.txt --acceptance-file ../acceptance.json --json
+aops run --quick --task-key release-check --task-type backend-build --prompt-file ../task.txt --acceptance-file ../acceptance.json --json
 aops ship-check --prompt-file ../task.txt --acceptance-file ../acceptance.json --json
 ```
 
@@ -368,7 +368,7 @@ aops checks the saved session ID and working directory before starting Claude. M
 Give long tasks a unique key. Keep the brief so you can supply it again.
 
 ```sh
-aops run --task-type backend-build --task-key parser-fix \
+aops run --quick --task-type backend-build --task-key parser-fix \
   --prompt-file brief.txt --cwd "$PWD" --json
 ```
 
@@ -378,7 +378,7 @@ Retries within the same run happen automatically while eligible accounts remain.
 aops checkpoint list
 aops checkpoint show parser-fix
 git status --short
-aops run --task-type backend-build --task-key parser-fix \
+aops run --quick --task-type backend-build --task-key parser-fix \
   --prompt-file brief.txt --cwd "$PWD" --resume --json
 ```
 
@@ -429,7 +429,7 @@ Inspect the matching keys before you choose one. A saved note can be stale. A ru
 key=auto-REPLACE_ME
 aops checkpoint show "$key"
 # Check any edits and external actions before you resume.
-aops run --task-type backend-build --task-key "$key" --resume \
+aops run --quick --task-type backend-build --task-key "$key" --resume \
   --prompt-file brief.txt --cwd "$PWD" --json
 ```
 
@@ -529,10 +529,10 @@ Keyed records live under `$AOPS_HOME/checkpoints/`. They store selected progress
 
 ### Review only the delta
 
-Start with a Git branch and the original brief. Use the builder's actual operator name. Keep the same task key and brief as you commit fixes.
+Start each required review with `--quick`. Include it on `aops run` when the task includes a review. Use the actual builder and choose a unique task key for the change. Keep the same key and brief as you commit fixes.
 
 ```sh
-aops review --builder codex --prashanth --task-file brief.txt \
+aops review --quick --builder codex --prashanth --task-file brief.txt \
   --git-range main...HEAD --task-key parser-fix --json
 ```
 
@@ -544,7 +544,7 @@ The default review budget is **55 seconds**. Set `--review-budget` to 1 through 
 
 Use `--quick` for a four-second target on `review` or the review phase of `run`. AOPS reserves half a second for startup and shutdown. A shorter explicit budget still wins. Use the same `--task-key` across quick and normal reviews. If you omit the key, `--quick` and `--walkthrough` can identify a Git review by the checkout and task file. Changing the brief still requires a new review.
 
-If a quick review times out, retry the same review without `--quick`. No rebuild is needed. For a final check across components, add `--walkthrough`. Only a completed independent review can approve a new change.
+A timeout leaves the change unapproved. Only after a timeout, if you still need a verdict and the time limit allows it, retry the review once. Replace `--quick` with `--review-budget 55`. Keep the builder, key, inputs, checks, round and any `--walkthrough` flag unchanged. Respect shorter limits. Never repeat a build or an external action to get a review.
 
 AOPS splits inputs over 400,000 bytes at file boundaries, subject to available operator slots. Every part must return a valid verdict. One material finding blocks approval. Reviewers see their own parts, so use a focused follow-up to check contracts across parts. A single item over the limit or more than four parts requires a smaller diff. On a deadline, inspect `review_timing` or `review.status` and retry the unfinished review against the saved work. Keep a previous `--out` report separate from the latest command result.
 
@@ -567,21 +567,21 @@ Use the full installation. Keep the plan outside the checkout. For a project wit
 
 Review the command, interpreter, dependencies and checkout before you approve them. Save the inspected file's SHA-256 separately in `CHECK_SHA256`. The pin protects the plan bytes only. Commands can execute project code with your permissions. Use a trusted checkout.
 
+To run only local checks, use `aops check`. This command never calls a model.
+
 ```sh
-# Run local checks without a model.
 aops check --working-tree --check-plan ../checks.json --check-sha256 "$CHECK_SHA256" --json
+```
 
-# Run the same checks alongside a reviewer.
-aops review --builder codex --prashanth --task-file ../brief.txt --working-tree \
-  --check-plan ../checks.json --check-sha256 "$CHECK_SHA256" --json
+For an independent review, start with `--quick`. AOPS runs the pinned checks first. A failed check or a missing path stops the review before a model call. Standard mode runs the checks and reviewer together.
 
-# Run the pinned checks first and stop before the model if they fail or miss a path.
+```sh
 aops review --quick --builder codex --prashanth --task-file ../brief.txt \
   --task-key parser-fix --working-tree --check-plan ../checks.json \
   --check-sha256 "$CHECK_SHA256" --json
 ```
 
-Pass both check flags to `aops run` for a reviewed software build. Range checks require a clean checkout at the requested tip. Working-tree checks use the [checkout guard](#review-a-change) and include untracked paths. Use a checkout without symlinks, submodules or Git environment overrides for checked reviews. AOPS runs up to two matching checks at once. No matches, uncovered files, failures, unavailable tools, changed inputs or expired time prevent approval. Keep claims narrow and list any assumptions in `assumptions`.
+Pass both check flags to `aops run --quick` for a reviewed software build. Range checks require a clean checkout at the requested tip. Working-tree checks use the [checkout guard](#review-a-change) and include untracked paths. Use a checkout without symlinks, submodules or Git environment overrides for checked reviews. AOPS runs up to two matching checks at once. No matches, uncovered files, failures, unavailable tools, changed inputs or expired time prevent approval. Keep claims narrow and list any assumptions in `assumptions`.
 
 | Kind | Approved command | Evidence |
 | --- | --- | --- |
@@ -620,12 +620,12 @@ If you interrupt a review or repair, inspect the completed build and any partial
 For a change built outside the router, give another operator the original requirement and the diff. Run this from the target Git checkout with your requirement saved in `brief.txt`.
 
 ```sh
-aops review --prashanth --builder codex --task-file brief.txt --working-tree --cwd "$PWD" --json
+aops review --quick --prashanth --builder codex --task-key parser-fix --task-file brief.txt --working-tree --cwd "$PWD" --json
 ```
 
 New registries set `prashanth: true` under `task_types.code-review`. The default report ranks findings by severity and gives the problem, impact and fix. Use `--walkthrough` for a complete pass with supported strengths. Existing registries can add the setting or pass `--prashanth`. Use `aops review --no-prashanth` for the original verdict format. Standalone reviews never start repairs.
 
-With `aops run --task-type code-review`, the brief controls the answer format. The configured review style applies where the brief leaves it open. Use `--no-prashanth` to remove that guidance while keeping the task rules. Use `--prashanth` to require a validated report. With `--json`, the original reply stays in `answer`, the parsed findings in `report` and the rendered review in `markdown`. These flags apply to standalone reviews. Software builds trigger independent review automatically.
+With `aops run --quick --task-type code-review`, the brief controls the answer format. The configured review style applies where the brief leaves it open. Use `--no-prashanth` to remove that guidance while keeping the task rules. Use `--prashanth` to require a validated report. With `--json`, the original reply stays in `answer`, the parsed findings in `report` and the rendered review in `markdown`. These flags apply to standalone reviews. Software builds trigger independent review automatically.
 
 Avoid a duplicate review when `aops run` already returned an approval for the same inputs.
 
@@ -646,7 +646,7 @@ Starting with v0.12.0, the standalone CLI includes seven checks for software wor
 | R3 | A5 challenges what regression tests assert. A6 exercises public interfaces and real integrations where authorized. A7 separates verified, simulated and untested paths in the release report. |
 
 ```sh
-aops review --builder codex --round R1 --task-file brief.txt --working-tree --cwd "$PWD" --json
+aops review --quick --builder codex --task-key ticket-submit --round R1 --task-file brief.txt --working-tree --cwd "$PWD" --json
 ```
 
 Each call requests one independent review. Omit `--round` for a general review. For a release, the caller runs R1, R2 and R3 in order with the current changes and evidence. Limit fixes to two cycles and report any unresolved risks. The flag selects a focus. It does not schedule later rounds, enforce a counter or publish a release.
@@ -688,7 +688,7 @@ A reviewer once [rejected a live feature](examples/review-cost.md) because we se
 To catch edits during a review of uncommitted work, run this from the checkout root. Use a build from `main` that lists `--guard-worktree` in `aops review --help`.
 
 ```sh
-aops review --builder codex --working-tree --guard-worktree --json
+aops review --quick --builder codex --task-key guard-edit --working-tree --guard-worktree --json
 ```
 
 The guard checks HEAD, the Git index entries, and the paths, bytes, and executable bits of tracked files and non-ignored untracked files. It skips ignored untracked files and empty folders. It requires a checkout with a commit and refuses symlinks, nested Git repositories, submodules, unmerged entries, and special files among the inputs it checks. You can also pass `--expect-head` or `--expect-file`.
@@ -721,7 +721,7 @@ Checking `handoff.html` alone missed an outdated `handoff.css` in our test. For 
 
 ```sh
 aops manifest --cwd ./trusted-export > expected.json
-aops review --builder codex --cwd ./review-copy --expect-manifest expected.json \
+aops review --quick --builder codex --task-key export-check --cwd ./review-copy --expect-manifest expected.json \
   --task-file brief.txt --diff-file change.diff --json
 ```
 
@@ -805,7 +805,7 @@ This reads your local ledger without contacting a provider. For each task type i
 To apply a limit to one run, use the same flag with `run` or `review`.
 
 ```sh
-aops run --task-type backend-build --prompt-file task.txt --cwd "$PWD" \
+aops run --quick --task-type backend-build --prompt-file task.txt --cwd "$PWD" \
   --task-key parser-fix --timeout 1800 --retry-budget 40m --max-wait 0 --json
 ```
 

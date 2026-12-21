@@ -1,0 +1,20 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if args.cmd in (\"review\", \"run\") and args.quick:",
+    "replace": "if args.fn in (cmd_review, cmd_run) and args.quick:",
+    "why": "Tie every command to review handlers when selecting quick timing."
+  },
+  {
+    "file": "skills/distribute/SKILL.md",
+    "find": "aops run --quick --task-key change-42",
+    "replace": "aops run --task-key change-42",
+    "why": "Run a software build without requesting quick review."
+  },
+  {
+    "file": "skills/distribute/SKILL.md",
+    "find": "aops review --quick --prashanth --builder codex --task-key change-42",
+    "replace": "aops review --quick --prashanth --builder codex --task-key another-task",
+    "why": "Lose the task key between the example build and review."
+  }
+]

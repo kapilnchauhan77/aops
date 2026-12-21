@@ -369,6 +369,13 @@ class ReviewFlow(unittest.TestCase):
         self.assertEqual(len(self.calls()), 1)
         self.assertNotIn("review", result)
 
+    def assert_quick_retry(self, message):
+        self.assertIn("Only after a timeout", message)
+        self.assertIn("Replace --quick with --review-budget 55", message)
+        self.assertIn("same key, scope, checks, round and walkthrough", message)
+        self.assertIn("Never repeat the build or external actions", message)
+        self.assertIn("no new approval", message)
+
     def test_freeform_review_preserves_caller_format_and_task_rules(self):
         routing = self.home / "routing.yaml"
         routing.write_text(
@@ -389,6 +396,9 @@ class ReviewFlow(unittest.TestCase):
                     self.assertEqual(prompt.strip(), brief)
                 else:
                     self.assertIn("A1.", prompt)
+                    self.assertIn("aops review --quick --round R1, R2 or R3", prompt)
+                    self.assertIn("--task-key", prompt)
+                    self.assert_quick_retry(prompt)
                 if flags:
                     self.assertNotIn("Prashanth", prompt)
                 else:
@@ -456,12 +466,13 @@ class ReviewFlow(unittest.TestCase):
             result = hook("Stop")
             self.assertEqual(result["decision"], "continue" if ag else "block")
             self.assertIn("100x", result["reason"])
-            self.assertIn("aops review --prashanth", result["reason"])
+            self.assertIn("aops review --quick --prashanth --builder NAME --task-key KEY", result["reason"])
+            self.assert_quick_retry(result["reason"])
             self.assertNotIn("reason", hook("Stop"))
         (self.cwd / "card.css").write_text(".card { color: black }")
         hook("PostToolUse", toolCall=dict(name="edit_file", args=dict(Path="card.css")))
         reminder = hook("Stop")["reason"]
-        self.assertIn("aops review --prashanth", reminder)
+        self.assertIn("aops review --quick --prashanth", reminder)
         self.assertNotIn("incomplete verification", reminder)
         (self.cwd / "newsletter.html").write_text("<p>April news</p>")
         hook("UserPromptSubmit", lastUserInput="Please write an HTML newsletter.")

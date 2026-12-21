@@ -43,6 +43,7 @@
     <h1>What survives an account switch?</h1>
     <p>aops routes work between coding agents like Claude Code and Codex. Pick a failure to see what the next worker received in an offline test.</p>
   </div>
+  <p class="qr-jump"><a href="#quick-review">See how a failing test stops a quick review</a></p>
   <p id="notice" hidden>Loading recorded results…</p>
   <noscript><p>Enable JavaScript to switch examples or <a href="handoffs.json">read the captured data</a>.</p></noscript>
   <section id="demo" hidden aria-label="Handoff explorer">
@@ -88,6 +89,43 @@ cd aops
 python3 examples/handoff.py</code></pre>
       <button id="copy" aria-live="polite">Copy</button>
     </div>
+  </section>
+  <section class="qr" id="quick-review" aria-labelledby="qr-title">
+    <h2 id="qr-title">Would your cart accept an order for zero apples?</h2>
+    <p>These results come from the quick review notebook. The cart should reject orders for fewer than one apple.</p>
+    <div class="qr-example">
+      <div class="qr-grid">
+        <div>
+          <h3>One extra equals sign lets zero through</h3>
+          <pre><code>def accepts(quantity):
+    return quantity &gt;<mark>=</mark> 0</code></pre>
+          <p>The zero test failed. <code>aops review --quick</code> returned <code>checks_failed</code> before calling a model. No reviewer gave a verdict.</p>
+        </div>
+        <table aria-label="Cart test results before the fix">
+          <thead><tr><th scope="col">Apples</th><th scope="col">Expected</th><th scope="col">Actual</th><th scope="col">Test</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">-1</th><td>Reject</td><td>Reject</td><td class="ok">Passed</td></tr>
+            <tr><th scope="row">0</th><td>Reject</td><td>Accept</td><td class="bad">Failed</td></tr>
+            <tr><th scope="row">1</th><td>Accept</td><td>Accept</td><td class="ok">Passed</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <details class="qr-fix">
+        <summary><span class="qr-show">Show the fix</span><span class="qr-hide">Hide the fix</span></summary>
+        <div class="qr-grid">
+          <div>
+            <h3>Set the minimum to one apple</h3>
+            <pre><code>def accepts(quantity):
+    return quantity &gt;= <mark>1</mark></code></pre>
+          </div>
+          <p>The cart now rejects both -1 and 0 and accepts 1. All three local tests passed with <code>aops check</code>. No model ran. The change still needs independent review.</p>
+        </div>
+      </details>
+    </div>
+    <p class="qr-links">
+      <a href="https://colab.research.google.com/github/kapilnchauhan77/aops/blob/main/examples/quick-review.ipynb">Run the notebook in Colab</a>
+      <a href="https://github.com/kapilnchauhan77/aops#review-only-the-delta">Review only the changed code</a>
+    </p>
   </section>
 </main>
 <footer><a href="handoff.html">Write a handoff note</a><a href="https://github.com/kapilnchauhan77/aops#resume-after-an-account-switch">Checkpoint guide</a><a href="https://github.com/kapilnchauhan77/aops/issues">Report an issue</a><a href="https://github.com/kapilnchauhan77/aops/blob/main/LICENSE">MIT license</a></footer>

@@ -81,7 +81,35 @@ dd, pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 15px/1.55 var(--
 .command button { color: var(--blue); border-color: var(--line) }
 .command button:hover { background: #e6ecff }
 footer { font-size: 14px; gap: 22px; flex-wrap: wrap; padding: 24px 0 34px; border-top: 1px solid var(--line) }
+.qr-jump { margin: -12px 0 28px }
+.qr-jump a, .qr-links a { display: inline-flex; align-items: center; min-height: 44px }
+.qr { padding: 38px 0 46px; border-top: 1px solid var(--line) }
+.qr > p { margin-top: 12px; font-size: 16px }
+.qr-example { background: white; border: 1px solid var(--line); margin-top: 24px }
+.qr-grid { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(18px,4vw,52px); padding: clamp(16px,2.6vw,28px) }
+.qr-grid > * { min-width: 0 }
+.qr h3 { margin: 0; font-size: 19px; letter-spacing: -.02em; line-height: 1.25 }
+.qr pre { margin-top: 14px; padding: 12px 14px; background: #eef1fd; font: 14px/1.6 var(--mono) }
+.qr mark { background: #ffd8b0; color: #7a2f00; font-weight: 700; border-bottom: 2px solid #b95213 }
+.qr-fix mark { background: #bdf4e4; color: #05523d; border-color: #047255 }
+.qr-grid p { font-size: 16px }
+.qr pre + p { margin-top: 14px }
+.qr table { width: 100%; border-collapse: collapse; font-size: 15px }
+.qr th, .qr td { text-align: left; padding: 10px 4px 10px 0; border-bottom: 1px solid var(--line) }
+.qr thead th { font-weight: 600; color: var(--muted) }
+.qr tbody th { font: 15px var(--mono) }
+.qr .ok { color: #006d4f }
+.qr .bad { color: #9c430d; font-weight: 700 }
+.qr-fix { border-top: 1px solid var(--line) }
+.qr-fix summary { padding: 12px clamp(16px,2.6vw,28px); color: var(--blue); font-weight: 650; cursor: pointer }
+.qr-fix summary:hover { background: #e6ecff }
+.qr-fix summary:focus-visible { outline: 3px solid #b64900; outline-offset: 4px }
+.qr-fix .qr-hide, .qr-fix[open] .qr-show { display: none }
+.qr-fix[open] .qr-hide { display: inline }
+.qr-fix .qr-grid { padding-top: 6px }
+.qr-links { display: flex; flex-wrap: wrap; column-gap: 28px }
 @media (max-width: 840px) {
+  .qr-grid { grid-template-columns: 1fr }
   .sheet, .reproduce { grid-template-columns: 1fr }
   .reproduce { gap: 18px }
   .reproduce p { max-width: 65ch }
@@ -95,6 +123,9 @@ footer { font-size: 14px; gap: 22px; flex-wrap: wrap; padding: 24px 0 34px; bord
   nav { font-size: 14px; gap: 13px }
   .star { padding: 10px; gap: 6px }
   .intro { margin-bottom: 22px }
+  .qr-jump { margin-top: -6px }
+  .qr table, .qr tbody th { font-size: 14px }
+  .qr-links { flex-direction: column }
   .choices button { font-size: 14px; padding: 12px 7px; line-height: 1.3 }
   .command { flex-direction: column; padding: 15px }
   .bar h2 { font-size: 18px }

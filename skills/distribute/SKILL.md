@@ -7,6 +7,8 @@ description: Use aops to route a bounded task to a configured agent CLI or reque
 
 If `AOPS_DEPTH` is set, complete the assigned work in this session. Keep delegation and independent review with the caller. If another operator could finish and you are blocked, start your reply with `CANNOT: <specific reason>` and list any files you changed. Report negative findings normally.
 
+**Prerequisite.** Copying `skills/*` does not copy the `aops` executable. The caller runs `command -v aops`. If it prints nothing, `aops` is not installed or not on `PATH`. With the user's approval, follow [Install aops](https://github.com/kapilnchauhan77/aops#install-aops), which also covers `PATH`, or in Claude Code use the [plugin](https://github.com/kapilnchauhan77/aops#claude-code-plugin), which bundles the CLI. Without approval, report that `aops` is unavailable. Do not set up accounts or change configuration unasked.
+
 As the caller, use `aops routes` to choose a configured task type. Write a brief with the deliverable, scope, inputs, and how to check the result. Send only material the configured operators may access. Use separate working directories for concurrent edits.
 
 The parent starts every required review with `--quick`, including `aops run` for software builds with review and `--task-type code-review`. Replace `change-42` with a key unique to this task and keep it across fixes. Routed workers leave reviews and retries to the parent.

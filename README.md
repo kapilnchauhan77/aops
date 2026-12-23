@@ -82,7 +82,7 @@ The demo runs the real router with two local mock operators. The first deliberat
 
 [![Terminal recording of the offline handoff between two mock workers](docs/fallback-demo.gif)](https://youtu.be/xWbYDPRttZw)
 
-[Watch the 52-second walkthrough](https://youtu.be/xWbYDPRttZw) · [Download the demos](https://github.com/kapilnchauhan77/aops/releases/tag/v0.1.0)
+[Watch the 52-second walkthrough](https://youtu.be/xWbYDPRttZw) · [Browse the AOPS demo playlist](https://www.youtube.com/playlist?list=PLL-iLTRmU8ck) · [Download the original demo videos](https://github.com/kapilnchauhan77/aops/releases/tag/v0.1.0)
 
 To reproduce the [browser examples](https://kapilnchauhan77.github.io/aops/), run `python3 examples/handoff.py` from this checkout. Add `--check` to compare all three runs with the published data.
 
@@ -173,7 +173,13 @@ aops_config="$(mktemp -d)" &&
   aops routes
 ```
 
-Warnings about disabled routes are expected until you enable providers. The [starter configuration](examples/operators.yaml) uses `auto_discover: false`. Older configurations without this field retain automatic discovery. To prevent automatic discovery for a shell, set `AOPS_NO_DISCOVER=1`. To preview which local profiles aops can discover, run `aops discover --dry-run` and keep its output private.
+Warnings about disabled routes are expected until you enable providers. The [starter configuration](examples/operators.yaml) sets `auto_discover: false`. Older configurations without this field retain automatic discovery. To turn off automatic discovery in this shell, run `export AOPS_NO_DISCOVER=1`.
+
+[Preview local profiles](https://youtube.com/shorts/QVijLAsByJc) with `aops discover --dry-run`. It shows proposed edits to `operators.yaml` without saving them or calling a model. Keep the output private.
+
+If you see `no changes`, check your configured CLIs with `aops list`. An installed CLI can show `DISABLED`. Missing CLIs also show `(not installed)`. Discovery skips manually disabled operators, including Codex and Claude Code in the starter configuration.
+
+If Codex is installed, try `aops operator enable codex` in the trial shell above and repeat the preview. This saves the setting in the temporary configuration. Close that shell to return to your usual setup.
 
 </details>
 

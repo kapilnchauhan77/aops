@@ -488,12 +488,24 @@ The [Codex hook](https://learn.chatgpt.com/docs/hooks#posttooluse) reads file he
 
 The plugin bundles the CLI, the [distribute skill](skills/distribute/SKILL.md) and two checkpoint hooks. It runs in Claude Code on macOS, Linux or WSL with Python 3.10+. The bundled executable makes it incompatible with claude.ai.
 
-From a trusted project, install it for your local checkout. Repeat for each profile with its own Claude configuration.
+In a trusted project, use one of these installation options. Repeat for each profile with its own Claude configuration.
+
+If you already use [Build with Claude](https://github.com/davepoon/buildwithclaude), install AOPS from that marketplace.
+
+```sh
+claude plugin install aops@buildwithclaude --scope local
+```
+
+Otherwise, add the AOPS marketplace and install the plugin locally.
 
 ```sh
 claude plugin marketplace add kapilnchauhan77/aops --scope local
 claude plugin install aops@aops-tools --scope local
 ```
+
+To test the bundled CLI, run `claude plugin list --json` in that project. Find the AOPS entry and change to the directory shown in `installPath`. Keep the full output private.
+
+Run `./bin/aops demo` in that directory. The demo uses two simulated accounts and ends with `Beta verified the subtotal and finished with 21 + 5 = 26.` Return to your project before starting Claude Code.
 
 For checkpoint hooks alone, start a fresh session with a [task key](#claude-code-in-orca). The plugin provides `aops` inside Claude Code. To set up routing from your terminal, [install and initialize the CLI](#install-aops), then [configure accounts](#configure-accounts). Use `/aops:distribute` in Claude Code to route a task or request independent review.
 

@@ -29,6 +29,7 @@ import signal
 import stat
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 
@@ -513,7 +514,8 @@ def _kill_group(proc):
 
 
 def _drain(fd, state):
-    """Read and discard output. Keep only a flag for a reported sorry."""
+    """Discard output. Retain only the requested diagnostic flags."""
+    marker = state.get("marker")
     tail = b""
     while True:
         try:
@@ -525,7 +527,9 @@ def _drain(fd, state):
         window = tail + chunk
         if _SORRY.search(window):
             state["sorry"] = True
-        tail = window[-64:]
+        if marker and marker.search(window):
+            state["matched"] = True
+        tail = window[-512:]
 
 
 def _record(check, matched, status, reason, started, exit_code=None, **extra):
@@ -545,7 +549,7 @@ def _record(check, matched, status, reason, started, exit_code=None, **extra):
     return record
 
 
-def _run_one(check, matched, root, deadline, cancel, live, lock):
+def _run_one(check, matched, root, deadline, cancel, live, lock, marker=None):
     started = time.monotonic()
     try:
         if cancel.is_set() or started >= deadline:
@@ -553,7 +557,7 @@ def _run_one(check, matched, root, deadline, cancel, live, lock):
         missing = _prerequisite(check, root)
         if missing:
             return _record(check, matched, "blocked", missing, started)
-        scan = check["kind"] == "lean"
+        scan = check["kind"] == "lean" or marker is not None
         try:
             proc = subprocess.Popen(
                 list(check["argv"]),
@@ -561,7 +565,7 @@ def _run_one(check, matched, root, deadline, cancel, live, lock):
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE if scan else subprocess.DEVNULL,
                 stderr=subprocess.STDOUT if scan else subprocess.DEVNULL,
-                env=_environment(),
+                env=check.get("isolated_env") or _environment(),
                 close_fds=True,
                 shell=False,
                 start_new_session=True,
@@ -570,7 +574,7 @@ def _run_one(check, matched, root, deadline, cancel, live, lock):
             return _record(check, matched, "blocked", "spawn_failed", started)
         with lock:
             live[proc.pid] = proc
-        state = {"sorry": False}
+        state = {"sorry": False, "marker": marker}
         reader = None
         if scan:
             reader = threading.Thread(target=_drain, args=(proc.stdout.fileno(), state), daemon=True)
@@ -615,10 +619,12 @@ def _run_one(check, matched, root, deadline, cancel, live, lock):
             reason = "deadline_exceeded" if time.monotonic() >= deadline else "check_time_cap"
             return _record(check, matched, "timeout", reason, started, reaped=reaped)
         code = proc.returncode
+        if marker is not None and code == 1 and state.get("matched") and not reader.is_alive():
+            return _record(check, matched, "failed", "expected_assertion", started, code)
         if code == 0:
             if reader is not None and reader.is_alive():
                 return _record(check, matched, "blocked", "diagnostics_incomplete", started, code)
-            if state["sorry"]:
+            if check["kind"] == "lean" and state["sorry"]:
                 return _record(check, matched, "failed", "sorry_reported", started, 0)
             return _record(check, matched, "passed", "exit_0", started, 0)
         return _record(
@@ -626,6 +632,17 @@ def _run_one(check, matched, root, deadline, cancel, live, lock):
         )
     except Exception:  # noqa: BLE001 - an unknown outcome must never become a pass
         return _record(check, matched, "failed", "internal_error", started)
+
+
+def check_counterexample(root, plan_bytes, expect, deadline):
+    """An approved failing test must emit the named assertion. Never retain the output."""
+    checks = _parse_plan(plan_bytes)
+    if len(checks) != 1 or checks[0]["kind"] != "test" or not re.fullmatch(r"[\w .:-]{4,120}", expect):
+        raise ValueError("Use one test and a short unique assertion message.")
+    marker = re.compile(rb"(?:^|\n)\s*(?:E\s+)?AssertionError(?: \[ERR_ASSERTION\])?: " +
+                        re.escape(expect.encode()) + rb"\r?\n")
+    return _run_one(checks[0], 1, _parse_root(root), _parse_deadline(deadline),
+                    threading.Event(), {}, threading.Lock(), marker)
 
 
 def _dispatch(selected, root, deadline):
@@ -663,7 +680,7 @@ def _overall(records, uncovered):
     return "passed"
 
 
-def run_checks(root: pathlib.Path, plan_bytes: bytes, changed: list[str], deadline: float) -> dict:
+def run_checks(root: pathlib.Path, plan_bytes: bytes, changed: list[str], deadline: float, *, isolated=False) -> dict:
     """Run every plan check whose covers match a changed path, once each.
 
     Raises ValueError for any invalid input before a process starts. The result
@@ -677,7 +694,19 @@ def run_checks(root: pathlib.Path, plan_bytes: bytes, changed: list[str], deadli
     paths = _parse_changed(changed)
     deadline = _parse_deadline(deadline)
     selected, uncovered = _select(checks, paths)
-    records = sorted(_dispatch(selected, root, deadline), key=lambda r: r["id"])
+    if isolated:
+        # Repository tools get no caller accounts, personal configuration or writable project cache.
+        with tempfile.TemporaryDirectory(prefix="aops-lint-") as home:
+            path = os.pathsep.join(item for item in os.get_exec_path()
+                                  if os.path.isabs(item) and not pathlib.Path(item).resolve().is_relative_to(root))
+            clean = {"HOME": home, "XDG_CACHE_HOME": home, "XDG_CONFIG_HOME": home, "TMPDIR": home,
+                     "CI": "1", "PATH": path, "LANG": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1",
+                     "PIP_NO_INDEX": "1", "npm_config_offline": "true", "CARGO_NET_OFFLINE": "true"}
+            selected = [({**check, "isolated_env": clean}, count) for check, count in selected]
+            records = _dispatch(selected, root, deadline)
+    else:
+        records = _dispatch(selected, root, deadline)
+    records.sort(key=lambda r: r["id"])
     return {
         "status": _overall(records, uncovered),
         "checks": records,

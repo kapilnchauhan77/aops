@@ -1,0 +1,60 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_learn_checks
+# defect: aops_tools/learn_checks.py:96 compare: != becomes ==
+# exit: 1
+# digest: a69b65450e55bf20
+FAIL  learn-guards. a planted defect made the check fail at aops_tools/learn_checks.py:96: compare: != becomes == (exit 1)
+FFF
+======================================================================
+FAIL: test_approved_local_check_blocks_drift_and_does_not_follow_symlinks (test_learn_checks.Regression.test_approved_local_check_blocks_drift_and_does_not_follow_symlinks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn_checks.py", line 66, in test_approved_local_check_blocks_drift_and_does_not_follow_symlinks
+    self.call(*args, "test_price.py")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_learn.py", line 27, in call
+    self.assertEqual(proc.returncode, code, proc.stderr or proc.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : aops: The approved test changed. Inspect it and approve a fresh check.
+
+
+======================================================================
+FAIL: test_missed_input_requires_real_red_green_and_separate_consent (test_learn_checks.Regression.test_missed_input_requires_real_red_green_and_separate_consent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn_checks.py", line 25, in test_missed_input_requires_real_red_green_and_separate_consent
+    self.assertEqual(self.red(ident)["state"], "red")
+                     ~~~~~~~~^^^^^^^
+  File "<project>/tests/test_learn_checks.py", line 17, in red
+    return self.call("red", ident, "--test", "test_price.py",
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     "--expect", "zero-quantity", code=code)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_learn.py", line 27, in call
+    self.assertEqual(proc.returncode, code, proc.stderr or proc.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : aops: The approved test changed. Inspect it and approve a fresh check.
+
+
+======================================================================
+FAIL: test_wrong_failure_or_changed_test_never_counts_as_a_fix (test_learn_checks.Regression.test_wrong_failure_or_changed_test_never_counts_as_a_fix)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn_checks.py", line 48, in test_wrong_failure_or_changed_test_never_counts_as_a_fix
+    self.red(ident)
+    ~~~~~~~~^^^^^^^
+  File "<project>/tests/test_learn_checks.py", line 17, in red
+    return self.call("red", ident, "--test", "test_price.py",
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     "--expect", "zero-quantity", code=code)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_learn.py", line 27, in call
+    self.assertEqual(proc.returncode, code, proc.stderr or proc.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : aops: The approved test changed. Inspect it and approve a fresh check.
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.672s
+
+FAILED (failures=3)

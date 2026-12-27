@@ -3445,3 +3445,272 @@ ts	id	event	commit	hash	note	result
 2026-12-21T13:21:41Z	review-cleanup	sync	8056e85	26ebabfe128cd340	Checked the shared quick timer selector, isolated handler dependencies, retries and agent instructions against the CLI. The public default stays unchanged.	holds
 2026-12-21T20:05:09Z	waived-docs-index-html	waive	3408c94		The cart example is static HTML and CSS. The browser handles the native details element. These files display recorded results without executing a test or deciding a verdict.	waived
 2026-12-21T20:05:09Z	waived-docs-style-css	waive	3408c94		The cart example is static HTML and CSS. The browser handles the native details element. These files display recorded results without executing a test or deciding a verdict.	waived
+2026-12-27T22:17:57Z	learn-events	add	a8a1457	11db65ad55d13b8f	request, task and tool return only a fixed label for a clear positive input, and None for negated, quoted, conditional, unsafe, failed, ambiguous, malformed or oversized input. They never echo input text.	unchecked
+2026-12-27T22:18:01Z	learn-events	run	a8a1457	11db65ad55d13b8f	exit 0, 0.5 s	holds
+2026-12-27T22:31:49Z	learn-environment	add	a8a1457	603fc26d8bbe58e1	Inspecting a repository returns the seven fixed fields with sorted fixed labels and safe relative paths only, ignores symlinks, caches, vendored and secret files, never runs project code, never exposes manifest values, and reports a malformed, oversized, conflicting or truncated scan as a fixed warning.	unchecked
+2026-12-27T22:31:50Z	learn-environment	run	a8a1457	603fc26d8bbe58e1	exit 0, 0.2 s	holds
+2026-12-27T22:32:53Z	learn-environment	mutate	a8a1457	603fc26d8bbe58e1	killed 115, survived 185, invalid 0. 300 planted of 1164 possible, seed 1. Report in verify/mutation/learn-environment.txt	killed 115 of 300
+2026-12-27T22:33:58Z	learn-environment	run	a8a1457	eaa6076620daea08	exit 0, 0.3 s	holds
+2026-12-27T22:35:07Z	learn-environment	mutate	a8a1457	eaa6076620daea08	killed 293, survived 7, invalid 0. 300 planted of 1164 possible, seed 1. Report in verify/mutation/learn-environment.txt	killed 293 of 300
+2026-12-27T22:35:15Z	learn-environment	run	a8a1457	87ed86c1a547cadf	exit 0, 0.3 s	holds
+2026-12-27T22:51:16Z	learn-events	amend	a8a1457	cccb18c58009aadd	was {"property":"request, task and tool return only a fixed label for a clear positive input, and None for negated, quoted, conditional, unsafe, failed, ambiguous, malformed or oversized input. They never echo input text.","covers":"aops_tools/learn_events.py,tests/test_learn_events.py,verify/edits/learn-events.json","command":"cd tests && python3 -B -m unittest test_learn_events","level":"sampled"} evidence: Use one changed-line mutation in the classifier with --file and --lines. The CLI rejects --edits with these flags.	unchecked
+2026-12-27T22:51:17Z	learn-flow	add	a8a1457	a8390db3cfa2b898	Only two distinct matching observations can offer a scoped rule. Activation is a separate decision and personal instructions require matching bytes.	unchecked
+2026-12-27T22:51:19Z	learn-guards	add	a8a1457	27c9f6160102cc7b	Reproducing a reviewed defect requires its named assertion. A fix requires a changed source, unchanged test and a pass. A failed active check blocks the next matching turn.	unchecked
+2026-12-27T22:51:20Z	learn-browser	add	a8a1457	ae6b209410b362fc	Browser rules accept local HTML and unprivileged loopback targets only. Invalid navigation cannot enable the rule.	unchecked
+2026-12-27T22:51:21Z	learn-share	add	a8a1457	bbd9840429f0ea9c	Only an exact separate confirmation can publish a generic template. Unknown delivery requires readback and cannot repeat the write.	unchecked
+2026-12-27T22:51:23Z	learn-routing	add	a8a1457	b93b1d58b44328af	A reported miss invalidates cached review context. An approved regression failure prevents reviewer calls and shipment. Explicit coverage remains mandatory.	unchecked
+2026-12-27T22:51:24Z	learn-usage	add	a8a1457	d4ab9032f6ab432c	Only enabled projects accumulate local evidence. Reports separate failures followed by passes from explicit feedback and exclude prompts, output and paths.	unchecked
+2026-12-27T22:51:25Z	project-checks	add	a8a1457	b99104cf7436e97c	Inventory runs no package scripts. Approved checks respect their exact configuration, isolated environment and file scope and refuse syntax, conflict, tool drift and failed lint before approval.	unchecked
+2026-12-27T22:56:08Z	learn-events	run	a8a1457	cccb18c58009aadd	exit 0, 0.3 s	holds
+2026-12-27T22:56:11Z	learn-events	mutate	a8a1457	cccb18c58009aadd	killed 1, survived 0, invalid 0. 1 planted of 2 possible, seed 1. Report in verify/mutation/learn-events.txt	killed 1 of 1
+2026-12-27T22:56:14Z	learn-flow	run	a8a1457	a8390db3cfa2b898	exit 0, 25.4 s	holds
+2026-12-27T22:57:16Z	learn-flow	mutate	a8a1457	a8390db3cfa2b898	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/learn-flow.txt	killed 1 of 1
+2026-12-27T22:57:18Z	learn-guards	run	a8a1457	27c9f6160102cc7b	exit 0, 10.8 s	holds
+2026-12-27T22:57:46Z	learn-guards	mutate	a8a1457	27c9f6160102cc7b	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/learn-guards.txt	killed 1 of 1
+2026-12-27T22:57:48Z	learn-browser	run	a8a1457	ae6b209410b362fc	exit 0, 3 s	holds
+2026-12-27T22:58:00Z	learn-browser	mutate	a8a1457	ae6b209410b362fc	killed 1, survived 0, invalid 0. 1 planted of 2 possible, seed 1. Report in verify/mutation/learn-browser.txt	killed 1 of 1
+2026-12-27T22:58:03Z	learn-share	run	a8a1457	bbd9840429f0ea9c	exit 0, 6.4 s	holds
+2026-12-27T22:58:22Z	learn-share	mutate	a8a1457	bbd9840429f0ea9c	killed 1, survived 0, invalid 0. 1 planted of 4 possible, seed 7. Report in verify/mutation/learn-share.txt	killed 1 of 1
+2026-12-27T22:58:26Z	learn-routing	run	a8a1457	b93b1d58b44328af	exit 0, 23.1 s	holds
+2026-12-27T22:59:34Z	learn-routing	mutate	a8a1457	b93b1d58b44328af	killed 1, survived 0, invalid 0. 1 planted of 13 possible, seed 13. Report in verify/mutation/learn-routing.txt	killed 1 of 1
+2026-12-27T22:59:36Z	learn-usage	run	a8a1457	d4ab9032f6ab432c	exit 0, 8.5 s	holds
+2026-12-27T23:00:01Z	learn-usage	mutate	a8a1457	d4ab9032f6ab432c	killed 0, survived 1, invalid 0. 1 planted. Report in verify/mutation/learn-usage.txt	killed 0 of 1
+2026-12-27T23:00:03Z	project-checks	run	a8a1457	3a6bddf5af36b5e6	exit 0, 9.8 s	holds
+2026-12-27T23:00:25Z	project-checks	mutate	a8a1457	3a6bddf5af36b5e6	killed 1, survived 0, invalid 0. 1 planted of 3 possible, seed 2. Report in verify/mutation/project-checks.txt	killed 1 of 1
+2026-12-27T23:00:27Z	learn-environment	run	a8a1457	d224e4d2d3f4758d	exit 0, 0.5 s	holds
+2026-12-27T23:00:30Z	learn-environment	mutate	a8a1457	d224e4d2d3f4758d	killed 1, survived 0, invalid 0. 1 planted of 2 possible, seed 7. Report in verify/mutation/learn-environment.txt	killed 1 of 1
+2026-12-27T23:10:39Z	learn-flow	run	a8a1457	7d71e542785eebb6	exit 0, 9.2 s	holds
+2026-12-27T23:11:01Z	learn-flow	mutate	a8a1457	7d71e542785eebb6	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/learn-flow.txt	killed 1 of 1
+2026-12-27T23:11:02Z	learn-guards	run	a8a1457	ec34b53f916823b4	exit 0, 3.6 s	holds
+2026-12-27T23:11:11Z	learn-guards	mutate	a8a1457	ec34b53f916823b4	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/learn-guards.txt	killed 1 of 1
+2026-12-27T23:11:12Z	learn-routing	run	a8a1457	25809088d433e732	exit 0, 7.8 s	holds
+2026-12-27T23:11:38Z	learn-routing	mutate	a8a1457	25809088d433e732	killed 1, survived 0, invalid 0. 1 planted of 13 possible, seed 13. Report in verify/mutation/learn-routing.txt	killed 1 of 1
+2026-12-27T23:11:39Z	learn-usage	run	a8a1457	1b5b1eb1ac4c374a	exit 0, 2.5 s	holds
+2026-12-27T23:11:48Z	learn-usage	mutate	a8a1457	1b5b1eb1ac4c374a	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/learn-usage.txt	killed 1 of 1
+2026-12-27T23:11:50Z	suite-state	run	a8a1457	4cbf7c3edb4e4a88	exit 0, 0.6 s	holds
+2026-12-27T23:11:51Z	software-scope	run	a8a1457	4a3d546ad47c1fd1	exit 0, 0.6 s	holds
+2026-12-27T23:11:51Z	worker-result	run	a8a1457	422b2bee930e2f83	exit 0, 0.2 s	holds
+2026-12-27T23:11:52Z	checkpoint-resume	run	a8a1457	18c4d3f50f948656	exit 0, 1.7 s	holds
+2026-12-27T23:11:53Z	named-files	run	a8a1457	f9c21be43c40a85e	exit 0, 1.7 s	holds
+2026-12-27T23:11:55Z	editor-stop	run	a8a1457	7a09266f25a81eab	exit 0, 2.2 s	holds
+2026-12-27T23:11:57Z	find-state	run	a8a1457	fbb51e1d8611a945	exit 0, 3.6 s	holds
+2026-12-27T23:12:01Z	find-replace	run	a8a1457	e3a93d471382bd81	exit 0, 0.6 s	holds
+2026-12-27T23:12:01Z	find-caller	run	a8a1457	fe24a7dd79b9d80e	exit 0, 0.4 s	holds
+2026-12-27T23:12:02Z	find-match	run	a8a1457	a1422eda9952ba26	exit 0, 1.3 s	holds
+2026-12-27T23:12:03Z	find-read	run	a8a1457	7f010b2c20d8c211	exit 0, 0.7 s	holds
+2026-12-27T23:12:04Z	find-clear	run	a8a1457	de2de1210485a82e	exit 0, 0.6 s	holds
+2026-12-27T23:12:05Z	demo-state	run	a8a1457	0396126911549036	exit 0, 0.3 s	holds
+2026-12-27T23:12:05Z	demo-attempt	run	a8a1457	a5f697d906055f9c	exit 0, 0.6 s	holds
+2026-12-27T23:12:05Z	demo-caller	run	a8a1457	f3bf67d7b318ec4d	exit 0, 0.7 s	holds
+2026-12-27T23:12:06Z	demo-complete	run	a8a1457	afa15fe069fadfed	exit 0, 0.6 s	holds
+2026-12-27T23:12:07Z	demo-isolate	run	a8a1457	f8ac5de991d00d08	exit 0, 0.6 s	holds
+2026-12-27T23:12:07Z	demo-time	run	a8a1457	7794327e8e05ad92	exit 0, 2.3 s	holds
+2026-12-27T23:12:10Z	demo-receipt	run	a8a1457	063adac1dec5a1c2	exit 0, 0.6 s	holds
+2026-12-27T23:12:10Z	demo-router	run	a8a1457	cbd862040b9a1c68	exit 0, 8.2 s	holds
+2026-12-27T23:12:18Z	price-session	run	a8a1457	653298b1b01afea6	exit 0, 1.5 s	holds
+2026-12-27T23:12:20Z	price-followup	run	a8a1457	124afdca322a74a3	exit 0, 1.2 s	holds
+2026-12-27T23:12:21Z	price-native	run	a8a1457	980993bfe92affbe	exit 0, 0.6 s	holds
+2026-12-27T23:12:22Z	price-history	run	a8a1457	bc80cb75bc4f0351	exit 0, 0.4 s	holds
+2026-12-27T23:12:22Z	price-total	run	a8a1457	68b279823340aa06	exit 0, 0.4 s	holds
+2026-12-27T23:12:23Z	price-timeout	run	a8a1457	7e02a97abd890721	exit 0, 4.1 s	holds
+2026-12-27T23:12:27Z	output-state	run	a8a1457	beda7686f24a94c9	exit 0, 1.3 s	holds
+2026-12-27T23:12:28Z	output-bound	run	a8a1457	19e346517677abe5	exit 0, 2.7 s	holds
+2026-12-27T23:12:31Z	output-next	run	a8a1457	bc368b959c1e8b4a	exit 0, 1.3 s	holds
+2026-12-27T23:12:32Z	output-resume	run	a8a1457	611fe021676f5a32	exit 0, 1.6 s	holds
+2026-12-27T23:12:34Z	output-private	run	a8a1457	2c3578974bb55641	exit 0, 1.3 s	holds
+2026-12-27T23:12:35Z	output-stop	run	a8a1457	122a726cc358d752	exit 0, 1.2 s	holds
+2026-12-27T23:12:36Z	report-state	run	a8a1457	f2f5ec63c85c8432	exit 0, 0.3 s	holds
+2026-12-27T23:12:36Z	report-mode	run	a8a1457	94962a7ef3c96532	exit 0, 2 s	holds
+2026-12-27T23:12:39Z	report-transfer	run	a8a1457	9fdc5a1995d13a0b	exit 0, 0.2 s	holds
+2026-12-27T23:12:39Z	report-runs	run	a8a1457	626d9862da0f4def	exit 0, 1.1 s	holds
+2026-12-27T23:12:40Z	report-privacy	run	a8a1457	f23444529183816c	exit 0, 1.1 s	holds
+2026-12-27T23:12:41Z	report-guard	run	a8a1457	00f5d14967673a25	exit 0, 2.3 s	holds
+2026-12-27T23:12:43Z	report-ready	run	a8a1457	e3370d96e3aa8d40	exit 0, 0.4 s	holds
+2026-12-27T23:12:44Z	report-reset	run	a8a1457	d1e557b87c977a49	exit 0, 0.3 s	holds
+2026-12-27T23:12:44Z	claude-reset-clock	run	a8a1457	bc88096cd6ae2837	exit 0, 0.1 s	holds
+2026-12-27T23:12:44Z	claude-reset-guard	run	a8a1457	47383a7b038c9eca	exit 0, 0.1 s	holds
+2026-12-27T23:12:44Z	claude-reset-source	run	a8a1457	4d785ef00e5f63cd	exit 0, 0.1 s	holds
+2026-12-27T23:12:44Z	claude-reset-health	run	a8a1457	30513a18e6ce0aff	exit 0, 0.7 s	holds
+2026-12-27T23:12:45Z	claude-reset-review	run	a8a1457	14dd8990b0af8c8f	exit 0, 0.8 s	holds
+2026-12-27T23:12:46Z	claude-reset-wait	run	a8a1457	0ce745da43d900be	exit 0, 2.2 s	holds
+2026-12-27T23:12:48Z	worktree-state	run	a8a1457	5918b230600a8dd1	exit 0, 0.8 s	holds
+2026-12-27T23:12:49Z	worktree-preflight	run	a8a1457	a3c768297a355d42	exit 0, 1 s	holds
+2026-12-27T23:12:50Z	worktree-unsafe	run	a8a1457	0bf0805f670ff0b9	exit 0, 1 s	holds
+2026-12-27T23:12:51Z	worktree-failure	run	a8a1457	e83f7f39db6b0301	exit 0, 0.7 s	holds
+2026-12-27T23:12:52Z	worktree-change	run	a8a1457	a5fe16fcdb684236	exit 0, 2.5 s	holds
+2026-12-27T23:12:54Z	worktree-dispatch	run	a8a1457	b275b8cac5fe08d0	exit 0, 2.9 s	holds
+2026-12-27T23:12:57Z	worktree-stable	run	a8a1457	56863fd57b326325	exit 0, 1.6 s	holds
+2026-12-27T23:12:59Z	worktree-recheck	run	a8a1457	692f67af5effbd09	exit 0, 2.1 s	holds
+2026-12-27T23:13:01Z	login-state	run	a8a1457	8215710b247bd485	exit 0, 1 s	holds
+2026-12-27T23:13:02Z	login-envelope	run	a8a1457	6489fc9fb2fb660b	exit 0, 5.3 s	holds
+2026-12-27T23:13:07Z	login-source	run	a8a1457	93a153f5db517a0d	exit 0, 1.9 s	holds
+2026-12-27T23:13:09Z	login-recovery	run	a8a1457	f8d6cd057b66b023	exit 0, 3 s	holds
+2026-12-27T23:13:12Z	login-race	run	a8a1457	1718799e3bca31a0	exit 0, 1 s	holds
+2026-12-27T23:13:13Z	login-expiry	run	a8a1457	786bcb25d7d282c4	exit 0, 0.8 s	holds
+2026-12-27T23:13:14Z	login-replace	run	a8a1457	3ee19cb102c4c521	exit 0, 1.7 s	holds
+2026-12-27T23:13:15Z	tokens-state	run	a8a1457	fc71285a60ebb149	exit 0, 0.3 s	holds
+2026-12-27T23:13:15Z	tokens-input	run	a8a1457	23549d359eb136a2	exit 0, 0.3 s	holds
+2026-12-27T23:13:16Z	tokens-output	run	a8a1457	2fa39c6101caf2fa	exit 0, 0.3 s	holds
+2026-12-27T23:13:16Z	tokens-filters	run	a8a1457	6efb594454f88409	exit 0, 0.4 s	holds
+2026-12-27T23:13:16Z	tokens-compat	run	a8a1457	744805e017a4f08b	exit 0, 0.4 s	holds
+2026-12-27T23:13:17Z	tokens-flags	run	a8a1457	2d166a53a0194c1f	exit 0, 1.3 s	holds
+2026-12-27T23:13:18Z	review-state	run	a8a1457	ba922ac413817800	exit 0, 0.5 s	holds
+2026-12-27T23:13:19Z	review-scope	run	a8a1457	20958349f757aae6	exit 0, 1.4 s	holds
+2026-12-27T23:13:20Z	review-independent	run	a8a1457	2e4e63532d3f0951	exit 0, 0.8 s	holds
+2026-12-27T23:13:21Z	review-verdict	run	a8a1457	2945f5e08ed0ab92	exit 0, 0.8 s	holds
+2026-12-27T23:13:22Z	review-limit	run	a8a1457	82cbbd3b8acbf055	exit 0, 1 s	holds
+2026-12-27T23:13:22Z	review-proof	run	a8a1457	6ad5c6e11e9d8ad7	exit 0, 3.7 s	holds
+2026-12-27T23:13:26Z	review-legacy	run	a8a1457	c43c9bbb698385c0	exit 0, 0.6 s	holds
+2026-12-27T23:13:27Z	review-format	run	a8a1457	9a6c8aaded5acab9	exit 0, 0.5 s	holds
+2026-12-27T23:13:27Z	review-boundary	run	a8a1457	6c843179eb9cbbe6	exit 0, 0.5 s	holds
+2026-12-27T23:13:28Z	review-resume	run	a8a1457	675a6fe59dcfe7b6	exit 0, 0.5 s	holds
+2026-12-27T23:13:28Z	ui-preferences	run	a8a1457	091b7003443a4f72	exit 0, 2.8 s	holds
+2026-12-27T23:13:31Z	automatic-tools	run	a8a1457	3a43058ce6a5fed6	exit 0, 1.6 s	holds
+2026-12-27T23:13:33Z	installed-tools	run	a8a1457	cddaa259181cbeed	exit 0, 17 s	holds
+2026-12-27T23:13:50Z	shipment-flags	run	a8a1457	80cc2a10acb4f0d0	exit 0, 0.1 s	holds
+2026-12-27T23:13:50Z	model-evidence	run	a8a1457	d8bf3fcade24a042	exit 0, 7.5 s	holds
+2026-12-27T23:13:57Z	release-journey	run	a8a1457	35671f7e9b289c11	exit 0, 5.4 s	holds
+2026-12-27T23:14:03Z	operator-results	run	a8a1457	2f932956237123b7	exit 0, 1.3 s	holds
+2026-12-27T23:14:04Z	cache-codex	run	a8a1457	68e9ffdf64449c19	exit 0, 0.1 s	holds
+2026-12-27T23:14:04Z	cache-claude	run	a8a1457	a22fa3d23e1aad56	exit 0, 2.7 s	holds
+2026-12-27T23:14:07Z	cache-unknown	run	a8a1457	cd15f5b7e39d12c1	exit 0, 0.8 s	holds
+2026-12-27T23:14:08Z	cache-totals	run	a8a1457	557fe7608de65aac	exit 0, 1 s	holds
+2026-12-27T23:14:09Z	cache-table	run	a8a1457	9bafcf51cae423e9	exit 0, 0.5 s	holds
+2026-12-27T23:14:09Z	cache-cli	run	a8a1457	0ab68612d6eb3916	exit 0, 1.6 s	holds
+2026-12-27T23:14:11Z	timeout-classification	run	a8a1457	9d09c48fc030aba0	exit 0, 0.2 s	holds
+2026-12-27T23:14:11Z	path-hints	run	a8a1457	622f6c1c7fdb0acc	exit 0, 1.9 s	holds
+2026-12-27T23:14:13Z	path-limit	run	a8a1457	dd1bb366bf1cfdb2	exit 0, 0.8 s	holds
+2026-12-27T23:14:14Z	fast-checks-refuse	run	a8a1457	7ac93359b59fd556	exit 0, 0.1 s	holds
+2026-12-27T23:14:14Z	fast-checks-select	run	a8a1457	7ac93359b59fd556	exit 0, 0.4 s	holds
+2026-12-27T23:14:14Z	fast-checks-status	run	a8a1457	7ac93359b59fd556	exit 0, 2.4 s	holds
+2026-12-27T23:14:16Z	fast-checks-deadline	run	a8a1457	7ac93359b59fd556	exit 0, 2.4 s	holds
+2026-12-27T23:14:19Z	fast-checks-isolation	run	a8a1457	7ac93359b59fd556	exit 0, 0.1 s	holds
+2026-12-27T23:14:19Z	fast-review-clock	run	a8a1457	f5696aa0e5502c0d	exit 0, 10.4 s	holds
+2026-12-27T23:14:29Z	fast-review-gate	run	a8a1457	8d58aa4a10ce2b6a	exit 0, 0.1 s	holds
+2026-12-27T23:14:30Z	fast-review-progress	run	a8a1457	f5696aa0e5502c0d	exit 0, 4.5 s	holds
+2026-12-27T23:14:34Z	fast-review-parts	run	a8a1457	f5696aa0e5502c0d	exit 0, 0.6 s	holds
+2026-12-27T23:14:35Z	fast-review-checks	run	a8a1457	2ea9c9cde1714f66	exit 0, 3.1 s	holds
+2026-12-27T23:14:38Z	ledger-update	run	a8a1457	398821eb739e3685	exit 0, 6.8 s	holds
+2026-12-27T23:14:44Z	ledger-refusal	run	a8a1457	398821eb739e3685	exit 0, 4.5 s	holds
+2026-12-27T23:14:49Z	ledger-race	run	a8a1457	398821eb739e3685	exit 0, 4.2 s	holds
+2026-12-27T23:14:53Z	quick-review	run	a8a1457	88f177969bafada4	exit 0, 7.2 s	holds
+2026-12-27T23:15:00Z	review-cleanup	run	a8a1457	706dfa920a80f4f6	exit 0, 0.7 s	holds
+2026-12-27T23:15:01Z	quick-guidance	run	a8a1457	5423fbcdd093dba4	exit 0, 0.6 s	holds
+2026-12-27T23:15:02Z	project-checks	run	a8a1457	59788269f6f9ce8b	exit 0, 3.8 s	holds
+2026-12-27T23:19:59Z	suite-state	sync	a8a1457	4cbf7c3edb4e4a88	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:19:59Z	software-scope	sync	a8a1457	4a3d546ad47c1fd1	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:19:59Z	worker-result	sync	a8a1457	422b2bee930e2f83	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:19:59Z	checkpoint-resume	sync	a8a1457	18c4d3f50f948656	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:19:59Z	named-files	sync	a8a1457	f9c21be43c40a85e	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:19:59Z	editor-stop	sync	a8a1457	7a09266f25a81eab	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:19:59Z	find-state	sync	a8a1457	fbb51e1d8611a945	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:19:59Z	find-replace	sync	a8a1457	e3a93d471382bd81	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:19:59Z	find-caller	sync	a8a1457	fe24a7dd79b9d80e	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:19:59Z	find-match	sync	a8a1457	a1422eda9952ba26	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	find-read	sync	a8a1457	7f010b2c20d8c211	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	find-clear	sync	a8a1457	de2de1210485a82e	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	demo-state	sync	a8a1457	0396126911549036	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	demo-attempt	sync	a8a1457	a5f697d906055f9c	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	demo-caller	sync	a8a1457	f3bf67d7b318ec4d	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	demo-complete	sync	a8a1457	afa15fe069fadfed	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	demo-isolate	sync	a8a1457	f8ac5de991d00d08	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	demo-time	sync	a8a1457	7794327e8e05ad92	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	demo-receipt	sync	a8a1457	063adac1dec5a1c2	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	demo-router	sync	a8a1457	cbd862040b9a1c68	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	price-session	sync	a8a1457	653298b1b01afea6	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	price-followup	sync	a8a1457	124afdca322a74a3	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	price-native	sync	a8a1457	980993bfe92affbe	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	price-history	sync	a8a1457	bc80cb75bc4f0351	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	price-total	sync	a8a1457	68b279823340aa06	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	price-timeout	sync	a8a1457	7e02a97abd890721	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	output-state	sync	a8a1457	beda7686f24a94c9	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	output-bound	sync	a8a1457	19e346517677abe5	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	output-next	sync	a8a1457	bc368b959c1e8b4a	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	output-resume	sync	a8a1457	611fe021676f5a32	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	output-private	sync	a8a1457	2c3578974bb55641	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	output-stop	sync	a8a1457	122a726cc358d752	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	report-state	sync	a8a1457	f2f5ec63c85c8432	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	report-mode	sync	a8a1457	94962a7ef3c96532	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	report-transfer	sync	a8a1457	9fdc5a1995d13a0b	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	report-runs	sync	a8a1457	626d9862da0f4def	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	report-privacy	sync	a8a1457	f23444529183816c	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	report-guard	sync	a8a1457	00f5d14967673a25	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	report-ready	sync	a8a1457	e3370d96e3aa8d40	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	report-reset	sync	a8a1457	d1e557b87c977a49	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	claude-reset-clock	sync	a8a1457	bc88096cd6ae2837	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:00Z	claude-reset-guard	sync	a8a1457	47383a7b038c9eca	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	claude-reset-source	sync	a8a1457	4d785ef00e5f63cd	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	claude-reset-health	sync	a8a1457	30513a18e6ce0aff	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	claude-reset-review	sync	a8a1457	14dd8990b0af8c8f	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	claude-reset-wait	sync	a8a1457	0ce745da43d900be	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	worktree-state	sync	a8a1457	5918b230600a8dd1	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	worktree-preflight	sync	a8a1457	a3c768297a355d42	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	worktree-unsafe	sync	a8a1457	0bf0805f670ff0b9	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	worktree-failure	sync	a8a1457	e83f7f39db6b0301	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	worktree-change	sync	a8a1457	a5fe16fcdb684236	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	worktree-dispatch	sync	a8a1457	b275b8cac5fe08d0	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	worktree-stable	sync	a8a1457	56863fd57b326325	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	worktree-recheck	sync	a8a1457	692f67af5effbd09	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	login-state	sync	a8a1457	8215710b247bd485	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	login-envelope	sync	a8a1457	6489fc9fb2fb660b	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	login-source	sync	a8a1457	93a153f5db517a0d	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	login-recovery	sync	a8a1457	f8d6cd057b66b023	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	login-race	sync	a8a1457	1718799e3bca31a0	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	login-expiry	sync	a8a1457	786bcb25d7d282c4	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	login-replace	sync	a8a1457	3ee19cb102c4c521	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	tokens-state	sync	a8a1457	fc71285a60ebb149	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	tokens-input	sync	a8a1457	23549d359eb136a2	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	tokens-output	sync	a8a1457	2fa39c6101caf2fa	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	tokens-filters	sync	a8a1457	6efb594454f88409	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	tokens-compat	sync	a8a1457	744805e017a4f08b	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	tokens-flags	sync	a8a1457	2d166a53a0194c1f	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	review-state	sync	a8a1457	ba922ac413817800	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	review-scope	sync	a8a1457	20958349f757aae6	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	review-independent	sync	a8a1457	2e4e63532d3f0951	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	review-verdict	sync	a8a1457	2945f5e08ed0ab92	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:01Z	review-limit	sync	a8a1457	82cbbd3b8acbf055	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	review-proof	sync	a8a1457	6ad5c6e11e9d8ad7	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	review-legacy	sync	a8a1457	c43c9bbb698385c0	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	review-format	sync	a8a1457	9a6c8aaded5acab9	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	review-boundary	sync	a8a1457	6c843179eb9cbbe6	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	review-resume	sync	a8a1457	675a6fe59dcfe7b6	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	ui-preferences	sync	a8a1457	091b7003443a4f72	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	automatic-tools	sync	a8a1457	3a43058ce6a5fed6	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	installed-tools	sync	a8a1457	cddaa259181cbeed	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	shipment-flags	sync	a8a1457	80cc2a10acb4f0d0	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	model-evidence	sync	a8a1457	d8bf3fcade24a042	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	release-journey	sync	a8a1457	35671f7e9b289c11	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	operator-results	sync	a8a1457	2f932956237123b7	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	cache-codex	sync	a8a1457	68e9ffdf64449c19	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	cache-claude	sync	a8a1457	a22fa3d23e1aad56	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	cache-unknown	sync	a8a1457	cd15f5b7e39d12c1	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	cache-totals	sync	a8a1457	557fe7608de65aac	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	cache-table	sync	a8a1457	9bafcf51cae423e9	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	cache-cli	sync	a8a1457	0ab68612d6eb3916	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	timeout-classification	sync	a8a1457	9d09c48fc030aba0	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	path-hints	sync	a8a1457	622f6c1c7fdb0acc	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	path-limit	sync	a8a1457	dd1bb366bf1cfdb2	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	fast-checks-refuse	sync	a8a1457	7ac93359b59fd556	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	fast-checks-select	sync	a8a1457	7ac93359b59fd556	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	fast-checks-status	sync	a8a1457	7ac93359b59fd556	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	fast-checks-deadline	sync	a8a1457	7ac93359b59fd556	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	fast-checks-isolation	sync	a8a1457	7ac93359b59fd556	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	fast-review-clock	sync	a8a1457	f5696aa0e5502c0d	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	fast-review-gate	sync	a8a1457	8d58aa4a10ce2b6a	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	fast-review-progress	sync	a8a1457	f5696aa0e5502c0d	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	fast-review-parts	sync	a8a1457	f5696aa0e5502c0d	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:02Z	fast-review-checks	sync	a8a1457	2ea9c9cde1714f66	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:03Z	ledger-update	sync	a8a1457	398821eb739e3685	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:03Z	ledger-refusal	sync	a8a1457	398821eb739e3685	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:03Z	ledger-race	sync	a8a1457	398821eb739e3685	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:03Z	quick-review	sync	a8a1457	88f177969bafada4	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:03Z	review-cleanup	sync	a8a1457	706dfa920a80f4f6	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:03Z	quick-guidance	sync	a8a1457	5423fbcdd093dba4	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:03Z	learn-environment	sync	a8a1457	d224e4d2d3f4758d	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:03Z	learn-flow	sync	a8a1457	7d71e542785eebb6	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:03Z	learn-guards	sync	a8a1457	ec34b53f916823b4	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:03Z	learn-routing	sync	a8a1457	25809088d433e732	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:03Z	learn-usage	sync	a8a1457	1b5b1eb1ac4c374a	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:20:03Z	project-checks	sync	a8a1457	59788269f6f9ce8b	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
+2026-12-27T23:35:48Z	learn-flow	run	a8a1457	4cb5d8fad9c1c16c	exit 0, 19.4 s	holds
+2026-12-27T23:36:20Z	learn-flow	sync	a8a1457	4cb5d8fad9c1c16c	The test helper now waits for a manual check to return its own result. Its 20 s limit and required checks are unchanged. Flow and real two-width Playwright checks passed.	holds

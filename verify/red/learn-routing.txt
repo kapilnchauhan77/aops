@@ -1,0 +1,104 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_learn_integration
+# defect: aops_tools/learn.py:521 compare: == becomes !=
+# exit: 1
+# digest: bed497f5db3abb42
+FAIL  learn-routing. a planted defect made the check fail at aops_tools/learn.py:521: compare: == becomes != (exit 1)
+EFF...
+======================================================================
+ERROR: test_approval_miss_proof_and_recurrence_block_before_model (test_learn_integration.Integrated.test_approval_miss_proof_and_recurrence_block_before_model)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn_integration.py", line 50, in test_approval_miss_proof_and_recurrence_block_before_model
+    self.assertEqual(fixed["checks"]["checks"][0]["id"], ident)
+                     ~~~~~^^^^^^^^^^
+KeyError: 'checks'
+
+======================================================================
+FAIL: test_automatic_build_cannot_ship_with_failing_learned_test (test_learn_integration.Integrated.test_automatic_build_cannot_ship_with_failing_learned_test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn_integration.py", line 74, in test_automatic_build_cannot_ship_with_failing_learned_test
+    result = self.run_task(case="nit", code=4)
+  File "<project>/tests/test_auto_review.py", line 152, in run_task
+    return self.cli(
+           ~~~~~~~~^
+        "run",
+        ^^^^^^
+    ...<8 lines>...
+        **kwargs,
+        ^^^^^^^^^
+    )
+    ^
+  File "<project>/tests/test_auto_review.py", line 146, in cli
+    self.assertEqual(proc.returncode, code, proc.stderr or proc.stdout[:450])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 4 : {
+ "ok": true,
+ "run_id": "20261228-044132-850dcf",
+ "task_type": "backend-build",
+ "role": "build",
+ "operator": "codex",
+ "account": "fixture",
+ "model": "demo",
+ "answer": "private builder reasoning",
+ "outcome": "ok",
+ "attempts": [
+  {
+   "operator": "codex",
+   "account": "fixture",
+   "model": "demo",
+   "effort": null,
+   "outcome": "ok",
+   "reason": "",
+   "duration_s": 0.1,
+   "tokens_in": null,
+   "tokens_out": null,
+   "list_cost_usd
+
+======================================================================
+FAIL: test_edit_during_a_failed_check_explains_why_the_review_was_invalidated (test_learn_integration.Integrated.test_edit_during_a_failed_check_explains_why_the_review_was_invalidated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn_integration.py", line 92, in test_edit_during_a_failed_check_explains_why_the_review_was_invalidated
+    result = self.run_task(case="nit", code=4)
+  File "<project>/tests/test_auto_review.py", line 152, in run_task
+    return self.cli(
+           ~~~~~~~~^
+        "run",
+        ^^^^^^
+    ...<8 lines>...
+        **kwargs,
+        ^^^^^^^^^
+    )
+    ^
+  File "<project>/tests/test_auto_review.py", line 146, in cli
+    self.assertEqual(proc.returncode, code, proc.stderr or proc.stdout[:450])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 4 : {
+ "ok": true,
+ "run_id": "20261228-044133-58fee8",
+ "task_type": "backend-build",
+ "role": "build",
+ "operator": "codex",
+ "account": "fixture",
+ "model": "demo",
+ "answer": "private builder reasoning",
+ "outcome": "ok",
+ "attempts": [
+  {
+   "operator": "codex",
+   "account": "fixture",
+   "model": "demo",
+   "effort": null,
+   "outcome": "ok",
+   "reason": "",
+   "duration_s": 0.1,
+   "tokens_in": null,
+   "tokens_out": null,
+   "list_cost_usd
+
+----------------------------------------------------------------------
+Ran 6 tests in 8.800s
+
+FAILED (failures=2, errors=1)

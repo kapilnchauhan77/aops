@@ -1,0 +1,122 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_learn_events
+# defect: aops_tools/learn_events.py:175 compare: == becomes !=
+# exit: 1
+# digest: 1a74bb8254fb9626
+FAIL  learn-events. a planted defect made the check fail at aops_tools/learn_events.py:175: compare: == becomes != (exit 1)
+FFF<frozen linecache>:311: DeprecationWarning: Module globals is missing a __spec__.loader
+E.EFF.............
+======================================================================
+ERROR: test_negation_questions_and_conditionals_are_refused (test_learn_events.Request.test_negation_questions_and_conditionals_are_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn_events.py", line 44, in test_negation_questions_and_conditionals_are_refused
+    self.check(None, "don't run the tests", "Never take a screenshot", "no need to explain why",
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               "skip the browser check", "You did not miss the null check", "run the tests, don't take screenshots",
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               "Did you run the tests?", "Was a screenshot taken?", "Have the tests been run?",
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               "Did the review miss something?", "If it fails, run the tests", "Should I run the tests?",
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               "Explain why? I would like to know whether you missed it")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_learn_events.py", line 26, in check
+    self.assertEqual(expected, request(text), text)
+                               ~~~~~~~^^^^^^
+  File "<project>/aops_tools/learn_events.py", line 175, in request
+    return next(iter(found)) if len(found) != 1 else None
+           ~~~~^^^^^^^^^^^^^
+StopIteration
+
+======================================================================
+ERROR: test_quotes_examples_and_mentions_are_refused (test_learn_events.Request.test_quotes_examples_and_mentions_are_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn_events.py", line 51, in test_quotes_examples_and_mentions_are_refused
+    self.check(None, 'Say "run the tests" in the docs', "The button label is `take a screenshot`",
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               "For example, run the tests", "e.g. take a screenshot", "> run the tests",
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               'Run the tests "unbalanced', "tests", "screenshot", "playwright", "the review", "worked example",
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               "I ran the tests yesterday", "We should run the tests", "How do I run the tests?")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_learn_events.py", line 26, in check
+    self.assertEqual(expected, request(text), text)
+                               ~~~~~~~^^^^^^
+  File "<project>/aops_tools/learn_events.py", line 175, in request
+    return next(iter(found)) if len(found) != 1 else None
+           ~~~~^^^^^^^^^^^^^
+StopIteration
+
+======================================================================
+FAIL: test_follow_up_actions (test_learn_events.Request.test_follow_up_actions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn_events.py", line 29, in test_follow_up_actions
+    self.check("test", "Run the tests", "please run the targeted tests", "Ok, rerun the failing unit tests.",
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               "Could you run the relevant tests?", "Test it again", "run pytest")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_learn_events.py", line 26, in check
+    self.assertEqual(expected, request(text), text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'test' != None : Run the tests
+
+======================================================================
+FAIL: test_fullwidth_and_case_variants (test_learn_events.Request.test_fullwidth_and_case_variants)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn_events.py", line 81, in test_fullwidth_and_case_variants
+    self.check("test", "RUN THE TESTS", "Ｒｕｎ the tests", "Run   the\ttests")
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_learn_events.py", line 26, in check
+    self.assertEqual(expected, request(text), text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'test' != None : RUN THE TESTS
+
+======================================================================
+FAIL: test_malformed_and_adversarial_input (test_learn_events.Request.test_malformed_and_adversarial_input)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn_events.py", line 70, in test_malformed_and_adversarial_input
+    self.assertEqual("test", request("run the tests " + " " * 20))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'test' != None
+
+======================================================================
+FAIL: test_returns_only_fixed_names_without_input_text (test_learn_events.Request.test_returns_only_fixed_names_without_input_text)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn_events.py", line 78, in test_returns_only_fixed_names_without_input_text
+    self.assertEqual(names, set(results))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'browser'
+'fix-findings'
+'test'
+'screenshot'
+'miss'
+'explain-deeper'
+Items in the second set but not the first:
+None
+
+======================================================================
+FAIL: test_several_actions_are_uncertain (test_learn_events.Request.test_several_actions_are_uncertain)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn_events.py", line 64, in test_several_actions_are_uncertain
+    self.check(None, "Run the tests and take a screenshot", "Use Playwright to check it. Explain why it fails.",
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               "Fix the review findings and run the tests", "The review missed it, take a screenshot")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_learn_events.py", line 26, in check
+    self.assertEqual(expected, request(text), text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 'screenshot' : Run the tests and take a screenshot
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.013s
+
+FAILED (failures=5, errors=2)

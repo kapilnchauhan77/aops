@@ -1,0 +1,37 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_learn_share
+# defect: aops_tools/learn_share.py:74 compare: != becomes ==
+# exit: 1
+# digest: fc63aa7cd993dcc1
+FAIL  learn-share. a planted defect made the check fail at aops_tools/learn_share.py:74: compare: != becomes == (exit 1)
+FF
+======================================================================
+FAIL: test_separate_bound_approval_no_project_data_or_overwrite (test_learn_share.Share.test_separate_bound_approval_no_project_data_or_overwrite)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn_share.py", line 41, in test_separate_bound_approval_no_project_data_or_overwrite
+    self.call(*self.target, "--confirm", preview["digest"])
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_learn.py", line 27, in call
+    self.assertEqual(proc.returncode, code, proc.stderr or proc.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : aops: Preview the exact skill and destination. Confirm only with the user's separate yes.
+
+
+======================================================================
+FAIL: test_unknown_delivery_requires_readback_and_never_repeats_put (test_learn_share.Share.test_unknown_delivery_requires_readback_and_never_repeats_put)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn_share.py", line 52, in test_unknown_delivery_requires_readback_and_never_repeats_put
+    self.assertEqual(self.call(*self.target, "--reconcile")["status"], "published")
+                     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_learn.py", line 27, in call
+    self.assertEqual(proc.returncode, code, proc.stderr or proc.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : aops: No matching uncertain publication.
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 5.534s
+
+FAILED (failures=2)

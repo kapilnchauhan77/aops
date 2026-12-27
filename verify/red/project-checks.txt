@@ -1,0 +1,88 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_project_setup
+# defect: aops_tools/project_checks.py:193 compare: != becomes ==
+# exit: 1
+# digest: 3315c094072a4654
+FAIL  project-checks. a planted defect made the check fail at aops_tools/project_checks.py:193: compare: != becomes == (exit 1)
+FF.F
+======================================================================
+FAIL: test_repo_setup_blocks_delivery_without_tracking_followups (test_project_setup.AutomaticSetup.test_repo_setup_blocks_delivery_without_tracking_followups)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_project_setup.py", line 111, in test_repo_setup_blocks_delivery_without_tracking_followups
+    self.setup_cli("--basic", "--apply", self.setup_cli("--basic")["digest"])
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_project_setup.py", line 15, in setup_cli
+    self.assertEqual(result.returncode, code, result.stderr or result.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : aops: Setup changed or tools are missing. Inspect aops setup and approve the new digest.
+
+
+======================================================================
+FAIL: test_baseline_rejects_syntax_and_conflict_markers_without_running_code (test_project_setup.SetupProject.test_baseline_rejects_syntax_and_conflict_markers_without_running_code)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_project_setup.py", line 80, in test_baseline_rejects_syntax_and_conflict_markers_without_running_code
+    self.setup_cli("--apply", first["digest"], "--basic")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_project_setup.py", line 15, in setup_cli
+    self.assertEqual(result.returncode, code, result.stderr or result.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : aops: Setup changed or tools are missing. Inspect aops setup and approve the new digest.
+
+
+======================================================================
+FAIL: test_pin_bound_to_configuration_and_execution_environment (test_project_setup.SetupProject.test_pin_bound_to_configuration_and_execution_environment)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_project_setup.py", line 58, in test_pin_bound_to_configuration_and_execution_environment
+    self.setup_cli("--apply", preview["digest"], code=2)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_project_setup.py", line 15, in setup_cli
+    self.assertEqual(result.returncode, code, result.stderr or result.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2 : {
+ "languages": [
+  "Python"
+ ],
+ "managers": [],
+ "tools": [
+  "ruff"
+ ],
+ "tests": [],
+ "scripts": [],
+ "configs": [
+  "ruff.toml"
+ ],
+ "warnings": [
+  "No test framework or test files were detected."
+ ],
+ "basic": false,
+ "baseline": [
+  "Unresolved merge markers",
+  "Python syntax",
+  "JSON syntax"
+ ],
+ "ready": [
+  "ruff"
+ ],
+ "missing": [],
+ "manual": [],
+ "digest": "9bb57df1335caff5e64fa15816383c0ae2e7182f167a0a043c61231bd889f1e0",
+ "commands": {
+  "ruff": [
+   "<tmp>/tmpky9i2vn0/project/.venv/bin/ruff",
+   "check",
+   "--no-cache",
+   "--no-fix",
+   "<changed files>"
+  ]
+ },
+ "configured": true
+}
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.886s
+
+FAILED (failures=3)

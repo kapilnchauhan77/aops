@@ -1,4 +1,17 @@
-# aops
+# AOPS
+
+**The last skill you’ll ever need?** That’s the goal. AOPS learns the steps you keep repeating, asks once and carries the ones you approve into your next task.
+
+Say you check the mobile checkout after every frontend change. AOPS can notice that pattern and offer to run your Playwright test when the component changes. If a review misses a bug, AOPS helps you compare what the reviewer saw with what broke, prove the failure with a test and keep the fix covered.
+
+| What you want | How AOPS helps |
+| --- | --- |
+| Catch mistakes before review | [Inspect your repo](#check-a-repository-before-the-first-change) for languages, test frameworks and configured linters. Approve a setup once. A failing check stops the review before it spends model tokens. |
+| Spend less time repeating yourself | [Teach AOPS a follow-up](#learn-from-repeated-work-and-review-misses). Local scripts handle repeatable checks. The current agent handles judgment, such as when to include a worked example. |
+| Stop the same bug coming back | [Turn a missed bug into a regression test](#when-a-bug-escapes-review). Reproduce it, fix it and rerun the same test on relevant changes. |
+| Know what actually helped | [Inspect your local report](#measure-what-helped) for timings, failures, recoveries and your own feedback. Pause noisy rules. |
+
+**Start in one repo.** [Install AOPS](#install-aops), then run `aops setup` to see what it found. Use `aops learn enable` when you want it to learn there. Both features are optional. A check covers the behavior it exercises. It cannot guarantee bug-free code.
 
 [![HOL Guard](https://hol.org/api/registry/badges/plugin?slug=kapil-chauhan%2Faops&metric=release&format=svg)](https://hol.org/registry/plugins/kapil-chauhan%2Faops?utm_source=hol_marketplace&utm_medium=plugins_badge&utm_campaign=plugins&utm_content=kapil-chauhan%2Faops&ref=plugin-author-65d535aa)
 
@@ -136,6 +149,85 @@ aops init
 ```
 
 This creates two configuration files in `~/.agent-ops`. It leaves an existing pair alone and stops if one file is missing. Both providers and automatic discovery start disabled. [Choose your CLIs](#configure-accounts) when you're ready.
+
+## Check a repository before the first change
+
+Run `aops init` from a Git checkout to see the project inventory during setup. For an existing installation, `aops setup` inspects the current directory without sourcing files, running package scripts, installing tools or contacting providers. It lists languages, package managers, lint and type configuration, test frameworks, known script names and missing tools. Check the warnings for conflicting lockfiles or an incomplete scan. Detection cannot establish that a test ran.
+
+```sh
+aops setup
+# After inspecting the proposed tools and their project configuration
+aops setup --apply DIGEST
+aops setup --check
+aops setup --check --path src/cart.py
+```
+
+Approval applies to this checkout. Reviewed builds and local working-tree or Git-range reviews run the checks on changed files before the reviewer. A failure, timeout or changed tool or configuration prevents approval. Reinspect with `aops setup` if the setup changes. To remove these checks, use `aops setup --remove`. This leaves personal learning settings alone.
+
+The built-in checks look for unresolved merge conflicts and parse Python and JSON files. Use `aops setup --basic` and then `aops setup --basic --apply DIGEST` for just those checks. If Python has no configured linter and Ruff is available, the preview offers a small isolated set of error checks. The full preview lists the file-level tools AOPS can run and flags tools that require a separate plan. Tests and package scripts are never selected for execution by name alone. Use a [pinned check plan](#run-tests-and-proof-checks) for a project-specific test command.
+
+Tools run with a temporary home and a small environment. Project tools and plugins can still execute code with your OS permissions. Inspect the checkout and dependencies before approval. Checks cannot establish correctness, authorize releases or replace the independent review.
+
+## Learn from repeated work and review misses
+
+Enable learning separately in each checkout. The [AOPS learning skill](skills/aops-learn/SKILL.md) guides the current agent through an escaped defect or a repeated request. The Codex and Claude plugins supply hooks. In a terminal, set `AOPS_LEARN_SESSION` to a different opaque ID per conversation so follow-ups stay with the right task. The CLI also recognizes host thread IDs. No transcript import or extra model call is needed.
+
+```sh
+aops learn enable
+aops learn list
+```
+
+After two distinct matching turns, AOPS proposes a rule once. For instance, if you repeatedly ask for a worked example after an explanation, approval adds that instruction to future explanations. A repeated targeted test can produce a suggestion tied to the source and the test. Inspect the proposal before accepting it. A detected action alone never grants permission to run a command.
+
+```sh
+aops learn accept ID
+aops learn accept ID --manual
+aops learn run ID
+aops learn reject ID
+aops learn pause ID
+aops learn resume ID
+aops learn forget ID
+```
+
+Choose one response to each proposal. For a generic test suggestion supply `--path src/cart.py --test tests/test_cart.py`, adding `--runner pytest` for pytest. A Python script must run its assertions when started directly. Node tests, Bun tests and local Playwright specs are also supported. For a browser or screenshot suggestion use `--path src/cart.tsx --page http://127.0.0.1:3000/cart`. The bundled Playwright and axe-core checks use new browser contexts at 390 and 1280 pixels. Screenshot rules keep the latest captures in the private output folder printed on approval. Use a local Playwright spec for interactions.
+
+To reuse an approved native, Rattle, Lean or other deterministic check, supply `--path FILE --check-plan PLAN --check-sha256 DIGEST` with a single matching check. Changes to the plan, direct test or executable require inspection. Pinning cannot freeze transitive dependencies. Learned checks supplement an explicit plan and cannot make an uncovered explicit plan pass. A detached diff or artifact does not authorize code execution in the current directory.
+
+For a new habit, the current agent can group two actual follow-ups by a short name. Use `aops learn observe --after explain --action instruction --name show-units --event-id TASK_ID` once per distinct occurrence. Use opaque task IDs. For the resulting proposal, approve a reviewed instruction with `aops learn accept ID --instruction-file FILE --instruction-sha256 DIGEST`. The file can contain up to 900 bytes. Its content goes to the active operator on matching tasks. Keep it free of secrets. For a repeatable custom check use `--action check` with a named check and pin a plan instead.
+
+### When a bug escapes review
+
+A single report is enough. In the next turn of the same session, a report such as “I clicked Save and it crashed” can open an incident against the recent approval. Compare the user's action with the actual approved files, source fingerprints and passing checks. A matching check can still miss an input, state transition or assertion. Record the observed difference. Leave it unknown if the evidence is incomplete.
+
+```sh
+aops learn miss --path src/cart.py --difference input
+# Use the incident ID returned above. Give the regression assertion a unique message.
+aops learn red ID --test tests/zero_quantity.py --expect zero-quantity
+# Fix the bug, keeping the same test.
+aops learn green ID
+# Only after approving future use
+aops learn accept ID
+```
+
+A reported incident invalidates the old review context. An open incident with a known affected path stops approval of changes to that path until verified or explicitly dismissed. The red step requires a nonzero assertion failure with the named message. The green step requires changed source and a passing run of the pinned test. This demonstrates the counterexample under the tested conditions. Future variants can still escape.
+
+### Measure what helped
+
+```sh
+aops learn usage
+aops learn usage --all-projects
+aops learn feedback EVENT_ID --outcome useful
+```
+
+Rate an event in its own checkout as `useful`, `noisy` or `missed`. The report shows the most recent 12 events and summarizes up to 256 per project. It records UTC timestamps, trigger source, local identifiers, check duration and result. It distinguishes instructions offered to an agent from ones skipped because their approved text changed or disappeared. It also counts failed checks that later passed. Only your feedback tells AOPS whether that helped. No accounts, repository names, paths, test output or prompt text appear in the report.
+
+If a rule fires too often, pause it. If you find a missed defect, use `aops learn miss` to reproduce it. AOPS keeps these records locally and has no background monitoring service.
+
+### Keep control of what is shared
+
+Project state lives under `$AOPS_HOME/learn`. It contains action labels, event and source hashes, selected paths, check pins, incident categories and consent decisions. It excludes raw prompts, shell transcripts and test output. Existing task logs have their own retention rules. Use `aops learn disable` to stop personal learning, or `aops learn forget --all` to clear that project's learning state. Screenshot evidence is separate. The skill cannot observe unrelated browser windows or commands outside supported hooks.
+
+Sharing requires a separate decision. `aops learn share ID --repo OWNER/REPO` previews a built-in generic skill, its destination and digest. Only after reviewing the content and target should you append `--confirm DIGEST`. The GitHub CLI creates one new skill file and never overwrites an existing file. No local test, file path, captured image or user prompt is uploaded. After an uncertain response use `--reconcile` to check the destination without another write.
 
 ## Configure accounts
 

@@ -1,37 +1,27 @@
 # made by 100x verify mutate
 # command: cd tests && python3 -B -m unittest test_learn_share
-# defect: aops_tools/learn_share.py:74 compare: != becomes ==
+# defect: aops_tools/learn_share.py:19 edit: Allow a private trigger into a shared skill
 # exit: 1
-# digest: fc63aa7cd993dcc1
-FAIL  learn-share. a planted defect made the check fail at aops_tools/learn_share.py:74: compare: != becomes == (exit 1)
-FF
+# digest: 7839a007a9439d53
+FAIL  learn-share. a planted defect made the check fail at aops_tools/learn_share.py:19: edit: Allow a private trigger into a shared skill (exit 1)
+..F....
 ======================================================================
-FAIL: test_separate_bound_approval_no_project_data_or_overwrite (test_learn_share.Share.test_separate_bound_approval_no_project_data_or_overwrite)
+FAIL: test_non_builtin_trigger_cannot_be_shared (test_learn_share.Share.test_non_builtin_trigger_cannot_be_shared)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "<project>/tests/test_learn_share.py", line 41, in test_separate_bound_approval_no_project_data_or_overwrite
-    self.call(*self.target, "--confirm", preview["digest"])
-    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "<project>/tests/test_learn.py", line 27, in call
+  File "<project>/tests/test_learn_share.py", line 112, in test_non_builtin_trigger_cannot_be_shared
+    self.call(*self.target, code=2)
+  File "<project>/tests/test_learn.py", line 29, in call
     self.assertEqual(proc.returncode, code, proc.stderr or proc.stdout)
-    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: 2 != 0 : aops: Preview the exact skill and destination. Confirm only with the user's separate yes.
-
-
-======================================================================
-FAIL: test_unknown_delivery_requires_readback_and_never_repeats_put (test_learn_share.Share.test_unknown_delivery_requires_readback_and_never_repeats_put)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "<project>/tests/test_learn_share.py", line 52, in test_unknown_delivery_requires_readback_and_never_repeats_put
-    self.assertEqual(self.call(*self.target, "--reconcile")["status"], "published")
-                     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "<project>/tests/test_learn.py", line 27, in call
-    self.assertEqual(proc.returncode, code, proc.stderr or proc.stdout)
-    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: 2 != 0 : aops: No matching uncertain publication.
+AssertionError: 0 != 2 : {
+  "repo": "demo/skills",
+  "path": "skills/aops-browser/SKILL.md",
+  "content": "---\nname: aops-browser\ndescription: Use after private project text when the user wants this follow-up. Exercise the affected component with the approved browser checks. Report any untested interaction.\n---\n\n# aops-browser\n\nExercise the affected component with the approved browser checks. Report any untested interaction.\n\nStay within the current task and its permissions. Use project-approved checks. Report the observed result and any remaining uncertainty.\n",
+  "digest": "3a97386934db45ed809251f826004978c083ae7b56e88ce3a5893c8d2ee6936d"
+}
 
 
 ----------------------------------------------------------------------
-Ran 2 tests in 5.534s
+Ran 7 tests in 14.229s
 
-FAILED (failures=2)
+FAILED (failures=1)

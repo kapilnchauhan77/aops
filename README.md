@@ -182,14 +182,25 @@ After two distinct matching turns, AOPS proposes a rule once. For instance, if y
 ```sh
 aops learn accept ID
 aops learn accept ID --manual
-aops learn run ID
 aops learn reject ID
+```
+
+Choose one response to each proposal. Accept enables automatic use, `--manual` enables on-demand use, and reject declines the proposal. A generic test suggestion needs the test details below before approval.
+
+Manage approved rules separately.
+
+```sh
+aops learn run ID
 aops learn pause ID
 aops learn resume ID
 aops learn forget ID
 ```
 
-Choose one response to each proposal. For a generic test suggestion supply `--path src/cart.py --test tests/test_cart.py`, adding `--runner pytest` for pytest. A Python script must run its assertions when started directly. Node tests, Bun tests and local Playwright specs are also supported. For a browser or screenshot suggestion use `--path src/cart.tsx --page http://127.0.0.1:3000/cart`. The bundled Playwright and axe-core checks use new browser contexts at 390 and 1280 pixels. Screenshot rules keep the latest captures in the private output folder printed on approval. Use a local Playwright spec for interactions.
+`run ID` runs an approved automatic or manual check once, or returns the instruction for a rule without a check. Pending and paused rules cannot run. Only automatic rules can be paused, and only paused rules can be resumed.
+
+For a generic test suggestion supply `--path src/cart.py --test tests/test_cart.py`, adding `--runner pytest` for pytest. A Python script must run its assertions when started directly. Node tests, Bun tests and local Playwright specs are also supported.
+
+A browser or screenshot proposal needs a target. If AOPS has already suggested one, inspect it before accepting. Otherwise, supply a source file and page, for example `--path src/cart.tsx --page http://127.0.0.1:3000/cart`, or bind an approved test or check plan. The bundled Playwright and axe-core checks use new browser contexts at 390 and 1280 pixels. Screenshot rules keep the latest captures in the private output folder printed on approval. Use a local Playwright spec for interactions. A manual page check has 90 seconds to finish. Automatic checks keep the shorter deadline of the hook or review.
 
 To reuse an approved native, Rattle, Lean or other deterministic check, supply `--path FILE --check-plan PLAN --check-sha256 DIGEST` with a single matching check. Changes to the plan, direct test or executable require inspection. Pinning cannot freeze transitive dependencies. Learned checks supplement an explicit plan and cannot make an uncovered explicit plan pass. A detached diff or artifact does not authorize code execution in the current directory.
 
@@ -227,7 +238,7 @@ If a rule fires too often, pause it. If you find a missed defect, use `aops lear
 
 Project state lives under `$AOPS_HOME/learn`. It contains action labels, event and source hashes, selected paths, check pins, incident categories and consent decisions. It excludes raw prompts, shell transcripts and test output. Existing task logs have their own retention rules. Use `aops learn disable` to stop personal learning, or `aops learn forget --all` to clear that project's learning state. Screenshot evidence is separate. The skill cannot observe unrelated browser windows or commands outside supported hooks.
 
-Sharing requires a separate decision. `aops learn share ID --repo OWNER/REPO` previews a built-in generic skill, its destination and digest. Only after reviewing the content and target should you append `--confirm DIGEST`. The GitHub CLI creates one new skill file and never overwrites an existing file. No local test, file path, captured image or user prompt is uploaded. After an uncertain response use `--reconcile` to check the destination without another write.
+Sharing requires a separate decision. Custom instructions and custom checks cannot be shared. `aops learn share ID --repo OWNER/REPO` previews a built-in generic skill, its destination and digest. Only after reviewing the content and target should you append `--confirm DIGEST`. The GitHub CLI creates one new skill file and never overwrites an existing file. No local test, file path, captured image or user prompt is uploaded. After an uncertain response use `--reconcile` to check the destination without another write.
 
 ## Configure accounts
 

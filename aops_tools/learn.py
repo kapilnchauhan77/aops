@@ -109,6 +109,8 @@ def propose(rule):
     rule["state"] = "proposed"
     ident = rule["id"]
     extra = " --path FILE --test TEST" if rule["action"] == "check" else ""
+    if rule["action"] in {"browser", "screenshot"} and "suggested" not in rule:
+        extra = " --path FILE --page PAGE"
     if rule["action"] == "instruction":
         extra = " --instruction-file FILE --instruction-sha256 DIGEST"
     detail = ACTIONS[rule["action"]]
@@ -470,7 +472,7 @@ class Learning:
         if kind not in {"UserPromptSubmit", "PostToolUse", "Stop"} or not event.get("session_id"):
             return {}
         sid = session_id(event["session_id"])
-        if not sid or event.get("stop_hook_active"):
+        if not sid or (kind == "UserPromptSubmit" and event.get("stop_hook_active")):
             return {}
         hooks = module("learn_hooks")
         turn = hashed(event["turn_id"]) if event.get("turn_id") else None
@@ -480,9 +482,14 @@ class Learning:
             return hooks["context"](kind, self.turn(sid, turn or secrets.token_hex(16), label, action, last=last))
         with self.edit() as state:
             session = state["sessions"].get(sid)
-            if not session or (turn and turn != session["turn"]) or session.get("stopped"):
+            if not session or (turn and turn != session["turn"]):
                 return {}
             if kind == "PostToolUse":
+                touched = hooks["touched"](event, self.root)
+                if session.get("stopped"):
+                    if not touched or not any(r.get("path") in touched for r in self.active(state, session["trigger"])):
+                        return {}
+                    session.pop("stopped", None)
                 action = hooks["tool_label"](event)
                 source = session.get("source")
                 hint = hooks["candidate"](action, event, source, self.root)
@@ -491,7 +498,7 @@ class Learning:
                 trigger = session.get("origin") or session.get("trigger")
                 result = observe(state, trigger, action, sid + session["turn"], hint)
                 paths = set(session["paths"])
-                for path in hooks["touched"](event, self.root):
+                for path in touched:
                     paths.add(hashed(path))
                     if hooks["usable"](path):
                         session["source"] = path if len(paths) == 1 else None
@@ -499,6 +506,8 @@ class Learning:
                     session["overflow"] = True
                 session["paths"] = sorted(paths)[:512]
                 return hooks["context"](kind, [result["proposal"]["question"]] if result else [])
+            if session.get("stopped"):
+                return {}
             session["stopped"] = True
             guards = self.active(state, session["trigger"])
             if not guards or not session["paths"]:
@@ -511,11 +520,13 @@ class Learning:
             evidence = self.run_guards(guards, sorted(set(paths)), time.monotonic() + 3.5, "hook")
             if evidence and evidence["status"] != "passed":
                 failed = ", ".join(c["id"] for c in evidence["checks"] if c["status"] != "passed")
-                return {"decision": "block", "reason": f"Learned check {failed} did not pass. "
-                        "Inspect the failing case within scope. Report any unresolved failure."}
+                reason = (f"Learned check {failed} did not pass. "
+                          "Inspect the failing case within scope. Report any unresolved failure.")
+            else:
+                return {}
         except (ValueError, OSError):
-            return {"decision": "block", "reason": "Cannot verify an approved local check. Inspect aops learn list."}
-        return {}
+            reason = "Cannot verify an approved local check. Inspect aops learn list."
+        return {"systemMessage": reason} if event.get("stop_hook_active") else {"decision": "block", "reason": reason}
 
     def active(self, state, trigger=None):
         return [r for r in state["rules"].values() if r["state"] == "auto" and "guard" in r
@@ -546,6 +557,9 @@ class Learning:
                         raise ValueError("The suggested test changed. Reassess it before activation.")
                     args.path, args.test, args.page = hint["path"], hint.get("test"), hint.get("page")
                     args.runner = hint.get("runner")
+                if action in {"browser", "screenshot"} and not (
+                        args.path and (args.page or args.test or args.check_plan)):
+                    raise ValueError("Choose --path FILE and --page PAGE, --test TEST or a pinned --check-plan before approval.")
                 if action == "miss":
                     if any((args.path, args.test, args.check_plan, args.check_sha256, args.page, args.runner)) or not rule.get("verified"):
                         raise ValueError("Use the same verified regression test.")
@@ -629,7 +643,8 @@ class Learning:
                 raise ValueError("Choose an approved, unpaused rule.")
             if "guard" not in rule:
                 return {"instruction": instruction(rule)}
-            return self.run_guards([rule], [rule["path"]], time.monotonic() + 20, "manual")
+            seconds = 90 if "page" in rule["guard"] else 20
+            return self.run_guards([rule], [rule["path"]], time.monotonic() + seconds, "manual")
         return self.decide(args)
 
 

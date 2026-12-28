@@ -69,3 +69,55 @@ class Regression(Project):
         self.call("run", ident, code=2)
         self.assertFalse((self.cwd / "ran").exists())
         self.assertEqual(self.call("usage")["checks"], {"passed": 1, "blocked": 1})
+
+    def test_stop_rechecks_same_turn_edits_without_recursive_blocks(self):
+        ident = self.repeat()
+        self.call("accept", ident, "--path", self.source.name, "--test", self.test.name)
+        self.prompt("Fix the backend API", "one")
+
+        def edit(turn="one", success=True, path=None, active=False):
+            return self.hook("PostToolUse", turn_id=turn, tool_name="Edit", stop_hook_active=active,
+                             tool_input={"file_path": str(path or self.source)},
+                             tool_response={"success": success})
+
+        edit()
+        self.assertEqual(self.hook("Stop", turn_id="one")["decision"], "block")
+        self.assertEqual(self.hook("Stop", turn_id="one"), {})
+        edit(success=False)
+        edit(turn="old")
+        edit(path=self.test)
+        self.assertEqual(self.hook("Stop", turn_id="one"), {})
+        self.assertEqual(self.call("usage")["checks"], {"failed": 1})
+        edit(active=True)
+        active = self.hook("Stop", turn_id="one", stop_hook_active=True)
+        self.assertIn(ident, active["systemMessage"])
+        self.assertNotIn("decision", active)
+        self.assertEqual(self.hook("Stop", turn_id="one"), {})
+        self.source.write_text("def price(qty): return qty\n")
+        edit()
+        self.assertEqual(self.hook("Stop", turn_id="one", stop_hook_active=True), {})
+        self.assertEqual(self.hook("Stop", turn_id="one"), {})
+        self.assertEqual(self.call("usage")["checks"], {"failed": 2, "passed": 1})
+
+    def test_stop_keeps_earlier_paths_when_another_guarded_file_changes(self):
+        first = self.repeat()
+        self.call("accept", first, "--path", self.source.name, "--test", self.test.name)
+        other = self.cwd / "other.py"
+        other_test = self.cwd / "test_other.py"
+        other.write_text("value = 1\n")
+        other_test.write_text("from other import value\nassert value == 1\n")
+        second = self.repeat("browser", "backend-build")
+        self.call("accept", second, "--path", other.name, "--test", other_test.name)
+        self.prompt("Fix the backend API", "one")
+
+        def edit(path):
+            self.hook("PostToolUse", turn_id="one", tool_name="Edit",
+                      tool_input={"file_path": str(path)}, tool_response={"success": True})
+
+        edit(self.source)
+        self.assertIn(first, self.hook("Stop", turn_id="one")["reason"])
+        edit(other)
+        stopped = self.hook("Stop", turn_id="one")
+        self.assertEqual(stopped["decision"], "block")
+        self.assertIn(first, stopped["reason"])
+        self.assertEqual(self.call("usage")["checks"], {"failed": 2, "passed": 1})

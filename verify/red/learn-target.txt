@@ -1,0 +1,19 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_learn_browser.Browser.test_browser_requires_a_bound_check_even_in_manual_mode test_learn_browser.Browser.test_only_manual_builtin_pages_get_the_long_deadline test_learn_browser.Browser.test_screenshot_accepts_a_pinned_local_plan
+# defect: aops_tools/learn.py:646 edit: Restore the short manual page deadline
+# exit: 1
+# digest: 7942944e76836111
+FAIL  learn-target. a planted defect made the check fail at aops_tools/learn.py:646: edit: Restore the short manual page deadline (exit 1)
+.F.
+======================================================================
+FAIL: test_only_manual_builtin_pages_get_the_long_deadline (test_learn_browser.Browser.test_only_manual_builtin_pages_get_the_long_deadline)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn_browser.py", line 37, in test_only_manual_builtin_pages_get_the_long_deadline
+    self.assertGreaterEqual(calls[-1][2] - before, seconds)
+AssertionError: 20.000011916970834 not greater than or equal to 90
+
+----------------------------------------------------------------------
+Ran 3 tests in 35.422s
+
+FAILED (failures=1)

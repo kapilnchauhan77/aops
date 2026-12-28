@@ -1,0 +1,38 @@
+[
+  {
+    "file": "aops_tools/learn_share.py",
+    "find": "rule[\"after\"] not in TRIGGERS",
+    "replace": "False",
+    "why": "Allow a private trigger into a shared skill"
+  },
+  {
+    "file": "aops_tools/learn_share.py",
+    "find": "if auth.returncode:\n                return \"rejected\"",
+    "replace": "if auth.returncode:\n                return \"unknown\"",
+    "why": "Require readback after a pre-send authentication failure"
+  },
+  {
+    "file": "aops_tools/learn_share.py",
+    "find": "if status == 401 or (",
+    "replace": "if status == 402 or (",
+    "why": "Treat an explicit authentication rejection as uncertain"
+  },
+  {
+    "file": "aops_tools/learn_share.py",
+    "find": "status == 403 and \"retry-after\" not in headers",
+    "replace": "status == 402 and \"retry-after\" not in headers",
+    "why": "Treat an explicit permission rejection as uncertain"
+  },
+  {
+    "file": "aops_tools/learn_share.py",
+    "find": "elif status in {\"pending\", \"unknown\"}:",
+    "replace": "elif status == \"unknown\":",
+    "why": "Allow a new preview while a write is pending"
+  },
+  {
+    "file": "aops_tools/learn_share.py",
+    "find": "\"status\", \"--active\", \"--hostname\"",
+    "replace": "\"status\", \"--hostname\"",
+    "why": "Reject the active account when a secondary account has expired"
+  }
+]

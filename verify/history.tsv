@@ -3714,3 +3714,25 @@ ts	id	event	commit	hash	note	result
 2026-12-27T23:20:03Z	project-checks	sync	a8a1457	59788269f6f9ce8b	Inspected the CLI dispatcher, review input checks, optional guard runner and related tests. Opt-in project checks supplement existing checks. The changed ledger commands passed on this revision.	holds
 2026-12-27T23:35:48Z	learn-flow	run	a8a1457	4cb5d8fad9c1c16c	exit 0, 19.4 s	holds
 2026-12-27T23:36:20Z	learn-flow	sync	a8a1457	4cb5d8fad9c1c16c	The test helper now waits for a manual check to return its own result. Its 20 s limit and required checks are unchanged. Flow and real two-width Playwright checks passed.	holds
+2026-12-28T07:51:15Z	learn-share	run	415633a	64ced81fb4f3a0e9	exit 0, 22.1 s	holds
+2026-12-28T07:56:29Z	learn-share	mutate	415633a	64ced81fb4f3a0e9	killed 5, survived 0, invalid 0. 5 planted. Report in verify/mutation/learn-share.txt	killed 5 of 5
+2026-12-28T07:56:52Z	learn-share	sync	415633a	64ced81fb4f3a0e9	Reviewed trigger allowlist, auth preflight, structured HTTP rejection, attempt ownership and readback state transitions. Focused CLI and timeout checks pass; five scoped Python mutations caught.	holds
+2026-12-28T08:06:33Z	learn-share	run	415633a	64c81759a9ce927d	exit 0, 11.3 s	holds
+2026-12-28T08:09:10Z	learn-share	mutate	415633a	64c81759a9ce927d	killed 6, survived 0, invalid 0. 6 planted. Report in verify/mutation/learn-share.txt	killed 6 of 6
+2026-12-28T08:09:11Z	learn-share	sync	415633a	64c81759a9ce927d	Checked active-account authentication, access rejection, confirmation, and uncertain delivery. All six scoped mutations caught.	holds
+2026-12-28T09:45:06Z	learn-target	add	415633a	1754e7b2918b53cf	Browser and screenshot approvals require a bound check. Only built-in manual page checks can use the longer deadline.	unchecked
+2026-12-28T09:45:12Z	learn-target	run	415633a	1754e7b2918b53cf	exit 0, 13.9 s	holds
+2026-12-28T09:46:27Z	learn-target	mutate	415633a	1754e7b2918b53cf	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/learn-target.txt	killed 2 of 2
+2026-12-28T09:46:40Z	learn-guards	run	415633a	b18d72c5d24306c9	exit 0, 79.8 s	holds
+2026-12-28T09:49:31Z	learn-guards	mutate	415633a	b18d72c5d24306c9	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/learn-guards.txt	killed 1 of 1
+2026-12-28T09:49:34Z	learn-guards	sync	415633a	b18d72c5d24306c9	Checked the Learn dispatch changes against learn-guards. Manual page deadlines, bound browser approvals and same-turn edit handling have separate regression cases.	holds
+2026-12-28T09:49:37Z	learn-browser	run	415633a	3562b02d2da52f81	exit 0, 15.9 s	holds
+2026-12-28T09:49:58Z	learn-browser	sync	415633a	3562b02d2da52f81	Checked the Learn dispatch changes against learn-browser. Manual page deadlines, bound browser approvals and same-turn edit handling have separate regression cases.	holds
+2026-12-28T09:50:18Z	learn-share	run	415633a	06cd5eaf1fa44a34	exit 0, 71.8 s	holds
+2026-12-28T09:51:32Z	learn-share	sync	415633a	06cd5eaf1fa44a34	Checked the Learn dispatch changes against learn-share. Manual page deadlines, bound browser approvals and same-turn edit handling have separate regression cases.	holds
+2026-12-28T09:51:34Z	learn-usage	run	415633a	6922108991cdd75d	exit 0, 8.1 s	holds
+2026-12-28T09:51:43Z	learn-usage	sync	415633a	6922108991cdd75d	Checked the Learn dispatch changes against learn-usage. Manual page deadlines, bound browser approvals and same-turn edit handling have separate regression cases.	holds
+2026-12-28T09:51:45Z	learn-flow	run	415633a	1aa3400ab414c4b9	exit 0, 22.4 s	holds
+2026-12-28T09:52:09Z	learn-flow	sync	415633a	1aa3400ab414c4b9	Checked the Learn dispatch changes against learn-flow. Manual page deadlines, bound browser approvals and same-turn edit handling have separate regression cases.	holds
+2026-12-28T09:52:10Z	learn-routing	run	415633a	61e883fd77a45d12	exit 0, 14.1 s	holds
+2026-12-28T09:52:25Z	learn-routing	sync	415633a	61e883fd77a45d12	Checked the Learn dispatch changes against learn-routing. Manual page deadlines, bound browser approvals and same-turn edit handling have separate regression cases.	holds

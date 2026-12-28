@@ -1,0 +1,14 @@
+[
+  {
+    "file": "aops_tools/learn.py",
+    "find": "seconds = 90 if",
+    "replace": "seconds = 20 if",
+    "why": "Restore the short manual page deadline"
+  },
+  {
+    "file": "aops_tools/learn.py",
+    "find": "if action in {\"browser\", \"screenshot\"} and not (",
+    "replace": "if False and not (",
+    "why": "Accept a browser proposal without a target"
+  }
+]

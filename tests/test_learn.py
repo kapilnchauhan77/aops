@@ -21,8 +21,8 @@ class Project(unittest.TestCase):
                         PATH=os.environ["PATH"], AOPS_LEARN_SESSION="one")
 
     def call(self, *args, data=None, code=0, **env):
-        # Let a manual check enforce its own 20 s deadline and return a failure receipt.
-        timeout = 25 if args[0] == "run" else 12
+        # Leave room for the manual browser deadline and its failure receipt.
+        timeout = 100 if args[0] == "run" else 12
         proc = subprocess.run([sys.executable, "-B", CLI, "learn", *args], cwd=self.cwd,
                               input=json.dumps(data), capture_output=True, text=True,
                               env={**self.env, **env}, timeout=timeout)

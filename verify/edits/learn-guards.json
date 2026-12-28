@@ -1,0 +1,8 @@
+[
+  {
+    "file": "aops_tools/learn.py",
+    "find": "session.pop(\"stopped\", None)",
+    "replace": "pass",
+    "why": "Skip subsequent stops after a relevant edit"
+  }
+]

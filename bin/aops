@@ -3147,6 +3147,86 @@ def toolkit_path():
     return None
 
 
+def learning_bundle():
+    kit = toolkit_path()
+    if not kit or not kit.with_name("learn.py").is_file():
+        raise AopsError("Install the full AOPS package for project learning.")
+    return runpy.run_path(str(kit.with_name("learn.py")))
+
+
+def project_learning(cwd):
+    if ({"AOPS_DEPTH", "AOPS_ROLE"}.intersection(os.environ) or os.environ.get("AOPS_NO_TOOLS") == "1"
+            or not (Path(HOME) / "learn").is_dir()):
+        return None
+    try:
+        learning = learning_bundle()["Learning"](HOME, cwd)
+        state = learning.read()
+        return learning if state["enabled"] or state.get("environment") else None
+    except (KeyError, ValueError, TypeError) as exc:
+        raise AopsError("Cannot read local learning state. Inspect aops learn list.") from exc
+
+
+def setup_project(cwd, **options):
+    bundle = learning_bundle()
+    return bundle["module"]("project_checks")["setup"](bundle["Learning"](HOME, cwd), **options)
+
+
+def setup_text(report):
+    if "languages" not in report:
+        return "Project checks removed."
+    names = (("languages", "Languages"), ("managers", "Package managers"), ("tools", "Configured tools"),
+             ("tests", "Test frameworks"), ("scripts", "Project scripts"), ("baseline", "Built-in checks"),
+             ("missing", "Missing tools"), ("manual", "Require a separate plan"))
+    lines = [label + "  " + (", ".join(report[key]) or "none detected") for key, label in names]
+    lines.extend("  " + shlex.join(argv) for argv in report["commands"].values())
+    lines.extend(report["warnings"])
+    if report["configured"]:
+        lines.append("These checks are active for reviews in this checkout.")
+    elif not report["missing"]:
+        lines.append("Review the tools and project configuration before enabling checks.\n  aops setup " +
+                     ("--basic " if report["basic"] else "") + "--apply " + report["digest"])
+    return "\n".join(lines)
+
+
+def cmd_setup(args):
+    root = Path(args.cwd or os.getcwd()).expanduser().resolve(strict=True)
+    if ({"AOPS_DEPTH", "AOPS_ROLE"}.intersection(os.environ) or os.environ.get("AOPS_NO_TOOLS") == "1") and (
+            args.apply or args.remove or args.check):
+        raise AopsError("Routed and tool-disabled runs cannot activate or execute project checks.")
+    if (args.path and not args.check) or (args.basic and (args.check or args.remove)):
+        raise AopsError("Use --path with --check. Use --basic for setup previews or activation.")
+    try:
+        if not args.check:
+            report = setup_project(root, basic=args.basic, apply=args.apply, remove=args.remove)
+            emit(args, report, setup_text(report))
+            return 0
+        bundle = learning_bundle()
+        project = bundle["Learning"](HOME, root)
+        policy = project.read().get("environment")
+        if not policy:
+            raise AopsError("Preview and approve aops setup first.")
+        paths = args.path or changed_git_paths(root, None)
+        if not paths:
+            raise AopsError("No changed files. Supply --path to test a particular file.")
+        result = bundle["module"]("project_checks")["execute"](root, policy, paths, time.monotonic() + 20)
+        project.log_checks(result, "manual", "setup")
+        lines = ["Project checks " + result["status"]]
+        lines.extend(f"{row['id']} {row['reason']}" for row in result["checks"])
+        emit(args, result, "\n".join(lines))
+        return 0 if result["status"] == "passed" else 4
+    except (ValueError, KeyError, TypeError) as exc:
+        raise AopsError(str(exc) if type(exc) is ValueError else "Invalid project setup data.") from None
+
+
+def cmd_learn(args):
+    try:
+        return learning_bundle()["cli"](HOME, ["--help"] if args.help else args.learn_args)
+    except (ValueError, KeyError, TypeError) as exc:
+        if type(exc) is ValueError:
+            raise AopsError(str(exc)) from None
+        raise AopsError("Invalid learning state or host event.") from None
+
+
 def automatic_tools(task_key, role, access, body, cwd, raw, say, receipts):
     if (raw or os.environ.get("AOPS_NO_TOOLS") == "1"
             or not (Path(HOME) / "toolkit").is_dir()):
@@ -4067,7 +4147,7 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
              max_wait=DEFAULT_MAX_WAIT, checkpoint_key=None, resume=False, auto_checkpoint=False,
              claude_session=None, retry_budget=None, check_review_inputs=None, review_scope=None,
              repair_data=None, before_repair=None, proof_baseline=None, review_defaults=False, review_topics=None,
-             clock=None):
+             clock=None, learned_context=""):
     dispatch_started = time.monotonic()
     depth = current_depth()
     if depth >= int(reg.defaults["max_depth"]):
@@ -4267,7 +4347,8 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
                     try:
                         with (tempfile.TemporaryDirectory(prefix="aops-tools-") if tool_run else nullcontext()) as scratch:
                             evidence, result_dir = collect_tools("before", scratch)
-                            prompt = build_prompt(op_name, task_key, access, proof + evidence + body, failures, raw, role, context, cwd)
+                            prompt = build_prompt(op_name, task_key, access, proof + evidence + learned_context + body,
+                                                  failures, raw, role, context, cwd)
                             if task_key == "code-review" and role == "build" and not raw:
                                 if check is check_report:
                                     prompt += "\n" + PRASHANTH_RUBRIC + PRASHANTH_FORMAT
@@ -4760,7 +4841,17 @@ def cmd_init(args):
                 "Check your setup with 'aops health --quick'." % root)
     else:
         text = "Kept existing configuration in %s. Run 'aops validate' to check it." % root
-    emit(args, {"home": str(root), "created": created}, text)
+    result = {"home": str(root), "created": created}
+    cwd = Path(args.cwd or os.getcwd()).expanduser().resolve()
+    kit = toolkit_path()
+    if (cwd / ".git").exists() and kit and kit.with_name("project_checks.py").is_file():
+        try:
+            result["project"] = setup_project(cwd)
+            text += "\n" + setup_text(result["project"])
+        except (OSError, ValueError, RuntimeError, AopsError):
+            result["project_warning"] = "Repository inspection incomplete. Run aops setup in the checkout."
+            text += "\n" + result["project_warning"]
+    emit(args, result, text)
     return 0
 
 
@@ -5884,13 +5975,20 @@ def cmd_run(args):
                 if not scope or scope.problem:
                     raise AopsError("Use local checks with an independently reviewed software build.")
                 scope.checks = LocalChecks(args, cwd)
+            learning = None if args.raw else project_learning(cwd)
+            learned_context = ""
+            if learning:
+                learned_context = learning.prepare(key, body, session_id, args.resume)
+                if scope and not scope.problem:
+                    scope.checks = ProjectChecks(learning, scope.checks, key)
             out = run_task(reg, key, task, body, cwd, "build", pin_op=args.operator, pin_account=args.account,
                            pin_model=args.model, pin_effort=args.effort, exclude=args.exclude or [],
                            no_fallback=args.no_fallback, timeout=args.timeout, raw=args.raw, quiet=args.quiet,
                            max_wait=max_wait, checkpoint_key=checkpoint_key, resume=args.resume,
                            auto_checkpoint=auto_checkpoint, claude_session=claude_session,
                            retry_budget=args.retry_budget, review_scope=scope,
-                           check=check_report if detailed else None, review_defaults=defaults, clock=review_clock)
+                           check=check_report if detailed else None, review_defaults=defaults, clock=review_clock,
+                           learned_context=learned_context)
             if out.get("outcome") == "review_timeout":
                 args.out = None
             if detailed and out["ok"]:
@@ -5914,6 +6012,15 @@ def cmd_run(args):
                 finish_software_run(args, reg, task, body, cwd, out, scope, max_wait)
                 if key in SOFTWARE_TASKS and not args.raw:
                     record_shipment(out, scope, plan, body)
+                if learning and out["ok"] and not args.resume:
+                    try:
+                        notes = learning.completed(out["run_id"])
+                        if notes:
+                            out["learning"] = notes
+                            if not args.json:
+                                sys.stderr.write("\n".join(notes) + "\n")
+                    except (OSError, ValueError):
+                        out["learning"] = ["Task completed. Could not save the learning event."]
             except KeyboardInterrupt:
                 if not pending:
                     raise
@@ -6620,14 +6727,22 @@ def finish_software_run(args, reg, task, body, cwd, out, scope, max_wait):
 
             def unchanged():
                 try:
-                    return Path(cwd).resolve() == scope.root and current == review_inventory(scope.root)
+                    if Path(cwd).resolve() != scope.root:
+                        review["invalidated_by"] = "checkout"
+                    elif current != review_inventory(scope.root):
+                        review["invalidated_by"] = "source_files"
+                    elif not checks_current(scope.checks):
+                        review["invalidated_by"] = "check_inputs"
+                    else:
+                        return True
                 except (AopsError, OSError, ValueError, subprocess.SubprocessError):
-                    return False
+                    review["invalidated_by"] = "unreadable_inputs"
+                return False
 
             if not args.quiet:
                 sys.stderr.write(f"aops: independent Prashanth review R{number} for {len(paths)} file(s)\n")
             def dispatch(part, note):
-                request = review_prompt(body, part, review_focus(args.walkthrough) + note,
+                request = review_prompt(body, part, review_focus(args.walkthrough) + learned_focus(scope.checks, paths) + note,
                                         detailed=True, walkthrough=args.walkthrough)
                 return run_task(reg, key, route, request, cwd, "review", exclude=excluded, check=check_report,
                                 pin_effort=args.review_effort,
@@ -6654,7 +6769,7 @@ def finish_software_run(args, reg, task, body, cwd, out, scope, max_wait):
                 )
             report = parse_report(checked["answer"])
             disposition = review_disposition(report["verdict"], True, bool(clock.left()), checked["ok"],
-                                             not scope.checks or checked["checks"]["status"] == "passed")
+                                             checks_passed(scope.checks, checked))
             if disposition == "checks_failed":
                 row.update(outcome=disposition, findings=report["findings"])
                 return stop("checks_failed", "Local checks did not cover and pass the change. Inspect the check results.")
@@ -6664,6 +6779,7 @@ def finish_software_run(args, reg, task, body, cwd, out, scope, max_wait):
             row["markdown"] = render_report(report, scope.root.name, digest)
             if disposition == "APPROVE":
                 scope.approved = current
+                record_approval(scope.checks, row, list(blocks))
                 review["status"] = "approved"
                 return
             if number == 3 or not paths or task.get("access", "write") != "write":
@@ -7378,15 +7494,120 @@ class LocalChecks:
         return result
 
     def git_paths(self, review_range):
-        def names(*cmd):
-            return [os.fsdecode(n) for n in _worktree_git(self.root, *cmd).split(b"\0") if n]
-        diff = ("diff", "--no-ext-diff", "--no-textconv", "--name-only", "--no-renames", "-z")
-        local = names(*diff, "HEAD", "--") + names("ls-files", "--others", "--exclude-standard", "-z")
-        if review_range:
-            if local or _git(self.root, "rev-parse", "HEAD").strip() != review_range.tip:
-                raise AopsError("Range checks require a clean checkout at the reviewed tip.")
-            return names(*diff, review_range.start, review_range.tip, "--")
-        return sorted(set(local))
+        return changed_git_paths(self.root, review_range)
+
+
+def changed_git_paths(root, review_range):
+    def names(*cmd):
+        return [os.fsdecode(n) for n in _worktree_git(root, *cmd).split(b"\0") if n]
+    diff = ("diff", "--no-ext-diff", "--no-textconv", "--name-only", "--no-renames", "-z")
+    local = names(*diff, "HEAD", "--") + names("ls-files", "--others", "--exclude-standard", "-z")
+    if review_range:
+        if local or _git(root, "rev-parse", "HEAD").strip() != review_range.tip:
+            raise AopsError("Range checks require a clean checkout at the reviewed tip.")
+        return names(*diff, review_range.start, review_range.tip, "--")
+    return sorted(set(local))
+
+
+class ProjectChecks(LocalChecks):
+    """Compose learned checks with the caller's plan. Neither can hide failures in the other."""
+
+    def __init__(self, learning, explicit, trigger=None):
+        self.learning, self.root, self.explicit = learning, learning.root, explicit
+        self.trigger = trigger
+        self.first = True
+        self.snapshot = learning.policy(trigger)
+        if not self.snapshot:
+            raise AopsError("Project settings changed. Retry the review.")
+        if self.snapshot["environment"]:
+            self.project = runpy.run_path(str(toolkit_path().with_name("project_checks.py")))
+        self.digest = hashlib.sha256(json.dumps([self.snapshot, explicit.digest if explicit else None],
+                                                sort_keys=True).encode()).hexdigest()
+        self.covered = set()
+        self.ran = []
+        self.checked_setup = False
+        self.required = True
+
+    def current(self):
+        environment = self.snapshot["environment"]
+        return (self.snapshot == self.learning.policy(self.trigger) and self.learning.unchanged(self.ran)
+                and (not environment or not self.checked_setup or self.project["unchanged"](self.root, environment)))
+
+    def execute(self, paths, clock):
+        self.covered.clear()
+        self.ran.clear()
+        self.required = True
+        result = {"status": "passed", "checks": [], "uncovered": [], "elapsed_s": 0,
+                  "plan_sha256": self.digest}
+        for rule in self.snapshot["open"]:
+            if rule.get("path") in paths:
+                result.update(status="blocked", checks=[{"id": rule["id"], "status": "blocked",
+                              "reason": "open_review_miss", "kind": "incident", "elapsed_s": 0}])
+                return result
+        if self.explicit:
+            result = self.explicit.execute(paths, clock)
+            if result["status"] != "passed":
+                return result
+            self.covered.update(paths)
+        if self.snapshot["environment"]:
+            env = self.project["execute"](self.root, self.snapshot["environment"], paths, clock.deadline)
+            self.learning.log_checks(env, "review", "setup")
+            self.checked_setup = env["status"] == "passed"
+            result["checks"].extend(env["checks"])
+            result["elapsed_s"] += env["elapsed_s"]
+            result["status"] = env["status"]
+            if env["status"] != "passed":
+                return result
+        guards = [r for r in self.snapshot["guards"] if r["path"] in paths]
+        if guards:
+            try:
+                extra = self.learning.guards.execute(guards, paths, clock.deadline)
+            except (ValueError, OSError, subprocess.SubprocessError):
+                extra = None
+            if not extra:
+                result.update(status="blocked")
+                result["checks"].extend({"id": r["id"], "kind": "learned", "status": "blocked",
+                                         "reason": "inspect_approved_inputs", "elapsed_s": 0} for r in guards)
+                self.learning.log_checks(result, "review")
+                return result
+            self.ran = guards
+            self.learning.log_checks(extra, "review")
+            result["checks"].extend(extra["checks"])
+            result["elapsed_s"] += extra["elapsed_s"]
+            result["status"] = extra["status"]
+            self.covered.update(r["path"] for r in guards)
+        if not guards and self.snapshot["guards"]:
+            self.learning.log_checks(None, "review")
+        if not result["checks"]:
+            self.required = False
+            return None
+        result["learned_scope"] = {"matched": len(self.ran), "checked_paths": len(self.covered)}
+        return result
+
+
+def checks_passed(checks, result):
+    if "checks" not in result:
+        return not checks or (isinstance(checks, ProjectChecks) and not checks.required)
+    return result["checks"]["status"] == "passed"
+
+
+def checks_current(checks):
+    return not isinstance(checks, ProjectChecks) or checks.current()
+
+
+def learned_focus(checks, paths=()):
+    if not isinstance(checks, ProjectChecks):
+        return ""
+    advice = {r["lesson"] for r in checks.snapshot["guards"] if r.get("lesson") and r["path"] in paths}
+    return checks.snapshot["focus"] + "".join("\nCheck this scenario. " + hint for hint in sorted(advice))
+
+
+def record_approval(checks, row, paths):
+    if isinstance(checks, ProjectChecks):
+        try:
+            row["learning_review"] = checks.learning.approval(row.get("run_id"), paths, checks.covered)
+        except (ValueError, OSError):
+            row["learning_warning"] = "Could not save the approval receipt."
 
 
 def review_with_checks(review, checks, paths, clock):
@@ -7394,6 +7615,8 @@ def review_with_checks(review, checks, paths, clock):
         return review()
     if checks.first:
         evidence = checks.execute(paths, clock)
+        if evidence is None and isinstance(checks, ProjectChecks):
+            return review()
         if evidence["status"] != "passed" or not clock.left():
             return {"ok": False, "outcome": "checks_failed", "operator": None, "model": None,
                     "answer": "", "attempts": [], "total_list_cost_usd": 0, "checks": evidence,
@@ -7476,6 +7699,10 @@ def _review_command(args, reg, clock, cwd, resolved_cwd, manifest):
                 or bool(args.working_tree) == bool(args.git_range)):
             raise AopsError("Use --check-plan with exactly one of --working-tree or --git-range.")
         checks = LocalChecks(args, resolved_cwd)
+    if not (args.diff_file or args.artifact or manifest is not None) and (args.working_tree or args.git_range):
+        learning = project_learning(resolved_cwd)
+        if learning:
+            checks = ProjectChecks(learning, checks)
     worktree = _review_worktree_snapshot(resolved_cwd) if (
         args.guard_worktree or checks or (args.working_tree and args.task_key)) else None
     head = None
@@ -7565,6 +7792,8 @@ def _review_command(args, reg, clock, cwd, resolved_cwd, manifest):
 
     def review_inputs_match():
         try:
+            if not checks_current(checks):
+                return False
             if Path(cwd).resolve(strict=True) != resolved_cwd or not resolved_cwd.is_dir():
                 return False
             if worktree is None and (args.expect_head is not None or cursor):
@@ -7611,6 +7840,7 @@ def _review_command(args, reg, clock, cwd, resolved_cwd, manifest):
         return _finish_run(args, out, out["answer"])
 
     paths = checks.git_paths(review_range) if checks else []
+    focus += learned_focus(checks, paths)
     if checks and not review_inputs_match():
         raise AopsError(REVIEW_INPUTS_CHANGED)
     out = review_with_checks(lambda: review_batch(artifact, args.prashanth, dispatch, clock),
@@ -7634,7 +7864,7 @@ def _review_command(args, reg, clock, cwd, resolved_cwd, manifest):
     if out["ok"]:
         timing = out["review_timing"] = clock.receipt()
         disposition = review_disposition(out["verdict"], current, not timing["expired"], out["ok"],
-                                         not checks or out["checks"]["status"] == "passed")
+                                         checks_passed(checks, out))
         if args.walkthrough and disposition in ("REQUEST_CHANGES", "checks_failed"):
             # A rejected final walkthrough supersedes the earlier baseline, even at the same tip.
             prior = review_range.cursor if review_range else cursor
@@ -7649,7 +7879,9 @@ def _review_command(args, reg, clock, cwd, resolved_cwd, manifest):
                        "Review incomplete. No verdict.")
             out.pop("report", None)
             out.pop("markdown", None)
-        elif review_range and disposition == "APPROVE":
+        if disposition == "APPROVE":
+            record_approval(checks, out, paths)
+        if review_range and disposition == "APPROVE":
             review_range.save(out["run_id"])
         elif cursor and fingerprints and disposition == "APPROVE":
             cursor.save(out["run_id"], files=fingerprints)
@@ -8355,12 +8587,29 @@ def build_parser(parser_class=argparse.ArgumentParser):
     p = parser_class(prog="aops", description="Route work across agent CLIs. AOPS_HOME selects the registry, logs and state directory (default ~/.agent-ops). Documentation: https://github.com/kapilnchauhan77/aops")
     sub = p.add_subparsers(dest="cmd")
 
+    s = sub.add_parser("learn", add_help=False, help="opt into local habits and learn from missed defects")
+    s.add_argument("-h", "--help", action="store_true")
+    s.add_argument("learn_args", nargs=argparse.REMAINDER)
+    s.set_defaults(fn=cmd_learn)
+
     s = sub.add_parser("tools", add_help=False, help="install or run optional tools and 100x verification")
     s.add_argument("-h", "--help", action="store_true")
     s.add_argument("tool_args", nargs=argparse.REMAINDER)
     s.set_defaults(fn=cmd_engineering)
 
+    s = sub.add_parser("setup", help="inspect a checkout and approve local checks for changed files")
+    s.add_argument("--cwd")
+    s.add_argument("--json", action="store_true")
+    s.add_argument("--basic", action="store_true", help="built-in syntax and conflict checks only")
+    g = s.add_mutually_exclusive_group()
+    g.add_argument("--apply", metavar="DIGEST", help="enable the exact setup preview for this project")
+    g.add_argument("--remove", action="store_true", help="remove the project checks")
+    g.add_argument("--check", action="store_true", help="run approved checks against changed files")
+    s.add_argument("--path", action="append", help="test this path with --check, repeatable")
+    s.set_defaults(fn=cmd_setup)
+
     s = sub.add_parser("init", help="create a starter configuration without calling any providers")
+    s.add_argument("--cwd", help="inspect this Git checkout during setup")
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_init)
 

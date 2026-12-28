@@ -1,0 +1,29 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_learn_checks
+# defect: aops_tools/learn.py:492 edit: Skip subsequent stops after a relevant edit
+# exit: 1
+# digest: 2218def7ae2e7ce8
+FAIL  learn-guards. a planted defect made the check fail at aops_tools/learn.py:492: edit: Skip subsequent stops after a relevant edit (exit 1)
+..EE.
+======================================================================
+ERROR: test_stop_keeps_earlier_paths_when_another_guarded_file_changes (test_learn_checks.Regression.test_stop_keeps_earlier_paths_when_another_guarded_file_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn_checks.py", line 121, in test_stop_keeps_earlier_paths_when_another_guarded_file_changes
+    self.assertEqual(stopped["decision"], "block")
+                     ~~~~~~~^^^^^^^^^^^^
+KeyError: 'decision'
+
+======================================================================
+ERROR: test_stop_rechecks_same_turn_edits_without_recursive_blocks (test_learn_checks.Regression.test_stop_rechecks_same_turn_edits_without_recursive_blocks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn_checks.py", line 93, in test_stop_rechecks_same_turn_edits_without_recursive_blocks
+    self.assertIn(ident, active["systemMessage"])
+                         ~~~~~~^^^^^^^^^^^^^^^^^
+KeyError: 'systemMessage'
+
+----------------------------------------------------------------------
+Ran 5 tests in 24.808s
+
+FAILED (errors=2)

@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_environment
+# defect: aops_tools/environment.py:185 compare: > becomes >=
+# exit: 1
+# digest: e2c004b1a19cd2d8
+FAIL  learn-environment. a planted defect made the check fail at aops_tools/environment.py:185: compare: > becomes >= (exit 1)
+.........F...............................
+======================================================================
+FAIL: test_entry_limit_is_exact (test_environment.Limits.test_entry_limit_is_exact)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_environment.py", line 457, in test_entry_limit_is_exact
+    self.assertNotIn(ENV["W_LIMIT"], self.inspect()["warnings"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'The scan stopped at its size limit, so the inventory may be incomplete.' unexpectedly found in ['No supported source files or manifests were found.', 'The scan stopped at its size limit, so the inventory may be incomplete.']
+
+----------------------------------------------------------------------
+Ran 41 tests in 0.166s
+
+FAILED (failures=1)

@@ -1,0 +1,27 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_learn_share
+# defect: aops_tools/learn_share.py:19 edit: Allow a private trigger into a shared skill
+# exit: 1
+# digest: 7839a007a9439d53
+FAIL  learn-share. a planted defect made the check fail at aops_tools/learn_share.py:19: edit: Allow a private trigger into a shared skill (exit 1)
+..F....
+======================================================================
+FAIL: test_non_builtin_trigger_cannot_be_shared (test_learn_share.Share.test_non_builtin_trigger_cannot_be_shared)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn_share.py", line 112, in test_non_builtin_trigger_cannot_be_shared
+    self.call(*self.target, code=2)
+  File "<project>/tests/test_learn.py", line 29, in call
+    self.assertEqual(proc.returncode, code, proc.stderr or proc.stdout)
+AssertionError: 0 != 2 : {
+  "repo": "demo/skills",
+  "path": "skills/aops-browser/SKILL.md",
+  "content": "---\nname: aops-browser\ndescription: Use after private project text when the user wants this follow-up. Exercise the affected component with the approved browser checks. Report any untested interaction.\n---\n\n# aops-browser\n\nExercise the affected component with the approved browser checks. Report any untested interaction.\n\nStay within the current task and its permissions. Use project-approved checks. Report the observed result and any remaining uncertainty.\n",
+  "digest": "3a97386934db45ed809251f826004978c083ae7b56e88ce3a5893c8d2ee6936d"
+}
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 14.229s
+
+FAILED (failures=1)

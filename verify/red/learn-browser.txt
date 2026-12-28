@@ -1,0 +1,23 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_learn_browser.Browser.test_only_unprivileged_loopback_ports_are_valid test_learn_browser.Browser.test_refuse_external_urls_and_private_navigation_before_opening_browser
+# defect: aops_tools/learn_browser.py:14 compare: >= becomes >
+# exit: 1
+# digest: 0085b4ffd509acad
+FAIL  learn-browser. a planted defect made the check fail at aops_tools/learn_browser.py:14: compare: >= becomes > (exit 1)
+<frozen linecache>:311: DeprecationWarning: Module globals is missing a __spec__.loader
+E.
+======================================================================
+ERROR: test_only_unprivileged_loopback_ports_are_valid (test_learn_browser.Browser.test_only_unprivileged_loopback_ports_are_valid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn_browser.py", line 13, in test_only_unprivileged_loopback_ports_are_valid
+    self.assertEqual(target(self.cwd, accepted), accepted)
+                     ~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "<project>/aops_tools/learn_browser.py", line 20, in target
+    raise ValueError("Use a local HTML file or a loopback development URL without credentials or query strings.")
+ValueError: Use a local HTML file or a loopback development URL without credentials or query strings.
+
+----------------------------------------------------------------------
+Ran 2 tests in 3.514s
+
+FAILED (errors=1)

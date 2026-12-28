@@ -1,0 +1,73 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_learn
+# defect: aops_tools/learn.py:146 compare: == becomes !=
+# exit: 1
+# digest: 5841d41d55407e43
+FAIL  learn-flow. a planted defect made the check fail at aops_tools/learn.py:146: compare: == becomes != (exit 1)
+FEEEF
+======================================================================
+ERROR: test_opt_in_repetition_and_no_cross_session_or_prompt_storage (test_learn.Learning.test_opt_in_repetition_and_no_cross_session_or_prompt_storage)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn.py", line 60, in test_opt_in_repetition_and_no_cross_session_or_prompt_storage
+    proposal = self.prompt(later, "d")["hookSpecificOutput"]["additionalContext"]
+               ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'hookSpecificOutput'
+
+======================================================================
+ERROR: test_private_followup_requires_reviewed_bytes_and_cannot_be_published (test_learn.Learning.test_private_followup_requires_reviewed_bytes_and_cannot_be_published)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn.py", line 136, in test_private_followup_requires_reviewed_bytes_and_cannot_be_published
+    ident = answer["proposal"]["id"]
+            ~~~~~~^^^^^^^^^^^^
+KeyError: 'proposal'
+
+======================================================================
+ERROR: test_rejections_manual_mode_and_project_boundaries (test_learn.Learning.test_rejections_manual_mode_and_project_boundaries)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn.py", line 79, in test_rejections_manual_mode_and_project_boundaries
+    ident = self.repeat("screenshot", "frontend-build")
+  File "<project>/tests/test_learn.py", line 44, in repeat
+    return result["proposal"]["id"]
+           ~~~~~~^^^^^^^^^^^^
+KeyError: 'proposal'
+
+======================================================================
+FAIL: test_duplicate_hook_events_do_not_generate_evidence (test_learn.Learning.test_duplicate_hook_events_do_not_generate_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn.py", line 103, in test_duplicate_hook_events_do_not_generate_evidence
+    self.assertEqual(self.call("list")["rules"], [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [{'id': 'a32c2d07f3aa', 'after': 'frontend[335 chars]r."}] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+{'id': 'a32c2d07f3aa', 'after': 'frontend-build', 'action': 'test', 'state': 'proposed', 'question': "After frontend-build, should AOPS do this here? Run the relevant local regression check. State what failed or remains untested. Use aops learn accept a32c2d07f3aa for automatic use, add --manual for on demand, or use aops learn reject a32c2d07f3aa. Wait for the user's answer."}
+
++ []
+- [{'action': 'test',
+-   'after': 'frontend-build',
+-   'id': 'a32c2d07f3aa',
+-   'question': 'After frontend-build, should AOPS do this here? Run the '
+-               'relevant local regression check. State what failed or remains '
+-               'untested. Use aops learn accept a32c2d07f3aa for automatic use, '
+-               'add --manual for on demand, or use aops learn reject '
+-               "a32c2d07f3aa. Wait for the user's answer.",
+-   'state': 'proposed'}]
+
+======================================================================
+FAIL: test_two_matching_successful_tests_suggest_the_exact_reference_once (test_learn.Learning.test_two_matching_successful_tests_suggest_the_exact_reference_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn.py", line 120, in test_two_matching_successful_tests_suggest_the_exact_reference_once
+    self.assertIn("test_api.py", str(proposal))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'test_api.py' not found in '{}'
+
+----------------------------------------------------------------------
+Ran 5 tests in 3.371s
+
+FAILED (failures=2, errors=3)

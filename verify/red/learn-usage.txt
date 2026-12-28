@@ -1,0 +1,27 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_learn_usage
+# defect: aops_tools/learn_usage.py:28 compare: == becomes !=
+# exit: 1
+# digest: 5273c3c3d748765b
+FAIL  learn-usage. a planted defect made the check fail at aops_tools/learn_usage.py:28: compare: == becomes != (exit 1)
+.F
+======================================================================
+FAIL: test_no_tracking_until_enabled_and_no_unrated_impact_claim (test_learn_usage.Usage.test_no_tracking_until_enabled_and_no_unrated_impact_claim)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_learn_usage.py", line 20, in test_no_tracking_until_enabled_and_no_unrated_impact_claim
+    self.assertEqual((vote["id"], vote["kind"], vote["feedback"]), (event, "instruction", "useful"))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('99eb7234c9a4', 'proposal', 'useful') != ('cd157a30bc88', 'instruction', 'useful')
+
+First differing element 0:
+'99eb7234c9a4'
+'cd157a30bc88'
+
+- ('99eb7234c9a4', 'proposal', 'useful')
++ ('cd157a30bc88', 'instruction', 'useful')
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.442s
+
+FAILED (failures=1)

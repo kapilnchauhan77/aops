@@ -1,0 +1,23 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_security_checks
+# defect: bin/aops:5693 edit: Accept a substituted assessment after its approval.
+# exit: 1
+# digest: 3ac2c326e571ce36
+FAIL  security-release. a planted defect made the check fail at bin/aops:5693: edit: Accept a substituted assessment after its approval. (exit 1)
+......F....
+======================================================================
+FAIL: test_vapt_pin_and_release_gate (test_security_checks.SecurityChecks.test_vapt_pin_and_release_gate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_security_checks.py", line 100, in test_vapt_pin_and_release_gate
+    self.assertEqual(evidence(request, files)["status"], "blocked")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'passed' != 'blocked'
+- passed
++ blocked
+
+
+----------------------------------------------------------------------
+Ran 11 tests in 3.051s
+
+FAILED (failures=1)

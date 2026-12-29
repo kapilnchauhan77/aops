@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_simulation_integration
+# defect: aops_tools/simulation.py:594 edit: Publish stale outcomes when the source changes during a run.
+# exit: 1
+# digest: 3a4af13fdefe1e86
+FAIL  simulation-integration. a planted defect made the check fail at aops_tools/simulation.py:594: edit: Publish stale outcomes when the source changes during a run. (exit 1)
+.....E..
+======================================================================
+ERROR: test_stale_result_never_replaces_the_current_change (test_simulation_integration.SimulationFlow.test_stale_result_never_replaces_the_current_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_simulation_integration.py", line 201, in test_stale_result_never_replaces_the_current_change
+    self.assertIn("changed during", response["error"])
+                                    ~~~~~~~~^^^^^^^^^
+KeyError: 'error'
+
+----------------------------------------------------------------------
+Ran 8 tests in 31.515s
+
+FAILED (errors=1)

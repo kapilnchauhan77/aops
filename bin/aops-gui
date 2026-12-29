@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Launch AOPS Review only when requested."""
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Open AOPS Review on macOS or Linux.")
+    parser.add_argument("source", nargs="?", help="Git checkout or https://github.com/OWNER/REPO/pull/NUMBER")
+    source = parser.parse_args().source or ""
+    if source and "://" not in source:
+        source = str(Path(source).expanduser().absolute())
+    root = Path(__file__).resolve().parents[1]
+    tools = root / "aops_tools"
+    if not (tools / "review_gui.py").is_file():
+        tools = root / "share/aops/aops_tools"
+    if not (tools / "review_gui.py").is_file():
+        sys.exit("Missing review files. Run bin/aops-gui from the AOPS distribution.")
+    args = [sys.executable, str(tools / "review_gui.py"), source]
+    if sys.platform.startswith("linux"):
+        for python in dict.fromkeys([sys.executable, "/usr/bin/python3"]):
+            if Path(python).is_file() and subprocess.run(
+                [python, "-I", "-c", "import gi; gi.require_version('Gtk', '4.0')"],
+                stderr=subprocess.DEVNULL,
+            ).returncode == 0:
+                os.execv(python, [python, "-I", "-B", str(tools / "review_linux.py"), *args])
+        sys.exit("Install GTK 4 and PyGObject (Debian or Ubuntu: python3-gi gir1.2-gtk-4.0).")
+    if sys.platform != "darwin":
+        sys.exit("AOPS Review supports macOS 14+ and Linux with GTK 4.")
+    swift = tools / "ReviewMac.swift"
+    key = hashlib.sha256(swift.read_bytes()).hexdigest()[:20]
+    cache = Path.home() / "Library/Caches/org.aops.Review" / key
+    cache.mkdir(parents=True, exist_ok=True, mode=0o700)
+    binary = cache / "AOPS Review"
+    if not binary.exists():
+        compiler = shutil.which("swiftc")
+        if not compiler:
+            sys.exit("Install Xcode Command Line Tools with xcode-select --install.")
+        with tempfile.TemporaryDirectory(dir=cache) as tmp:
+            target = Path(tmp) / binary.name
+            cmd = [compiler, "-parse-as-library", "-target", os.uname().machine + "-apple-macosx14.0",
+                   str(swift), "-o", str(target)]
+            if shutil.which("slot"):
+                cmd.insert(0, "slot")
+            if subprocess.run(cmd).returncode:
+                sys.exit("Could not build AOPS Review. Check the Swift compiler output.")
+            target.replace(binary)
+    os.execv(binary, [str(binary), *args])
+
+
+if __name__ == "__main__":
+    main()

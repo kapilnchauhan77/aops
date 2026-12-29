@@ -1,0 +1,51 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_simulation
+# defect: aops_tools/simulation.py:205 edit: Classify developer project terminology as e-commerce even with stronger Git evidence.
+# exit: 1
+# digest: 1cc3b3389a8e461e
+FAIL  simulation. a planted defect made the check fail at aops_tools/simulation.py:205: edit: Classify developer project terminology as e-commerce even with stronger Git evidence. (exit 1)
+...FF.......
+======================================================================
+FAIL: test_git_checkout_and_task_receipts_do_not_imply_a_store (test_simulation.Simulation.test_git_checkout_and_task_receipts_do_not_imply_a_store) (name='tools/learn.py')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_simulation.py", line 86, in test_git_checkout_and_task_receipts_do_not_imply_a_store
+    self.assertEqual({p["name"] for p in team["personas"]},
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     {"Tech lead", "Senior engineer", "Junior engineer", "Intern"})
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'Support agent'
+'First-time buyer'
+'Returning customer'
+'Store manager'
+Items in the second set but not the first:
+'Senior engineer'
+'Intern'
+'Tech lead'
+'Junior engineer'
+
+======================================================================
+FAIL: test_git_checkout_and_task_receipts_do_not_imply_a_store (test_simulation.Simulation.test_git_checkout_and_task_receipts_do_not_imply_a_store) (name='review.py')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_simulation.py", line 86, in test_git_checkout_and_task_receipts_do_not_imply_a_store
+    self.assertEqual({p["name"] for p in team["personas"]},
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     {"Tech lead", "Senior engineer", "Junior engineer", "Intern"})
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'Support agent'
+'First-time buyer'
+'Returning customer'
+'Store manager'
+Items in the second set but not the first:
+'Senior engineer'
+'Intern'
+'Tech lead'
+'Junior engineer'
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.242s
+
+FAILED (failures=2)

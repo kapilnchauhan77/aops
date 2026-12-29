@@ -1,0 +1,26 @@
+[
+  {
+    "file": "aops_tools/review_linux.py",
+    "find": "return sorted(rows, key=lambda row: order[row[\"severity\"]])",
+    "replace": "return rows",
+    "why": "Group local and AI results before severity."
+  },
+  {
+    "file": "aops_tools/review_linux.py",
+    "find": "kind=\"Security\", code=code, source=\"Local check\"",
+    "replace": "kind=\"Functional\", code=code, source=\"Local check\"",
+    "why": "Hide local checks from the security view."
+  },
+  {
+    "file": "aops_tools/review_linux.py",
+    "find": "return f\"Partial review \u00b7 {len(reviews)}/{file_count} files \u00b7 \" + \", \".join(",
+    "replace": "return \"All changes \u00b7 \" + \", \".join(",
+    "why": "Show all files as reviewed after a single file."
+  },
+  {
+    "file": "aops_tools/review_linux.py",
+    "find": "return isinstance(source, str) and os.path.isabs(source)",
+    "replace": "return bool(source)",
+    "why": "Offer local plan selection for a remote review."
+  }
+]

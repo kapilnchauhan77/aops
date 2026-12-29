@@ -1,0 +1,38 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "if hashlib.sha256(raw).hexdigest() != request[\"sha256\"]:",
+    "replace": "if False:",
+    "why": "Accept a substituted assessment after its approval."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if expires_at <= now:",
+    "replace": "if False:",
+    "why": "Allow an expired assessment."
+  },
+  {
+    "file": "bin/aops",
+    "find": "or report[\"files\"] != expected or",
+    "replace": "or",
+    "why": "Reuse a report after a deliverable changes."
+  },
+  {
+    "file": "bin/aops",
+    "find": "or check[\"status\"] != \"passed\"):",
+    "replace": "):",
+    "why": "Count skipped assessments as passed."
+  },
+  {
+    "file": "aops_tools/security_checks.py",
+    "find": "and _TLS.search(code):",
+    "replace": "and False:",
+    "why": "Miss a TLS setting that turns certificate verification off."
+  },
+  {
+    "file": "aops_tools/security_checks.py",
+    "find": "if cookie_context and _COOKIE.search(code):",
+    "replace": "if False:",
+    "why": "Ignore disabled cookie flags in configuration."
+  }
+]

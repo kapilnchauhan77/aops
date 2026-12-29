@@ -1,0 +1,24 @@
+# made by 100x verify mutate
+# command: test -n "$AOPS_TEST_100X_CHECKOUT" && cd tests && python3 -B -m unittest test_shipment.ReleaseFlow.test_security_and_requested_assessment
+# defect: bin/aops:5784 edit: Include the private assessment location in the simulated review request.
+# exit: 1
+# digest: 0b4dfc2dd8ca90d2
+FAIL  security-shipment. a planted defect made the check fail at bin/aops:5784: edit: Include the private assessment location in the simulated review request. (exit 1)
+F
+======================================================================
+FAIL: test_security_and_requested_assessment (test_shipment.ReleaseFlow.test_security_and_requested_assessment)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_shipment.py", line 263, in test_security_and_requested_assessment
+    clean = routed(0)
+  File "<project>/tests/test_shipment.py", line 257, in routed
+    self.assertFalse(report.name in calls or report.name in str(result),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     "AOPS disclosed the private report name.")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : AOPS disclosed the private report name.
+
+----------------------------------------------------------------------
+Ran 1 test in 10.105s
+
+FAILED (failures=1)

@@ -1,0 +1,36 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_review_security
+# defect: aops_tools/review_gui.py:237 edit: Display removed credentials in the diff.
+# exit: 1
+# digest: fdf0598988f72cc2
+FAIL  security-desktop. a planted defect made the check fail at aops_tools/review_gui.py:237: edit: Display removed credentials in the diff. (exit 1)
+.FF.......
+======================================================================
+FAIL: test_context_is_checked_before_discarding_a_truncated_patch (test_review_security.DesktopSecurity.test_context_is_checked_before_discarding_a_truncated_patch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_review_security.py", line 20, in test_context_is_checked_before_discarding_a_truncated_patch
+    self.assertEqual(row["status"], "hidden")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'modified' != 'hidden'
+- modified
++ hidden
+
+
+======================================================================
+FAIL: test_git_load_hides_removed_content_before_chat (test_review_security.DesktopSecurity.test_git_load_hides_removed_content_before_chat)
+----------------------------------------------------------------------
+ValueError: Configure a read-only quick-lookup route in AOPS.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<project>/tests/test_review_security.py", line 36, in test_git_load_hides_removed_content_before_chat
+    with self.assertRaisesRegex(ValueError, "Missing, binary or sensitive"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "Missing, binary or sensitive" does not match "Configure a read-only quick-lookup route in AOPS."
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.662s
+
+FAILED (failures=2)

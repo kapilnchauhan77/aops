@@ -1,0 +1,26 @@
+[
+  {
+    "file": "aops_tools/simulation.py",
+    "find": "if inspect_source(req[\"source\"])[\"revision\"] != data[\"revision\"]:",
+    "replace": "if False:",
+    "why": "Publish stale outcomes when the source changes during a run."
+  },
+  {
+    "file": "aops_tools/simulation.py",
+    "find": "if action == \"simulation_forget\":\n            path.unlink(missing_ok=True)",
+    "replace": "if action == \"simulation_forget\":\n            pass",
+    "why": "Keep a global template after confirming its removal."
+  },
+  {
+    "file": "aops_tools/simulation.py",
+    "find": "get(\"quick-lookup\", {}).get(\"access\") != \"read\"",
+    "replace": "get(\"quick-lookup\", {}).get(\"access\") not in (\"read\",\"write\")",
+    "why": "Permit a write-capable route for a read-only simulation."
+  },
+  {
+    "file": "aops_tools/review_linux.py",
+    "find": "payload[\"plan\"] = deepcopy(plan)",
+    "replace": "payload[\"plan\"] = plan",
+    "why": "Let draft edits change an already submitted plan."
+  }
+]

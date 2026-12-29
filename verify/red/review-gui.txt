@@ -1,0 +1,20 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_review_gui
+# defect: aops_tools/review_gui.py:446 edit: Refuse viable reviews by creating one new section per file.
+# exit: 1
+# digest: 1be66fc855e74974
+FAIL  review-gui. a planted defect made the check fail at aops_tools/review_gui.py:446: edit: Refuse viable reviews by creating one new section per file. (exit 1)
+.....F.......
+======================================================================
+FAIL: test_large_code_files_share_review_sections (test_review_gui.ReviewDesktop.test_large_code_files_share_review_sections)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_review_gui.py", line 247, in test_large_code_files_share_review_sections
+    self.assertLessEqual(len(sections), 8)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 16 not less than or equal to 8
+
+----------------------------------------------------------------------
+Ran 13 tests in 19.603s
+
+FAILED (failures=1)

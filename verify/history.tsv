@@ -3736,3 +3736,398 @@ ts	id	event	commit	hash	note	result
 2026-12-28T09:52:09Z	learn-flow	sync	415633a	1aa3400ab414c4b9	Checked the Learn dispatch changes against learn-flow. Manual page deadlines, bound browser approvals and same-turn edit handling have separate regression cases.	holds
 2026-12-28T09:52:10Z	learn-routing	run	415633a	61e883fd77a45d12	exit 0, 14.1 s	holds
 2026-12-28T09:52:25Z	learn-routing	sync	415633a	61e883fd77a45d12	Checked the Learn dispatch changes against learn-routing. Manual page deadlines, bound browser approvals and same-turn edit handling have separate regression cases.	holds
+2026-12-29T04:18:05Z	review-gui	add	303aac3	9f799f360949799a	Opening changes needs no model. Review and chat require the loaded revision and complete visible text. File selection and diff gutters preserve the target path and new line number.	unchecked
+2026-12-29T04:24:25Z	review-gui	run	303aac3	39b87ac84723db1c	exit 0, 3.5 s	holds
+2026-12-29T04:24:52Z	review-gui	mutate	303aac3	39b87ac84723db1c	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/review-gui.txt	killed 3 of 3
+2026-12-29T04:24:54Z	review-gui	sync	303aac3	39b87ac84723db1c	Checked desktop entry, snapshot identity, review and chat fixtures and diff line navigation.	holds
+2026-12-29T05:53:07Z	review-gui	run	303aac3	ebe9229949e71a64	exit 0, 36.8 s	holds
+2026-12-29T05:59:30Z	review-gui	mutate	303aac3	ebe9229949e71a64	killed 7, survived 0, invalid 0. 7 planted. Report in verify/mutation/review-gui.txt	killed 7 of 7
+2026-12-29T05:59:35Z	review-gui	sync	303aac3	ebe9229949e71a64	Checked desktop entry, snapshot identity, review and chat fixtures and diff line navigation.	holds
+2026-12-29T06:09:02Z	review-gui	run	303aac3	13a632a7990e3c34	exit 0, 35.2 s	holds
+2026-12-29T06:10:54Z	review-gui	mutate	303aac3	13a632a7990e3c34	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/review-gui.txt	killed 1 of 1
+2026-12-29T06:10:57Z	review-gui	sync	303aac3	13a632a7990e3c34	Checked scoped reviews keep incomplete coverage and GitHub comments separate from the model response on this revision.	holds
+2026-12-29T07:40:17Z	security-release	add	303aac3	a6d53b8c81443af6	Local checks reject unsafe inputs and a requested assessment must be current, pinned, scoped to the exact files and passed in full.	unchecked
+2026-12-29T07:40:18Z	security-desktop	add	303aac3	1ab7d922b8d75ff5	Opening tracked changes shows local checks with file locations while hiding sensitive patches, comments and chat history.	unchecked
+2026-12-29T07:40:19Z	security-shipment	add	303aac3	1f5ea56bdd66de87	Independent review never receives the assessment details and approval cannot override a local failure or expired requested report.	unchecked
+2026-12-29T07:56:34Z	security-shipment	run	303aac3	4ad502d17ec0b9d6	exit 0, 19.9 s	holds
+2026-12-29T07:57:28Z	security-shipment	mutate	303aac3	4ad502d17ec0b9d6	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/security-shipment.txt	killed 1 of 1
+2026-12-29T08:10:17Z	suite-state	run	303aac3	053f5d734fc50cc1	exit 0, 1.6 s	holds
+2026-12-29T08:10:19Z	software-scope	run	303aac3	1068561b69175e15	exit 0, 2.1 s	holds
+2026-12-29T08:10:21Z	worker-result	run	303aac3	510799ed73166396	exit 0, 0.7 s	holds
+2026-12-29T08:10:22Z	checkpoint-resume	run	303aac3	f63575021a94a1ce	exit 0, 6 s	holds
+2026-12-29T08:10:28Z	named-files	run	303aac3	80eccd2136aebe4a	exit 0, 9.4 s	holds
+2026-12-29T08:10:37Z	editor-stop	run	303aac3	f44bb56f07105b6d	exit 0, 10.9 s	holds
+2026-12-29T08:10:48Z	find-state	run	303aac3	3ff03dcbbdedffb3	exit 0, 4.9 s	holds
+2026-12-29T08:10:53Z	find-replace	run	303aac3	979420b109372305	exit 0, 2.4 s	holds
+2026-12-29T08:10:56Z	find-caller	run	303aac3	415fc07ebd7b2737	exit 0, 2.4 s	holds
+2026-12-29T08:10:58Z	find-match	run	303aac3	ae582c447572f711	exit 0, 8 s	holds
+2026-12-29T08:11:06Z	find-read	run	303aac3	779ff4c8506addf1	exit 0, 4.5 s	holds
+2026-12-29T08:11:10Z	find-clear	run	303aac3	7744a5e25b3fe075	exit 0, 6.1 s	holds
+2026-12-29T08:11:17Z	demo-state	run	303aac3	702030d7930516c4	exit 0, 2.4 s	holds
+2026-12-29T08:11:19Z	demo-attempt	run	303aac3	e4cce16886d6ff77	exit 0, 5.8 s	holds
+2026-12-29T08:11:25Z	demo-caller	run	303aac3	930e67fee91ada3f	exit 0, 6.6 s	holds
+2026-12-29T08:11:31Z	demo-complete	run	303aac3	853fcfaaa8c021a5	exit 0, 9.1 s	holds
+2026-12-29T08:11:40Z	demo-isolate	run	303aac3	a1011ffe4028afff	exit 0, 21.1 s	holds
+2026-12-29T08:12:02Z	demo-time	run	303aac3	88186b20cdf3140c	exit 0, 6.3 s	holds
+2026-12-29T08:12:08Z	demo-receipt	run	303aac3	d8c7c4e51b3baf30	exit 0, 11.2 s	holds
+2026-12-29T08:12:19Z	demo-router	run	303aac3	0e1bb53f7aa245a5	exit 0, 10.5 s	holds
+2026-12-29T08:12:30Z	price-session	run	303aac3	4a03b15527eda434	exit 0, 7.1 s	holds
+2026-12-29T08:12:37Z	price-followup	run	303aac3	0caa22be34f83355	exit 0, 9.7 s	holds
+2026-12-29T08:12:46Z	price-native	run	303aac3	10bb65bf9cbe17a5	exit 0, 3.9 s	holds
+2026-12-29T08:12:50Z	price-history	run	303aac3	0ac7a64d568f3368	exit 0, 3.4 s	holds
+2026-12-29T08:12:54Z	price-total	run	303aac3	77089f22f304b64f	exit 0, 3.1 s	holds
+2026-12-29T08:12:57Z	price-timeout	run	303aac3	3b01dec0d62b37b5	exit 0, 15.3 s	holds
+2026-12-29T08:13:12Z	output-state	run	303aac3	46a93bff21ad6ee1	exit 0, 8.2 s	holds
+2026-12-29T08:13:20Z	output-bound	run	303aac3	5f4abf667a32fbbb	exit 0, 14.5 s	holds
+2026-12-29T08:13:35Z	output-next	run	303aac3	b052433c6cd26e83	exit 0, 7.4 s	holds
+2026-12-29T08:13:42Z	output-resume	run	303aac3	6b300a0cf7846111	exit 0, 8.8 s	holds
+2026-12-29T08:13:51Z	output-private	run	303aac3	f01ae8c690ef28b5	exit 0, 3.8 s	holds
+2026-12-29T08:13:55Z	output-stop	run	303aac3	7ea537fb6b4cd47e	exit 0, 2.5 s	holds
+2026-12-29T08:13:58Z	report-state	run	303aac3	960cfd1ee2fed8e1	exit 0, 1.8 s	holds
+2026-12-29T08:13:59Z	report-mode	run	303aac3	9b6974a45c182b74	exit 0, 18 s	holds
+2026-12-29T08:14:17Z	report-transfer	run	303aac3	1a75169d5b541b9b	exit 0, 2.1 s	holds
+2026-12-29T08:14:19Z	report-runs	run	303aac3	b797a8ca75cd83fd	exit 0, 12 s	holds
+2026-12-29T08:14:31Z	report-privacy	run	303aac3	bd6dd8f627f0400f	exit 0, 4.3 s	holds
+2026-12-29T08:14:36Z	report-guard	run	303aac3	0759467c7ceb5883	exit 0, 7.6 s	holds
+2026-12-29T08:14:43Z	report-ready	run	303aac3	86284f17a57a8686	exit 0, 1.3 s	holds
+2026-12-29T08:14:45Z	report-reset	run	303aac3	da4cc7f90aa36c34	exit 0, 0.9 s	holds
+2026-12-29T08:14:46Z	claude-reset-clock	run	303aac3	494b2305b47ee631	exit 0, 0.5 s	holds
+2026-12-29T08:14:46Z	claude-reset-guard	run	303aac3	13217f8537fcac23	exit 0, 0.4 s	holds
+2026-12-29T08:14:47Z	claude-reset-source	run	303aac3	0b0e276997a5d4ab	exit 0, 0.4 s	holds
+2026-12-29T08:14:47Z	claude-reset-health	run	303aac3	8fc51f69c1da1039	exit 0, 1.1 s	holds
+2026-12-29T08:14:48Z	claude-reset-review	run	303aac3	87d1c6fd1ff45c02	exit 0, 1.8 s	holds
+2026-12-29T08:14:50Z	claude-reset-wait	run	303aac3	39af1d6cea53520b	exit 0, 5.9 s	holds
+2026-12-29T08:14:56Z	worktree-state	run	303aac3	0264e6396827d67b	exit 0, 1.8 s	holds
+2026-12-29T08:14:57Z	worktree-preflight	run	303aac3	1092310e53ac0dca	exit 0, 3.1 s	holds
+2026-12-29T08:15:01Z	worktree-unsafe	run	303aac3	35b2ba49524dc4ff	exit 0, 4.2 s	holds
+2026-12-29T08:15:05Z	worktree-failure	run	303aac3	d2ff9525d5b4f668	exit 0, 3.1 s	holds
+2026-12-29T08:15:08Z	worktree-change	run	303aac3	c804d76f18895aa0	exit 0, 7.1 s	holds
+2026-12-29T08:15:15Z	worktree-dispatch	run	303aac3	d01bb9b9b06ac43b	exit 0, 5.6 s	holds
+2026-12-29T08:15:21Z	worktree-stable	run	303aac3	3668c7b44a88a497	exit 0, 3.2 s	holds
+2026-12-29T08:15:24Z	worktree-recheck	run	303aac3	32334a0a3f20d526	exit 0, 2.6 s	holds
+2026-12-29T08:15:26Z	login-state	run	303aac3	25c2fb90ac1a35fc	exit 0, 2.3 s	holds
+2026-12-29T08:15:29Z	login-envelope	run	303aac3	723474fd7b42dce9	exit 0, 24.1 s	holds
+2026-12-29T08:15:53Z	login-source	run	303aac3	48d6b17f0e600091	exit 0, 8.9 s	holds
+2026-12-29T08:16:02Z	login-recovery	run	303aac3	b888f5592dfca878	exit 0, 13.7 s	holds
+2026-12-29T08:16:15Z	login-race	run	303aac3	2c0888e29d3bbead	exit 0, 2.2 s	holds
+2026-12-29T08:16:18Z	login-expiry	run	303aac3	747487b9ee4b9645	exit 0, 3 s	holds
+2026-12-29T08:16:21Z	login-replace	run	303aac3	96f308eca49296b9	exit 0, 4.3 s	holds
+2026-12-29T08:16:25Z	tokens-state	run	303aac3	a55acc2cced87041	exit 0, 0.9 s	holds
+2026-12-29T08:16:26Z	tokens-input	run	303aac3	834e07ece631a320	exit 0, 0.7 s	holds
+2026-12-29T08:16:26Z	tokens-output	run	303aac3	aaf9128fed77229e	exit 0, 0.7 s	holds
+2026-12-29T08:16:27Z	tokens-filters	run	303aac3	bff4412040b0f5aa	exit 0, 0.9 s	holds
+2026-12-29T08:16:28Z	tokens-compat	run	303aac3	c51eff69fe3637c4	exit 0, 1 s	holds
+2026-12-29T08:16:29Z	tokens-flags	run	303aac3	e2482bd9e7c63288	exit 0, 2.7 s	holds
+2026-12-29T08:16:32Z	review-state	run	303aac3	272b4368c5c30dbf	exit 0, 2.2 s	holds
+2026-12-29T08:16:34Z	review-scope	run	303aac3	6f46892a6ccfd3a2	exit 0, 5.3 s	holds
+2026-12-29T08:16:39Z	review-independent	run	303aac3	2663389530393e2f	exit 0, 1.6 s	holds
+2026-12-29T08:16:41Z	review-verdict	run	303aac3	5862f47ba788fe35	exit 0, 2.3 s	holds
+2026-12-29T08:16:43Z	review-limit	run	303aac3	8a2421d7a1ec85d4	exit 0, 3.3 s	holds
+2026-12-29T08:16:46Z	review-proof	run	303aac3	e4c59df4f0829fdb	exit 0, 6.9 s	holds
+2026-12-29T08:16:53Z	review-legacy	run	303aac3	4450afa8fa9bb020	exit 0, 2 s	holds
+2026-12-29T08:16:55Z	review-format	run	303aac3	6d076023fa99f3ea	exit 0, 1.5 s	holds
+2026-12-29T08:16:57Z	review-boundary	run	303aac3	359743eeacb40c5c	exit 0, 0.9 s	holds
+2026-12-29T08:16:58Z	review-resume	run	303aac3	c8319975f3dd4063	exit 0, 1.2 s	holds
+2026-12-29T08:16:59Z	ui-preferences	run	303aac3	e61d10df07be6773	exit 0, 9.6 s	holds
+2026-12-29T08:17:09Z	automatic-tools	run	303aac3	f354ac338e3903b5	exit 0, 3.5 s	holds
+2026-12-29T08:17:12Z	installed-tools	run	303aac3	eb74c0eeec403e29	exit 1, 90.6 s	broken
+2026-12-29T08:18:43Z	shipment-flags	run	303aac3	77d12f55243a9468	exit 0, 0.9 s	holds
+2026-12-29T08:18:44Z	model-evidence	run	303aac3	0353ab7c24f40ff8	exit 0, 28.7 s	holds
+2026-12-29T08:19:12Z	release-journey	run	303aac3	fcb11b17f8468463	exit 0, 13.1 s	holds
+2026-12-29T08:19:25Z	operator-results	run	303aac3	82c3cf7b334942c7	exit 0, 1.8 s	holds
+2026-12-29T08:19:27Z	cache-codex	run	303aac3	ed4966eaeb66622d	exit 0, 0.2 s	holds
+2026-12-29T08:19:27Z	cache-claude	run	303aac3	27de0522f7ec2f41	exit 0, 5.2 s	holds
+2026-12-29T08:19:33Z	cache-unknown	run	303aac3	0840c33ee1779584	exit 0, 2.1 s	holds
+2026-12-29T08:19:35Z	cache-totals	run	303aac3	21ed0304a0c60c60	exit 0, 2.5 s	holds
+2026-12-29T08:19:37Z	cache-table	run	303aac3	dc206f7e0f680966	exit 0, 1.5 s	holds
+2026-12-29T08:19:39Z	cache-cli	run	303aac3	391e543e5e576538	exit 0, 5.8 s	holds
+2026-12-29T08:19:44Z	timeout-classification	run	303aac3	095043769944e9fb	exit 0, 0.5 s	holds
+2026-12-29T08:19:45Z	path-hints	run	303aac3	f66ab0d71772ef07	exit 0, 4.4 s	holds
+2026-12-29T08:19:49Z	path-limit	run	303aac3	f2b03a7abac93d90	exit 0, 2.6 s	holds
+2026-12-29T08:19:52Z	fast-review-clock	run	303aac3	a95af700bb2050fe	exit 0, 11.3 s	holds
+2026-12-29T08:20:03Z	fast-review-gate	run	303aac3	ef8a24f9396bbc34	exit 0, 0.3 s	holds
+2026-12-29T08:20:04Z	fast-review-progress	run	303aac3	a95af700bb2050fe	exit 0, 8.3 s	holds
+2026-12-29T08:20:12Z	fast-review-parts	run	303aac3	a95af700bb2050fe	exit 0, 0.9 s	holds
+2026-12-29T08:20:13Z	fast-review-checks	run	303aac3	d37410fc48e2fd24	exit 0, 6 s	holds
+2026-12-29T08:20:19Z	ledger-update	run	303aac3	1f9b7cfb6a311841	exit 0, 21.1 s	holds
+2026-12-29T08:20:40Z	ledger-refusal	run	303aac3	1f9b7cfb6a311841	exit 0, 7.1 s	holds
+2026-12-29T08:20:47Z	ledger-race	run	303aac3	1f9b7cfb6a311841	exit 0, 5.6 s	holds
+2026-12-29T08:20:53Z	quick-review	run	303aac3	8b7110d2f38b75ca	exit 0, 9 s	holds
+2026-12-29T08:21:02Z	review-cleanup	run	303aac3	68ebc1a847d26b12	exit 0, 0.9 s	holds
+2026-12-29T08:21:03Z	quick-guidance	run	303aac3	881556039732233c	exit 0, 0.8 s	holds
+2026-12-29T08:21:03Z	learn-routing	run	303aac3	b49287198507bb29	exit 0, 13.2 s	holds
+2026-12-29T08:21:17Z	project-checks	run	303aac3	2b07533f3845ebd8	exit 0, 5 s	holds
+2026-12-29T08:21:22Z	review-gui	run	303aac3	9a083e08a4ccaf84	exit 0, 12.5 s	holds
+2026-12-29T08:21:34Z	security-release	run	303aac3	f2e53e691996a7d0	exit 0, 1.7 s	holds
+2026-12-29T08:21:36Z	security-desktop	run	303aac3	f33ffbb3fefd0c83	exit 0, 0.4 s	holds
+2026-12-29T08:21:36Z	security-shipment	run	303aac3	f7a0cc42ec414023	exit 0, 12.6 s	holds
+2026-12-29T08:25:37Z	finding-feed	add	303aac3	e733a5c2315ed885	Only a chosen external plan may report a local assessment. Review labels preserve the finding type and exclude private evidence.	unchecked
+2026-12-29T08:25:37Z	finding-filters	add	303aac3	cf3569917014709d	The combined list orders both sources by severity, preserves links and reports partial coverage independently of the selected type.	unchecked
+2026-12-29T08:32:01Z	suite-state	run	303aac3	422610b0d729bdd6	exit 0, 1.6 s	holds
+2026-12-29T08:32:03Z	software-scope	run	303aac3	ee8f0ab2f793e439	exit 0, 1.1 s	holds
+2026-12-29T08:32:04Z	worker-result	run	303aac3	3f189808594fca23	exit 0, 0.4 s	holds
+2026-12-29T08:32:04Z	checkpoint-resume	run	303aac3	96a5007592990295	exit 0, 3.1 s	holds
+2026-12-29T08:32:08Z	named-files	run	303aac3	f4a4d12f45d5a48d	exit 0, 4.2 s	holds
+2026-12-29T08:32:12Z	editor-stop	run	303aac3	3ff1ba93b444021f	exit 0, 5.5 s	holds
+2026-12-29T08:32:17Z	find-state	run	303aac3	0a428d0a11ccfd8e	exit 0, 4.1 s	holds
+2026-12-29T08:32:21Z	find-replace	run	303aac3	b47642d465c53227	exit 0, 1.1 s	holds
+2026-12-29T08:32:22Z	find-caller	run	303aac3	5d87d1bea7cb3629	exit 0, 1.1 s	holds
+2026-12-29T08:32:24Z	find-match	run	303aac3	be856b9323579c75	exit 0, 2.7 s	holds
+2026-12-29T08:32:26Z	find-read	run	303aac3	ac2511de6f42f51b	exit 0, 1.3 s	holds
+2026-12-29T08:32:28Z	find-clear	run	303aac3	f7de47836ba10888	exit 0, 1.1 s	holds
+2026-12-29T08:32:29Z	demo-state	run	303aac3	72cf7d28222e800a	exit 0, 0.6 s	holds
+2026-12-29T08:32:29Z	demo-attempt	run	303aac3	bfa22deb5b4d83fb	exit 0, 1.2 s	holds
+2026-12-29T08:32:31Z	demo-caller	run	303aac3	ca2af1dd09de8022	exit 0, 1.3 s	holds
+2026-12-29T08:32:32Z	demo-complete	run	303aac3	9591ad6d004f4aee	exit 0, 0.9 s	holds
+2026-12-29T08:32:33Z	demo-isolate	run	303aac3	33f791ee4348f9b0	exit 0, 0.9 s	holds
+2026-12-29T08:32:34Z	demo-time	run	303aac3	a62bfacdeb0e2ab6	exit 0, 2.5 s	holds
+2026-12-29T08:32:36Z	demo-receipt	run	303aac3	1108ef2612372ac2	exit 0, 1.2 s	holds
+2026-12-29T08:32:37Z	demo-router	run	303aac3	d26368f8c36a0fcf	exit 0, 8.3 s	holds
+2026-12-29T08:32:46Z	price-session	run	303aac3	fe952e560f571f3e	exit 0, 2.1 s	holds
+2026-12-29T08:32:48Z	price-followup	run	303aac3	336d987714765fda	exit 0, 1.8 s	holds
+2026-12-29T08:32:50Z	price-native	run	303aac3	7b86810882cd86a5	exit 0, 1 s	holds
+2026-12-29T08:32:51Z	price-history	run	303aac3	9635b06cf97ce64e	exit 0, 0.6 s	holds
+2026-12-29T08:32:51Z	price-total	run	303aac3	b424e24ecd87a19d	exit 0, 0.6 s	holds
+2026-12-29T08:32:52Z	price-timeout	run	303aac3	35d20f07c24dd167	exit 0, 5.6 s	holds
+2026-12-29T08:32:58Z	output-state	run	303aac3	7205ba088d06706d	exit 0, 1.5 s	holds
+2026-12-29T08:32:59Z	output-bound	run	303aac3	648867d9db21884e	exit 0, 3 s	holds
+2026-12-29T08:33:02Z	output-next	run	303aac3	d2f3e19f33812ddd	exit 0, 1.4 s	holds
+2026-12-29T08:33:04Z	output-resume	run	303aac3	0378252787f3f585	exit 0, 1.9 s	holds
+2026-12-29T08:33:05Z	output-private	run	303aac3	542dacb5f7bf39fe	exit 0, 1.4 s	holds
+2026-12-29T08:33:07Z	output-stop	run	303aac3	a8b0a3954690872b	exit 0, 1.3 s	holds
+2026-12-29T08:33:08Z	report-state	run	303aac3	eb20c4dd096efedb	exit 0, 0.4 s	holds
+2026-12-29T08:33:09Z	report-mode	run	303aac3	c3c77f2a9ef9b7ff	exit 0, 3.8 s	holds
+2026-12-29T08:33:12Z	report-transfer	run	303aac3	3f4d99be1e0d4e10	exit 0, 1.2 s	holds
+2026-12-29T08:33:14Z	report-runs	run	303aac3	17fb394070d37174	exit 0, 2.7 s	holds
+2026-12-29T08:33:16Z	report-privacy	run	303aac3	473ee037f5d5c35c	exit 0, 2.7 s	holds
+2026-12-29T08:33:19Z	report-guard	run	303aac3	edf759fb722c016d	exit 0, 5.3 s	holds
+2026-12-29T08:33:24Z	report-ready	run	303aac3	aa13a1e2acff10e3	exit 0, 0.7 s	holds
+2026-12-29T08:33:25Z	report-reset	run	303aac3	88cd148d3f626c23	exit 0, 0.7 s	holds
+2026-12-29T08:33:26Z	claude-reset-clock	run	303aac3	d1782497fe1183cb	exit 0, 0.3 s	holds
+2026-12-29T08:33:26Z	claude-reset-guard	run	303aac3	98de09b14f265722	exit 0, 0.2 s	holds
+2026-12-29T08:33:26Z	claude-reset-source	run	303aac3	37facf8125678492	exit 0, 0.2 s	holds
+2026-12-29T08:33:26Z	claude-reset-health	run	303aac3	47ebb7c7eba6e071	exit 0, 1 s	holds
+2026-12-29T08:33:27Z	claude-reset-review	run	303aac3	39ab420ee5aafd05	exit 0, 1.5 s	holds
+2026-12-29T08:33:29Z	claude-reset-wait	run	303aac3	5ad33334c1bac59d	exit 0, 3.8 s	holds
+2026-12-29T08:33:33Z	worktree-state	run	303aac3	11c3b5327c35e3de	exit 0, 1 s	holds
+2026-12-29T08:33:34Z	worktree-preflight	run	303aac3	26850d827747667f	exit 0, 2.8 s	holds
+2026-12-29T08:33:37Z	worktree-unsafe	run	303aac3	039b8b0b6055411d	exit 0, 2.3 s	holds
+2026-12-29T08:33:39Z	worktree-failure	run	303aac3	fc841c4fa57834dc	exit 0, 1.3 s	holds
+2026-12-29T08:33:40Z	worktree-change	run	303aac3	bb4a578644adb7e3	exit 0, 4.1 s	holds
+2026-12-29T08:33:44Z	worktree-dispatch	run	303aac3	07275497a2df4c5b	exit 0, 3.4 s	holds
+2026-12-29T08:33:48Z	worktree-stable	run	303aac3	7fc75cb68c72e951	exit 0, 2.3 s	holds
+2026-12-29T08:33:50Z	worktree-recheck	run	303aac3	102fe41ee63e1279	exit 0, 2.6 s	holds
+2026-12-29T08:33:53Z	login-state	run	303aac3	efa3c23e60f64eb1	exit 0, 1.2 s	holds
+2026-12-29T08:33:54Z	login-envelope	run	303aac3	93e7c5123ed49eca	exit 0, 10.8 s	holds
+2026-12-29T08:34:04Z	login-source	run	303aac3	746fe18ff1a32dec	exit 0, 2.3 s	holds
+2026-12-29T08:34:07Z	login-recovery	run	303aac3	b3cc1a2124e26053	exit 0, 5.4 s	holds
+2026-12-29T08:34:12Z	login-race	run	303aac3	9fbc31618527ec8d	exit 0, 1.7 s	holds
+2026-12-29T08:34:14Z	login-expiry	run	303aac3	af61e9dc68d6e30d	exit 0, 1.5 s	holds
+2026-12-29T08:34:15Z	login-replace	run	303aac3	4cf9a19a399183b9	exit 0, 2.7 s	holds
+2026-12-29T08:34:18Z	tokens-state	run	303aac3	3bf57aed44532fba	exit 0, 0.6 s	holds
+2026-12-29T08:34:19Z	tokens-input	run	303aac3	8a682d3023919251	exit 0, 0.6 s	holds
+2026-12-29T08:34:19Z	tokens-output	run	303aac3	8bb79c464e7f6478	exit 0, 0.5 s	holds
+2026-12-29T08:34:20Z	tokens-filters	run	303aac3	d4e9e480e0d74df0	exit 0, 0.7 s	holds
+2026-12-29T08:34:20Z	tokens-compat	run	303aac3	04b515d44e3fd6b1	exit 0, 0.8 s	holds
+2026-12-29T08:34:21Z	tokens-flags	run	303aac3	489faf39db56459a	exit 0, 2.9 s	holds
+2026-12-29T08:34:24Z	review-state	run	303aac3	41451a31704f0baa	exit 0, 1 s	holds
+2026-12-29T08:34:25Z	review-scope	run	303aac3	0bda0ee2de7bd1c2	exit 0, 2.3 s	holds
+2026-12-29T08:34:27Z	review-independent	run	303aac3	d72fcf30c745b9f6	exit 0, 1.4 s	holds
+2026-12-29T08:34:29Z	review-verdict	run	303aac3	7d6fa2842121660b	exit 0, 1.3 s	holds
+2026-12-29T08:34:30Z	review-limit	run	303aac3	bc00827590d233ad	exit 0, 1.7 s	holds
+2026-12-29T08:34:32Z	review-proof	run	303aac3	3f68a8564fd7ac02	exit 0, 9.7 s	holds
+2026-12-29T08:34:42Z	review-legacy	run	303aac3	24afbb6309b1b6e7	exit 0, 1.3 s	holds
+2026-12-29T08:34:43Z	review-format	run	303aac3	64684cdc6260903c	exit 0, 1.2 s	holds
+2026-12-29T08:34:44Z	review-boundary	run	303aac3	ef08147118819b64	exit 0, 1 s	holds
+2026-12-29T08:34:45Z	review-resume	run	303aac3	2c7ac1158943bc28	exit 0, 0.9 s	holds
+2026-12-29T08:34:46Z	ui-preferences	run	303aac3	912a4c9b63db5d89	exit 0, 7.5 s	holds
+2026-12-29T08:34:53Z	automatic-tools	run	303aac3	b105fcf9a6f36edb	exit 0, 4 s	holds
+2026-12-29T08:34:57Z	installed-tools	run	303aac3	8fe1ce14951e4210	exit 0, 24 s	holds
+2026-12-29T08:35:21Z	shipment-flags	run	303aac3	34852bad4ce81307	exit 0, 0.3 s	holds
+2026-12-29T08:35:22Z	model-evidence	run	303aac3	e0ce6b0907229f39	exit 0, 18.6 s	holds
+2026-12-29T08:35:40Z	release-journey	run	303aac3	9b62c00c5357484d	exit 0, 13.6 s	holds
+2026-12-29T08:35:54Z	operator-results	run	303aac3	51ef9504456f3871	exit 0, 2.1 s	holds
+2026-12-29T08:35:56Z	cache-codex	run	303aac3	e046b8b84509f031	exit 0, 0.3 s	holds
+2026-12-29T08:35:56Z	cache-claude	run	303aac3	be5158853c0371df	exit 0, 5.3 s	holds
+2026-12-29T08:36:02Z	cache-unknown	run	303aac3	b28a457a410a2f76	exit 0, 2.2 s	holds
+2026-12-29T08:36:04Z	cache-totals	run	303aac3	1c22c67c99d76266	exit 0, 2.5 s	holds
+2026-12-29T08:36:06Z	cache-table	run	303aac3	6a83656eb68ef305	exit 0, 1.5 s	holds
+2026-12-29T08:36:08Z	cache-cli	run	303aac3	d53120e3789a1023	exit 0, 3.8 s	holds
+2026-12-29T08:36:12Z	timeout-classification	run	303aac3	83b9792538123c0a	exit 0, 0.4 s	holds
+2026-12-29T08:36:12Z	path-hints	run	303aac3	26e0afdc06e486e1	exit 0, 3.9 s	holds
+2026-12-29T08:36:16Z	path-limit	run	303aac3	12d0553a4ddfb7d2	exit 0, 2.8 s	holds
+2026-12-29T08:36:19Z	fast-review-clock	run	303aac3	21463dba4950f404	exit 0, 13.5 s	holds
+2026-12-29T08:36:32Z	fast-review-gate	run	303aac3	a21ac39165c57c95	exit 0, 0.3 s	holds
+2026-12-29T08:36:33Z	fast-review-progress	run	303aac3	21463dba4950f404	exit 0, 9.1 s	holds
+2026-12-29T08:36:42Z	fast-review-parts	run	303aac3	21463dba4950f404	exit 0, 0.9 s	holds
+2026-12-29T08:36:43Z	fast-review-checks	run	303aac3	f84f52b31df33726	exit 0, 5.7 s	holds
+2026-12-29T08:36:48Z	ledger-update	run	303aac3	3aba36db32aa000f	exit 0, 13.4 s	holds
+2026-12-29T08:37:02Z	ledger-refusal	run	303aac3	3aba36db32aa000f	exit 0, 8.9 s	holds
+2026-12-29T08:37:11Z	ledger-race	run	303aac3	3aba36db32aa000f	exit 0, 7.7 s	holds
+2026-12-29T08:37:18Z	quick-review	run	303aac3	14b3b446daf23394	exit 0, 10 s	holds
+2026-12-29T08:37:28Z	review-cleanup	run	303aac3	0fbe745bc150e4d7	exit 0, 1 s	holds
+2026-12-29T08:37:29Z	quick-guidance	run	303aac3	cc61758e9ef6edfb	exit 0, 0.8 s	holds
+2026-12-29T08:37:30Z	learn-routing	run	303aac3	7241f6182726c1ee	exit 0, 21.3 s	holds
+2026-12-29T08:37:51Z	project-checks	run	303aac3	88df32f0255cc1fb	exit 0, 6.6 s	holds
+2026-12-29T08:37:58Z	review-gui	run	303aac3	0f968f62efdb6b02	exit 0, 15.7 s	holds
+2026-12-29T08:38:14Z	security-release	run	303aac3	31ae34b57c69d45e	exit 0, 2.6 s	holds
+2026-12-29T08:38:16Z	security-desktop	run	303aac3	597c6e087a708ab5	exit 0, 0.6 s	holds
+2026-12-29T08:38:17Z	security-shipment	run	303aac3	db7260b03514781b	exit 0, 13.9 s	holds
+2026-12-29T08:38:31Z	finding-feed	run	303aac3	e733a5c2315ed885	exit 0, 0.4 s	holds
+2026-12-29T08:38:31Z	finding-filters	run	303aac3	3a3e9067cda6de3d	exit 0, 0.2 s	holds
+2026-12-29T08:39:01Z	security-shipment	mutate	303aac3	db7260b03514781b	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/security-shipment.txt	killed 1 of 1
+2026-12-29T08:39:16Z	security-release	mutate	303aac3	31ae34b57c69d45e	killed 6, survived 0, invalid 0. 6 planted. Report in verify/mutation/security-release.txt	killed 6 of 6
+2026-12-29T08:39:20Z	security-desktop	mutate	303aac3	597c6e087a708ab5	killed 4, survived 0, invalid 0. 4 planted. Report in verify/mutation/security-desktop.txt	killed 4 of 4
+2026-12-29T08:39:24Z	finding-feed	mutate	303aac3	e733a5c2315ed885	killed 5, survived 0, invalid 0. 5 planted. Report in verify/mutation/finding-feed.txt	killed 5 of 5
+2026-12-29T08:39:26Z	finding-filters	mutate	303aac3	3a3e9067cda6de3d	killed 4, survived 0, invalid 0. 4 planted. Report in verify/mutation/finding-filters.txt	killed 4 of 4
+2026-12-29T08:40:03Z	review-gui	mutate	303aac3	0f968f62efdb6b02	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/review-gui.txt	killed 1 of 1
+2026-12-29T08:40:05Z	suite-state	sync	303aac3	422610b0d729bdd6	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:05Z	software-scope	sync	303aac3	ee8f0ab2f793e439	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:05Z	worker-result	sync	303aac3	3f189808594fca23	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:05Z	checkpoint-resume	sync	303aac3	96a5007592990295	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:05Z	named-files	sync	303aac3	f4a4d12f45d5a48d	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:05Z	editor-stop	sync	303aac3	3ff1ba93b444021f	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:05Z	find-state	sync	303aac3	0a428d0a11ccfd8e	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:05Z	find-replace	sync	303aac3	b47642d465c53227	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:05Z	find-caller	sync	303aac3	5d87d1bea7cb3629	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:05Z	find-match	sync	303aac3	be856b9323579c75	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:05Z	find-read	sync	303aac3	ac2511de6f42f51b	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:05Z	find-clear	sync	303aac3	f7de47836ba10888	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:05Z	demo-state	sync	303aac3	72cf7d28222e800a	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	demo-attempt	sync	303aac3	bfa22deb5b4d83fb	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	demo-caller	sync	303aac3	ca2af1dd09de8022	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	demo-complete	sync	303aac3	9591ad6d004f4aee	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	demo-isolate	sync	303aac3	33f791ee4348f9b0	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	demo-time	sync	303aac3	a62bfacdeb0e2ab6	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	demo-receipt	sync	303aac3	1108ef2612372ac2	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	demo-router	sync	303aac3	d26368f8c36a0fcf	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	price-session	sync	303aac3	fe952e560f571f3e	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	price-followup	sync	303aac3	336d987714765fda	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	price-native	sync	303aac3	7b86810882cd86a5	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	price-history	sync	303aac3	9635b06cf97ce64e	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	price-total	sync	303aac3	b424e24ecd87a19d	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	price-timeout	sync	303aac3	35d20f07c24dd167	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	output-state	sync	303aac3	7205ba088d06706d	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	output-bound	sync	303aac3	648867d9db21884e	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	output-next	sync	303aac3	d2f3e19f33812ddd	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	output-resume	sync	303aac3	0378252787f3f585	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	output-private	sync	303aac3	542dacb5f7bf39fe	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	output-stop	sync	303aac3	a8b0a3954690872b	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	report-state	sync	303aac3	eb20c4dd096efedb	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	report-mode	sync	303aac3	c3c77f2a9ef9b7ff	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	report-transfer	sync	303aac3	3f4d99be1e0d4e10	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	report-runs	sync	303aac3	17fb394070d37174	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	report-privacy	sync	303aac3	473ee037f5d5c35c	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	report-guard	sync	303aac3	edf759fb722c016d	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	report-ready	sync	303aac3	aa13a1e2acff10e3	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	report-reset	sync	303aac3	88cd148d3f626c23	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	claude-reset-clock	sync	303aac3	d1782497fe1183cb	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	claude-reset-guard	sync	303aac3	98de09b14f265722	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	claude-reset-source	sync	303aac3	37facf8125678492	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	claude-reset-health	sync	303aac3	47ebb7c7eba6e071	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	claude-reset-review	sync	303aac3	39ab420ee5aafd05	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	claude-reset-wait	sync	303aac3	5ad33334c1bac59d	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:06Z	worktree-state	sync	303aac3	11c3b5327c35e3de	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:07Z	worktree-preflight	sync	303aac3	26850d827747667f	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:07Z	worktree-unsafe	sync	303aac3	039b8b0b6055411d	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:07Z	worktree-failure	sync	303aac3	fc841c4fa57834dc	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:07Z	worktree-change	sync	303aac3	bb4a578644adb7e3	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:07Z	worktree-dispatch	sync	303aac3	07275497a2df4c5b	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:07Z	worktree-stable	sync	303aac3	7fc75cb68c72e951	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:07Z	worktree-recheck	sync	303aac3	102fe41ee63e1279	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:07Z	login-state	sync	303aac3	efa3c23e60f64eb1	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:07Z	login-envelope	sync	303aac3	93e7c5123ed49eca	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:07Z	login-source	sync	303aac3	746fe18ff1a32dec	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:07Z	login-recovery	sync	303aac3	b3cc1a2124e26053	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:07Z	login-race	sync	303aac3	9fbc31618527ec8d	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:07Z	login-expiry	sync	303aac3	af61e9dc68d6e30d	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:07Z	login-replace	sync	303aac3	4cf9a19a399183b9	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:07Z	tokens-state	sync	303aac3	3bf57aed44532fba	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:07Z	tokens-input	sync	303aac3	8a682d3023919251	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	tokens-output	sync	303aac3	8bb79c464e7f6478	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	tokens-filters	sync	303aac3	d4e9e480e0d74df0	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	tokens-compat	sync	303aac3	04b515d44e3fd6b1	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	tokens-flags	sync	303aac3	489faf39db56459a	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	review-state	sync	303aac3	41451a31704f0baa	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	review-scope	sync	303aac3	0bda0ee2de7bd1c2	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	review-independent	sync	303aac3	d72fcf30c745b9f6	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	review-verdict	sync	303aac3	7d6fa2842121660b	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	review-limit	sync	303aac3	bc00827590d233ad	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	review-proof	sync	303aac3	3f68a8564fd7ac02	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	review-legacy	sync	303aac3	24afbb6309b1b6e7	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	review-format	sync	303aac3	64684cdc6260903c	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	review-boundary	sync	303aac3	ef08147118819b64	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	review-resume	sync	303aac3	2c7ac1158943bc28	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	ui-preferences	sync	303aac3	912a4c9b63db5d89	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	automatic-tools	sync	303aac3	b105fcf9a6f36edb	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	installed-tools	sync	303aac3	8fe1ce14951e4210	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	shipment-flags	sync	303aac3	34852bad4ce81307	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	model-evidence	sync	303aac3	e0ce6b0907229f39	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	release-journey	sync	303aac3	9b62c00c5357484d	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	operator-results	sync	303aac3	51ef9504456f3871	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	cache-codex	sync	303aac3	e046b8b84509f031	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	cache-claude	sync	303aac3	be5158853c0371df	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	cache-unknown	sync	303aac3	b28a457a410a2f76	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	cache-totals	sync	303aac3	1c22c67c99d76266	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	cache-table	sync	303aac3	6a83656eb68ef305	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	cache-cli	sync	303aac3	d53120e3789a1023	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	timeout-classification	sync	303aac3	83b9792538123c0a	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:08Z	path-hints	sync	303aac3	26e0afdc06e486e1	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:09Z	path-limit	sync	303aac3	12d0553a4ddfb7d2	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:09Z	fast-review-clock	sync	303aac3	21463dba4950f404	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:09Z	fast-review-gate	sync	303aac3	a21ac39165c57c95	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:09Z	fast-review-progress	sync	303aac3	21463dba4950f404	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:09Z	fast-review-parts	sync	303aac3	21463dba4950f404	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:09Z	fast-review-checks	sync	303aac3	f84f52b31df33726	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:09Z	ledger-update	sync	303aac3	3aba36db32aa000f	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:09Z	ledger-refusal	sync	303aac3	3aba36db32aa000f	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:09Z	ledger-race	sync	303aac3	3aba36db32aa000f	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:09Z	quick-review	sync	303aac3	14b3b446daf23394	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:09Z	review-cleanup	sync	303aac3	0fbe745bc150e4d7	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:09Z	quick-guidance	sync	303aac3	cc61758e9ef6edfb	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:09Z	learn-routing	sync	303aac3	7241f6182726c1ee	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:09Z	project-checks	sync	303aac3	88df32f0255cc1fb	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:09Z	review-gui	sync	303aac3	0f968f62efdb6b02	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:09Z	security-release	sync	303aac3	31ae34b57c69d45e	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:09Z	security-desktop	sync	303aac3	597c6e087a708ab5	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:09Z	security-shipment	sync	303aac3	db7260b03514781b	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:40:09Z	finding-filters	sync	303aac3	3a3e9067cda6de3d	Validated the desktop review views, explicit plan handling and both release decisions with synthetic inputs. Only a requested assessment requires pinned evidence. A reviewer cannot override a local failure.	holds
+2026-12-29T08:48:40Z	review-gui	run	303aac3	bc45776745261408	exit 0, 22.3 s	holds
+2026-12-29T08:49:02Z	security-desktop	run	303aac3	a046f04a474bd37b	exit 0, 0.8 s	holds
+2026-12-29T08:49:03Z	finding-filters	run	303aac3	3475f9b71ae817b1	exit 0, 0.1 s	holds
+2026-12-29T08:49:05Z	review-gui	sync	303aac3	bc45776745261408	The Arch GTK session kept the plan and repository choosers open until response, retained filters on refresh, and cleared old assessments and reviews after the fixture changed. The three affected desktop checks passed.	holds
+2026-12-29T08:49:05Z	security-desktop	sync	303aac3	a046f04a474bd37b	The Arch GTK session kept the plan and repository choosers open until response, retained filters on refresh, and cleared old assessments and reviews after the fixture changed. The three affected desktop checks passed.	holds
+2026-12-29T08:49:05Z	finding-filters	sync	303aac3	3475f9b71ae817b1	The Arch GTK session kept the plan and repository choosers open until response, retained filters on refresh, and cleared old assessments and reviews after the fixture changed. The three affected desktop checks passed.	holds
+2026-12-29T09:50:10Z	simulation	add	303aac3	e7edf0290cae8d23	Each bounded run covers the requested persona and scenario pairs. Only assigned, grounded journeys within the simulated timeline count. A current-only source has no baseline.	unchecked
+2026-12-29T09:50:11Z	simulation-integration	add	303aac3	dcbeff8014344731	Only a deliberate request can send a plan and filtered code to read-only operators. A saved template stays private. Stopped or stale runs never produce a current result.	unchecked
+2026-12-29T10:10:24Z	review-gui	run	303aac3	66b7f9a8a84fa4ab	exit 0, 40.4 s	holds
+2026-12-29T10:11:04Z	security-desktop	run	303aac3	3e39e76c0dd0491e	exit 0, 1.6 s	holds
+2026-12-29T10:11:06Z	finding-feed	run	303aac3	3fac335940c6a8fa	exit 0, 0.8 s	holds
+2026-12-29T10:11:07Z	finding-filters	run	303aac3	95f1241d9add3efe	exit 0, 0.3 s	holds
+2026-12-29T10:11:07Z	simulation	run	303aac3	7d39f237c5913600	exit 0, 0.7 s	holds
+2026-12-29T10:11:08Z	simulation-integration	run	303aac3	545d5a5658e1a492	exit 0, 37.6 s	holds
+2026-12-29T10:11:52Z	simulation	mutate	303aac3	7d39f237c5913600	killed 9, survived 0, invalid 0. 9 planted. Report in verify/mutation/simulation.txt	killed 9 of 9
+2026-12-29T10:13:32Z	simulation-integration	mutate	303aac3	545d5a5658e1a492	killed 4, survived 0, invalid 0. 4 planted. Report in verify/mutation/simulation-integration.txt	killed 4 of 4
+2026-12-29T10:13:35Z	review-gui	sync	303aac3	66b7f9a8a84fa4ab	Exercised editable simulation plans, assigned journeys, private defaults, read-only calls, grounded effects and cancellation using synthetic sources and isolated providers.	holds
+2026-12-29T10:13:35Z	security-desktop	sync	303aac3	3e39e76c0dd0491e	Exercised editable simulation plans, assigned journeys, private defaults, read-only calls, grounded effects and cancellation using synthetic sources and isolated providers.	holds
+2026-12-29T10:13:35Z	finding-feed	sync	303aac3	3fac335940c6a8fa	Exercised editable simulation plans, assigned journeys, private defaults, read-only calls, grounded effects and cancellation using synthetic sources and isolated providers.	holds
+2026-12-29T10:13:35Z	finding-filters	sync	303aac3	95f1241d9add3efe	Exercised editable simulation plans, assigned journeys, private defaults, read-only calls, grounded effects and cancellation using synthetic sources and isolated providers.	holds
+2026-12-29T10:13:36Z	simulation	sync	303aac3	7d39f237c5913600	Exercised editable simulation plans, assigned journeys, private defaults, read-only calls, grounded effects and cancellation using synthetic sources and isolated providers.	holds
+2026-12-29T10:13:36Z	simulation-integration	sync	303aac3	545d5a5658e1a492	Exercised editable simulation plans, assigned journeys, private defaults, read-only calls, grounded effects and cancellation using synthetic sources and isolated providers.	holds
+2026-12-29T10:39:57Z	review-gui	run	303aac3	9b343d787d5b6765	exit 0, 33 s	holds
+2026-12-29T10:40:30Z	security-desktop	run	303aac3	16a23b65683f0b1f	exit 0, 1.4 s	holds
+2026-12-29T10:40:31Z	finding-filters	run	303aac3	606aeb15ad273714	exit 0, 0.3 s	holds
+2026-12-29T10:40:31Z	simulation-integration	run	303aac3	4c81cedcc5873a69	exit 0, 22.8 s	holds
+2026-12-29T10:40:56Z	review-gui	sync	303aac3	9b343d787d5b6765	Use each complete simulated journey as its SwiftUI identity to prevent an accessibility label from carrying over when the results filter changes.	holds
+2026-12-29T10:40:56Z	security-desktop	sync	303aac3	16a23b65683f0b1f	Use each complete simulated journey as its SwiftUI identity to prevent an accessibility label from carrying over when the results filter changes.	holds
+2026-12-29T10:40:56Z	finding-filters	sync	303aac3	606aeb15ad273714	Use each complete simulated journey as its SwiftUI identity to prevent an accessibility label from carrying over when the results filter changes.	holds
+2026-12-29T10:40:56Z	simulation-integration	sync	303aac3	4c81cedcc5873a69	Use each complete simulated journey as its SwiftUI identity to prevent an accessibility label from carrying over when the results filter changes.	holds
+2026-12-29T13:31:15Z	review-gui	run	303aac3	73eec94414f0e93b	exit 0, 12.2 s	holds
+2026-12-29T13:31:28Z	security-desktop	run	303aac3	e7f252cd3c6aa7b6	exit 0, 0.4 s	holds
+2026-12-29T13:31:29Z	finding-feed	run	303aac3	9f19a47ba3ecea36	exit 0, 0.4 s	holds
+2026-12-29T13:31:31Z	simulation-integration	run	303aac3	0ffc2653883d93d6	exit 0, 11.8 s	holds
+2026-12-29T13:32:37Z	review-gui	mutate	303aac3	73eec94414f0e93b	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/review-gui.txt	killed 3 of 3
+2026-12-29T13:32:38Z	review-gui	sync	303aac3	73eec94414f0e93b	Checked whole-file review coverage, walkthroughs of large changes, and the refusal of requests over the encoded chat limit.	holds
+2026-12-29T13:32:38Z	security-desktop	sync	303aac3	e7f252cd3c6aa7b6	Checked whole-file review coverage, walkthroughs of large changes, and the refusal of requests over the encoded chat limit.	holds
+2026-12-29T13:32:38Z	finding-feed	sync	303aac3	9f19a47ba3ecea36	Checked whole-file review coverage, walkthroughs of large changes, and the refusal of requests over the encoded chat limit.	holds
+2026-12-29T13:32:38Z	simulation-integration	sync	303aac3	0ffc2653883d93d6	Checked whole-file review coverage, walkthroughs of large changes, and the refusal of requests over the encoded chat limit.	holds

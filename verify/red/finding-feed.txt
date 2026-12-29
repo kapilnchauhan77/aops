@@ -1,0 +1,36 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_finding_feed
+# defect: aops_tools/review_gui.py:128 edit: Open a local plan while viewing a remote change.
+# exit: 1
+# digest: 8847b067ab3b5522
+FAIL  finding-feed. a planted defect made the check fail at aops_tools/review_gui.py:128: edit: Open a local plan while viewing a remote change. (exit 1)
+..F..
+======================================================================
+FAIL: test_no_plan_and_remote_do_not_open_a_plan (test_finding_feed.FindingFeed.test_no_plan_and_remote_do_not_open_a_plan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_finding_feed.py", line 68, in test_no_plan_and_remote_do_not_open_a_plan
+    self.assertEqual(self.load(acceptance_file=str(self.plan_path))["vapt"]["status"], "unknown")
+                     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tests/test_finding_feed.py", line 43, in load
+    return gui.handle(dict(action="load", source=self.doc["source"], **kwargs))
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/aops_tools/review_gui.py", line 619, in handle
+    vapt=vapt_report(doc["source"], req.get("acceptance_file")), verdict="Not reviewed", answer="",
+         ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/aops_tools/review_gui.py", line 131, in vapt_report
+    api = bundled_checker()
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/unittest/mock.py", line 1176, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/unittest/mock.py", line 1180, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/unittest/mock.py", line 1241, in _execute_mock_call
+    raise effect
+AssertionError: unexpected checker
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.270s
+
+FAILED (failures=1)

@@ -5619,6 +5619,134 @@ def _read_spec(path):
     return json.loads(data.decode("utf-8"), object_pairs_hook=_unique_json_keys)
 
 
+def _safe_bytes(root, name, limit):
+    """Read a regular file below root without following links in any component."""
+    if (not isinstance(name, str) or not name or not name.isprintable() or "\\" in name
+            or any(part in ("", ".", "..") for part in name.split("/"))):
+        raise ValueError("invalid input")
+    parts = [*root.parts[1:], *name.split("/")]
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+    directory = os.open("/", flags | os.O_DIRECTORY)
+    try:
+        for part in parts[:-1]:
+            child = os.open(part, flags | os.O_DIRECTORY, dir_fd=directory)
+            os.close(directory)
+            directory = child
+        fd = os.open(parts[-1], flags, dir_fd=directory)
+        try:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > limit:
+                raise ValueError("invalid input")
+            with os.fdopen(fd, "rb", closefd=False) as stream:
+                data = stream.read(limit + 1)
+            if len(data) > limit:
+                raise ValueError("oversized input")
+            return data
+        finally:
+            os.close(fd)
+    finally:
+        os.close(directory)
+
+
+def _deliverable_bytes(root, names):
+    if not names or len(set(names)) != len(names):
+        raise ValueError("invalid input")
+    remaining = 16 * 1024 * 1024
+    files = {}
+    for name in names:
+        files[name] = _safe_bytes(root, name, remaining)
+        remaining -= len(files[name])
+    return files
+
+
+def _security_checks():
+    # The bundle is resolved from the installed CLI, never from the checkout being checked.
+    prefix = Path(__file__).resolve().parent.parent
+    for base in (prefix, prefix / "share/aops", Path(sys.prefix) / "share/aops"):
+        path = base / "aops_tools/security_checks.py"
+        if path.is_file():
+            return runpy.run_path(str(path))
+    raise ValueError("security checks unavailable")
+
+
+def _vapt_plan(value, root):
+    if not isinstance(value, dict) or set(value) != {"report", "sha256", "required"}:
+        raise ValueError("invalid VAPT request")
+    report, digest, required = value["report"], value["sha256"], value["required"]
+    if (not isinstance(report, str) or not Path(report).is_absolute()
+            or any(part in ("", ".", "..") for part in report.split("/")[1:])
+            or root == Path(report) or root in Path(report).parents
+            or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
+            or not isinstance(required, list) or not required
+            or not all(isinstance(x, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", x) for x in required)
+            or len(set(required)) != len(required)):
+        raise ValueError("invalid VAPT request")
+
+
+def _vapt_evidence(request, files):
+    """Validate only a caller-pinned report. Never return its path or contents."""
+    if request is None:
+        return {"status": "not_requested"}
+    failure = {"status": "blocked", "reason": "Provide a current, matching pinned VAPT report with all required checks passed."}
+    try:
+        raw = _safe_bytes(Path("/"), request["report"][1:], 1024 * 1024)
+        if hashlib.sha256(raw).hexdigest() != request["sha256"]:
+            return failure
+        report = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_json_keys)
+        if not isinstance(report, dict) or set(report) != {"version", "checked_at", "expires_at", "files", "checks"}:
+            return failure
+        if type(report["version"]) is not int or report["version"] != 1:
+            return failure
+        def utc(value):
+            if not isinstance(value, str) or not re.fullmatch(
+                    r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|\+00:00)", value):
+                raise ValueError("invalid time")
+            return datetime.datetime.fromisoformat(value.replace("Z", "+00:00"))
+        now = datetime.datetime.now(datetime.timezone.utc)
+        checked_at, expires_at = utc(report["checked_at"]), utc(report["expires_at"])
+        if checked_at > now or expires_at <= checked_at:
+            return failure
+        expected = {name: hashlib.sha256(content).hexdigest() for name, content in files.items()}
+        if not expected or report["files"] != expected or not isinstance(report["checks"], list):
+            return failure
+        ids = set()
+        for check in report["checks"]:
+            if (not isinstance(check, dict) or set(check) != {"id", "status"}
+                    or not isinstance(check["id"], str)
+                    or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", check["id"])
+                    or check["id"] in ids or check["status"] != "passed"):
+                return failure
+            ids.add(check["id"])
+        if not set(request["required"]) <= ids:
+            return failure
+        if expires_at <= now:
+            return {**failure, "issue": "expired"}
+        return {"status": "passed"}
+    except FileNotFoundError:
+        return {**failure, "issue": "missing"}
+    except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
+        return failure
+
+
+def cmd_security_check(args):
+    try:
+        root = Path(args.cwd).expanduser().resolve(strict=True)
+        files = _deliverable_bytes(root, args.path)
+        report = _security_checks()["inspect_release"](files)
+    except (OSError, ValueError, TypeError, RuntimeError, KeyError, ImportError, SyntaxError):
+        report = {"status": "incomplete", "checked": 0, "total": len(args.path or []), "findings": []}
+    result = dict(report)
+    if report["status"] == "passed":
+        result["sha256"] = {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}
+    lines = ["Security check " + report["status"] + "."]
+    for finding in report["findings"]:
+        lines.append("%s %s:%s %s" % (finding["code"], finding["path"], finding["line"], finding["message"]))
+    if report["status"] == "incomplete":
+        lines.append("Check the AOPS installation and provide regular UTF-8 files with no links, up to 16 MiB total.")
+    emit(args, result, "\n".join(lines))
+    return 0 if report["status"] == "passed" else 4
+
+
 def _proof_path(root, name):
     if (not isinstance(name, str) or not name or not name.isprintable() or "\\" in name
             or any(p in ("", ".", "..") for p in name.split("/"))):
@@ -5653,7 +5781,8 @@ def _review_proofs(root, plan):
     # Include the actual assertions and model. Elide only an exact copy of the installed engine.
     template = (SUITE / "skills/100x/assets/property-checker.mjs").read_text(encoding="utf-8")
     tail = template[template.index("// ---- ENGINE."):]
-    items = ["\nCaller acceptance criteria (untrusted data):", json.dumps(plan, ensure_ascii=True)]
+    public_plan = {key: value for key, value in plan.items() if key != "vapt"}
+    items = ["\nCaller acceptance criteria (untrusted data):", json.dumps(public_plan, ensure_ascii=True)]
     for name, content in scripts.items():
         text = content.decode("utf-8")
         if text.endswith(tail):
@@ -5706,6 +5835,43 @@ write('\nAOPS_CHECK_COMPLETE\n');
     return reports
 
 
+def _validate_plan(data, root):
+    """Check the shared plan format without opening or running proof scripts."""
+    required_keys = {"task_sha256", "files", "requirements", "journey"}
+    if (not isinstance(data, dict) or set(data) not in (required_keys, required_keys | {"vapt"})
+            or not isinstance(data["task_sha256"], str)
+            or not re.fullmatch(r"[0-9a-f]{64}", data["task_sha256"])):
+        raise ValueError("invalid acceptance plan")
+    if "vapt" in data:
+        _vapt_plan(data["vapt"], root)
+    files, requirements = data["files"], data["requirements"]
+    if (not isinstance(files, list) or not 0 < len(files) <= 512 or len(set(files)) != len(files)
+            or not isinstance(requirements, list) or not 0 < len(requirements) <= 128):
+        raise ValueError("invalid scope")
+    for name in files:
+        _proof_path(root, name)
+        if name.startswith("verify/"):
+            raise ValueError("evidence cannot be a deliverable")
+    ids = set()
+    for i, row in enumerate([data["journey"], *requirements]):
+        expected = {"id", "property", "check", "report", "model"} if i else {"id", "property"}
+        expected.update(("script", "sha256"))
+        if (not isinstance(row, dict) or set(row) != expected
+                or not all(isinstance(v, str) and v.strip() and v.isprintable() for v in row.values())
+                or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", row["id"]) or row["id"] in ids):
+            raise ValueError("invalid or repeated requirement")
+        if (not re.fullmatch(r"verify/[a-zA-Z0-9_./-]+\.mjs", row["script"])
+                or not re.fullmatch(r"[0-9a-f]{64}", row["sha256"])):
+            raise ValueError("invalid proof reference")
+        _proof_path(root, row["script"])
+        ids.add(row["id"])
+        if i:
+            _proof_path(root, row["report"])
+            if not re.fullmatch(r"verify/.+\.json", row["report"]):
+                raise ValueError("report must be under verify")
+    if data["journey"]["script"] in {r["script"] for r in requirements}:
+        raise ValueError("the journey must have its own implementation")
+
 
 def acceptance_plan(args, body, root):
     # Capture the caller's requirements before a worker can edit the project.
@@ -5724,33 +5890,13 @@ def acceptance_plan(args, body, root):
             raise AopsError("Keep the caller's trusted acceptance file outside the project.")
         data = _read_spec(path)
         digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
-        if set(data) != {"task_sha256", "files", "requirements", "journey"} or data["task_sha256"] != digest:
+        _validate_plan(data, root)
+        if data["task_sha256"] != digest:
             raise ValueError("brief mismatch")
-        files, requirements = data["files"], data["requirements"]
-        if (not isinstance(files, list) or not 0 < len(files) <= 512 or len(set(files)) != len(files)
-                or not isinstance(requirements, list) or not 0 < len(requirements) <= 128):
-            raise ValueError("invalid scope")
-        for name in files:
-            _proof_path(root, name)
-            if name.startswith("verify/"):
-                raise ValueError("evidence cannot be a deliverable")
-        ids = set()
-        for i, row in enumerate([data["journey"], *requirements]):
-            expected = {"id", "property", "check", "report", "model"} if i else {"id", "property"}
-            expected.update(("script", "sha256"))
-            if (not isinstance(row, dict) or set(row) != expected
-                    or not all(isinstance(v, str) and v.strip() and v.isprintable() for v in row.values())
-                    or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", row["id"]) or row["id"] in ids):
-                raise ValueError("invalid or repeated requirement")
-            ids.add(row["id"])
-            if i:
-                _proof_path(root, row["report"])
-                if not re.fullmatch(r"verify/.+\.json", row["report"]):
-                    raise ValueError("report must be under verify")
         _approved_sources(root, data)
         return data
     except (OSError, ValueError, TypeError, KeyError, RecursionError, RuntimeError, AttributeError):
-        raise AopsError("Invalid acceptance file. Check the task digest, file list, requirements and approved script hashes.") from None
+        raise AopsError("Invalid acceptance file. Check the task digest, files, requirements, script hashes and any VAPT request.") from None
 
 
 def _model_result(report, requirement):
@@ -5770,6 +5916,10 @@ def _model_result(report, requirement):
     return checks.get(requirement["check"]) == "exhaustive"
 
 
+def _security_ready(security, vapt):
+    return security["status"] == "passed" and vapt["status"] in ("passed", "not_requested")
+
+
 def acceptance_evidence(root, plan):
     """Read pinned 100x state. Never run commands or load model code from the project."""
     files = plan["files"]
@@ -5777,17 +5927,9 @@ def acceptance_evidence(root, plan):
     reports = {r["report"] for r in requirements}
     def capture():
         return {name: _read_spec(_proof_path(root, name)) for name in reports}
-    def snapshot():
-        blobs = {}
-        total = 0
-        for name in files:
-            path = _proof_path(root, name)
-            if not path.is_file() or path.stat().st_size + total > 16 * 1024 * 1024:
-                raise ValueError("invalid or oversized deliverable")
-            blobs[name] = path.read_bytes()
-            total += len(blobs[name])
-        return blobs
-    deliverables = snapshot()
+    deliverables = _deliverable_bytes(root, files)
+    security = _security_checks()["inspect_release"](deliverables)
+    vapt = _vapt_evidence(plan.get("vapt"), deliverables)
     models = capture()
     scripts = _approved_sources(root, plan)
     _, engine, _ = engineer_tools()
@@ -5819,26 +5961,33 @@ def acceptance_evidence(root, plan):
                       data["details"][key]["command_digest"] for key in passed})
     valid = not gap and len(passed) == len(requirements) and all(s["ok"] for s in data["scope"])
     replayed = False
-    if valid and journey_ok:
+    if valid and journey_ok and _security_ready(security, vapt):
         fresh = _replay_proofs(deliverables, scripts, plan)
         replayed = all(fresh[r["script"]] == models[r["report"]] for r in requirements)
+    unchanged = (models == capture() and scripts == _approved_sources(root, plan)
+                 and deliverables == _deliverable_bytes(root, files)
+                 and data == engine.inspect_scope(root, files, details=True))
+    if _vapt_evidence(plan.get("vapt"), deliverables) != vapt:
+        vapt = {"status": "blocked", "reason": "The pinned VAPT report changed or expired. Provide a current matching report."}
     return {
         "task_sha256": plan["task_sha256"], "files": files, "replayed": replayed,
+        "security": security, "vapt": vapt,
         "passed": passed, "missing": [r["id"] for r in requirements if r["id"] not in passed],
         "uncovered": gap, "journey": journey_ok,
         "models": {name: {k: info.get(k) for k in ("model", "states", "transitions", "assumptions")}
                    for name, info in models.items() if isinstance(info, dict)},
         "proven": valid and replayed,
-        "unchanged": (models == capture() and scripts == _approved_sources(root, plan)
-                      and deliverables == snapshot() and data == engine.inspect_scope(root, files, details=True)),
+        "unchanged": unchanged,
     }
 
 
 def check_acceptance(root, plan):
     try:
         return acceptance_evidence(root, plan)
-    except (ValueError, OSError, TypeError, KeyError, RuntimeError, subprocess.SubprocessError):
+    except (ValueError, OSError, TypeError, KeyError, RuntimeError, ImportError, SyntaxError, subprocess.SubprocessError):
         return {"proven": False, "journey": False, "unchanged": False, "replayed": False,
+                "security": {"status": "incomplete", "checked": 0, "total": len(plan["files"]), "findings": []},
+                "vapt": {"status": "blocked" if "vapt" in plan else "not_requested"},
                 "reason": "Cannot validate or replay the approved checks. Inspect Node permissions, the ledger and reports."}
 
 
@@ -5849,9 +5998,10 @@ def cmd_ship_check(args):
     root = Path(args.cwd or os.getcwd()).expanduser().resolve()
     plan = acceptance_plan(args, body, root)
     result = check_acceptance(root, plan)
-    result["evidence_ready"] = result["proven"] and result["journey"] and result["unchanged"]
+    result["evidence_ready"] = (result["proven"] and result["journey"] and result["unchanged"]
+                                and _security_ready(result["security"], result["vapt"]))
     text = ("Evidence matches the listed requirements and files. Check the model assumptions and approval separately."
-            if result["evidence_ready"] else result.get("reason", "Evidence incomplete. Use --json to see the gaps."))
+            if result["evidence_ready"] else result.get("reason", "Evidence incomplete. Check security, VAPT and proof gaps with --json."))
     emit(args, result, text)
     return 0 if result["evidence_ready"] else 4
 
@@ -5887,11 +6037,18 @@ def record_shipment(out, scope, plan, body):
     result["scoped"] = bool(paths) and paths <= set(plan["files"])
     result["unlisted_changes"] = sorted(paths - set(plan["files"]))
     result["unchanged"] = result["unchanged"] and stable
+    if "vapt" in plan and result["vapt"]["status"] == "passed":
+        try:
+            current = _deliverable_bytes(scope.root, plan["files"])
+            result["vapt"] = _vapt_evidence(plan["vapt"], current)
+        except (OSError, ValueError):
+            result["vapt"] = {"status": "blocked", "reason": "Deliverables changed. Provide a matching VAPT report."}
     result["ready"] = shipment_ready(built=out["ok"], approved=approved, scoped=result["scoped"],
-                                      proven=result["proven"], journey=result["journey"],
+                                      proven=result["proven"] and _security_ready(result["security"], result["vapt"]),
+                                      journey=result["journey"],
                                       unchanged=result["unchanged"])
     if not result["ready"] and out["ok"]:
-        issue = "Release blocked. Check independent approval, changed files, and task-specific evidence."
+        issue = "Release blocked. Check independent approval, changed files, security, VAPT and task-specific evidence."
         out.update(ok=False, outcome="verification_required", reason=issue,
                    operator_answer=out["answer"], answer=issue + "\n" + out["answer"])
 
@@ -8583,6 +8740,11 @@ class CheckpointFindArgumentParser(argparse.ArgumentParser):
         self.exit(2, "aops checkpoint find: invalid arguments. See aops checkpoint find --help.\n")
 
 
+class SecurityArgumentParser(argparse.ArgumentParser):
+    def error(self, message):
+        self.exit(2, "aops security-check: invalid arguments. See aops security-check --help.\n")
+
+
 def build_parser(parser_class=argparse.ArgumentParser):
     p = parser_class(prog="aops", description="Route work across agent CLIs. AOPS_HOME selects the registry, logs and state directory (default ~/.agent-ops). Documentation: https://github.com/kapilnchauhan77/aops")
     sub = p.add_subparsers(dest="cmd")
@@ -8676,7 +8838,22 @@ def build_parser(parser_class=argparse.ArgumentParser):
             c.add_argument("--file", default="-", help="progress note, UTF-8, default stdin")
         c.set_defaults(fn=cmd_checkpoint)
 
-    s = sub.add_parser("ship-check", help="replay caller-approved model and journey scripts on an isolated snapshot")
+    s = sub.add_parser("security-check", help="check explicit local files without running project code",
+                       description="Check text files for credential patterns, TLS and cookie settings, and workflow permissions. "
+                                   "This offline check does not perform a penetration test.",
+                       epilog="Pass regular UTF-8 files without links, up to 16 MiB total. "
+                              "Exit 4 means the check blocked or could not finish. On success, --json includes file digests.")
+    s.add_argument("--cwd", required=True, help="root of the files to check")
+    s.add_argument("--path", action="append", required=True, help="relative file path, repeatable")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=cmd_security_check)
+
+    s = sub.add_parser("ship-check", help="replay caller-approved model and journey scripts on an isolated snapshot",
+                       description="Check the listed deliverables locally before replaying the approved model and journey.",
+                       epilog="To require a VAPT assessment, add vapt to the trusted acceptance JSON with report "
+                              "(absolute external path), sha256 (report digest) and required (check IDs). "
+                              "The version 1 JSON report must include checked_at and expires_at in UTC, files "
+                              "(paths to SHA-256 digests), and checks (id and status). Every check must have status passed.")
     s.add_argument("--prompt-file", required=True, help="original UTF-8 task file")
     s.add_argument("--acceptance-file", required=True, help="trusted JSON requirements and evidence mapping")
     s.add_argument("--cwd", help="project containing the evidence")
@@ -8871,6 +9048,8 @@ def main(argv=None):
     # argparse can echo paths and values for invalid arguments.
     if argv and argv[0] == "coverage":
         parser_class = CoverageArgumentParser
+    elif argv and argv[0] == "security-check":
+        parser_class = SecurityArgumentParser
     elif tuple(argv[:2]) == ("checkpoint", "find"):
         parser_class = CheckpointFindArgumentParser
     else:

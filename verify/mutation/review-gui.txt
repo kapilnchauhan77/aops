@@ -13,6 +13,6 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
-  killed    aops_tools/review_gui.py:780  edit: Send the display name when a matching CLI model id exists.. exit 1
-  killed    aops_tools/review_gui.py:758  edit: Point a citation to the wrong file with a matching suffix.. exit 1
-  killed    aops_tools/review_gui.py:258  edit: Drop the test that references the launcher when filenames differ.. exit 1
+  killed    aops_tools/review_gui.py:410  edit: Accept text from a different version of the added file. exit 1
+  killed    aops_tools/review_gui.py:433  edit: Treat the new source file as unavailable when its patch is missing from the list. exit 1
+  killed    aops_tools/review_gui.py:593  edit: Overflow the eight-call review limit when the changed evidence fits. exit 1

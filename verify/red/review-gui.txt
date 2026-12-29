@@ -1,20 +1,20 @@
 # made by 100x verify mutate
 # command: cd tests && python3 -B -m unittest test_review_gui
-# defect: aops_tools/review_gui.py:780 edit: Send the display name when a matching CLI model id exists.
+# defect: aops_tools/review_gui.py:410 edit: Accept text from a different version of the added file
 # exit: 1
-# digest: 72bba1dd40f2468d
-FAIL  review-gui. a planted defect made the check fail at aops_tools/review_gui.py:780: edit: Send the display name when a matching CLI model id exists. (exit 1)
-.............F........
+# digest: 438b953cef61500f
+FAIL  review-gui. a planted defect made the check fail at aops_tools/review_gui.py:410: edit: Accept text from a different version of the added file (exit 1)
+...............F.........
 ======================================================================
-FAIL: test_lookup_uses_a_registered_cli_model_id_on_the_first_attempt (test_review_gui.ReviewDesktop.test_lookup_uses_a_registered_cli_model_id_on_the_first_attempt)
+FAIL: test_pr_diff_rejects_unverified_or_sensitive_added_text (test_review_gui.ReviewDesktop.test_pr_diff_rejects_unverified_or_sensitive_added_text) (name='wrong blob')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "<project>/tests/test_review_gui.py", line 419, in test_lookup_uses_a_registered_cli_model_id_on_the_first_attempt
-    self.assertIn("gemini-4-hydrogen-low", first.get("answer", ""), first)
-    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: 'gemini-4-hydrogen-low' not found in 'Gemini 4 Hydrogen (Low)\n\nExplained price.py only.' : {'answer': 'Gemini 4 Hydrogen (Low)\n\nExplained price.py only.', 'citations': [], 'findings': [], 'verdict': ''}
+  File "<project>/tests/test_review_gui.py", line 229, in test_pr_diff_rejects_unverified_or_sensitive_added_text
+    self.assertFalse(added["patch"], doc)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '@@ -0,0 +1,2 @@\n+def subtotal():\n+    return 4' is not false : {'title': 'Change cart', 'repo': 'demo/shop #12', 'source': 'https://github.com/demo/shop/pull/12', 'revision': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'files': [{'path': 'app.py', 'additions': 2, 'deletions': 0, 'status': 'added', 'summary': 'Changed sections include subtotal. Trace the changed inputs and what callers receive.', 'patch': '@@ -0,0 +1,2 @@\n+def subtotal():\n+    return 4', 'group': 'Code', 'related': [], 'landmarks': [{'name': 'subtotal', 'line': 1}], 'cases': []}, {'path': 'cart.py', 'additions': 1, 'deletions': 1, 'status': 'modified', 'summary': 'Trace the changed inputs and what callers receive.', 'patch': '@@ -1 +1 @@\n-amount=3\n+amount=4', 'group': 'Code', 'related': [], 'landmarks': [], 'cases': []}], 'findings': [], 'overview': '2 files · Code 2', 'security': {'status': 'passed', 'checked': 2, 'total': 2, 'findings': []}, 'vapt': {'status': 'unknown', 'message': 'VAPT status unknown. Select a local acceptance plan to check.'}, 'verdict': 'Not reviewed', 'answer': '', 'sections': 1}
 
 ----------------------------------------------------------------------
-Ran 22 tests in 96.868s
+Ran 25 tests in 88.152s
 
 FAILED (failures=1)

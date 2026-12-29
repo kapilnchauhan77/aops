@@ -372,6 +372,47 @@ def pr_revision(info):
     return info["head"]["sha"] + ":" + info["base"]["sha"]
 
 
+def missing_patches(repo, number, listed):
+    """Restore omitted new text files only when the complete contents match GitHub's blob."""
+    wanted = {f["filename"]: f["sha"] for f in listed if not f.get("patch")
+              and f["status"] == "added" and f["additions"] and not f["deletions"]
+              and re.fullmatch(r"[0-9a-f]{40}", f.get("sha") or "") and not PRIVATE.search(f["filename"])}
+    if not wanted:
+        return {}
+    try:
+        result = run(["gh", "api", "--hostname", "github.com", f"repos/{repo}/pulls/{number}",
+                      "-H", "Accept:application/vnd.github.diff"])
+    except subprocess.TimeoutExpired:
+        return {}
+    if result.returncode or len(result.stdout.encode()) > MAX_PATCH:
+        return {}
+
+    recovered = {}
+    for block in re.split(r"(?m)^diff --git ", result.stdout)[1:]:
+        header, marker, body = block.partition("\n@@ ")
+        if not marker or "\ufffd" in block or "\0" in block:
+            continue
+        path = header.split("\n+++ b/")[-1]
+        if path not in wanted or not header.startswith(f"a/{path} b/{path}\n"):
+            continue
+        hunk, _, changes = body.partition("\n")
+        if not re.fullmatch(r"-0,0 \+1(?:,\d+)? @@", hunk):
+            continue
+        lines = changes.removesuffix("\n").split("\n")
+        newline = "\n"
+        if lines[-1] == r"\ No newline at end of file":
+            lines.pop()
+            newline = ""
+        if not lines or not all(line.startswith("+") for line in lines):
+            continue
+        content = ("\n".join(line[1:] for line in lines) + newline).encode()
+        git_blob = f"blob {len(content)}\0".encode() + content
+        if hashlib.sha1(git_blob, usedforsecurity=False).hexdigest() == wanted[path]:
+            # file_row applies the same line count and sensitive-content checks as /files.
+            recovered[path] = "@@ " + body.removesuffix("\n")
+    return recovered
+
+
 def github(repo, number, comments):
     def pages(resource):
         for i in range(1, 31):
@@ -381,16 +422,21 @@ def github(repo, number, comments):
                 return
 
     info = github_get(repo, number)
-    files, aliases = [], {}
-    size = 0
+    listed, size = [], 0
     for f in pages("files"):
-        patch = f.get("patch") or ""
-        size += len(patch)
+        size += len((f.get("patch") or "").encode())
         if size > MAX_PATCH:
             raise ValueError("This PR exceeds the 4 MB viewer limit.")
-        files.append(file_row(f["filename"], patch, f["status"], f["additions"], f["deletions"], aliases))
-    if len(files) != info["changed_files"]:
+        listed.append(f)
+    if len(listed) != info["changed_files"]:
         raise ValueError("GitHub returned an incomplete file list. Refresh or open a smaller PR.")
+    recovered = missing_patches(repo, number, listed)
+    if size + sum(len(patch.encode()) for patch in recovered.values()) > MAX_PATCH:
+        raise ValueError("This PR exceeds the 4 MB viewer limit.")
+    files, aliases = [], {}
+    for f in listed:
+        patch = f.get("patch") or recovered.get(f["filename"], "")
+        files.append(file_row(f["filename"], patch, f["status"], f["additions"], f["deletions"], aliases))
     findings = []
     if comments:
         hidden_paths = {f["path"] for f in files if f["status"] in ("hidden", "unavailable")}
@@ -544,7 +590,7 @@ def review_sections(files):
         else:
             i = len(parts)
             parts.append([])
-            remaining.append(42_000 if f["group"] == "Code" else 108_000)
+            remaining.append(42_000 if f["group"] == "Code" else 120_000)
         parts[i].append(f)
         remaining[i] -= size
     return parts

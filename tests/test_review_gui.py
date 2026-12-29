@@ -157,6 +157,86 @@ print(json.dumps(reply))
         refused = self.request("review", source=pr["source"], revision=pr["revision"], builder="codex")
         self.assertIn("Missing", refused["error"])
 
+    def large_added_pr(self, text, *, diff_text=None, blob=None):
+        """Serve a small PR whose added file is omitted from the files response."""
+        self.env["PATH"] = str(self.root) + os.pathsep + os.environ["PATH"]
+        if blob is None:
+            blob = subprocess.run(["git", "hash-object", "--stdin"], input=text, text=True,
+                                  capture_output=True, check=True).stdout.strip()
+        added = text if diff_text is None else diff_text
+        diff = ("diff --git a/cart.py b/cart.py\n"
+                "index 1111111..2222222 100644\n--- a/cart.py\n+++ b/cart.py\n"
+                "@@ -1 +1 @@\n-amount=3\n+amount=4\n"
+                "diff --git a/app.py b/app.py\nnew file mode 100644\n"
+                f"index 0000000..{blob[:7]}\n--- /dev/null\n+++ b/app.py\n"
+                f"@@ -0,0 +1,{len(text.splitlines())} @@\n"
+                + "".join("+" + line + "\n" for line in added.splitlines()))
+        files = [dict(filename="cart.py", status="modified", additions=1, deletions=1,
+                      patch="@@ -1 +1 @@\n-amount=3\n+amount=4"),
+                 dict(filename="app.py", status="added", additions=len(text.splitlines()),
+                      deletions=0, sha=blob)]
+        info = dict(title="Change cart", number=12, head=dict(sha="a" * 40),
+                    base=dict(sha="b" * 40), changed_files=2)
+        gh = self.root / "gh"
+        gh.write_text(f"#!{sys.executable}\n" + f"files = {files!r}\ninfo = {info!r}\ndiff = {diff!r}\n" + r"""
+import json, sys
+path = next(x for x in sys.argv if 'repos/' in x).split('?')[0]
+if any('application/vnd.github.diff' in arg for arg in sys.argv):
+    sys.stdout.write(diff)
+elif path.endswith('/files'):
+    print(json.dumps(files))
+elif path.endswith('/comments'):
+    print('[]')
+else:
+    print(json.dumps(info))
+""")
+        gh.chmod(0o700)
+
+    def test_pr_diff_restores_added_file_for_load_and_chat(self):
+        self.large_added_pr("def subtotal():\n    return 4\n")
+        self.enable_lookup()
+        source = "https://github.com/demo/shop/pull/12"
+        doc = self.request(source=source)
+        files = {f["path"]: f for f in doc["files"]}
+        self.assertIn("+amount=4", files["cart.py"]["patch"])
+        self.assertIn("+    return 4", files["app.py"]["patch"])
+        worker = self.root / "codex"
+        worker.write_text(f"#!{sys.executable}\n" + r"""
+import sys
+prompt = sys.stdin.read()
+assert 'S1:1|+amount=4' in prompt
+assert 'S2:2|+    return 4' in prompt
+print('The cart and subtotal use four [S1:1] [S2:2].')
+""")
+        reply = self.request("chat", source=source, revision=doc["revision"],
+                             question="How do cart.py and app.py calculate the subtotal?")
+        self.assertEqual(reply.get("citations"), [dict(path="cart.py", line=1),
+                                                  dict(path="app.py", line=2)], reply)
+        self.assertIn("app.py:2", reply["answer"])
+
+    def test_pr_diff_rejects_unverified_or_sensitive_added_text(self):
+        text = "def subtotal():\n    return 4\n"
+        secret = "ghp_" + "x" * 24
+        cases = [("wrong blob", text, dict(blob="f" * 40)),
+                 ("truncated", text, dict(diff_text="def subtotal():\n")),
+                 ("sensitive", f'value = "{secret}"\n', {})]
+        for name, content, options in cases:
+            with self.subTest(name=name):
+                self.large_added_pr(content, **options)
+                source = "https://github.com/demo/shop/pull/12"
+                doc = self.request(source=source)
+                added = next(f for f in doc["files"] if f["path"] == "app.py")
+                self.assertFalse(added["patch"], doc)
+                self.assertNotIn(secret, str(doc))
+                self.assertNotIn(content.strip(), str(doc))
+                chat = self.request("chat", source=source, revision=doc["revision"],
+                                    path="app.py", question="What does app.py do?")
+                self.assertIn("error", chat, chat)
+                result = self.request("review", source=source, revision=doc["revision"], builder="codex")
+                self.assertIn("error", result, result)
+                self.assertNotIn("verdict", result)
+                self.assertFalse((self.root / "calls").exists())
+
     def test_scope_groups_and_navigation(self):
         self.checkout()
         test = self.cwd / "test_price.py"
@@ -285,6 +365,18 @@ print(json.dumps(reply))
         self.assertCountEqual([f for section in sections for f in section], files)
         for section in sections:
             self.assertLessEqual(len(gui["unified"](section).encode()), 42000)
+
+    def test_review_with_large_evidence_keeps_every_file_in_eight_calls(self):
+        gui = runpy.run_path(str(ROOT / "aops_tools/review_gui.py"))
+        code = [dict(path=f"feature{i}.py", group="Code", patch="x" * 36500) for i in range(5)]
+        evidence = [dict(path=f"verify/run{i}.txt", group="Evidence", patch="y" * size)
+                    for i, size in enumerate((105000, 104000, 103000, 12000))]
+        parts = gui["review_sections"](code + evidence)
+        self.assertLessEqual(len(parts), 8)
+        self.assertCountEqual([file["path"] for part in parts for file in part],
+                              [file["path"] for file in code + evidence])
+        for part in parts:
+            self.assertLessEqual(len(gui["unified"](part).encode()), 120000)
 
     def test_large_file_walkthrough_and_encoded_limit(self):
         self.checkout()

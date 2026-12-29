@@ -11,6 +11,13 @@ private struct ReviewFile: Decodable, Identifiable {
     let status: String
     let group: String?
     let related: [String]?
+    struct Landmark: Decodable {
+        let name: String
+        let line: Int
+        let path: String?
+    }
+    var landmarks: [Landmark]? = nil
+    var cases: [Landmark]? = nil
     var id: String { path }
     var name: String { (path as NSString).lastPathComponent }
     var folder: String { (path as NSString).deletingLastPathComponent }
@@ -88,6 +95,7 @@ private struct Response: Decodable {
     var security: SecurityReport?
     var vapt: VAPTReport?
     var simulation: SimulationResponse?
+    var lookup_operator: String?
 }
 
 private struct DiffLine: Identifiable {
@@ -104,6 +112,36 @@ private struct DiffLine: Identifiable {
         default: return " "
         }
     }
+}
+
+private struct DiffMatch: Equatable {
+    let row: Int
+    let range: NSRange
+}
+
+private func diffMatches(_ query: String, in rows: [DiffLine]) -> [DiffMatch] {
+    guard !query.isEmpty else { return [] }
+    return rows.flatMap { row -> [DiffMatch] in
+        let text = row.text as NSString
+        var range = NSRange(location: 0, length: text.length)
+        var matches: [DiffMatch] = []
+        while range.length > 0 {
+            let found = text.range(of: query, options: [.caseInsensitive, .literal], range: range)
+            guard found.location != NSNotFound, found.length > 0 else { break }
+            matches.append(DiffMatch(row: row.id, range: found))
+            let end = NSMaxRange(found)
+            range = NSRange(location: end, length: text.length - end)
+        }
+        return matches
+    }
+}
+
+private func githubRevisions(source: String, revision: String) -> (head: String, base: String)? {
+    guard let url = URL(string: source), url.scheme == "https", url.host?.lowercased() == "github.com" else { return nil }
+    let parts = revision.split(separator: ":", omittingEmptySubsequences: false)
+    let hex = CharacterSet(charactersIn: "0123456789abcdefABCDEF")
+    guard parts.count == 2, parts.allSatisfy({ $0.count == 40 && $0.unicodeScalars.allSatisfy(hex.contains) }) else { return nil }
+    return (String(parts[0].prefix(8)), String(parts[1].prefix(8)))
 }
 
 private func parseDiff(_ patch: String) -> [DiffLine] {
@@ -237,6 +275,7 @@ private struct Request: Encodable {
     var reviewer: String? = nil
     var acceptance_file: String? = nil
     var plan: SimulationPlan? = nil
+    var lookup_operator: String? = nil
 }
 
 private enum BackendError: LocalizedError {
@@ -252,22 +291,98 @@ private enum BackendError: LocalizedError {
     }
 }
 
-private func callBackend(python: String, backend: String, request: Request,
-                         completion: @escaping (Result<Response, Error>) -> Void) {
+private enum BackendPhase: String {
+    case loading, operatorWork = "operator", checking, fallback, answer
+
+    var label: String {
+        switch self {
+        case .loading: return "Checking changes"
+        case .operatorWork: return "Waiting for AOPS"
+        case .checking: return "Checking revision"
+        case .fallback: return "Trying another operator"
+        case .answer: return "Preparing answer"
+        }
+    }
+
+    static func decode(_ line: String) -> BackendPhase? {
+        guard line.hasPrefix("AOPS_PHASE:") else { return nil }
+        return BackendPhase(rawValue: String(line.dropFirst("AOPS_PHASE:".count)))
+    }
+}
+
+// Discard oversized lines so an unexpected stderr stream cannot grow memory indefinitely.
+private struct PhaseReader {
+    private var line = Data()
+    private var discarding = false
+
+    mutating func consume(_ data: Data) -> [BackendPhase] {
+        var phases: [BackendPhase] = []
+        for byte in data {
+            if byte == 10 {
+                if !discarding, let phase = BackendPhase.decode(String(decoding: line, as: UTF8.self)) {
+                    phases.append(phase)
+                }
+                line.removeAll(keepingCapacity: true)
+                discarding = false
+            } else if !discarding {
+                if line.count < 64 { line.append(byte) } else { discarding = true }
+            }
+        }
+        return phases
+    }
+}
+
+// Launch and stop share a lock so a stop before launch cannot leave a running child.
+private final class BackendCall {
+    private let lock = NSLock()
+    private var process: Process?
+    private var stopped = false
+
+    func launch(_ child: Process) throws {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !stopped else { throw CancellationError() }
+        try child.run()
+        process = child
+    }
+
+    func stop() {
+        lock.lock()
+        defer { lock.unlock() }
+        stopped = true
+        if let process, process.isRunning { process.terminate() }
+    }
+}
+
+@discardableResult private func callBackend(python: String, backend: String, request: Request,
+                         phase: @escaping (BackendPhase) -> Void = { _ in },
+                         completion: @escaping (Result<Response, Error>) -> Void) -> BackendCall {
+    let call = BackendCall()
     DispatchQueue.global(qos: .userInitiated).async {
         let process = Process()
         let input = Pipe()
         let output = Pipe()
+        let errors = Pipe()
         process.executableURL = URL(fileURLWithPath: python)
         process.arguments = ["-I", "-B", backend]
         process.standardInput = input
         process.standardOutput = output
-        process.standardError = FileHandle.nullDevice
+        process.standardError = errors
         let result: Result<Response, Error>
         do {
             guard python.hasPrefix("/"), backend.hasPrefix("/") else { throw BackendError.unavailable }
             let data = try JSONEncoder().encode(request)
-            try process.run()
+            try call.launch(process)
+            DispatchQueue.global(qos: .userInitiated).async {
+                var reader = PhaseReader()
+                while true {
+                    let chunk = errors.fileHandleForReading.availableData
+                    if chunk.isEmpty { break }
+                    for stage in reader.consume(chunk) {
+                        DispatchQueue.main.async { phase(stage) }
+                    }
+                }
+            }
             DispatchQueue.global(qos: .userInitiated).async {
                 try? input.fileHandleForWriting.write(contentsOf: data)
                 try? input.fileHandleForWriting.close()
@@ -279,12 +394,17 @@ private func callBackend(python: String, backend: String, request: Request,
             }
             if let error = response.error { throw BackendError.message(error) }
             guard process.terminationStatus == 0 else { throw BackendError.invalid }
+            if request.action == "chat" || request.action == "explain" {
+                guard let answer = response.answer, !answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                else { throw BackendError.invalid }
+            }
             result = .success(response)
         } catch {
             result = .failure(error)
         }
         DispatchQueue.main.async { completion(result) }
     }
+    return call
 }
 
 private struct SimulationSource: Equatable {
@@ -468,9 +588,23 @@ private struct Jump: Equatable {
 }
 
 
-private struct ChatEntry {
+private struct ChatEntry: Identifiable {
+    enum Delivery { case pending, failed }
+    let id = UUID()
     let message: Message
     var citations: [Citation] = []
+    var delivery: Delivery? = nil
+}
+
+private struct Activity {
+    let id = UUID()
+    let action: String
+    let path: String
+    let started = Date()
+    var phase: BackendPhase?
+    var entry: UUID?
+    var draft: String?
+    var draftVersion: Int?
 }
 
 private struct ReviewResult {
@@ -577,8 +711,20 @@ private func summarizeReviews(_ reviews: [String: ReviewResult], fileCount: Int)
     @Published private(set) var reviews: [String: ReviewResult] = [:]
     @Published private(set) var rows: [DiffLine] = []
     @Published var selected = "" {
-        didSet { rows = current.map { parseDiff($0.patch) } ?? [] }
+        didSet {
+            rows = current.map { parseDiff($0.patch) } ?? []
+            if oldValue != selected { search = "" }
+            else { updateMatches() }
+        }
     }
+    @Published var search = "" {
+        didSet { jump = nil; updateMatches() }
+    }
+    @Published private(set) var matches: [DiffMatch] = []
+    @Published private(set) var matchIndex = 0
+    @Published var searchVisible = false
+    @Published private(set) var searchFocus = UUID()
+    @Published var wrapLines = true
     @Published var filter = ""
     @Published var read: Set<String> = []
     @Published var inspector = true
@@ -594,9 +740,14 @@ private func summarizeReviews(_ reviews: [String: ReviewResult], fileCount: Int)
     @Published var jump: Jump?
     @Published private var chats: [String: [ChatEntry]] = [:]
     @Published private var drafts: [String: String] = [:]
+    private var draftVersions: [String: Int] = [:]
+    private var restoredEntries: [String: UUID] = [:]
     @Published var fileScope = false
     @Published private var explanations: [String: Response] = [:]
-    @Published var focusDraft = false
+    @Published var chatFocus: UUID?
+    @Published private(set) var activity: Activity?
+    private var backendCall: BackendCall?
+    private var lookupOperator: String?
     private var generation = 0
     private var pickerEpoch = 0
     private var started = false
@@ -651,6 +802,8 @@ private func summarizeReviews(_ reviews: [String: ReviewResult], fileCount: Int)
         !source.isEmpty && source == sourceField.trimmingCharacters(in: .whitespacesAndNewlines)
     }
     var canAsk: Bool { busy == nil && simulation.busy == nil && sourceIsCurrent && !loadFailed }
+    var chatScopeReady: Bool { canAsk && (!fileScope || current != nil) }
+    var canSendChat: Bool { chatScopeReady && !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     var canChoosePlan: Bool { canAsk && source.hasPrefix("/") }
     var canClearPlan: Bool { busy == nil && sourceIsCurrent && source.hasPrefix("/") && acceptanceFile != nil }
     var current: ReviewFile? { files.first { $0.path == selected } }
@@ -671,9 +824,31 @@ private func summarizeReviews(_ reviews: [String: ReviewResult], fileCount: Int)
     var messages: [ChatEntry] { chats[scope] ?? [] }
     var draft: String {
         get { drafts[scope] ?? "" }
-        set { drafts[scope] = newValue }
+        set {
+            drafts[scope] = newValue
+            draftVersions[scope, default: 0] += 1
+            restoredEntries[scope] = nil
+        }
     }
     var explanation: Response? { explanations[selected] }
+    var activeMatch: DiffMatch? { matches.indices.contains(matchIndex) ? matches[matchIndex] : nil }
+    private func updateMatches() {
+        matches = diffMatches(search, in: rows)
+        matchIndex = 0
+    }
+    func moveMatch(_ offset: Int) {
+        guard !matches.isEmpty else { return }
+        matchIndex = (matchIndex + offset + matches.count) % matches.count
+    }
+    func closeSearch() {
+        search = ""
+        searchVisible = false
+    }
+    func openSearch() {
+        chatFocus = nil
+        searchVisible = true
+        searchFocus = UUID()
+    }
     var aiFindings: [Finding] {
         var seen = Set<String>()
         return reviews.keys.sorted().flatMap { reviews[$0]?.findings ?? [] }
@@ -710,9 +885,13 @@ private func summarizeReviews(_ reviews: [String: ReviewResult], fileCount: Int)
         reviews = [:]
         read = []
         filter = ""
+        closeSearch()
         findingFilter = "All"
         chats = [:]
+        lookupOperator = nil
         drafts = [:]
+        draftVersions = [:]
+        restoredEntries = [:]
         explanations = [:]
         jump = nil
         fileScope = false
@@ -783,6 +962,7 @@ private func summarizeReviews(_ reviews: [String: ReviewResult], fileCount: Int)
         }
         if !filter.isEmpty && !path.localizedCaseInsensitiveContains(filter) { filter = "" }
         selected = path
+        if line > 0 { closeSearch() }
         jump = line > 0 ? Jump(line: line) : nil
         if line > 0 && !rows.contains(where: { $0.new == line }) {
             error = current?.patch.isEmpty == true
@@ -822,28 +1002,57 @@ private func summarizeReviews(_ reviews: [String: ReviewResult], fileCount: Int)
         } else {
             draft += "\n\n" + question
         }
-        focusDraft = true
+        chatFocus = UUID()
     }
 
-    func ask(_ action: String, fileReview: Bool = false) {
-        guard canAsk else { return }
+    func ask(_ action: String, fileReview: Bool = false, retry: UUID? = nil) {
+        guard canAsk, action != "chat" || chatScopeReady else { return }
         let path = action == "review" ? (fileReview ? selected : "") : (action == "explain" ? selected : scope)
         guard path.isEmpty || files.contains(where: { $0.path == path }) else { return }
-        let question = action == "chat" ? draft.trimmingCharacters(in: .whitespacesAndNewlines) : ""
+        let failed = retry.flatMap { id in chats[path]?.first { $0.id == id && $0.delivery == .failed } }
+        if retry != nil && failed == nil { return }
+        let rawDraft = drafts[path] ?? ""
+        let question = action == "chat" ? (failed?.message.text ?? rawDraft.trimmingCharacters(in: .whitespacesAndNewlines)) : ""
         guard action != "chat" || !question.isEmpty else { return }
-        let history = action == "chat" ? (chats[path] ?? []).map(\.message) : nil
+        let history = action == "chat" ? (chats[path] ?? []).filter { $0.delivery == nil }.map(\.message) : nil
         let request = Request(action: action, source: source, revision: revision, path: path,
                               question: question, history: history, builder: action == "review" ? builder : nil,
-                              reviewer: action == "review" ? reviewer : nil)
+                              reviewer: action == "review" ? reviewer : nil,
+                              lookup_operator: action == "review" ? nil : lookupOperator)
         let ticket = generation
+        var next = Activity(action: action, path: path)
+        if action == "chat" {
+            chats[path, default: []].removeAll {
+                $0.delivery == .failed && ($0.id == retry || $0.message.text == question)
+            }
+            let entry = ChatEntry(message: Message(role: "user", text: question), delivery: .pending)
+            chats[path, default: []].append(entry)
+            next.entry = entry.id
+            if retry == nil || restoredEntries[path] == retry {
+                next.draft = rawDraft
+                next.draftVersion = draftVersions[path, default: 0]
+                drafts[path] = ""
+                restoredEntries[path] = nil
+            }
+        }
+        let id = next.id
+        activity = next
         busy = action
         error = nil
-        callBackend(python: python, backend: backend, request: request) { [weak self] result in
-            guard let self, self.generation == ticket else { return }
+        backendCall = callBackend(python: python, backend: backend, request: request, phase: { [weak self] phase in
+            guard let self, self.activity?.id == id else { return }
+            self.activity?.phase = phase
+        }) { [weak self] result in
+            guard let self, self.generation == ticket, let active = self.activity, active.id == id else { return }
+            self.backendCall = nil
+            self.activity = nil
             self.busy = nil
             switch result {
-            case .failure(let failure): self.error = failure.localizedDescription
+            case .failure(let failure):
+                self.failEntry(active)
+                self.error = failure.localizedDescription
             case .success(let response):
+                if action != "review" { self.lookupOperator = response.lookup_operator }
                 switch action {
                 case "review":
                     if path.isEmpty { self.reviews = [:] }
@@ -854,18 +1063,45 @@ private func summarizeReviews(_ reviews: [String: ReviewResult], fileCount: Int)
                     self.tab = 0
                     self.inspector = true
                 case "chat":
-                    self.chats[path, default: []].append(ChatEntry(message: Message(role: "user", text: question)))
+                    if let index = self.chats[path]?.firstIndex(where: { $0.id == active.entry }) {
+                        self.chats[path]?[index].delivery = nil
+                    }
                     self.chats[path, default: []].append(ChatEntry(
                         message: Message(role: "assistant", text: response.answer ?? ""),
                         citations: response.citations ?? []))
-                    if self.drafts[path]?.trimmingCharacters(in: .whitespacesAndNewlines) == question {
-                        self.drafts[path] = ""
-                    }
                 case "explain": self.explanations[path] = response
                 default: break
                 }
             }
         }
+    }
+
+    private func failEntry(_ active: Activity) {
+        if let entry = active.entry, let index = chats[active.path]?.firstIndex(where: { $0.id == entry }) {
+            chats[active.path]?[index].delivery = .failed
+            if let draft = active.draft, let version = active.draftVersion,
+               draftVersions[active.path, default: 0] == version {
+                drafts[active.path] = draft
+                restoredEntries[active.path] = entry
+            }
+        }
+    }
+
+    func stopAsk() {
+        guard let active = activity, ["chat", "explain"].contains(active.action) else { return }
+        activity = nil
+        let call = backendCall
+        backendCall = nil
+        busy = nil
+        failEntry(active)
+        error = "Stopped. Your draft and previous answers are kept."
+        call?.stop()
+    }
+
+    func sourceLine(_ citation: Citation) -> String? {
+        guard citation.line > 0, let file = files.first(where: { $0.path == citation.path }) else { return nil }
+        let lines = selected == citation.path ? rows : parseDiff(file.patch)
+        return lines.first { $0.new == citation.line }?.text
     }
 
     func chooseFolder() {
@@ -917,6 +1153,124 @@ private let divider = Color(nsColor: .separatorColor)
 private let canvas = Color(nsColor: .textBackgroundColor)
 private let sidebar = Color(nsColor: .windowBackgroundColor)
 private let mono = Font.system(size: 13, design: .monospaced)
+
+private enum ChatReturnAction: Equatable {
+    case send, newline, native, ignore
+
+    static func resolve(keyCode: UInt16, modifiers: NSEvent.ModifierFlags, composing: Bool, repeating: Bool) -> Self {
+        guard [36, 76].contains(keyCode), !composing else { return .native }
+        let flags = modifiers.intersection([.command, .shift, .option, .control])
+        guard flags.isEmpty || flags == .command || flags == .shift else { return .native }
+        if repeating { return .ignore }
+        return flags == .shift ? .newline : .send
+    }
+}
+
+private final class ChatTextView: NSTextView {
+    var send: (() -> Void)?
+    private var deliveredFocus: UUID?
+    var requestedFocus: UUID? {
+        didSet { if oldValue != requestedFocus { focusWhenAttached() } }
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        focusWhenAttached()
+    }
+
+    private func focusWhenAttached() {
+        // A walkthrough link can open Chat before AppKit attaches the new editor.
+        guard let token = requestedFocus, token != deliveredFocus, window != nil else { return }
+        RunLoop.main.perform { [weak self] in
+            guard let self, self.requestedFocus == token, self.deliveredFocus != token,
+                  let window = self.window, !self.isHiddenOrHasHiddenAncestor else { return }
+            if window.makeFirstResponder(self) { self.deliveredFocus = token }
+        }
+    }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if event.modifierFlags.contains(.command),
+           ChatReturnAction.resolve(keyCode: event.keyCode, modifiers: event.modifierFlags,
+                                    composing: hasMarkedText(), repeating: event.isARepeat) == .send {
+            send?()
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
+    }
+
+    override func keyDown(with event: NSEvent) {
+        switch ChatReturnAction.resolve(keyCode: event.keyCode, modifiers: event.modifierFlags,
+                                        composing: hasMarkedText(), repeating: event.isARepeat) {
+        case .send: send?()
+        case .newline: insertText("\n", replacementRange: selectedRange())
+        case .ignore: break
+        case .native: super.keyDown(with: event)
+        }
+    }
+}
+
+private struct ChatEditor: NSViewRepresentable {
+    @Binding var text: String
+    let send: () -> Void
+    let focus: UUID?
+
+    final class Coordinator: NSObject, NSTextViewDelegate {
+        var parent: ChatEditor
+        init(_ parent: ChatEditor) { self.parent = parent }
+        func textDidChange(_ notification: Notification) {
+            if let view = notification.object as? NSTextView { parent.text = view.string }
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeNSView(context: Context) -> NSScrollView {
+        let scroll = NSScrollView()
+        scroll.hasVerticalScroller = true
+        scroll.borderType = .bezelBorder
+        let editor = ChatTextView(frame: .zero)
+        editor.isRichText = false
+        editor.allowsUndo = true
+        editor.font = .systemFont(ofSize: NSFont.systemFontSize)
+        editor.textContainerInset = NSSize(width: 5, height: 6)
+        editor.isVerticallyResizable = true
+        editor.isHorizontallyResizable = false
+        editor.autoresizingMask = [.width]
+        editor.textContainer?.widthTracksTextView = true
+        editor.setAccessibilityLabel("Ask a question")
+        editor.delegate = context.coordinator
+        editor.string = text
+        scroll.documentView = editor
+        return scroll
+    }
+
+    func updateNSView(_ scroll: NSScrollView, context: Context) {
+        context.coordinator.parent = self
+        guard let editor = scroll.documentView as? ChatTextView else { return }
+        editor.send = send
+        if !editor.hasMarkedText() && editor.string != text { editor.string = text }
+        editor.requestedFocus = focus
+    }
+}
+
+private struct ActivityStatus: View {
+    let activity: Activity
+    let stop: () -> Void
+
+    var body: some View {
+        TimelineView(.periodic(from: activity.started, by: 1)) { context in
+            HStack(spacing: 6) {
+                ProgressView().controlSize(.small)
+                Text("\(activity.phase?.label ?? "Request active") · \(max(0, Int(context.date.timeIntervalSince(activity.started))))s")
+                    .font(.caption.monospacedDigit())
+                Text(verbatim: activity.path.isEmpty ? "All changes" : activity.path)
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                Spacer(minLength: 2)
+                Button("Stop", action: stop).controlSize(.small)
+            }
+        }
+    }
+}
 
 private struct CountView: View {
     let additions: Int
@@ -1403,7 +1757,7 @@ private struct FileSidebar: View {
                     .textSelection(.enabled)
                 Text(model.title.isEmpty ? "No change loaded" : model.title)
                     .font(.system(size: 16, weight: .semibold))
-                    .lineLimit(4)
+                    .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
                     .help(model.title)
                     .accessibilityLabel(model.title)
@@ -1503,6 +1857,9 @@ private struct DiffRow: View {
     let line: DiffLine
     let width: CGFloat
     let highlighted: Bool
+    let wrap: Bool
+    let matches: [DiffMatch]
+    let active: DiffMatch?
     private var tone: Color {
         switch line.kind {
         case .added: return Color(nsColor: .systemGreen)
@@ -1518,19 +1875,35 @@ private struct DiffRow: View {
         default: return .clear
         }
     }
+    private var sourceText: Text {
+        let source = (line.text.isEmpty ? " " : line.text) as NSString
+        var result = Text("")
+        var position = 0
+        for match in matches {
+            let range = match.range
+            if range.location > position {
+                result = result + Text(verbatim: source.substring(with: NSRange(location: position, length: range.location - position)))
+            }
+            let text = Text(verbatim: source.substring(with: range))
+            result = result + (match == active ? text.bold().foregroundColor(.orange).underline() : text.foregroundColor(.orange).underline())
+            position = NSMaxRange(range)
+        }
+        if position < source.length { result = result + Text(verbatim: source.substring(from: position)) }
+        return result
+    }
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(alignment: .top, spacing: 0) {
             Text(line.old.map(String.init) ?? "").frame(width: 38, alignment: .trailing)
             Text(line.new.map(String.init) ?? "").frame(width: 38, alignment: .trailing)
             Text(line.sign).foregroundStyle(tone).frame(width: 20)
-            Text(line.text.isEmpty ? " " : line.text)
+            sourceText
                 .foregroundStyle(line.kind == .header ? accent : Color.primary)
-                .fixedSize(horizontal: true, vertical: false)
+                .fixedSize(horizontal: !wrap, vertical: true)
+                .frame(maxWidth: wrap ? .infinity : nil, alignment: .leading)
                 .padding(.trailing, 16)
         }
         .font(mono)
         .foregroundStyle(.secondary)
-        .lineLimit(1)
         .frame(minWidth: width, alignment: .leading)
         .padding(.vertical, 2)
         .background(fill)
@@ -1543,6 +1916,7 @@ private struct DiffRow: View {
 
 private struct DiffPane: View {
     @ObservedObject var model: ReviewModel
+    @FocusState private var searchFocused: Bool
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let file = model.current {
@@ -1555,6 +1929,13 @@ private struct DiffPane: View {
                         .textSelection(.enabled)
                         .help(file.path)
                     Spacer(minLength: 2)
+                    Toggle("Wrap", isOn: $model.wrapLines)
+                        .toggleStyle(.checkbox)
+                        .help("Wrap long source lines")
+                    Button { model.openSearch() } label: {
+                        Image(systemName: "magnifyingglass")
+                    }
+                    .help("Find in this diff")
                     Button { model.mark() } label: {
                         Label(model.read.contains(file.path) ? "Read" : "Mark read",
                               systemImage: model.read.contains(file.path) ? "checkmark.circle.fill" : "checkmark.circle")
@@ -1564,6 +1945,37 @@ private struct DiffPane: View {
                 }
                 .padding(10)
                 .background(sidebar)
+                .onChange(of: model.searchFocus) { _, _ in searchFocused = true }
+                if let revisions = githubRevisions(source: model.source, revision: model.revision) {
+                    Text("Head " + revisions.head + " · Base " + revisions.base)
+                        .font(.system(.caption, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                        .padding(.horizontal, 10)
+                        .padding(.bottom, 6)
+                }
+                if model.searchVisible {
+                    HStack(spacing: 6) {
+                        TextField("Find in diff", text: $model.search)
+                            .textFieldStyle(.roundedBorder)
+                            .focused($searchFocused)
+                            .onSubmit {
+                                model.moveMatch(1)
+                                searchFocused = true
+                            }
+                            .onExitCommand { model.closeSearch() }
+                        Text(model.matches.isEmpty ? "0 matches" : "\(model.matchIndex + 1) of \(model.matches.count)")
+                            .font(.caption.monospacedDigit())
+                        Button { model.moveMatch(-1) } label: { Image(systemName: "chevron.up") }
+                            .disabled(model.matches.isEmpty).help("Previous match")
+                        Button { model.moveMatch(1) } label: { Image(systemName: "chevron.down") }
+                            .disabled(model.matches.isEmpty).help("Next match")
+                        Button { model.closeSearch() } label: { Image(systemName: "xmark") }
+                            .help("Close find")
+                    }
+                    .padding(8)
+                    .onAppear { searchFocused = true }
+                }
                 Divider()
                 if file.patch.isEmpty {
                     ContentUnavailableView("Patch unavailable", systemImage: "doc.questionmark",
@@ -1573,11 +1985,13 @@ private struct DiffPane: View {
                     GeometryReader { geometry in
                         ScrollViewReader { proxy in
                             let rows = model.rows
-                            ScrollView([.horizontal, .vertical]) {
+                            let matches = Dictionary(grouping: model.matches, by: \.row)
+                            ScrollView(model.wrapLines ? [.vertical] : [.horizontal, .vertical]) {
                                 LazyVStack(alignment: .leading, spacing: 0) {
                                     ForEach(rows) { line in
                                         DiffRow(line: line, width: geometry.size.width,
-                                                highlighted: model.jump != nil && line.new == model.jump?.line)
+                                                highlighted: (model.jump != nil && line.new == model.jump?.line) || model.activeMatch?.row == line.id,
+                                                wrap: model.wrapLines, matches: matches[line.id] ?? [], active: model.activeMatch)
                                             .id(line.id)
                                     }
                                 }
@@ -1588,6 +2002,12 @@ private struct DiffPane: View {
                                 if let jump, let row = rows.first(where: { $0.new == jump.line }) {
                                     DispatchQueue.main.async { proxy.scrollTo(row.id, anchor: .center) }
                                 }
+                            }
+                            .onChange(of: model.activeMatch) { _, match in
+                                if let match { proxy.scrollTo(match.row, anchor: .center) }
+                            }
+                            .onChange(of: model.searchVisible) { _, visible in
+                                if visible { searchFocused = true }
                             }
                         }
                     }
@@ -1606,7 +2026,6 @@ private struct DiffPane: View {
 private struct InspectorView: View {
     @ObservedObject var model: ReviewModel
     private let tabs = ["Findings", "Walkthrough", "Chat"]
-    @FocusState private var chatFocused: Bool
 
     var body: some View {
         VStack(spacing: 0) {
@@ -1801,10 +2220,51 @@ private struct InspectorView: View {
         }
     }
 
+    private struct WalkthroughIdentity: Hashable {
+        let path: String
+        let revision: String
+        let answer: String?
+        let citations: [Citation]?
+    }
+
     private var walkthrough: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            walkthroughContent
+                .id(WalkthroughIdentity(path: model.selected, revision: model.revision,
+                                        answer: model.explanation?.answer, citations: model.explanation?.citations))
+            if let file = model.current {
+                Divider()
+                VStack(alignment: .leading, spacing: 8) {
+                    if let related = file.related, !related.isEmpty {
+                        Button("Trace across files in Chat") {
+                            model.fileScope = false
+                            model.tab = 2
+                            let files = ([file.path] + related.prefix(3)).joined(separator: ", ")
+                            let question = "Trace one user action through " + files
+                                + ". Explain what changed, where it can fail and one test to check. Separate tested behavior from assumptions."
+                            model.draft = [model.draft, question].filter { !$0.isEmpty }.joined(separator: "\n\n")
+                            model.chatFocus = UUID()
+                        }
+                        .buttonStyle(.link)
+                        .disabled(!model.canAsk)
+                        .help("Prepare a question about the related files. Review it before sending.")
+                    }
+                    Text("Sends relevant excerpts from this file to your AOPS operator.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    Button(model.explanation == nil ? "Dive deeper" : "Refresh explanation") { model.ask("explain") }
+                        .disabled(!model.canAsk || file.patch.isEmpty)
+                    if let activity = model.activity, activity.action == "explain", activity.path == file.path {
+                        ActivityStatus(activity: activity, stop: model.stopAsk)
+                    }
+                }
+                .padding(14)
+            }
+        }
+    }
+
+    private var walkthroughContent: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Walkthrough").font(.title3.weight(.semibold))
                 if !model.overview.isEmpty {
                     Text("Change overview").font(.callout.weight(.semibold))
                     Text(model.overview)
@@ -1817,14 +2277,35 @@ private struct InspectorView: View {
                     Text("Step \(model.orderedIndex + 1) of \(model.files.count)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Text(file.path)
+                    Text(verbatim: file.path)
                         .font(.system(.callout, design: .monospaced).weight(.medium))
                         .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
                     CountView(additions: file.additions, deletions: file.deletions)
                     Text(file.summary.isEmpty ? "No summary was provided for this file." : file.summary)
                         .font(.callout)
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
+                    if let points = file.landmarks, !points.isEmpty {
+                        Text("Jump to code").font(.callout.weight(.semibold))
+                        ForEach(points, id: \.line) { point in
+                            Button(point.name + " · L" + String(point.line)) {
+                                model.select(file.path, line: point.line)
+                            }
+                            .buttonStyle(.link)
+                        }
+                    }
+                    if let cases = file.cases, !cases.isEmpty {
+                        Text("Scenarios in related tests").font(.callout.weight(.semibold))
+                        ForEach(Array(cases.enumerated()), id: \.offset) { _, scenario in
+                            if let test = scenario.path {
+                                Button(scenario.name) { model.select(test, line: scenario.line) }
+                                    .buttonStyle(.link)
+                                    .multilineTextAlignment(.leading)
+                                    .help(test + ":" + String(scenario.line))
+                            }
+                        }
+                    }
                     if let related = file.related, !related.isEmpty {
                         Text("Related files").font(.callout.weight(.semibold))
                         ForEach(related, id: \.self) { path in
@@ -1840,14 +2321,9 @@ private struct InspectorView: View {
                             .disabled(model.orderedIndex + 1 >= model.files.count)
                     }
                     Button(model.read.contains(file.path) ? "Mark unread" : "Mark read") { model.mark() }
-                    Divider()
-                    Button("Request deeper explanation") { model.ask("explain") }
-                        .disabled(!model.canAsk || file.patch.isEmpty)
-                    Text("Sends this file's diff to the configured AOPS operator.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                     if let explanation = model.explanation {
-                        Text(explanation.answer ?? "")
+                        Divider()
+                        Text(verbatim: explanation.answer ?? "")
                             .font(.callout)
                             .textSelection(.enabled)
                             .fixedSize(horizontal: false, vertical: true)
@@ -1866,9 +2342,12 @@ private struct InspectorView: View {
         VStack(alignment: .leading, spacing: 4) {
             ForEach(Array(links.enumerated()), id: \.offset) { _, link in
                 if link.line > 0 && model.files.contains(where: { $0.path == link.path }) {
-                    Button("\(link.path):\(link.line)") { model.select(link.path, line: link.line) }
-                        .buttonStyle(.link)
-                        .font(.system(.caption, design: .monospaced))
+                    Button { model.select(link.path, line: link.line) } label: {
+                        Text(verbatim: link.path + ":" + String(link.line))
+                    }
+                    .buttonStyle(.link)
+                    .font(.system(.caption, design: .monospaced))
+                    .help(model.sourceLine(link) ?? "Line outside the available patch")
                 }
             }
         }
@@ -1884,32 +2363,37 @@ private struct InspectorView: View {
                                 .foregroundStyle(.secondary)
                             Button("What changed and where do I start?") {
                                 model.draft = "What changed and where do I start?"
-                                chatFocused = true
+                                model.chatFocus = UUID()
                             }
                             .buttonStyle(.link)
                         }
-                        ForEach(Array(model.messages.enumerated()), id: \.offset) { index, entry in
+                        ForEach(model.messages) { entry in
                             VStack(alignment: .leading, spacing: 5) {
                                 Text(entry.message.role == "user" ? "You" : "Operator")
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(.secondary)
-                                Text(entry.message.text)
+                                Text(verbatim: entry.message.text)
                                     .font(.callout)
                                     .textSelection(.enabled)
                                     .fixedSize(horizontal: false, vertical: true)
                                 citations(entry.citations)
+                                if entry.delivery == .failed {
+                                    Text("Request did not complete.").font(.caption).foregroundStyle(.secondary)
+                                    Button("Retry") { model.ask("chat", retry: entry.id) }
+                                        .controlSize(.small).disabled(!model.chatScopeReady)
+                                }
                             }
-                            .id(index)
+                            .id(entry.id)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(14)
                 }
-                .onChange(of: model.messages.count, initial: true) { _, count in
-                    if count > 0 { proxy.scrollTo(count - 1, anchor: .bottom) }
+                .onChange(of: model.messages.last?.id, initial: true) { _, id in
+                    if let id { proxy.scrollTo(id, anchor: .bottom) }
                 }
                 .onChange(of: model.scope) { _, _ in
-                    if !model.messages.isEmpty { proxy.scrollTo(model.messages.count - 1, anchor: .bottom) }
+                    if let id = model.messages.last?.id { proxy.scrollTo(id, anchor: .bottom) }
                 }
             }
             Divider()
@@ -1925,41 +2409,58 @@ private struct InspectorView: View {
                         .foregroundStyle(.secondary)
                 }
                 Text(model.fileScope
-                     ? "Send this file's diff to the configured AOPS operator."
-                     : "Send all changes to the configured AOPS operator. Large PRs use relevant excerpts.")
+                     ? "Sends relevant excerpts from this file to your AOPS operator."
+                     : "Sends relevant excerpts from this change to your AOPS operator.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                TextField("Ask a question", text: Binding(get: { model.draft }, set: { model.draft = $0 }), axis: .vertical)
-                    .textFieldStyle(.roundedBorder)
-                    .lineLimit(2...6)
-                    .focused($chatFocused)
-                    .onChange(of: model.focusDraft, initial: true) { _, focus in
-                        if focus {
-                            chatFocused = true
-                            model.focusDraft = false
-                        }
-                    }
+                if let activity = model.activity, activity.action == "chat", activity.path == model.scope {
+                    ActivityStatus(activity: activity, stop: model.stopAsk)
+                }
+                ChatEditor(text: Binding(get: { model.draft }, set: { model.draft = $0 }),
+                           send: { model.ask("chat") }, focus: model.chatFocus)
+                    .id(model.scope)
+                    .frame(height: 85)
                 HStack {
+                    Text("Enter to send · Shift+Enter for a new line")
+                        .font(.caption).foregroundStyle(.secondary)
                     Spacer()
                     Button("Send") { model.ask("chat") }
                         .buttonStyle(.borderedProminent)
-                        .keyboardShortcut(.return, modifiers: [.command])
-                        .disabled(!model.canAsk || model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
-                                  (model.fileScope && model.current == nil))
+                        .disabled(!model.canSendChat)
                 }
             }
             .padding(14)
         }
+        .onAppear { if !model.searchVisible { model.chatFocus = UUID() } }
+        .onChange(of: model.scope) { _, _ in
+            if !model.searchVisible { model.chatFocus = UUID() }
+        }
     }
+}
+
+private struct DiffIdentity: Hashable {
+    let path: String
+    let revision: String
 }
 
 private struct ReviewWindow: View {
     @ObservedObject var model: ReviewModel
+    private var activityIsInline: Bool {
+        guard model.inspector, let activity = model.activity else { return false }
+        if activity.action == "chat" { return model.tab == 2 && model.scope == activity.path }
+        return activity.action == "explain" && model.tab == 1 && model.selected == activity.path
+    }
     var body: some View {
         VStack(spacing: 0) {
             ToolbarView(model: model)
             Divider()
-            if let busy = model.busy {
+            if let activity = model.activity, ["chat", "explain"].contains(activity.action), !activityIsInline {
+                ActivityStatus(activity: activity, stop: model.stopAsk)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 7)
+                .background(sidebar)
+                Divider()
+            } else if let busy = model.busy, model.activity?.action != "chat" && model.activity?.action != "explain" {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
                     Text(busy == "load" ? "Loading change…" : "Waiting for the AOPS operator. Your draft and review progress are kept.")
@@ -1994,8 +2495,8 @@ private struct ReviewWindow: View {
             HSplitView {
                 FileSidebar(model: model)
                 DiffPane(model: model)
-                    // A refresh may replace the diff while keeping the same file and row IDs.
-                    .id(model.revision)
+                    // Selection and refresh can replace selectable text with the same row IDs.
+                    .id(DiffIdentity(path: model.selected, revision: model.revision))
                 if model.inspector { InspectorView(model: model) }
             }
         }
@@ -2024,6 +2525,14 @@ private struct ReviewApplication: App {
         .defaultSize(width: 1320, height: 820)
         .commands {
             CommandMenu("Review") {
+                Button("Send chat") { model.ask("chat") }
+                    .keyboardShortcut(.return, modifiers: [.command])
+                    .disabled(!model.inspector || model.tab != 2 || !model.canSendChat)
+                Button("Find in diff") {
+                    model.openSearch()
+                }
+                .keyboardShortcut("f", modifiers: [.command])
+                .disabled(model.current == nil)
                 Button("Open source") { model.load() }
                     .keyboardShortcut("o", modifiers: [.command, .shift])
                 Button("Refresh change") { model.refresh() }
@@ -2073,8 +2582,43 @@ private func simulationSelfTest() -> Bool {
         journey.issue == "Slow." && journey.benefit == "Clear." && journey.line == 0
 }
 
+@MainActor private func interactionSelfTest() -> Bool {
+    let model = ReviewModel()
+    model.source = "/fixture"
+    model.sourceField = model.source
+    model.fileScope = true
+    model.draft = "Ask only about the selected file"
+    guard !model.canSendChat else { return false }
+    model.ask("chat")
+    guard model.activity == nil, model.messages.isEmpty, !model.draft.isEmpty else { return false }
+
+    func key(_ code: UInt16, _ flags: NSEvent.ModifierFlags = [], composing: Bool = false, repeating: Bool = false) -> ChatReturnAction {
+        ChatReturnAction.resolve(keyCode: code, modifiers: flags, composing: composing, repeating: repeating)
+    }
+    guard key(36) == .send, key(76) == .send, key(36, .shift) == .newline,
+          key(76, .command) == .send, key(36, composing: true) == .native,
+          key(36, repeating: true) == .ignore, key(12) == .native else { return false }
+
+    var reader = PhaseReader()
+    guard reader.consume(Data("noise AOPS_PHASE:checking\nAOPS_PHA".utf8)).isEmpty,
+          reader.consume(Data("SE:loading\nAOPS_PHASE:operator\nAOPS_PHASE:unknown\n".utf8)) == [.loading, .operatorWork],
+          reader.consume(Data("AOPS_PHASE:fallback\nAOPS_PHASE:answer\n".utf8)) == [.fallback, .answer],
+          reader.consume(Data((String(repeating: "x", count: 80) + "AOPS_PHASE:checking\nAOPS_PHASE:checking\n").utf8)) == [.checking]
+    else { return false }
+
+    let rows = parseDiff("@@ -1,2 +1,2 @@\n-Old a.b\n+NEW A.B a.b\n context\n")
+    let matches = diffMatches("a.b", in: rows)
+    guard matches.map(\.row) == [1, 2, 2], matches.map(\.range.location) == [4, 4, 8],
+          diffMatches("a*b", in: rows).isEmpty else { return false }
+    let head = String(repeating: "a", count: 40), base = String(repeating: "b", count: 40)
+    let remote = githubRevisions(source: "https://github.com/org/repo/pull/1", revision: head + ":" + base)
+    return remote?.head == "aaaaaaaa" && remote?.base == "bbbbbbbb" &&
+        githubRevisions(source: "/local/repo", revision: head + ":" + base) == nil &&
+        githubRevisions(source: "https://github.com/org/repo/pull/1", revision: head) == nil
+}
+
 @main private struct Entry {
-    static func main() {
+    @MainActor static func main() {
         signal(SIGPIPE, SIG_IGN)
         if CommandLine.arguments.count == 2 && CommandLine.arguments[1] == "--self-test" {
             let rows = parseDiff("@@ -5,2 +7,3 @@\n same\n-old\n+new\n+extra\n\\ No newline at end of file\n")
@@ -2090,7 +2634,7 @@ private func simulationSelfTest() -> Bool {
             let security = mixed.filter { $0.kind == "Security" }
             let functional = mixed.filter { $0.kind == "Functional" }
             let partial = ["one.py": ReviewResult(verdict: "APPROVE", coverage: "One file.", findings: ai)]
-            guard simulationSelfTest(), rows.count == 6, rows[1].old == 5, rows[1].new == 7,
+            guard simulationSelfTest(), interactionSelfTest(), rows.count == 6, rows[1].old == 5, rows[1].new == 7,
                   rows[2].old == 6, rows[2].new == nil, rows[3].new == 8,
                   rows[4].new == 9, rows[5].kind == .note,
                   priority("Blocker") < priority("Should fix"),

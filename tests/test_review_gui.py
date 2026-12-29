@@ -86,6 +86,18 @@ class ReviewDesktop(unittest.TestCase):
         self.assertIn("refresh", stale["error"].lower())
         self.assertEqual(len(self.calls()), 1)
 
+    def test_review_refuses_approval_after_a_concurrent_edit(self):
+        self.checkout()
+        revision = self.request()["revision"]
+        self.env["CASE"] = "nit"  # The reviewer would otherwise approve.
+        worker = self.root / "claude"
+        worker.write_text(worker.read_text().replace("prompt = sys.stdin.read()",
+                          f"prompt = sys.stdin.read()\nPath({str(self.price)!r}).write_text('amount = 7')"))
+        result = self.request("review", revision=revision, builder="codex")
+        self.assertIn("moved during the request", result.get("error", ""), result)
+        self.assertNotIn("verdict", result)
+        self.assertEqual(self.price.read_text(), "amount = 7")
+
     def enable_lookup(self):
         routes = self.home / "routing.yaml"
         routes.write_text(routes.read_text() + "  quick-lookup:\n    access: read\n    route:\n      - operator: codex\n        model: demo\n")
@@ -154,6 +166,8 @@ print(json.dumps(reply))
         doc = self.request()
         self.assertEqual([f["group"] for f in doc["files"]], ["Code", "Tests", "Configuration"])
         self.assertIn("test_price.py", doc["files"][0]["related"])
+        self.assertEqual(doc["files"][0]["cases"], [dict(name="Amount", path="test_price.py", line=1)])
+        self.assertEqual(doc["files"][1]["landmarks"], [dict(name="test_amount", line=1)])
         self.assertIn("3 files", doc["overview"])
         worker = self.root / "claude"
         worker.write_text(worker.read_text().replace('target.name + ":1"', 'target.name + ", amount"'))
@@ -163,6 +177,29 @@ print(json.dumps(reply))
         self.assertEqual(result["findings"][0]["severity"], "Blocker")
         self.assertNotIn("assert amount", self.calls()[0][2])
         self.assertIn("error", self.request("review", revision=doc["revision"], path="missing.py", builder="codex"))
+
+    def test_walkthrough_trace_uses_current_references_and_named_files_in_order(self):
+        self.checkout()
+        self.price.write_text('source = "retired.py"\n')
+        self.git("add", ".")
+        self.git("commit", "-qm", "old source")
+        self.price.write_text('source = "lib/rate.py"\n')
+        (self.cwd / "lib").mkdir()
+        (self.cwd / "lib/rate.py").write_text("discount = 5\n")
+        (self.cwd / "rate.py").write_text("unrelated = 7\n")
+        (self.cwd / "retired.py").write_text("obsolete = 9\n")
+        self.git("add", ".")
+        doc = self.request()
+        price = next(item for item in doc["files"] if item["path"] == "price.py")
+        self.assertEqual(price["related"], ["lib/rate.py"])
+        self.enable_lookup()
+        worker = self.root / "codex"
+        worker.write_text(f"#!{sys.executable}\nimport sys\nprint(sys.stdin.read())\n")
+        reply = self.request("chat", revision=doc["revision"], question="Trace price.py, lib/rate.py.")
+        self.assertIn('S1:1|+source', reply["answer"])
+        self.assertIn('S2:1|+discount', reply["answer"])
+        self.assertNotIn("unrelated =", reply["answer"])
+        self.assertNotIn("obsolete =", reply["answer"])
 
     def test_large_review_and_focused_chat(self):
         self.checkout()
@@ -280,3 +317,145 @@ print(json.dumps(reply))
         followup = log.read_text()[len(prompt):]
         self.assertIn("+last_marker = True", followup)
         self.assertNotIn("+other_value = True", followup)
+
+    def test_chat_rechecks_pr_without_redownloading_files(self):
+        self.enable_lookup()
+        self.env["PATH"] = str(self.root) + os.pathsep + self.env["PATH"]
+        gh = self.root / "gh"
+        gh.write_text(f"#!{sys.executable}\n" + r"""
+from pathlib import Path
+import json, sys
+root = Path(__file__).parent
+with (root / "requests").open("a") as stream:
+    stream.write(sys.argv[-1] + "\n")
+if "/files?" in sys.argv[-1]:
+    result = [dict(filename="cart.py", status="modified", additions=1, deletions=0, patch="@@ -0,0 +1 @@\n+amount=4")]
+else:
+    base = "c" if (root / "moved").exists() else "b"
+    result = dict(title="Change", head=dict(sha="a"*40), base=dict(sha=base*40), changed_files=1)
+print(json.dumps(result))
+""")
+        gh.chmod(0o700)
+        args = dict(source="https://github.com/demo/shop/pull/12", revision="a" * 40 + ":" + "b" * 40,
+                    question="What does the cart do?")
+        worker = self.root / "codex"
+        worker.write_text(f"#!{sys.executable}\nprint('Four items. cart.py:1')\n")
+        reply = self.request("chat", **args)
+        self.assertIn("Four items", reply["answer"])
+        self.assertEqual((self.root / "requests").read_text().count("/files?"), 1)
+        worker.write_text(f"#!{sys.executable}\nfrom pathlib import Path\n"
+                          "Path(__file__).with_name('moved').touch()\nprint('Obsolete answer')\n")
+        stale = self.request("chat", **args)
+        self.assertIn("moved", stale["error"])
+        self.assertNotIn("Obsolete", str(stale))
+
+    def test_chat_numbers_new_rows_and_links_only_to_supplied_evidence(self):
+        self.checkout()
+        self.enable_lookup()
+        self.price.write_text("class Cart:\n    def subtotal(self):\n        return 29\n")
+        (self.cwd / "other.py").write_text("ignored = True\n" * 9000)
+        self.git("add", ".")
+        doc = self.request()
+        worker = self.root / "codex"
+        worker.write_text(f"#!{sys.executable}\n" + r"""
+import sys
+prompt = sys.stdin.read()
+assert "S1:3|+        return 29" in prompt
+assert len(prompt.encode()) < 35000
+print("The subtotal is fixed [S1:3]. See [S2:1] and [S1:29].")
+""")
+        reply = self.request("chat", question="What does subtotal in price.py return?", revision=doc["revision"])
+        self.assertEqual(reply.get("citations"), [dict(path="price.py", line=3)], reply)
+        self.assertIn("price.py:3", reply["answer"])
+        self.assertNotIn("other.py:1", reply["answer"])
+        self.assertEqual(reply["answer"].count("(source unverified)"), 2)
+
+    def test_stopping_chat_terminates_operator_and_reports_only_safe_phases(self):
+        self.checkout()
+        self.enable_lookup()
+        worker = self.root / "codex"
+        worker.write_text(f"#!{sys.executable}\n" + r"""
+import signal, time
+from pathlib import Path
+def stop(*_):
+    Path(__file__).with_name("stopped").touch()
+    raise SystemExit
+signal.signal(signal.SIGTERM, stop)
+Path(__file__).with_name("started").touch()
+time.sleep(10)
+""")
+        doc = self.request()
+        import time
+        with subprocess.Popen([sys.executable, "-I", "-B", ROOT / "aops_tools/review_gui.py"],
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              text=True, env=self.env) as proc:
+            proc.stdin.write(json.dumps(dict(action="chat", source=str(self.cwd), revision=doc["revision"],
+                                             question="Why has the price changed?")))
+            proc.stdin.close()
+            proc.stdin = None
+            until = time.monotonic() + 7
+            while not (self.root / "started").exists() and time.monotonic() < until and proc.poll() is None:
+                time.sleep(0.05)
+            proc.terminate()
+            output, phases = proc.communicate(timeout=5)
+        self.assertTrue((self.root / "started").exists(), output)
+        self.assertTrue((self.root / "stopped").exists())
+        self.assertEqual(phases.splitlines(), ["AOPS_PHASE:loading", "AOPS_PHASE:operator"])
+        self.assertNotIn("answer", output)
+
+    def test_lookup_uses_a_registered_cli_model_id_on_the_first_attempt(self):
+        self.checkout()
+        registry = self.home / "operators.yaml"
+        routes = self.home / "routing.yaml"
+        original = registry.read_text().replace('argv: []', 'argv: ["--model", "{model}"]')
+        with_label = original.replace('      - id: demo', '      - id: demo\n      - id: "Gemini 4 Hydrogen (Low)"')
+        registry.write_text(with_label.replace('      - id: demo', '      - id: demo\n      - id: gemini-4-hydrogen-low'))
+        routes.write_text(routes.read_text() + "  quick-lookup:\n    access: read\n    route:\n"
+                          '      - operator: antigravity\n        model: "Gemini 4 Hydrogen (Low)"\n')
+        worker = self.root / "antigravity"
+        worker.write_text(f"#!{sys.executable}\nimport sys\nprint(sys.argv[sys.argv.index('--model') + 1])\n")
+        args = dict(revision=self.request()["revision"], path="price.py")
+        first = self.request("explain", **args)
+        self.assertIn("gemini-4-hydrogen-low", first.get("answer", ""), first)
+        registry.write_text(with_label)
+        original_name = self.request("chat", question="Why zero?", **args)
+        self.assertIn("Gemini 4 Hydrogen (Low)", original_name.get("answer", ""), original_name)
+
+    def test_cross_file_citation_never_matches_a_shorter_path(self):
+        cite = runpy.run_path(str(ROOT / "aops_tools/review_gui.py"))["cited_answer"]
+        files = [dict(path=path, lines={2}) for path in ("price.py", "lib/price.py")]
+        _, references = cite("Updated [S2:2].", files)
+        self.assertEqual(references, [dict(path="lib/price.py", line=2)])
+
+    def test_walkthrough_links_the_test_that_mentions_the_launcher(self):
+        self.checkout()
+        (self.cwd / "launch.py").write_text("def start():\n    return 0\n")
+        (self.cwd / "test_tools.py").write_text(
+            "def test_reports():\n    assert report()\n"
+            "def test_startup():\n    run('launch.py')\n"
+            "def test_close():\n    assert close()\n")
+        self.git("add", ".")
+        file = next(item for item in self.request()["files"] if item["path"] == "launch.py")
+        self.assertEqual(file["cases"], [dict(name="Startup", line=3, path="test_tools.py")])
+
+    def test_follow_up_uses_working_route_only_while_configured(self):
+        self.checkout()
+        self.enable_lookup()
+        routing = self.home / "routing.yaml"
+        initial = routing.read_text()
+        routing.write_text(initial + "      - operator: claude\n        model: demo\n")
+        primary = self.root / "codex"
+        primary.write_text(f"#!{sys.executable}\nprint('CANNOT: unavailable')\n")
+        worker = self.root / "claude"
+        worker.write_text(f"#!{sys.executable}\nprint('Zero [S1:1].')\n")
+        doc = self.request()
+        args = dict(revision=doc["revision"], path="price.py")
+        first = self.request("chat", question="Why zero?", **args)
+        self.assertEqual(first.get("lookup_operator"), "claude", first)
+        primary.write_text(f"#!{sys.executable}\nprint('Primary answer.')\n")
+        follow = self.request("explain", lookup_operator=first["lookup_operator"], **args)
+        self.assertIn("Zero price.py:1", follow["answer"])
+        routing.write_text(initial)
+        reset = self.request("explain", lookup_operator=first["lookup_operator"], **args)
+        self.assertIn("Primary answer.", reset["answer"])
+        self.assertNotIn("lookup_operator", reset)

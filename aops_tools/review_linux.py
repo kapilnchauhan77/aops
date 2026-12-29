@@ -11,6 +11,111 @@ from copy import deepcopy
 
 
 HUNK = re.compile(r"^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@")
+PHASES = {
+    b"AOPS_PHASE:loading": "Checking changes",
+    b"AOPS_PHASE:operator": "Waiting for AOPS",
+    b"AOPS_PHASE:checking": "Checking revision",
+    b"AOPS_PHASE:fallback": "Trying another operator",
+    b"AOPS_PHASE:answer": "Preparing answer",
+}
+
+
+def phase_lines(stream, notify):
+    """Read bounded stderr lines. Only protocol tokens reach the UI."""
+    pending = b""
+    oversized = False
+    with stream:
+        while chunk := stream.read1(4096):
+            for part in chunk.splitlines(keepends=True):
+                ended = part.endswith(b"\n")
+                if not oversized:
+                    pending += part
+                    if len(pending) > 64:
+                        pending, oversized = b"", True
+                if ended:
+                    line = pending[:-2] if pending.endswith(b"\r\n") else pending[:-1]
+                    phase = PHASES.get(line) if not oversized else None
+                    if phase:
+                        notify(phase)
+                    pending, oversized = b"", False
+
+
+class RequestProcess:
+    """Allow Stop to win even if the worker is still launching the process."""
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.process = None
+        self.stopped = False
+
+    def attach(self, process):
+        with self.lock:
+            self.process = process
+            if self.stopped:
+                self.terminate()
+
+    def terminate(self):
+        if self.process is not None:
+            try:
+                self.process.terminate()
+            except ProcessLookupError:
+                pass
+
+    def stop(self):
+        with self.lock:
+            self.stopped = True
+            self.terminate()
+
+
+def phased_request(python, backend, payload, control, notify):
+    with control.lock:
+        if control.stopped:
+            raise ValueError("Stopped.")
+    process = subprocess.Popen(
+        [python, "-I", "-B", backend],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    )
+    control.attach(process)
+    # communicate owns stdout and stdin; a separate reader drains stderr.
+    stderr, process.stderr = process.stderr, None
+    threading.Thread(target=phase_lines, args=(stderr, notify), daemon=True).start()
+    return communicate_request(process, payload, 300)
+
+
+def source_search(lines, query):
+    """Return character offsets in displayed source lines, excluding gutters."""
+    if not query:
+        return []
+    pattern = re.compile(re.escape(query), re.IGNORECASE)
+    return [(offset + match.start(), offset + match.end())
+            for offset, text in lines for match in pattern.finditer(text)]
+
+
+def chat_key_sends(key, modifiers, return_keys, shift_mask, control_mask, meta_mask):
+    if key not in return_keys or modifiers & shift_mask:
+        return False
+    return not (int(modifiers) & ~int(control_mask | meta_mask))
+
+
+def remote_commits(data):
+    source, revision = data.get("source", ""), data.get("revision", "")
+    if not isinstance(source, str) or not re.fullmatch(r"https://github\.com/[^/]+/[^/]+/pull/\d+", source):
+        return ""
+    if not isinstance(revision, str) or not re.fullmatch(r"[0-9a-fA-F]{40}:[0-9a-fA-F]{40}", revision):
+        return ""
+    head, base = revision.split(":")
+    return f"Head {head[:8]} · Base {base[:8]}"
+
+
+def source_preview(files, location):
+    line = location.get("line")
+    if type(line) is not int or line < 1:
+        return ""
+    for file in files:
+        if file.get("path") == location.get("path"):
+            for _, new, kind, text in diff_rows(file.get("patch") or ""):
+                if new == line and kind in ("add", "context"):
+                    return text[1:]
+    return ""
 
 
 def verdict_label(verdict):
@@ -232,11 +337,24 @@ def main():
             self.explanations = {}
             self.chat_scope = False
             self.drafts = {}
+            self.lookup_operator = None
+            self.draft_versions = {}
+            self.failed_chats = {}
             self.builder = "codex"
             self.reviewer = ""
             self.busy = False
             self.generation = 0
             self.inflight = set()
+            self.active_request = None
+            self.request_control = None
+            self.request_phase = ""
+            self.search_matches = []
+            self.search_index = -1
+            self.search_lines = []
+            self.held_returns = set()
+            self.connect("notify::is-active", lambda *_: self.held_returns.clear())
+            self.composing = False
+            self.inline_status = None
             self.inspector_visible = True
             self.mode = "Findings"
             self.line_offsets = {}
@@ -247,6 +365,7 @@ def main():
             self.file_picker = None
             self.load_failed = False
             self.action_button = None
+            self.trace_button = None
             self.composer = None
             self.review_file_button = None
             self.test_error = None
@@ -257,6 +376,10 @@ def main():
             self.set_child(self.root)
             self.build_toolbar()
             self.build_panes()
+            releases = Gtk.EventControllerKey()
+            releases.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+            releases.connect("key-released", lambda _controller, key, *_args: self.held_returns.discard(key))
+            self.add_controller(releases)
             self.render()
             if self_test:
                 GLib.timeout_add(30, self.run_self_test)
@@ -340,6 +463,13 @@ def main():
             self.notice_bar.append(self.notice)
             self.notice_bar.set_visible(False)
             self.root.append(self.notice_bar)
+            self.request_bar = self.pad(self.box(spacing=8), 6)
+            self.request_status = self.label("", "dim-label", True)
+            self.request_status.set_hexpand(True)
+            self.request_bar.append(self.request_status)
+            self.request_bar.append(self.button("Stop", self.stop_request))
+            self.request_bar.set_visible(False)
+            self.root.append(self.request_bar)
 
         def build_panes(self):
             self.panes = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
@@ -352,6 +482,8 @@ def main():
             sidebar.append(self.title_label)
             self.repo_label = self.elide(self.label("", "dim-label"))
             sidebar.append(self.repo_label)
+            self.commit_label = self.label("", "dim-label", True)
+            sidebar.append(self.commit_label)
             self.count_label = self.label("", "dim-label")
             sidebar.append(self.count_label)
             self.progress = Gtk.ProgressBar()
@@ -389,9 +521,26 @@ def main():
             header.append(self.previous)
             header.append(self.next)
             center.append(header)
+            search = self.box(spacing=4)
+            self.search_entry = Gtk.SearchEntry(placeholder_text="Find in diff")
+            self.search_entry.set_hexpand(True)
+            self.search_entry.connect("changed", self.search_changed)
+            self.search_entry.connect("activate", lambda *_: self.move_search(1))
+            search.append(self.search_entry)
+            self.search_count = self.label("", "dim-label")
+            search.append(self.search_count)
+            search.append(self.button("Previous match", lambda *_: self.move_search(-1), "go-up-symbolic"))
+            search.append(self.button("Next match", lambda *_: self.move_search(1), "go-down-symbolic"))
+            search.append(self.button("Close search", self.close_search, "window-close-symbolic"))
+            search_keys = Gtk.EventControllerKey()
+            search_keys.connect("key-pressed", self.search_key)
+            self.search_entry.add_controller(search_keys)
+            self.search_bar = search
+            self.search_bar.set_visible(False)
+            center.append(search)
             center.append(Gtk.Separator())
             self.diff = Gtk.TextView(editable=False, cursor_visible=False, monospace=True,
-                                     wrap_mode=Gtk.WrapMode.NONE)
+                                     wrap_mode=Gtk.WrapMode.WORD_CHAR)
             self.diff.set_left_margin(8)
             self.diff.set_right_margin(8)
             self.diff.set_top_margin(8)
@@ -408,6 +557,8 @@ def main():
                 "hunk": {"foreground": "#687dc2"},
                 "gutter": {"foreground": "#808898"},
                 "target": {"background": "#d5a936", "foreground": "#211a08"},
+                "match": {"background": "#ead88c", "foreground": "#211a08"},
+                "active_match": {"background": "#f0a638", "foreground": "#211a08"},
             }.items():
                 self.tags[kind] = self.buffer.create_tag(kind, **props)
             center.append(self.scroll(self.diff))
@@ -455,9 +606,49 @@ def main():
             if not self.busy or generation != self.generation:
                 return False
             elapsed = int(time.monotonic() - started)
+            if self.active_request:
+                self.update_request_status(elapsed)
+                return True
             if elapsed >= 5:
                 self.message(f"{action} in progress, {elapsed}s elapsed.")
             return True
+
+        def update_request_status(self, elapsed=None):
+            if not self.active_request:
+                return
+            if elapsed is None:
+                elapsed = int(time.monotonic() - self.active_request["started"])
+            scope = self.active_request["path"] or "Whole PR"
+            action = "Chat" if self.active_request["action"] == "chat" else "Walkthrough"
+            status = f"{action} · {self.request_phase} · {elapsed}s · {scope}"
+            self.request_status.set_text(status)
+            self.request_status.set_tooltip_text(scope)
+            if getattr(self, "inline_status", None):
+                self.inline_status.set_text(f"{self.request_phase} · {elapsed}s")
+
+        def refresh_request_panel(self):
+            if self.mode == "Chat":
+                self.inline_status = None
+                self.clear_box(self.panel)
+                self.render_chat_messages()
+            elif self.mode == "Walkthrough":
+                self.render_panel()
+
+        def stop_request(self, *_):
+            if not self.active_request:
+                return
+            chat = self.active_request["action"] == "chat"
+            if self.request_control:
+                self.request_control.stop()
+            self.inflight.discard(self.active_request["key"])
+            self.generation += 1
+            self.restore_unanswered(self.active_request)
+            self.active_request = self.request_control = None
+            self.busy = False
+            self.request_bar.set_visible(False)
+            self.message("Stopped. You can retry the question." if chat else "Stopped. You can request another explanation.")
+            self.refresh_request_panel()
+            self.update_controls()
 
         def file(self):
             if self.data and self.data["files"]:
@@ -487,6 +678,8 @@ def main():
             files = (self.data or {}).get("files", [])
             self.previous.set_sensitive(bool(files) and self.index > 0)
             self.next.set_sensitive(bool(files) and self.index + 1 < len(files))
+            if self.trace_button is not None:
+                self.trace_button.set_sensitive(ready)
             if getattr(self, "action_button", None) is not None:
                 can_explain = self.mode != "Walkthrough" or bool(self.file() and self.file().get("patch"))
                 self.action_button.set_sensitive(ready and can_explain)
@@ -524,6 +717,8 @@ def main():
             self.simulation = None
 
         def close_simulation(self, *_):
+            if self.request_control:
+                self.request_control.stop()
             if self.simulation_window:
                 self.simulation_window.stop()
             return False
@@ -553,47 +748,81 @@ def main():
                         self.load_source()
             self.show_picker(dialog, selected)
 
-        def request(self, payload, complete, replace=False):
-            if self.busy and not replace:
-                return
+        def request(self, payload, complete):
+            if self.busy:
+                return False
             key = json.dumps(payload, sort_keys=True)
             if key in self.inflight:
                 self.message("This request is already running.")
-                return
+                return False
             self.inflight.add(key)
             self.generation += 1
             generation = self.generation
             self.busy = True
-            self.message("Loading…" if payload["action"] == "load" else "Waiting for the AOPS operator…")
             action = {"load": "Loading", "review": "Review", "chat": "Chat", "explain": "Explanation"}[payload["action"]]
-            GLib.timeout_add_seconds(2, self.waiting, generation, action, time.monotonic())
+            started = time.monotonic()
+            interactive = payload["action"] in ("chat", "explain")
+            control = RequestProcess() if interactive else None
+            if interactive:
+                self.request_control = control
+                self.active_request = dict(payload, key=key, started=started)
+                self.request_phase = "Request in progress"
+                self.request_bar.set_visible(True)
+                self.update_request_status(0)
+                self.message("")
+                self.refresh_request_panel()
+                if payload["action"] == "chat":
+                    GLib.idle_add(self.scroll_chat_end)
+            else:
+                self.message("Loading…" if payload["action"] == "load" else "Waiting for the AOPS operator…")
+            GLib.timeout_add_seconds(1 if interactive else 2, self.waiting, generation, action, started)
             self.update_controls()
+            def phase_changed(phase):
+                def apply_phase():
+                    if generation == self.generation and self.active_request:
+                        self.request_phase = phase
+                        self.update_request_status()
+                    return False
+                GLib.idle_add(apply_phase)
             def worker():
                 try:
                     if self_test:
                         result = self.fixture(payload)
+                    elif interactive:
+                        result = phased_request(python, backend, payload, control, phase_changed)
                     else:
                         result = backend_request(python, backend, payload)
                     error = None
                 except (OSError, ValueError, TypeError, KeyError) as exc:
                     result, error = None, str(exc)
                 def finish():
-                    self.inflight.discard(key)
                     if generation != self.generation:
                         return False
+                    self.inflight.discard(key)
                     self.busy = False
-                    try:
-                        if error:
-                            self.message(error, error=True)
-                        else:
+                    request = self.active_request if interactive else None
+                    if interactive:
+                        self.active_request = self.request_control = None
+                        self.request_bar.set_visible(False)
+                    failure = error
+                    if failure is None:
+                        try:
+                            if interactive and (not isinstance(result.get("answer"), str) or not result["answer"].strip()):
+                                raise ValueError("Invalid answer")
                             complete(result)
-                            self.message("")
-                    except (KeyError, TypeError, ValueError, IndexError):
-                        self.message("The backend returned an invalid response. You can retry.", error=True)
+                            if interactive:
+                                self.lookup_operator = result.get("lookup_operator")
+                        except (KeyError, TypeError, ValueError, IndexError):
+                            failure = "The backend returned an invalid response. You can retry."
+                    self.message(failure or "", error=failure is not None)
+                    if failure is not None and interactive:
+                        self.restore_unanswered(request)
+                        self.refresh_request_panel()
                     self.update_controls()
                     return False
                 GLib.idle_add(finish)
             threading.Thread(target=worker, daemon=True).start()
+            return True
 
         def load_source(self, *_):
             if self.busy:
@@ -613,7 +842,7 @@ def main():
             if self.acceptance_file and self.data and source == self.data["source"] and local_source(source):
                 payload["acceptance_file"] = self.acceptance_file
             self.render_panel()
-            self.request(payload, self.loaded, replace=True)
+            self.request(payload, self.loaded)
             return False
 
         def clear_source(self):
@@ -630,6 +859,9 @@ def main():
             self.read.clear()
             self.chats.clear()
             self.drafts.clear()
+            self.lookup_operator = None
+            self.draft_versions.clear()
+            self.failed_chats.clear()
             self.explanations.clear()
             self.reviews.clear()
             self.finding_filter = "All"
@@ -694,6 +926,10 @@ def main():
             self.title_label.set_text(data.get("title", "Review"))
             self.title_label.set_tooltip_text(data.get("title", "Review"))
             self.repo_label.set_text(data.get("repo", "Open a PR or repository"))
+            commits = remote_commits(data)
+            self.repo_label.set_tooltip_text("\n".join(filter(None, (data.get("repo", ""), commits))))
+            self.commit_label.set_text(commits)
+            self.commit_label.set_visible(bool(commits))
             self.render_progress()
             self.render_files()
             self.render_diff()
@@ -781,16 +1017,28 @@ def main():
             self.render_diff()
             if self.mode != "Findings":
                 self.render_panel()
-                self.panel_scroll.get_vadjustment().set_value(0)
+                if self.mode == "Chat":
+                    GLib.idle_add(self.scroll_chat_end)
+                else:
+                    self.panel_scroll.get_vadjustment().set_value(0)
             self.update_controls()
 
         def render_diff(self):
             file = self.file()
+            identity = ((self.data or {}).get("source"), (self.data or {}).get("revision"),
+                        file["path"] if file else None)
+            if identity != getattr(self, "diff_identity", None):
+                self.diff_identity = identity
+                self.search_entry.set_text("")
             self.path_label.set_text(file["path"] if file else "Diff")
             self.path_label.set_tooltip_text(file["path"] if file else "Diff")
             self.mark.set_label("Mark unread" if file and file["path"] in self.read else "Mark read")
             self.buffer.set_text("")
             self.line_offsets = {}
+            self.search_lines = []
+            self.search_matches = []
+            self.search_index = -1
+            self.search_count.set_text("")
             if not file:
                 self.buffer.set_text("Open a PR or repository to view its changes." if not self.data else "No changed files.")
                 return
@@ -805,11 +1053,60 @@ def main():
                 end = self.buffer.get_end_iter()
                 self.buffer.insert_with_tags(end, gutter, self.tags["gutter"])
                 end = self.buffer.get_end_iter()
+                if kind in ("add", "remove", "context"):
+                    self.search_lines.append((end.get_offset() + 1, line[1:]))
                 if kind in self.tags:
                     self.buffer.insert_with_tags(end, line + "\n", self.tags[kind])
                 else:
                     self.buffer.insert(end, line + "\n")
+            self.search_changed()
             self.diff.scroll_to_iter(self.buffer.get_start_iter(), 0, False, 0, 0)
+
+        def open_search(self, *_):
+            self.search_bar.set_visible(True)
+            self.search_entry.grab_focus()
+            self.search_entry.select_region(0, -1)
+
+        def close_search(self, *_):
+            self.search_entry.set_text("")
+            self.search_bar.set_visible(False)
+            self.diff.grab_focus()
+
+        def search_key(self, _, key, _code, _state):
+            if key == Gdk.KEY_Escape:
+                self.close_search()
+                return True
+            return False
+
+        def search_changed(self, *_):
+            start, end = self.buffer.get_bounds()
+            for tag in ("match", "active_match"):
+                self.buffer.remove_tag(self.tags[tag], start, end)
+            query = self.search_entry.get_text()
+            self.search_matches = source_search(self.search_lines, query)
+            self.search_index = -1
+            self.search_count.set_text(f"0/{len(self.search_matches)}" if query else "")
+            for left, right in self.search_matches:
+                self.buffer.apply_tag(self.tags["match"], self.buffer.get_iter_at_offset(left),
+                                      self.buffer.get_iter_at_offset(right))
+            if self.search_matches:
+                self.move_search(1)
+
+        def move_search(self, direction):
+            if not self.search_matches:
+                return
+            start, end = self.buffer.get_bounds()
+            self.buffer.remove_tag(self.tags["active_match"], start, end)
+            self.buffer.remove_tag(self.tags["target"], start, end)
+            if self.search_index < 0:
+                self.search_index = 0 if direction > 0 else len(self.search_matches) - 1
+            else:
+                self.search_index = (self.search_index + direction) % len(self.search_matches)
+            left, right = self.search_matches[self.search_index]
+            start, end = self.buffer.get_iter_at_offset(left), self.buffer.get_iter_at_offset(right)
+            self.buffer.apply_tag(self.tags["active_match"], start, end)
+            self.diff.scroll_to_iter(start, 0.1, True, 0, 0.3)
+            self.search_count.set_text(f"{self.search_index + 1}/{len(self.search_matches)}")
 
         def mark_read(self, *_):
             file = self.file()
@@ -823,9 +1120,13 @@ def main():
                     self.render_panel()
 
         def switch_mode(self, _, name):
+            opening_chat = name == "Chat" and self.mode != "Chat"
             self.mode = name
             self.render_panel()
             self.panel_scroll.get_vadjustment().set_value(0)
+            if opening_chat and self.composer:
+                self.composer.grab_focus()
+                GLib.idle_add(self.scroll_chat_end)
 
         def show_mode(self, name):
             if not self.inspector_visible:
@@ -833,8 +1134,17 @@ def main():
             self.switch_mode(None, name)
 
         def render_panel(self):
+            focus = self.get_focus()
+            restore_focus = bool(self.composer and focus and
+                                 (focus == self.composer or focus.is_ancestor(self.composer)))
+            if restore_focus:
+                # Move focus before removing the old TextView.
+                self.tabs["Chat"].grab_focus()
             self.action_button = None
+            self.trace_button = None
             self.composer = None
+            self.composing = False
+            self.inline_status = None
             self.review_file_button = None
             self.plan_button = None
             self.clear_plan_button = None
@@ -851,6 +1161,8 @@ def main():
             else:
                 self.render_chat(file)
             self.update_controls()
+            if restore_focus and self.composer:
+                self.composer.grab_focus()
 
         def paragraph(self, text):
             widget = self.label(str(text), wrap=True)
@@ -868,7 +1180,8 @@ def main():
                 child.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
                 child.set_width_chars(1)
                 child.set_max_width_chars(30)
-            button.set_tooltip_text(title)
+            preview = source_preview((self.data or {}).get("files", []), location)
+            button.set_tooltip_text(title + ("\n" + preview if preview else ""))
             button.set_halign(Gtk.Align.FILL)
             return button
 
@@ -1018,6 +1331,8 @@ def main():
                         + path + ": " + self.finding_context(finding))
             self.drafts[path] = "\n\n".join(filter(None, (self.drafts.get(path), question)))
             self.mode = "Chat"
+            if self.file() and self.file()["path"] == path:
+                self.render_panel()
             self.jump(finding)
             if self.composer:
                 self.composer.grab_focus()
@@ -1033,6 +1348,20 @@ def main():
             self.panel.append(self.label(f"Step {self.index + 1} of {len(files)}", "heading"))
             self.paragraph(file["path"])
             self.paragraph(file.get("summary") or "No summary available.")
+            if file.get("landmarks"):
+                self.panel.append(self.label("Jump to code", "heading"))
+                for point in file["landmarks"]:
+                    link = self.location_button({"path": file["path"], "line": point["line"]})
+                    link.get_child().set_text(f"{point['name']} · L{point['line']}")
+                    link.add_css_class("flat")
+                    self.panel.append(link)
+            if file.get("cases"):
+                self.panel.append(self.label("Scenarios in related tests", "heading"))
+                for case in file["cases"]:
+                    link = self.location_button(case)
+                    link.get_child().set_text(case["name"])
+                    link.add_css_class("flat")
+                    self.panel.append(link)
             steps = self.box(spacing=4)
             prev = self.button("Previous", lambda *_: self.go(self.index - 1))
             nxt = self.button("Next", lambda *_: self.go(self.index + 1))
@@ -1044,17 +1373,39 @@ def main():
             self.panel.append(self.button("Mark unread" if file["path"] in self.read else "Mark read", self.mark_read))
             related = file.get("related") or []
             if related:
+                trace = self.button("Trace across files in Chat", lambda *_: self.trace_files(file, related))
+                trace.set_tooltip_text("Prepare a question about the related files. Review it before sending.")
+                self.trace_button = trace
+                self.panel.append(trace)
                 self.panel.append(self.label("Related files", "heading"))
                 for path in related:
                     if any(f["path"] == path for f in files):
                         self.panel.append(self.location_button({"path": path}))
             if file["path"] in self.explanations:
                 explanation = self.explanations[file["path"]]
+                self.panel.append(self.label("Previous explanation", "heading"))
                 self.paragraph(explanation["answer"])
                 self.show_citations(explanation.get("citations"))
-            self.action_button = self.button("Explain this file", self.explain)
+            if self.active_request and self.active_request["action"] == "explain" and self.active_request["path"] == file["path"]:
+                self.show_inline_status()
+            self.action_button = self.button("Dive deeper" if file["path"] not in self.explanations else
+                                             "Refresh explanation", self.explain)
             self.panel.append(self.action_button)
-            self.panel.append(self.label("Sends this file's diff to the configured operator.", "dim-label", True))
+            self.panel.append(self.label("Sends relevant excerpts from this file to your AOPS operator.",
+                                         "dim-label", True))
+
+        def trace_files(self, file, related):
+            self.chat_scope = False
+            paths = ", ".join([file["path"], *related[:3]])
+            question = (f"Trace one user action through {paths}. Explain what changed, where it can fail "
+                        "and one test to check. Separate tested behavior from assumptions.")
+            self.show_mode("Chat")
+            self.fill_draft("\n\n".join(filter(None, (self.drafts.get(""), question))))
+
+        def show_inline_status(self):
+            self.inline_status = self.label("", "dim-label", True)
+            self.panel.append(self.inline_status)
+            self.update_request_status()
 
         def chat_path(self):
             file = self.file()
@@ -1063,12 +1414,59 @@ def main():
         def render_chat(self, file):
             scope = Gtk.DropDown.new_from_strings(["Whole PR", "Current file"])
             scope.set_selected(1 if file and self.chat_scope else 0)
-            scope.set_sensitive(bool(file) and not self.busy)
+            scope.set_sensitive(bool(file))
             self.composer_box.append(scope)
             path = self.chat_path()
-            disclosure = ("Sends the selected file's diff." if path else
-                          "Sends all changes when they fit. Large changes may use excerpts or need a file scope.")
+            disclosure = ("Sends relevant excerpts from this file to your AOPS operator." if path else
+                          "Sends relevant excerpts from this change to your AOPS operator.")
             self.composer_box.append(self.label(disclosure, "dim-label", True))
+            self.render_chat_messages()
+            entry = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR)
+            entry.set_accepts_tab(False)
+            entry.set_left_margin(6)
+            entry.set_right_margin(6)
+            entry.set_top_margin(6)
+            entry.set_bottom_margin(6)
+            entry.set_tooltip_text("Enter sends. Shift+Enter adds a line.")
+            buffer = entry.get_buffer()
+            buffer.set_text(self.drafts.get(path, ""))
+            buffer.connect("changed", lambda b: self.draft_changed(path, b))
+            self.composer = entry
+            editor = Gtk.ScrolledWindow()
+            editor.set_size_request(-1, 76)
+            editor.set_child(entry)
+            self.composer_box.append(editor)
+            send = lambda *_: self.chat(self.buffer_text(buffer), path)
+            self.action_button = self.button("Send", send)
+            self.action_button.set_tooltip_text("Send question")
+            self.composer_box.append(self.label("Enter to send · Shift+Enter for a new line", "dim-label", True))
+            keys = Gtk.EventControllerKey()
+            keys.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+            entry.connect("preedit-changed", lambda _, text: setattr(self, "composing", bool(text)))
+            def send_key(_, key, _code, state):
+                relevant = (Gdk.ModifierType.SHIFT_MASK | Gdk.ModifierType.CONTROL_MASK |
+                            Gdk.ModifierType.META_MASK | Gdk.ModifierType.SUPER_MASK |
+                            Gdk.ModifierType.ALT_MASK)
+                if self.composing or not chat_key_sends(
+                        key, state & relevant, (Gdk.KEY_Return, Gdk.KEY_KP_Enter),
+                        Gdk.ModifierType.SHIFT_MASK, Gdk.ModifierType.CONTROL_MASK,
+                        Gdk.ModifierType.META_MASK | Gdk.ModifierType.SUPER_MASK):
+                    return False
+                if key not in self.held_returns:
+                    self.held_returns.add(key)
+                    send()
+                return True
+            keys.connect("key-pressed", send_key)
+            entry.add_controller(keys)
+            self.composer_box.append(self.action_button)
+            def change_scope(widget, _):
+                self.chat_scope = widget.get_selected() == 1
+                self.render_panel()
+                GLib.idle_add(self.scroll_chat_end)
+            scope.connect("notify::selected", change_scope)
+
+        def render_chat_messages(self):
+            path = self.chat_path()
             self.panel.append(self.label("File chat" if path else "Whole PR chat", "title-3"))
             if path:
                 self.paragraph(path)
@@ -1087,43 +1485,49 @@ def main():
                 self.panel.append(self.label(turn["role"].capitalize(), "heading"))
                 self.paragraph(turn["text"])
                 self.show_citations(turn.get("citations"))
-            entry = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR)
-            entry.set_accepts_tab(False)
-            entry.set_left_margin(6)
-            entry.set_right_margin(6)
-            entry.set_top_margin(6)
-            entry.set_bottom_margin(6)
-            entry.set_tooltip_text("Edit your question. Press Ctrl+Enter to send.")
-            buffer = entry.get_buffer()
-            buffer.set_text(self.drafts.get(path, ""))
-            buffer.connect("changed", lambda b: self.drafts.__setitem__(path, self.buffer_text(b)))
-            self.composer = entry
-            editor = Gtk.ScrolledWindow()
-            editor.set_size_request(-1, 76)
-            editor.set_child(entry)
-            self.composer_box.append(editor)
-            send = lambda *_: self.chat(self.buffer_text(buffer), path)
-            self.action_button = self.button("Send", send)
-            self.action_button.set_tooltip_text("Send question (Ctrl+Enter)")
-            keys = Gtk.EventControllerKey()
-            def send_key(_, key, _code, state):
-                if key == Gdk.KEY_Return and state & Gdk.ModifierType.CONTROL_MASK:
-                    send()
-                    return True
-                return False
-            keys.connect("key-pressed", send_key)
-            entry.add_controller(keys)
-            self.composer_box.append(self.action_button)
-            def change_scope(widget, _):
-                self.chat_scope = widget.get_selected() == 1
-                self.render_panel()
-            scope.connect("notify::selected", change_scope)
+            for question in self.failed_chats.get(path, {}):
+                if (self.active_request and self.active_request["action"] == "chat"
+                        and self.active_request["path"] == path and self.active_request["question"] == question):
+                    continue
+                self.panel.append(Gtk.Separator())
+                self.panel.append(self.label("You · Unanswered", "heading"))
+                self.paragraph(question)
+                retry = self.button("Retry question", lambda *_, q=question: self.chat(q, path, retry=True))
+                retry.set_sensitive(self.source_is_current() and not self.busy and not self.load_failed)
+                self.panel.append(retry)
+            if self.active_request and self.active_request["action"] == "chat" and self.active_request["path"] == path:
+                self.panel.append(Gtk.Separator())
+                self.panel.append(self.label("You · Pending", "heading"))
+                self.paragraph(self.active_request["question"])
+                self.show_inline_status()
 
         def fill_draft(self, text):
             self.drafts[self.chat_path()] = text
             if self.composer:
                 self.composer.get_buffer().set_text(text)
                 self.composer.grab_focus()
+
+        def draft_changed(self, path, buffer):
+            self.drafts[path] = self.buffer_text(buffer)
+            self.draft_versions[path] = self.draft_versions.get(path, 0) + 1
+
+        def set_draft(self, path, text):
+            if self.mode == "Chat" and self.chat_path() == path and self.composer:
+                self.composer.get_buffer().set_text(text)
+            else:
+                self.drafts[path] = text
+                self.draft_versions[path] = self.draft_versions.get(path, 0) + 1
+
+        def restore_unanswered(self, request):
+            if not request or request["action"] != "chat":
+                return
+            path, question = request["path"], request["question"]
+            version = request.get("cleared_version")
+            restored_version = None
+            if version is not None and self.draft_versions.get(path, 0) == version:
+                self.set_draft(path, question)
+                restored_version = self.draft_versions.get(path, 0)
+            self.failed_chats.setdefault(path, {})[question] = restored_version
 
         def buffer_text(self, buffer):
             return buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), True)
@@ -1147,7 +1551,12 @@ def main():
                 return
             for i, file in enumerate((self.data or {}).get("files", [])):
                 if file["path"] == finding.get("path"):
-                    self.go(i)
+                    if self.search_entry.get_text():
+                        self.close_search()
+                    if i != self.index:
+                        self.go(i)
+                    else:
+                        self.buffer.remove_tag(self.tags["target"], *self.buffer.get_bounds())
                     line = finding.get("line", 0)
                     offset = self.line_offsets.get(line)
                     if offset is not None:
@@ -1171,10 +1580,12 @@ def main():
             return False
 
         def payload(self, action, path="", question=""):
-            history = [{"role": t["role"], "text": t["text"]} for t in self.chats.get(path, [])]
+            turns = self.chats.get(path, []) if action == "chat" else []
+            history = [{"role": t["role"], "text": t["text"]} for t in turns]
             return {"action": action, "source": self.data["source"], "revision": self.data["revision"],
                     "path": path, "question": question, "history": history,
-                    "builder": self.builder, "reviewer": self.reviewer}
+                    "builder": self.builder, "reviewer": self.reviewer,
+                    "lookup_operator": self.lookup_operator if action in ("chat", "explain") else None}
 
         def review(self, *_, file_only=False):
             if not self.source_is_current() or self.busy or self.load_failed:
@@ -1237,30 +1648,37 @@ def main():
         def explain(self, *_):
             if self.source_is_current() and self.file() and not self.busy and not self.load_failed:
                 path = self.file()["path"]
-                if path in self.explanations:
-                    self.render_panel()
-                    return
                 self.request(self.payload("explain", path), lambda result: self.explained(path, result))
 
         def explained(self, path, result):
             self.explanations[path] = {"answer": result["answer"], "citations": result.get("citations", [])}
-            self.render_panel()
+            if self.mode == "Walkthrough" and self.file() and self.file()["path"] == path:
+                self.render_panel()
 
-        def chat(self, question, path):
-            if not self.source_is_current() or self.busy or self.load_failed or not question.strip():
+        def chat(self, question, path, retry=False):
+            if not self.source_is_current() or self.busy or self.load_failed or self.composing or not question.strip():
+                return
+            if path != self.chat_path() or (self.chat_scope and not self.file()):
                 return
             def answered(result):
+                answer = result["answer"]
                 self.chats.setdefault(path, []).extend([
                     {"role": "user", "text": question},
-                    {"role": "assistant", "text": result["answer"], "citations": result.get("citations", [])}])
-                if self.drafts.get(path) == question:
-                    self.drafts.pop(path, None)
+                    {"role": "assistant", "text": answer, "citations": result.get("citations", [])}])
+                self.failed_chats.get(path, {}).pop(question, None)
                 if self.mode == "Chat" and self.chat_path() == path:
-                    self.render_panel()
+                    self.refresh_request_panel()
                     GLib.idle_add(self.scroll_chat_end)
-            self.request(self.payload("chat", path, question), answered)
+            if self.request(self.payload("chat", path, question), answered):
+                restored_version = self.failed_chats.get(path, {}).get(question)
+                untouched = restored_version is not None and self.draft_versions.get(path, 0) == restored_version
+                if self.drafts.get(path) == question and (not retry or untouched):
+                    self.set_draft(path, "")
+                    self.active_request["cleared_version"] = self.draft_versions.get(path, 0)
 
         def fixture(self, payload):
+            if payload["action"] in ("chat", "explain"):
+                return {"answer": "Check the changed line.", "citations": [{"path": "one.py", "line": 1}]}
             return {"title": "Test change", "repo": "Local fixture", "revision": "test",
                     "source": "/fixture", "verdict": "Not reviewed", "answer": "", "findings": [],
                     "security": {"status": "blocked", "checked": 2, "total": 2,
@@ -1282,6 +1700,27 @@ def main():
                     self.source.emit("activate")
                 return True
             try:
+                import io
+                phases = []
+                stderr = (b"untrusted output\n" + b"x" * 100 + b"AOPS_PHASE:operator\n"
+                          b"AOPS_PHASE:loading\nAOPS_PHASE:operator\nAOPS_PHASE:checking\n"
+                          b"AOPS_PHASE:fallback\nAOPS_PHASE:answer\n")
+                phase_lines(io.BufferedReader(io.BytesIO(stderr), buffer_size=3), phases.append)
+                assert phases == ["Checking changes", "Waiting for AOPS", "Checking revision",
+                                  "Trying another operator", "Preparing answer"]
+                assert source_search([(10, "Old [A]"), (30, "new [a]")], "[a]") == [(14, 17), (34, 37)]
+                assert source_search([(0, "text")], "") == []
+                assert chat_key_sends(1, 0, (1, 2), 1, 2, 4)
+                assert chat_key_sends(2, 2, (1, 2), 1, 2, 4)
+                assert not chat_key_sends(1, 3, (1, 2), 1, 2, 4)
+                assert not chat_key_sends(3, 0, (1, 2), 1, 2, 4)
+                remote = {"source": "https://github.com/org/repo/pull/12",
+                          "revision": "a" * 40 + ":" + "b" * 40}
+                assert remote_commits(remote) == "Head aaaaaaaa · Base bbbbbbbb"
+                assert not remote_commits(dict(remote, source="/local/repo"))
+                files = [{"path": "one.py", "patch": "@@ -2 +3 @@\n-old\n+new"}]
+                assert source_preview(files, {"path": "one.py", "line": 3}) == "new"
+                assert not source_preview(files, {"path": "one.py", "line": 2})
                 self.switch_mode(None, "Findings")
                 assert security_summary(self.data["security"]) == "Local checks · Blocked · 2/2 files"
                 self.jump({"path": "one.py", "line": 0})
@@ -1923,6 +2362,7 @@ def main():
             for key, action_name, callback in (
                 ("<Control>r", "refresh", window.refresh),
                 ("<Control>l", "source", lambda *_: window.source.grab_focus()),
+                ("<Control>f", "find", window.open_search),
                 ("<Control>i", "inspector", window.toggle_inspector),
                 ("<Control><Shift>r", "review", window.review),
                 ("<Alt>Left", "previous-file", lambda *_: window.go(window.index - 1)),
@@ -1936,7 +2376,8 @@ def main():
                     action = Gio.SimpleAction.new(action_name, None)
                     action.connect("activate", callback)
                     self.add_action(action)
-                    self.set_accels_for_action("app." + action_name, [key])
+                    accelerators = [key, "<Meta>f", "<Super>f"] if action_name == "find" else [key]
+                    self.set_accels_for_action("app." + action_name, accelerators)
 
     app = App()
     status = app.run([sys.argv[0]])

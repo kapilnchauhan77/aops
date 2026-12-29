@@ -4149,3 +4149,19 @@ ts	id	event	commit	hash	note	result
 2026-12-29T14:03:35Z	security-desktop	sync	370711a	06342ac30c161f3b	Checked the effect of JavaScript template text on release and patch findings, the line numbers of active TLS settings, and preservation of checks on credential text.	holds
 2026-12-29T14:03:36Z	security-shipment	sync	370711a	b2b9ab00450cce7b	Checked the effect of JavaScript template text on release and patch findings, the line numbers of active TLS settings, and preservation of checks on credential text.	holds
 2026-12-29T14:03:38Z	finding-feed	sync	370711a	c1fefe0109553b25	Checked the effect of JavaScript template text on release and patch findings, the line numbers of active TLS settings, and preservation of checks on credential text.	holds
+2026-12-29T14:57:52Z	review-gui	run	2d19305	c17498dd6cac2573	exit 0, 57.1 s	holds
+2026-12-29T15:01:12Z	review-gui	mutate	2d19305	c17498dd6cac2573	killed 4, survived 0, invalid 0. 4 planted. Report in verify/mutation/review-gui.txt	killed 4 of 4
+2026-12-29T15:01:14Z	security-desktop	run	2d19305	686830b8c28d92a8	exit 0, 1.8 s	holds
+2026-12-29T15:01:18Z	finding-feed	run	2d19305	ecdca539ceb69368	exit 1, 0.5 s	broken
+2026-12-29T15:23:05Z	review-gui	run	2d19305	5d01e6e6323bf6fd	exit 0, 163.4 s	holds
+2026-12-29T15:38:44Z	review-gui	run	2d19305	9b9f94ad6d02ce21	exit 0, 238.3 s	holds
+2026-12-29T15:50:21Z	review-gui	mutate	2d19305	9b9f94ad6d02ce21	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/review-gui.txt	killed 3 of 3
+2026-12-29T15:50:26Z	security-desktop	run	2d19305	6ff09d5b41ac785c	exit 0, 4.4 s	holds
+2026-12-29T15:50:34Z	finding-feed	run	2d19305	9221dec727f16dd5	exit 0, 1.7 s	holds
+2026-12-29T15:50:40Z	finding-filters	run	2d19305	09ee5cabade2a7bd	exit 0, 0.8 s	holds
+2026-12-29T15:50:45Z	simulation-integration	run	2d19305	e8e6d63d9becec15	exit 0, 59.8 s	holds
+2026-12-29T15:51:49Z	review-gui	sync	2d19305	9b9f94ad6d02ce21	Checked both chat shortcuts and retry behavior, source links, revision changes, model selection and links between changed files and test cases.	holds
+2026-12-29T15:51:54Z	security-desktop	sync	2d19305	6ff09d5b41ac785c	Checked both chat shortcuts and retry behavior, source links, revision changes, model selection and links between changed files and test cases.	holds
+2026-12-29T15:51:59Z	finding-feed	sync	2d19305	9221dec727f16dd5	Checked both chat shortcuts and retry behavior, source links, revision changes, model selection and links between changed files and test cases.	holds
+2026-12-29T15:52:05Z	finding-filters	sync	2d19305	09ee5cabade2a7bd	Checked both chat shortcuts and retry behavior, source links, revision changes, model selection and links between changed files and test cases.	holds
+2026-12-29T15:52:08Z	simulation-integration	sync	2d19305	e8e6d63d9becec15	Checked both chat shortcuts and retry behavior, source links, revision changes, model selection and links between changed files and test cases.	holds

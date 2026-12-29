@@ -1,103 +1,27 @@
 # made by 100x verify mutate
 # command: cd tests && python3 -B -m unittest test_security_checks
-# defect: aops_tools/security_checks.py:123 edit: Mistake help text for a real setting.
+# defect: aops_tools/security_checks.py:43 edit: Count a regex brace as the end of an executable template expression
 # exit: 1
-# digest: 182e42b2a4fba017
-FAIL  security-release. a planted defect made the check fail at aops_tools/security_checks.py:123: edit: Mistake help text for a real setting. (exit 1)
-.......FF..F..F.F.
+# digest: bbbddced70e07797
+FAIL  security-release. a planted defect made the check fail at aops_tools/security_checks.py:43: edit: Count a regex brace as the end of an executable template expression (exit 1)
+..............F....
 ======================================================================
-FAIL: test_closed_template_stays_masked_when_another_is_incomplete (test_security_checks.SecurityRegressions.test_closed_template_stays_masked_when_another_is_incomplete)
+FAIL: test_regex_in_multiline_template_interpolation (test_security_checks.SecurityRegressions.test_regex_in_multiline_template_interpolation)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "<project>/tests/test_security_checks.py", line 311, in test_closed_template_stays_masked_when_another_is_incomplete
-    self.assertEqual([(f["code"], f["line"]) for f in report["findings"]], [("SEC02", 5)])
-    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: Lists differ: [('SEC02', 2), ('SEC02', 5)] != [('SEC02', 5)]
+  File "<project>/tests/test_security_checks.py", line 318, in test_regex_in_multiline_template_interpolation
+    self.assertEqual([(f["code"], f["line"]) for f in release["findings"]], [("SEC02", 2)])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != [('SEC02', 2)]
 
-First differing element 0:
+Second list contains 1 additional elements.
+First extra element 0:
 ('SEC02', 2)
-('SEC02', 5)
 
-First list contains 1 additional elements.
-First extra element 1:
-('SEC02', 5)
-
-- [('SEC02', 2), ('SEC02', 5)]
-+ [('SEC02', 5)]
-
-======================================================================
-FAIL: test_division_before_multiline_help_template (test_security_checks.SecurityRegressions.test_division_before_multiline_help_template)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "<project>/tests/test_security_checks.py", line 306, in test_division_before_multiline_help_template
-    self.assertEqual(self.checks["inspect_release"]({"app.js": source})["status"], "passed")
-    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: 'blocked' != 'passed'
-- blocked
-+ passed
-
-
-======================================================================
-FAIL: test_patch_template_text_keeps_active_and_credential_findings (test_security_checks.SecurityRegressions.test_patch_template_text_keeps_active_and_credential_findings)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "<project>/tests/test_security_checks.py", line 294, in test_patch_template_text_keeps_active_and_credential_findings
-    self.assertEqual([(f["code"], f["line"]) for f in report["findings"]],
-    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-                     [("SEC01", 23), ("SEC02", 22), ("SEC02", 24), ("SEC02", 25)])
-                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: Lists differ: [('SEC01', 23), ('SEC02', 21), ('SEC02', 22), ('SEC02', 24), ('SEC02', 25)] != [('SEC01', 23), ('SEC02', 22), ('SEC02', 24), ('SEC02', 25)]
-
-First differing element 1:
-('SEC02', 21)
-('SEC02', 22)
-
-First list contains 1 additional elements.
-First extra element 4:
-('SEC02', 25)
-
-- [('SEC01', 23), ('SEC02', 21), ('SEC02', 22), ('SEC02', 24), ('SEC02', 25)]
-?                            ^              ^             ---------------
-
-+ [('SEC01', 23), ('SEC02', 22), ('SEC02', 24), ('SEC02', 25)]
-?                            ^              ^
-
-
-======================================================================
-FAIL: test_regex_quote_cannot_swallow_a_later_template (test_security_checks.SecurityRegressions.test_regex_quote_cannot_swallow_a_later_template)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "<project>/tests/test_security_checks.py", line 315, in test_regex_quote_cannot_swallow_a_later_template
-    self.assertEqual(self.checks["inspect_release"]({"app.ts": source})["status"], "passed")
-    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: 'blocked' != 'passed'
-- blocked
-+ passed
-
-
-======================================================================
-FAIL: test_template_help_text_and_active_settings (test_security_checks.SecurityRegressions.test_template_help_text_and_active_settings)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "<project>/tests/test_security_checks.py", line 277, in test_template_help_text_and_active_settings
-    self.assertEqual([(f["code"], f["line"]) for f in report["findings"]],
-    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-                     [("SEC02", 3), ("SEC02", 4), ("SEC02", 6)])
-                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: Lists differ: [('SEC02', 2), ('SEC02', 3), ('SEC02', 4), ('SEC02', 5), ('SEC02', 6)] != [('SEC02', 3), ('SEC02', 4), ('SEC02', 6)]
-
-First differing element 0:
-('SEC02', 2)
-('SEC02', 3)
-
-First list contains 2 additional elements.
-First extra element 3:
-('SEC02', 5)
-
-- [('SEC02', 2), ('SEC02', 3), ('SEC02', 4), ('SEC02', 5), ('SEC02', 6)]
-+ [('SEC02', 3), ('SEC02', 4), ('SEC02', 6)]
+- []
++ [('SEC02', 2)]
 
 ----------------------------------------------------------------------
-Ran 18 tests in 4.144s
+Ran 19 tests in 10.648s
 
-FAILED (failures=5)
+FAILED (failures=1)

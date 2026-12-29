@@ -4174,3 +4174,18 @@ ts	id	event	commit	hash	note	result
 2026-12-29T16:43:32Z	security-desktop	sync	334d3f3	59270c354f9f2c05	Checked complete new-file diffs against their Git blobs, withheld mismatches and sensitive input, and kept the review within eight sections without dropping files.	holds
 2026-12-29T16:43:35Z	finding-feed	sync	334d3f3	6a75caa6eeb2117e	Checked complete new-file diffs against their Git blobs, withheld mismatches and sensitive input, and kept the review within eight sections without dropping files.	holds
 2026-12-29T16:43:37Z	simulation-integration	sync	334d3f3	8e8cb296140bbcac	Checked complete new-file diffs against their Git blobs, withheld mismatches and sensitive input, and kept the review within eight sections without dropping files.	holds
+2026-12-29T17:06:47Z	security-release	run	e1a7997	1dd4707ffb722b1c	exit 0, 33.6 s	holds
+2026-12-29T17:08:06Z	security-release	mutate	e1a7997	1dd4707ffb722b1c	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/security-release.txt	killed 1 of 1
+2026-12-29T17:08:15Z	security-desktop	run	e1a7997	942701c7bbc90345	exit 0, 12 s	holds
+2026-12-29T17:08:33Z	security-shipment	run	e1a7997	a8937a9c8022d932	exit 0, 63.8 s	holds
+2026-12-29T17:09:40Z	finding-feed	run	e1a7997	31594bf302c64cbc	exit 0, 0.7 s	holds
+2026-12-29T17:09:46Z	review-gui	run	e1a7997	6f9e1157bbf439f6	exit 0, 136.8 s	holds
+2026-12-29T17:12:05Z	finding-filters	run	e1a7997	4d211be90a090bf1	exit 0, 0.4 s	holds
+2026-12-29T17:12:08Z	simulation-integration	run	e1a7997	b1874aa4ec229241	exit 0, 117.1 s	holds
+2026-12-29T17:14:12Z	security-release	sync	e1a7997	1dd4707ffb722b1c	Verified executable settings in template expressions and Linux retry controls after switching back from a pending explanation. A newer draft survives retry.	holds
+2026-12-29T17:14:24Z	security-desktop	sync	e1a7997	942701c7bbc90345	Verified executable settings in template expressions and Linux retry controls after switching back from a pending explanation. A newer draft survives retry.	holds
+2026-12-29T17:14:32Z	security-shipment	sync	e1a7997	a8937a9c8022d932	Verified executable settings in template expressions and Linux retry controls after switching back from a pending explanation. A newer draft survives retry.	holds
+2026-12-29T17:14:41Z	finding-feed	sync	e1a7997	31594bf302c64cbc	Verified executable settings in template expressions and Linux retry controls after switching back from a pending explanation. A newer draft survives retry.	holds
+2026-12-29T17:14:47Z	review-gui	sync	e1a7997	6f9e1157bbf439f6	Verified executable settings in template expressions and Linux retry controls after switching back from a pending explanation. A newer draft survives retry.	holds
+2026-12-29T17:14:55Z	finding-filters	sync	e1a7997	4d211be90a090bf1	Verified executable settings in template expressions and Linux retry controls after switching back from a pending explanation. A newer draft survives retry.	holds
+2026-12-29T17:15:00Z	simulation-integration	sync	e1a7997	b1874aa4ec229241	Verified executable settings in template expressions and Linux retry controls after switching back from a pending explanation. A newer draft survives retry.	holds

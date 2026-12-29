@@ -38,6 +38,9 @@ _COOKIE = re.compile(r"\b(?:[A-Z_]*COOKIE_(?:SECURE|HTTPONLY)|cookie(?:Secure|Ht
 _CODE_PART = re.compile(r'''"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\#.*|//.*''')
 _JS_PART = re.compile(
     r'"(?:\\.|[^"\\\r\n])*"|\'(?:\\.|[^\'\\\r\n])*\'|//[^\n]*|/\*.*?\*/'
+    # At an expression boundary a slash can start a regex. Consume escapes
+    # and character classes together so braces inside it never end a template.
+    r'|(?P<regex>(?<=[({\[=,:;!?&|])\s*/(?![/*])(?:\\[^\r\n]|\[(?:\\[^\r\n]|[^\]\\\r\n])*\]|[^/\\\[\r\n])+/)'
     r'|/(?:\\.|[^/`\\\n])*`(?:\\.|[^/\\\n])*/|[`{}]', re.S
 )
 _TEMPLATE_PART = re.compile(r"\\.|\$\{|`", re.S)
@@ -134,7 +137,7 @@ def _js_code(text):
                 stack.append(None)
             elif value.startswith(("//", "/*")):
                 hide(part.start(), part.end())
-            elif value.startswith("/"):
+            elif value.startswith("/") and part.lastgroup != "regex":
                 break  # A possible regex literal makes the backtick ambiguous.
             elif stack and value == "{":
                 stack[-1] += 1

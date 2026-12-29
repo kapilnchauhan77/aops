@@ -367,6 +367,7 @@ def main():
             self.action_button = None
             self.trace_button = None
             self.composer = None
+            self.retry_buttons = []
             self.review_file_button = None
             self.test_error = None
             self.simulation = None
@@ -672,6 +673,8 @@ def main():
             self.folder_button.set_sensitive(not self.busy)
             self.refresh_button.set_sensitive(self.source_is_current() and not self.busy)
             self.review_button.set_sensitive(ready)
+            for retry in self.retry_buttons:
+                retry.set_sensitive(ready)
             self.simulate_button.set_sensitive(bool(self.source.get_text().strip()) and not self.busy
                                                and self.simulation_window is None)
             self.mark.set_sensitive(ready and bool(self.file()))
@@ -1001,6 +1004,8 @@ def main():
             return False
 
         def clear_box(self, box):
+            if box is self.panel:
+                self.retry_buttons.clear()
             child = box.get_first_child()
             while child:
                 following = child.get_next_sibling()
@@ -1493,7 +1498,7 @@ def main():
                 self.panel.append(self.label("You · Unanswered", "heading"))
                 self.paragraph(question)
                 retry = self.button("Retry question", lambda *_, q=question: self.chat(q, path, retry=True))
-                retry.set_sensitive(self.source_is_current() and not self.busy and not self.load_failed)
+                self.retry_buttons.append(retry)
                 self.panel.append(retry)
             if self.active_request and self.active_request["action"] == "chat" and self.active_request["path"] == path:
                 self.panel.append(Gtk.Separator())

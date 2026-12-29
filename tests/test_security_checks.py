@@ -305,6 +305,19 @@ class SecurityRegressions(unittest.TestCase):
         source = b"const n = 10 / 2; const help = `\nrejectUnauthorized: false\n`;\n"
         self.assertEqual(self.checks["inspect_release"]({"app.js": source})["status"], "passed")
 
+    def test_regex_in_multiline_template_interpolation(self):
+        source = (
+            r"const message = `value ${/\}/.test(value) &&" "\n"
+            "  https.get(url, {rejectUnauthorized: false})}\n"
+            "  rejectUnauthorized: false\n"
+            "`;\n"
+        )
+        patch_text = "@@ -0,0 +20,4 @@\n" + "".join(f"+{line}\n" for line in source.splitlines())
+        release = self.checks["inspect_release"]({"app.js": source.encode()})
+        patch = self.checks["inspect_patches"]([dict(path="app.js", patch=patch_text)])
+        self.assertEqual([(f["code"], f["line"]) for f in release["findings"]], [("SEC02", 2)])
+        self.assertEqual([(f["code"], f["line"]) for f in patch["findings"]], [("SEC02", 21)])
+
     def test_closed_template_stays_masked_when_another_is_incomplete(self):
         source = b"const help = `\nrejectUnauthorized: false\n`;\nconst partial = `\nconst opts = {rejectUnauthorized: false};"
         report = self.checks["inspect_release"]({"app.js": source})

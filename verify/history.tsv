@@ -4131,3 +4131,21 @@ ts	id	event	commit	hash	note	result
 2026-12-29T13:32:38Z	security-desktop	sync	303aac3	e7f252cd3c6aa7b6	Checked whole-file review coverage, walkthroughs of large changes, and the refusal of requests over the encoded chat limit.	holds
 2026-12-29T13:32:38Z	finding-feed	sync	303aac3	9f19a47ba3ecea36	Checked whole-file review coverage, walkthroughs of large changes, and the refusal of requests over the encoded chat limit.	holds
 2026-12-29T13:32:38Z	simulation-integration	sync	303aac3	0ffc2653883d93d6	Checked whole-file review coverage, walkthroughs of large changes, and the refusal of requests over the encoded chat limit.	holds
+2026-12-29T13:57:20Z	security-release	run	370711a	7ad33e16b99231e2	exit 0, 10.1 s	holds
+2026-12-29T13:58:04Z	security-release	mutate	370711a	7ad33e16b99231e2	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/security-release.txt	killed 3 of 3
+2026-12-29T13:58:06Z	security-desktop	run	370711a	439cca6571d5e0db	exit 0, 1 s	holds
+2026-12-29T13:58:09Z	security-shipment	run	370711a	3375832a5e6ee981	exit 0, 25.1 s	holds
+2026-12-29T13:58:36Z	finding-feed	run	370711a	3d179c7717677682	exit 0, 0.6 s	holds
+2026-12-29T13:58:39Z	security-release	sync	370711a	7ad33e16b99231e2	Checked the effect of JavaScript template text on release and patch findings, the line numbers of active TLS settings, and preservation of checks on credential text.	holds
+2026-12-29T13:58:41Z	security-desktop	sync	370711a	439cca6571d5e0db	Checked the effect of JavaScript template text on release and patch findings, the line numbers of active TLS settings, and preservation of checks on credential text.	holds
+2026-12-29T13:58:43Z	security-shipment	sync	370711a	3375832a5e6ee981	Checked the effect of JavaScript template text on release and patch findings, the line numbers of active TLS settings, and preservation of checks on credential text.	holds
+2026-12-29T13:58:46Z	finding-feed	sync	370711a	3d179c7717677682	Checked the effect of JavaScript template text on release and patch findings, the line numbers of active TLS settings, and preservation of checks on credential text.	holds
+2026-12-29T14:02:40Z	security-release	run	370711a	39b9a7608b888928	exit 0, 8.8 s	holds
+2026-12-29T14:03:04Z	security-release	mutate	370711a	39b9a7608b888928	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/security-release.txt	killed 3 of 3
+2026-12-29T14:03:05Z	security-desktop	run	370711a	06342ac30c161f3b	exit 0, 0.8 s	holds
+2026-12-29T14:03:07Z	security-shipment	run	370711a	b2b9ab00450cce7b	exit 0, 22.3 s	holds
+2026-12-29T14:03:31Z	finding-feed	run	370711a	c1fefe0109553b25	exit 0, 0.4 s	holds
+2026-12-29T14:03:33Z	security-release	sync	370711a	39b9a7608b888928	Checked the effect of JavaScript template text on release and patch findings, the line numbers of active TLS settings, and preservation of checks on credential text.	holds
+2026-12-29T14:03:35Z	security-desktop	sync	370711a	06342ac30c161f3b	Checked the effect of JavaScript template text on release and patch findings, the line numbers of active TLS settings, and preservation of checks on credential text.	holds
+2026-12-29T14:03:36Z	security-shipment	sync	370711a	b2b9ab00450cce7b	Checked the effect of JavaScript template text on release and patch findings, the line numbers of active TLS settings, and preservation of checks on credential text.	holds
+2026-12-29T14:03:38Z	finding-feed	sync	370711a	c1fefe0109553b25	Checked the effect of JavaScript template text on release and patch findings, the line numbers of active TLS settings, and preservation of checks on credential text.	holds

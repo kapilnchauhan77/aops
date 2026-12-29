@@ -36,6 +36,11 @@ _TLS = re.compile(r"\b(?:verify\s*=\s*False\b|rejectUnauthorized['\"]?\s*:\s*fal
 _COOKIE = re.compile(r"\b(?:[A-Z_]*COOKIE_(?:SECURE|HTTPONLY)|cookie(?:Secure|HttpOnly)|"
                      r"secure|httpOnly)['\"]?\]?\s*[:=]\s*(?:False|false)\b")
 _CODE_PART = re.compile(r'''"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\#.*|//.*''')
+_JS_PART = re.compile(
+    r'"(?:\\.|[^"\\\r\n])*"|\'(?:\\.|[^\'\\\r\n])*\'|//[^\n]*|/\*.*?\*/'
+    r'|/(?:\\.|[^/`\\\n])*`(?:\\.|[^/\\\n])*/|[`{}]', re.S
+)
+_TEMPLATE_PART = re.compile(r"\\.|\$\{|`", re.S)
 
 
 def _code_line(line):
@@ -91,15 +96,63 @@ def _active_code(path, line, in_cookie=False):
     return found
 
 
+def _js_code(text):
+    # Track template text and interpolation braces separately. Keep line breaks
+    # and code inside interpolations so findings retain their original lines.
+    masked = list(text)
+    pending = []
+    stack = []
+    pos = 0
+
+    def hide(start, end):
+        for i in range(start, end):
+            if text[i] != "\n":
+                masked[i] = " "
+
+    while pos < len(text):
+        if stack and stack[-1] is None:
+            part = _TEMPLATE_PART.search(text, pos)
+            if not part:
+                break
+            pending.append((pos, part.end()))
+            if part[0] == "`":
+                stack.pop()
+                if not stack:
+                    # A partial hunk must not hide active settings after its last open quote.
+                    for start, end in pending:
+                        hide(start, end)
+                    pending.clear()
+            elif part[0] == "${":
+                stack.append(0)
+        else:
+            part = _JS_PART.search(text, pos)
+            if not part:
+                break
+            value = part[0]
+            if value == "`":
+                pending.append(part.span())
+                stack.append(None)
+            elif value.startswith(("//", "/*")):
+                hide(part.start(), part.end())
+            elif value.startswith("/"):
+                break  # A possible regex literal makes the backtick ambiguous.
+            elif stack and value == "{":
+                stack[-1] += 1
+            elif stack and value == "}":
+                if stack[-1] == 0:
+                    pending.append(part.span())
+                    stack.pop()
+                else:
+                    stack[-1] -= 1
+        pos = part.end()
+    return "".join(masked)
+
+
 def _code_lines(path, text):
     lines = text.splitlines()
     suffix = PurePosixPath(path).suffix.lower()
     if suffix in {".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"}:
-        comments = re.compile(r'''"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|//[^\n]*|/\*.*?\*/''', re.S)
-        def mask_comment(match):
-            part = match[0]
-            return re.sub(r"[^\n]", " ", part) if part.startswith("/*") else part
-        return comments.sub(mask_comment, text).splitlines()
+        return _js_code(text).splitlines()
     if suffix == ".py":
         # Multiline strings are documentation or data, not active settings.
         try:

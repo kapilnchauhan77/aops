@@ -264,6 +264,68 @@ class SecurityRegressions(unittest.TestCase):
         report = self.checks["inspect_release"]({"app.ts": source.encode()})
         self.assertEqual([(f["code"], f["line"]) for f in report["findings"]], [("SEC02", 2)])
 
+    def test_template_help_text_and_active_settings(self):
+        source = (
+            "const help = `\n"
+            "  rejectUnauthorized: false\n"
+            "`; const opts = {rejectUnauthorized: false};\n"
+            "const message = `example ${({rejectUnauthorized: false}).value}\n"
+            "  rejectUnauthorized: false\n"
+            "`; const next = {rejectUnauthorized: false};\n"
+        )
+        report = self.checks["inspect_release"]({"app.ts": source.encode()})
+        self.assertEqual([(f["code"], f["line"]) for f in report["findings"]],
+                         [("SEC02", 3), ("SEC02", 4), ("SEC02", 6)])
+        help_only = b"const help = `\nrejectUnauthorized: false\n`;\n"
+        self.assertEqual(self.checks["inspect_release"]({"app.js": help_only})["status"], "passed")
+
+    def test_patch_template_text_keeps_active_and_credential_findings(self):
+        token = "gh" + "p_" + "a" * 20
+        patch_text = (
+            "@@ -0,0 +20,6 @@\n"
+            "+const help = `\n"
+            "+rejectUnauthorized: false\n"
+            "+${({rejectUnauthorized: false}).value}\n"
+            f"+{token}\n"
+            "+`; const opts = {rejectUnauthorized: false};\n"
+            "+const next = {rejectUnauthorized: false};\n"
+        )
+        report = self.checks["inspect_patches"]([dict(path="app.js", patch=patch_text)])
+        self.assertEqual([(f["code"], f["line"]) for f in report["findings"]],
+                         [("SEC01", 23), ("SEC02", 22), ("SEC02", 24), ("SEC02", 25)])
+
+    def test_nested_templates_and_ambiguous_regex_backticks(self):
+        nested = "const text = `outer ${`inner ${({rejectUnauthorized: false}).value}`} tail`;\n"
+        ambiguous = "const pattern = /\u0060/; const opts = {rejectUnauthorized: false}; const msg = `ok`;\n"
+        report = self.checks["inspect_release"]({"nested.mjs": nested.encode(), "regex.mjs": ambiguous.encode()})
+        self.assertEqual([(f["code"], f["line"]) for f in report["findings"]],
+                         [("SEC02", 1), ("SEC02", 1)])
+
+    def test_division_before_multiline_help_template(self):
+        source = b"const n = 10 / 2; const help = `\nrejectUnauthorized: false\n`;\n"
+        self.assertEqual(self.checks["inspect_release"]({"app.js": source})["status"], "passed")
+
+    def test_closed_template_stays_masked_when_another_is_incomplete(self):
+        source = b"const help = `\nrejectUnauthorized: false\n`;\nconst partial = `\nconst opts = {rejectUnauthorized: false};"
+        report = self.checks["inspect_release"]({"app.js": source})
+        self.assertEqual([(f["code"], f["line"]) for f in report["findings"]], [("SEC02", 5)])
+
+    def test_regex_quote_cannot_swallow_a_later_template(self):
+        source = b'const quote = /"/;\nconst help = `\nrejectUnauthorized: false\n`;\nconst label = "done";'
+        self.assertEqual(self.checks["inspect_release"]({"app.ts": source})["status"], "passed")
+
+    def test_unfinished_patch_template_keeps_closed_comments_hidden(self):
+        patch_text = (
+            "@@ -0,0 +12,5 @@\n"
+            "+/* example\n"
+            "+rejectUnauthorized: false\n"
+            "+*/\n"
+            "+const help = `unfinished\n"
+            "+const opts = {rejectUnauthorized: false};\n"
+        )
+        report = self.checks["inspect_patches"]([dict(path="app.js", patch=patch_text)])
+        self.assertEqual([(f["code"], f["line"]) for f in report["findings"]], [("SEC02", 16)])
+
 
 if __name__ == "__main__":
     unittest.main()

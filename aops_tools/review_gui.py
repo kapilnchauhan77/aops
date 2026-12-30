@@ -15,12 +15,14 @@ import sys
 import tempfile
 import time
 from functools import lru_cache
-from threading import Event
+from threading import Event, Thread
 
 PR = re.compile(r"https://github\.com/([\w.-]+/[\w.-]+)/pull/([1-9]\d*)(?:/files)?/?(?:[?#].*)?", re.ASCII)
 PRIVATE = re.compile(r"(?i)(?:^|/)(?:\.env(?:\..*)?|credentials(?:\..*)?|id_rsa|id_ed25519|.*\.(?:pem|key|p12|pfx))$")
 SECRET = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:gh[pousr]_|github_pat_|sk-proj-)[\w-]{20,}")
 MAX_PATCH = 4_000_000
+MAX_SECTIONS = 8
+SECTION_BYTES = 120_000
 
 
 @lru_cache(maxsize=1)
@@ -164,6 +166,14 @@ def phase(name):
         print(f"AOPS_PHASE:{name}", file=sys.stderr, flush=True)
 
 
+def write_input(stream, data):
+    try:
+        with stream:
+            stream.write(data)
+    except BrokenPipeError:
+        pass  # The operator stopped reading, for example after Stop.
+
+
 def run(argv, cwd=None, data="", timeout=35):
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env.update(GH_PROMPT_DISABLED="1", GIT_TERMINAL_PROMPT="0", AOPS_NO_TOOLS="1")
@@ -173,15 +183,19 @@ def run(argv, cwd=None, data="", timeout=35):
     deadline = time.monotonic() + timeout
     with subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE, encoding="utf8", errors="replace") as child:
+        if data:
+            # A progress poll can expire while the pipe is full. Give one
+            # writer ownership until EOF so later polls cannot strand input.
+            stream, child.stdin = child.stdin, None
+            Thread(target=write_input, args=(stream, data), daemon=True).start()
         while not stopped.is_set() and (remaining := deadline - time.monotonic()) > 0:
             try:
-                out, err = child.communicate(data, timeout=min(remaining, 0.25))
+                out, err = child.communicate(timeout=min(remaining, 0.25))
                 return subprocess.CompletedProcess(argv, child.returncode, out, err)
             except subprocess.TimeoutExpired as pending:
                 if not announced_retry and b"aops: attempt 2:" in (pending.stderr or b""):
                     phase("fallback")
                     announced_retry = True
-                data = None  # communicate resumes the original write and drains both pipes.
         # The AOPS router's TERM handler stops the operator's process group.
         child.terminate()
         try:
@@ -210,6 +224,10 @@ def file_group(path):
     return "Code"
 
 
+DEFINITION = re.compile(r"\s*(?:(?:export|public|private|async|static|override|final)\s+)*"
+                        r"(?:def|func|function|fn)\s+([\w$]+)")
+
+
 def walkthrough_links(files):
     """Connect visible definitions, file references and the tests containing those references."""
     sources = {f["path"]: f for f in files if f["patch"] and f["group"] in {"Code", "Tests"}}
@@ -217,8 +235,6 @@ def walkthrough_links(files):
     for path in sources:
         names[Path(path).name].append(path)
 
-    definition = re.compile(r"\s*(?:(?:export|public|private|async|static|override|final)\s+)*"
-                            r"(?:def|func|function|fn)\s+([\w$]+)")
     test_cases = defaultdict(list)
     direct = defaultdict(list)
     for path, item in sources.items():
@@ -228,7 +244,7 @@ def walkthrough_links(files):
             if line != previous + 1:
                 case = None
             previous = line
-            match = definition.match(row)
+            match = DEFINITION.match(row)
             if match:
                 points.append(dict(name=match[1], line=line))
                 case = None
@@ -456,11 +472,16 @@ def github(repo, number, comments):
                 revision=pr_revision(info), files=files, findings=findings)
 
 
-def snapshot(source, comments=False, *, allow_empty=False):
+def pr_source(source):
     match = PR.fullmatch(source)
+    if match and any(part in (".", "..") for part in match[1].split("/")):
+        raise ValueError("Invalid GitHub repository.")
+    return match
+
+
+def snapshot(source, comments=False, *, allow_empty=False):
+    match = pr_source(source)
     if match:
-        if any(part in (".", "..") for part in match[1].split("/")):
-            raise ValueError("Invalid GitHub repository.")
         doc = github(*match.groups(), comments)
     elif not source or "://" in source:
         raise ValueError("Paste a GitHub pull request URL or choose a local checkout.")
@@ -476,6 +497,40 @@ def snapshot(source, comments=False, *, allow_empty=False):
     return doc
 
 
+def lookup_id(source, revision, files):
+    """Bind a desktop window's visible patches to the PR that loaded them."""
+    rows = []
+    size = 0
+    for f in files:
+        if (not isinstance(f, dict)
+                or not all(isinstance(f.get(k), str) for k in ("path", "status", "patch"))
+                or not all(type(f.get(k)) is int for k in ("additions", "deletions"))):
+            return None
+        size += len(f["patch"].encode())
+        if size > MAX_PATCH:
+            return None
+        rows.append((f["path"], f["status"], f["additions"], f["deletions"], f["patch"]))
+    return hashlib.sha256(json.dumps([source, revision, rows]).encode()).hexdigest()
+
+
+def request_snapshot(req):
+    source = req["source"]
+    match = pr_source(source)
+    loaded = req.get("lookup_files")
+    # Local edits and review verdicts always require a fresh diff.
+    if not match or loaded is None or req["action"] not in ("chat", "explain"):
+        return snapshot(source, req["action"] == "load")
+    info = github_get(*match.groups())
+    revision = pr_revision(info)
+    if (revision != req.get("revision") or not isinstance(loaded, list)
+            or len(loaded) != info["changed_files"] or not req.get("lookup_id")
+            or req.get("lookup_id") != lookup_id(source, revision, loaded)):
+        raise ValueError("The loaded PR no longer matches. Refresh before asking again.")
+    # Recheck sensitive text and derive relationships from the patches locally.
+    files = [file_row(f["path"], f["patch"], f["status"], f["additions"], f["deletions"]) for f in loaded]
+    return organize(dict(files=files, revision=revision))
+
+
 def operator(command, cwd, prompt=""):
     cli = Path(__file__).resolve().parents[1] / "bin/aops"
     if not cli.is_file() and cli.parent.parent.parent.name == "share":
@@ -483,6 +538,11 @@ def operator(command, cwd, prompt=""):
     prefix = [sys.executable, "-I", "-B", str(cli)] if cli.is_file() else [shutil.which("aops") or "aops"]
     proc = run([*prefix, *command, "--json"], cwd, prompt, timeout=160)
     if not proc.stdout:
+        if command[0] == "review":
+            if "unknown builder operator" in proc.stderr:
+                raise ValueError("Register the selected builder in AOPS so it can be excluded from the review.")
+            if "Choose a desktop reviewer" in proc.stderr or "no route for task type code-review" in proc.stderr:
+                raise ValueError("Choose an independent reviewer on the code-review route or update the route.")
         raise ValueError("AOPS could not start. Check aops routes and your signed-in accounts.")
     result = json.loads(proc.stdout)
     if contains_sensitive(result):
@@ -496,6 +556,10 @@ def operator(command, cwd, prompt=""):
         if status == "no_operator" and command[0] == "review":
             raise ValueError("No independent reviewer is available. Sign in to another operator on the code-review route.")
         if status in {"model_error", "auth", "quota", "unavailable", "no_route", "no_operator"}:
+            if "claude-sonnet-5-6" in command:
+                raise ValueError("Sonnet 5.6 is unavailable. Check Claude access and retry.")
+            if status == "model_error" and command[0] == "review":
+                raise ValueError("No verdict. Check access to Astra 6.3, Opus 5.6 or Gemini Neon and retry.")
             raise ValueError(f"AOPS could not find an available operator ({status}). Check aops routes and account access.")
         if status == "timeout" and command[0] == "run":
             raise ValueError("The operator timed out. Your question is saved. Retry or ask about one file.")
@@ -580,19 +644,26 @@ def suggested_change(fix, path, line, files, location=""):
 def review_sections(files):
     """Keep complete files together. Leave space for the review instructions."""
     parts = []
-    remaining = []
-    # Reuse space in earlier sections without splitting files or raising the call limit.
+    sizes = []
     for f in files:
         size = len(unified([f]).encode()) + 1
-        for i, space in enumerate(remaining):
-            if size <= space:
+        for i, used in enumerate(sizes):
+            limit = 42_000 if parts[i][0]["group"] == "Code" else SECTION_BYTES
+            if used + size <= limit:
                 break
         else:
             i = len(parts)
-            parts.append([])
-            remaining.append(42_000 if f["group"] == "Code" else 120_000)
+            # Before refusing a review, let verification records share the smallest
+            # section. Never enlarge the source-code budget or split a file.
+            if i == MAX_SECTIONS and f["group"] == "Evidence":
+                smallest = min(range(i), key=sizes.__getitem__)
+                if sizes[smallest] + size <= SECTION_BYTES:
+                    i = smallest
+            if i == len(parts):
+                parts.append([])
+                sizes.append(0)
         parts[i].append(f)
-        remaining[i] -= size
+        sizes[i] += size
     return parts
 
 
@@ -600,7 +671,7 @@ def review_section(files, builder, reviewer, cwd):
     diff = unified(files)
     patch = cwd / "change.diff"
     patch.write_text(diff, encoding="utf8")
-    args = ["review", "--builder", builder, "--diff-file", str(patch), "--prashanth",
+    args = ["review", "--desktop-models", "--builder", builder, "--diff-file", str(patch), "--prashanth",
             "--focus", "For every finding, give its location as relative/path:NEW_LINE | original line. "
             "Start the problem field with [Security] for a security issue or [Functional] for a functional issue. "
             "Keep the existing JSON schema unchanged. "
@@ -625,7 +696,7 @@ def review(files, builder, cwd, selected, reviewer=""):
     if reviewer and (reviewer not in operators or reviewer == builder):
         raise ValueError("Choose a reviewer other than the builder.")
     parts = review_sections(files)
-    if len(parts) > 8 or any(len(f["patch"].encode()) > 390_000 for f in files):
+    if len(parts) > MAX_SECTIONS or any(len(f["patch"].encode()) > 390_000 for f in files):
         raise ValueError("Too much code for one review. Select a smaller file.")
 
     def check(part):
@@ -677,88 +748,167 @@ def search_terms(text):
     words = re.findall(r"[a-z0-9]{3,}", re.sub(r"([a-z])([A-Z])", r"\1 \2", text).lower())
     terms = set(words) - {"and", "for", "the", "this", "that", "from", "what", "how", "with", "where",
                           "does", "when", "which", "about", "file", "change", "changes", "show", "why"}
-    return terms | {word[:-3] for word in terms if word.endswith("ing") and len(word) > 5}
+    terms -= {"are", "can", "would", "could", "should", "will", "before", "check", "across",
+              "suggest", "suggesting", "existing", "here", "one", "through", "trace", "any", "not"}
+    return (terms | {word[:-3] for word in terms if word.endswith("ing") and len(word) > 5}
+            | {word[:-1] for word in terms if word.endswith("s") and len(word) > 4})
 
 
 def chat_excerpt(patch, terms, budget, source):
     """Number new code before selecting excerpts so skipped rows never shift a link."""
     numbered = iter(patch_lines(patch))
-    rows, lines = [], {}
+    rows, lines, tests = [], {}, set()
     for raw in patch.split("\n"):
         if raw.startswith(("+", " ")):
-            number, _ = next(numbered, (None, ""))
+            number, text = next(numbered, (None, ""))
             if number is not None:
                 lines[len(rows)] = number
+                definition = DEFINITION.match(text)
+                if definition and definition[1].startswith("test_"):
+                    tests.add(len(rows))
                 raw = f"S{source}:{number}|{raw}"
         rows.append(raw)
-    # Keep nearby statements together, plus both ends of the change.
+
+    # A test name without its assertions is weak evidence. Start a fresh
+    # excerpt at each test and allow extra space for its body.
     chunks = []
-    for start in range(0, len(rows), 14):
-        block = "\n".join(rows[start:start + 14]) + "\n"
-        hits = len(terms & search_terms(block))
-        # A call site that mentions multiple query terms beats scattered repetitions.
-        peak = max(len(terms & search_terms(row)) for row in rows[start:start + 14])
-        edge = start == 0 or start + 14 >= len(rows)
-        chunks.append(((edge, peak, hits), start, block))
+    frequency = Counter()
+    start = 0
+    while start < len(rows):
+        width = 24 if start in tests else 10
+        end = min(start + width, len(rows))
+        end = next((i for i in range(start + 1, end) if i in tests), end)
+        block = "\n".join(rows[start:end]) + "\n"
+        hits = terms & search_terms(block)
+        frequency.update(hits)
+        edge = source == 1 and (start == 0 or end == len(rows))
+        chunks.append((edge, hits, start, end, block))
+        start = end
+
+    def score(chunk):
+        edge, hits, start, _, _ = chunk
+        # Cover distinct terms and prefer the ones that recur less often.
+        return edge, len(hits), sum(1 / frequency[word] for word in sorted(hits)), start
+
     chosen = {}
-    for _, start, block in sorted(chunks, key=lambda item: item[0], reverse=True):
+    for _, _, start, end, block in sorted(chunks, key=score, reverse=True):
         size = len(block.encode()) + 5
         if size <= budget:
-            chosen[start] = block
+            chosen[start] = (end, block)
             budget -= size
     excerpt = ""
     visible = set()
     last = 0
-    for start, block in sorted(chosen.items()):
+    for start, (end, block) in sorted(chosen.items()):
         if start != last:
             excerpt += "...\n"
         excerpt += block
-        last = start + 14
-        visible.update(lines[i] for i in range(start, last) if i in lines)
+        visible.update(lines[i] for i in range(start, end) if i in lines)
+        last = end
     return excerpt, visible, len(chosen) < len(chunks)
 
 
-def chat_context(files, question, history):
-    """Prefer relevant code and tests over generated verification output."""
-    terms = search_terms(question)
-    if history:
-        terms |= search_terms(history[-1]["text"])
-    query = question.lower()
-
-    def mention(f):
+def named_files(files, question, history):
+    """Continue a user's trace until a question names a different set of files."""
+    counts = Counter(Path(f["path"]).name.lower() for f in files)
+    patterns = []
+    for f in files:
         path = f["path"].lower()
         name = Path(path).name
-        # Match entire paths so bin/tool-gui and lib/file.py do not pull in tool or file.py.
         labels = [path]
-        if "." in name and name != path and name_counts[name] == 1:
+        if "." in name and name != path and counts[name] == 1:
             labels.append(name)
-        for label in labels:
-            match = re.search(r"(?<![\w./-])" + re.escape(label) + r"(?![\w/-]|\.[\w])", query)
-            if match:
-                return match.start()
-        return None
+        # Require the full path or an unambiguous basename, including any spaces.
+        pattern = r"(?<![\w./-])(?:" + "|".join(map(re.escape, labels)) + r")(?![\w/-]|\.[\w])"
+        patterns.append((re.compile(pattern), f))
+
+    def mentions(text):
+        text = text.lower()
+        found = [(m.start(), f) for pattern, f in patterns if (m := pattern.search(text))]
+        return [f for _, f in sorted(found, key=lambda pair: pair[0])]
+
+    selected = mentions(question)
+    for turn in reversed(history):
+        if turn["role"] != "user":
+            continue
+        previous = mentions(turn["text"])
+        if selected and previous and not any(f in selected for f in previous):
+            break
+        selected.extend(f for f in previous if f not in selected)
+    return selected
+
+
+def chat_files(files, question, history, terms):
+    if len(files) == 1:
+        return files
+    only = re.search(r"\bonly\b", question, re.I)
+    selected = named_files(files, question, [] if only else history)
+    if selected and (only or len(selected) >= 4):
+        return selected
+
+    # Whole-PR chat can use a named file's callers and tests. A selected
+    # file in file-only mode never reaches this step.
+    stems = {file_stem(f["path"]) for f in selected}
+    symbols = set()
+    for f in selected:
+        if f["group"] == "Code":
+            for _, row in patch_lines(f["patch"]):
+                match = DEFINITION.match(row)
+                if match and len(match[1]) >= 4:
+                    symbols.add(match[1])
 
     def rank(f):
         path = f["path"]
         entry = path.startswith("bin/") and bool(terms & {"launcher", "launch", "start", "entry", "command"})
         matches = len(search_terms(path) & terms)
         counts = Counter(re.findall(r"[a-z0-9]{3,}", f["patch"].lower()))
-        # Weight repeated terms without letting a long file dominate the whole query.
         hits = sum(min(counts[t], 4) for t in terms)
         return (f["group"] != "Evidence", entry, matches, hits, -GROUPS.index(f["group"]))
 
-    name_counts = Counter(Path(f["path"]).name.lower() for f in files)
-    selected = [(position, f) for f in files if (position := mention(f)) is not None]
     if selected:
-        ordered = [f for _, f in sorted(selected, key=lambda entry: entry[0])]
-    else:
-        ordered = sorted(files, key=rank, reverse=True)
-        # Keep both the behavior and the tests describing it in view.
+        caller = None
         for group in ("Code", "Tests"):
-            match = next((f for f in ordered if f["group"] == group), None)
-            if match and match not in ordered[:3]:
-                ordered.remove(match)
-                ordered.insert(2, match)
+            choices = []
+            for f in files:
+                if f["group"] != group or f in selected:
+                    continue
+                paired = group == "Tests" and file_stem(f["path"]) in stems
+                calls = symbols.intersection(re.findall(r"\b(\w+)(?:\s*\(|['\"]\])", f["patch"])) if symbols else set()
+                if paired or calls or file_stem(f["path"]) == caller:
+                    choices.append(((paired, len(calls), rank(f)), f))
+            if choices:
+                _, best = max(choices, key=lambda choice: choice[0])
+                selected.append(best)
+                caller = file_stem(best["path"])
+        return selected
+
+    ordered = sorted(files, key=rank, reverse=True)
+    for group in ("Code", "Tests"):
+        match = next((f for f in ordered if f["group"] == group), None)
+        if match and match not in ordered[:3]:
+            ordered.remove(match)
+            ordered.insert(2, match)
+    return ordered
+
+
+def chat_context(files, question, history):
+    """Prefer relevant code and tests over generated verification output."""
+    previous = next((turn["text"] for turn in reversed(history) if turn["role"] == "user"), "")
+    terms = search_terms(question + "\n" + previous)
+    ordered = chat_files(files, question, history, terms)
+    # Filenames already set the file order. Within those files, match the
+    # behavior the reviewer asked about, not each occurrence of its filename.
+    topics = search_terms(re.sub(r"\b[\w.-]+(?:[./][\w.-]+)+", "", question))
+    topics -= {"test", "tests", "caller", "callers", "fix", "propose", "called", "code", "run", "into",
+               "question", "was", "cite", "line", "lines", "relevant", "evidence", "flag", "give", "find"}
+    if topics:
+        terms = topics
+    for group in ({"stale", "revision", "head", "concurrent", "refresh"},
+                  {"approval", "approve", "verdict"}, {"size", "limit", "large", "bytes"},
+                  {"eligible", "eligibility", "ready", "readiness"}):
+        if terms & group:
+            terms |= group
+
     index = "\n".join(f["path"] for f in files)
     if len(index.encode()) > 12000:
         raise ValueError("Too many files for chat. Choose a single file.")
@@ -770,7 +920,7 @@ def chat_context(files, question, history):
         if budget < 900:
             break
         path = f["path"]
-        size = 10600 if i == 0 else 3600
+        size = 10600 if i == 0 else max(3600, budget // (len(ordered) - i))
         excerpt, numbers, omitted = chat_excerpt(f["patch"], terms, min(size, budget), len(evidence) + 1)
         if not excerpt:
             continue
@@ -812,8 +962,45 @@ def cited_answer(answer, evidence):
     return answer, result
 
 
-def lookup_options(route, previous, cwd):
-    """Reuse a working operator only within this change and the configured read route."""
+def related_lines(files, evidence, question, citations):
+    """Offer local navigation to visible definitions. These are not model citations."""
+    terms = search_terms(question)
+    visible = {entry["path"]: entry["lines"] for entry in evidence}
+    matches = []
+    for f in files:
+        path = f["path"]
+        if path not in visible or f["group"] not in ("Tests", "Code"):
+            continue
+        for number, row in patch_lines(f["patch"]):
+            if number not in visible[path]:
+                continue
+            match = DEFINITION.match(row)
+            if not match or dict(path=path, line=number) in citations:
+                continue
+            name = match[1]
+            test = f["group"] == "Tests" and name.startswith("test_")
+            score = len(terms & search_terms(name))
+            if score:
+                matches.append(((score, test), dict(path=path, line=number, name=name)))
+    matches.sort(key=lambda item: item[0], reverse=True)
+    return [link for _, link in matches[:3]]
+
+
+def lookup_registry():
+    """Read both routes and model IDs without launching two more CLI processes."""
+    api = bundled_checker()
+    if not api or "Registry" not in api:
+        return None
+    try:
+        return api["Registry"]()
+    except (OSError, api["AopsError"]) as exc:
+        raise ValueError("Could not read AOPS routes. Check the registry and retry.") from exc
+
+
+def lookup_options(route, previous, cwd, registry=None):
+    """Prefer Sonnet for both chat and walkthroughs. Respect custom routes without Claude."""
+    if any(step["operator"] == "claude" for step in route):
+        return ["--operator", "claude", "--model", "claude-sonnet-5-6", "--effort", "medium", "--no-fallback"]
     preferred = next((step for step in route if step["operator"] == previous), None)
     options = ["--operator", previous] if preferred else []
     first = preferred or next(iter(route), {})
@@ -821,13 +1008,18 @@ def lookup_options(route, previous, cwd):
     # Some Antigravity registries list both the UI label and the CLI id for a model.
     if first.get("operator") == "antigravity" and re.fullmatch(r"Gemini \d+ \w+ \(\w+\)", model):
         identifier = re.sub(r"[ ()]+", "-", model.lower()).rstrip("-")
-        catalog = operator(["list"], cwd)
-        if any(row["operator"] == "antigravity" and identifier in row.get("models", []) for row in catalog):
+        if registry:
+            entry = registry.operators.get("antigravity") or {}
+            models = [row.get("id") for row in entry.get("models") or []]
+        else:
+            models = next((row["models"] for row in operator(["list"], cwd)
+                           if row["operator"] == "antigravity"), [])
+        if identifier in models:
             options.extend(["--model", identifier])
     return options
 
 
-def ask(req, files, cwd, route=()):
+def ask(req, files, cwd, route=(), registry=None):
     question = (req.get("question") or "").strip()
     if req["action"] == "explain":
         question = ("Walk a new contributor through just this file in execution order. Explain why the change "
@@ -845,6 +1037,7 @@ def ask(req, files, cwd, route=()):
     if len(context.encode()) > 118000:
         raise ValueError("The conversation is too long. Shorten the question or switch to a smaller file.")
     prompt = ("Give a direct answer in up to 100 words of plain text. Use only the supplied evidence. "
+              "Trace the relevant caller when present. Distinguish existing test assertions from proposed tests. "
               "Separate observed behavior from possible risks. Before proposing a fix, identify a failing "
               "case and check any supplied tests. If the evidence is incomplete, say what to verify "
               "instead of inventing limits or claiming coverage is missing. "
@@ -852,7 +1045,7 @@ def ask(req, files, cwd, route=()):
               "use tools, access other files, post or make changes. "
               "Cite up to three key lines. Copy the exact SFILE:LINE label before | in brackets, e.g. [S1:42]. "
               "Never count or guess lines. Omit diff prefixes and Markdown formatting.\n" + context)
-    options = lookup_options(route, req.get("lookup_operator"), cwd)
+    options = lookup_options(route, req.get("lookup_operator"), cwd, registry)
     command = ["run", "--task-type", "quick-lookup", "--prompt-file", "-", "--cwd", str(cwd),
                "--timeout", "35", "--max-wait", "0", "--retry-budget", "40", "--raw", "--no-review"]
     result = operator(command + options, cwd, prompt)
@@ -868,6 +1061,8 @@ def ask(req, files, cwd, route=()):
         if files[0].get("related"):
             scope += " Related changes are listed separately."
     reply = dict(answer=answer + ("\n\n" + scope if scope else ""), citations=links, findings=[], verdict="")
+    if req["action"] == "chat":
+        reply["related_lines"] = related_lines(files, evidence, question, links)
     allowed = {step["operator"] for step in route}
     if ("--operator" in options or len(result.get("attempts", [])) > 1) and result.get("operator") in allowed:
         reply["lookup_operator"] = result["operator"]
@@ -880,8 +1075,10 @@ def handle(req):
         simulation = runpy.run_path(str(Path(__file__).resolve().with_name("simulation.py")))
         return simulation["handle"](req, cancellable=__name__ == "__main__")
     phase("loading")
-    doc = snapshot(source, action == "load")
+    doc = request_snapshot(req)
     if action == "load":
+        if PR.fullmatch(source):
+            doc["lookup_id"] = lookup_id(doc["source"], doc["revision"], doc["files"])
         return dict(**doc, security=security_report(doc["files"]),
                     vapt=vapt_report(doc["source"], req.get("acceptance_file")), verdict="Not reviewed", answer="",
                     sections=len(review_sections(doc["files"])))
@@ -898,12 +1095,14 @@ def handle(req):
     with tempfile.TemporaryDirectory(prefix="aops-view-") as folder:
         cwd = Path(folder)
         task = "code-review" if action == "review" else "quick-lookup"
-        route = operator(["routes"], cwd).get(task, {})
+        registry = lookup_registry() if action != "review" else None
+        routes = registry.task_types if registry else operator(["routes"], cwd)
+        route = routes.get(task, {})
         if route.get("access") != "read":
             raise ValueError(f"Configure a read-only {task} route in AOPS.")
         phase("operator")
         result = (review(files, req["builder"], cwd, path, req.get("reviewer"))
-                  if action == "review" else ask(req, files, cwd, route.get("route", ())))
+                  if action == "review" else ask(req, files, cwd, route.get("route", ()), registry))
     phase("checking")
     match = PR.fullmatch(source)
     # One metadata read pins both ends of the PR. Local edits still need a fresh diff.

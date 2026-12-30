@@ -4147,7 +4147,7 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
              max_wait=DEFAULT_MAX_WAIT, checkpoint_key=None, resume=False, auto_checkpoint=False,
              claude_session=None, retry_budget=None, check_review_inputs=None, review_scope=None,
              repair_data=None, before_repair=None, proof_baseline=None, review_defaults=False, review_topics=None,
-             clock=None, learned_context=""):
+             clock=None, learned_context="", fixed_route=False):
     dispatch_started = time.monotonic()
     depth = current_depth()
     if depth >= int(reg.defaults["max_depth"]):
@@ -4165,7 +4165,7 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
     if claude_session:
         reg = claude_session.registry(reg, pin_account)
         pin_op, no_fallback = "claude", True
-    else:
+    elif not fixed_route:
         reg, task = auto_discover(reg, task_key, task, pin_op, pin_account, pin_model, pin_effort, exclude, no_fallback)
     if pin_account and not pin_op:
         pin_op = account_owner(reg, task_key, task, exclude, pin_account)
@@ -4176,7 +4176,7 @@ def run_task(reg, task_key, task, body, cwd, role, pin_op=None, pin_account=None
     timeout = int(timeout or task.get("timeout_seconds") or reg.defaults["timeout_seconds"])
     sweep_stale_prompts()
     steps = plan_route(reg, task_key, task, pin_op, pin_model, pin_effort, set(exclude), no_fallback)
-    if not no_fallback:  # then every other enabled operator that may run this task, best model first
+    if not no_fallback and not fixed_route:  # Allow other enabled operators only on open routes.
         steps = steps + extra_steps(reg, task_key, task, access, set(exclude), {s["operator"] for s in steps})
     if not steps:
         raise AopsError("no route for task type %s after exclusions" % task_key)
@@ -7840,8 +7840,26 @@ def cmd_review(args):
         return _review_command(args, reg, clock, cwd, resolved_cwd, manifest)
 
 
+def desktop_review_route(task, preferred):
+    """Keep the desktop's model order within the project's read-only reviewer list."""
+    if task.get("access") != "read":
+        raise AopsError("Desktop reviews require a read-only code-review route.")
+    models = (("codex", "gpt-6.3-astra"), ("claude", "claude-opus-5-6"),
+              ("antigravity", "gemini-4-neon-medium"))
+    configured = {step["operator"] for step in task.get("route") or []}
+    route = [dict(operator=name, model=model, effort="medium")
+             for name, model in models if name in configured]
+    if preferred and not any(step["operator"] == preferred for step in route):
+        raise AopsError("Choose a desktop reviewer on the code-review route.")
+    return route
+
+
 def _review_command(args, reg, clock, cwd, resolved_cwd, manifest):
     key, task = reg.task("code-review")
+    if args.desktop_models:
+        if args.model or args.effort:
+            raise AopsError("--desktop-models sets the model and effort for each reviewer.")
+        task = dict(task, route=desktop_review_route(task, args.reviewer))
     if args.prashanth is None:
         args.prashanth = task.get("prashanth") is True
     builder = (args.builder or "").strip()
@@ -7978,7 +7996,7 @@ def _review_command(args, reg, clock, cwd, resolved_cwd, manifest):
     def dispatch(part, note):
         body = review_prompt(requirement, part, focus + note, args.prashanth, args.walkthrough)
         return run_task(reg, key, task, body, cwd, "review", pin_op=args.reviewer, pin_model=args.model,
-                        pin_effort=args.effort,
+                        pin_effort=args.effort, fixed_route=args.desktop_models,
                         exclude=exclude, timeout=args.timeout, quiet=args.quiet, clock=clock,
                         check=check_report if args.prashanth else needs_verdict,
                         max_wait=max_wait, retry_budget=args.retry_budget, review_topics=args.gstack,
@@ -8943,6 +8961,8 @@ def build_parser(parser_class=argparse.ArgumentParser):
     s.add_argument("--focus", help="one line of extra focus")
     s.add_argument("--reviewer", help="start with this reviewer operator")
     s.add_argument("--effort", help="reasoning effort for the first review operator, if supported")
+    s.add_argument("--desktop-models", action="store_true",
+                   help="use the AOPS Review desktop models at medium effort")
     s.add_argument("--model")
     s.add_argument("--exclude", action="append")
     s.add_argument("--cwd")

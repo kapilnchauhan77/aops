@@ -1,20 +1,38 @@
 # made by 100x verify mutate
 # command: cd tests && python3 -B -m unittest test_review_gui
-# defect: aops_tools/review_gui.py:410 edit: Accept text from a different version of the added file
+# defect: aops_tools/review_gui.py:505 edit: Ignore non-record entries in loaded PR data
 # exit: 1
-# digest: 438b953cef61500f
-FAIL  review-gui. a planted defect made the check fail at aops_tools/review_gui.py:410: edit: Accept text from a different version of the added file (exit 1)
-...............F.........
+# digest: 3cabe80589850514
+FAIL  review-gui. a planted defect made the check fail at aops_tools/review_gui.py:505: edit: Ignore non-record entries in loaded PR data (exit 1)
+.....F............................
 ======================================================================
-FAIL: test_pr_diff_rejects_unverified_or_sensitive_added_text (test_review_gui.ReviewDesktop.test_pr_diff_rejects_unverified_or_sensitive_added_text) (name='wrong blob')
+FAIL: test_chat_rechecks_pr_without_redownloading_files (test_review_gui.ReviewDesktop.test_chat_rechecks_pr_without_redownloading_files) (file=None)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "<project>/tests/test_review_gui.py", line 229, in test_pr_diff_rejects_unverified_or_sensitive_added_text
-    self.assertFalse(added["patch"], doc)
-    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
-AssertionError: '@@ -0,0 +1,2 @@\n+def subtotal():\n+    return 4' is not false : {'title': 'Change cart', 'repo': 'demo/shop #12', 'source': 'https://github.com/demo/shop/pull/12', 'revision': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'files': [{'path': 'app.py', 'additions': 2, 'deletions': 0, 'status': 'added', 'summary': 'Changed sections include subtotal. Trace the changed inputs and what callers receive.', 'patch': '@@ -0,0 +1,2 @@\n+def subtotal():\n+    return 4', 'group': 'Code', 'related': [], 'landmarks': [{'name': 'subtotal', 'line': 1}], 'cases': []}, {'path': 'cart.py', 'additions': 1, 'deletions': 1, 'status': 'modified', 'summary': 'Trace the changed inputs and what callers receive.', 'patch': '@@ -1 +1 @@\n-amount=3\n+amount=4', 'group': 'Code', 'related': [], 'landmarks': [], 'cases': []}], 'findings': [], 'overview': '2 files · Code 2', 'security': {'status': 'passed', 'checked': 2, 'total': 2, 'findings': []}, 'vapt': {'status': 'unknown', 'message': 'VAPT status unknown. Select a local acceptance plan to check.'}, 'verdict': 'Not reviewed', 'answer': '', 'sections': 1}
+  File "<project>/tests/test_review_gui.py", line 597, in test_chat_rechecks_pr_without_redownloading_files
+    mismatch = self.request("chat", **dict(args, lookup_files=[wrong]))
+  File "<project>/tests/test_review_gui.py", line 30, in request
+    self.assertTrue(p.stdout, p.stderr)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: '' is not true : AOPS_PHASE:loading
+Traceback (most recent call last):
+  File "<project>/aops_tools/review_gui.py", line 1120, in <module>
+    reply = handle(request)
+  File "<project>/aops_tools/review_gui.py", line 1078, in handle
+    doc = request_snapshot(req)
+  File "<project>/aops_tools/review_gui.py", line 527, in request_snapshot
+    or req.get("lookup_id") != lookup_id(source, revision, loaded)):
+                               ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/aops_tools/review_gui.py", line 506, in lookup_id
+    or not all(isinstance(f.get(k), str) for k in ("path", "status", "patch"))
+           ^^^
+  File "<project>/aops_tools/review_gui.py", line 506, in <genexpr>
+    or not all(isinstance(f.get(k), str) for k in ("path", "status", "patch"))
+                          ^^^^^
+AttributeError: 'NoneType' object has no attribute 'get'
+
 
 ----------------------------------------------------------------------
-Ran 25 tests in 88.152s
+Ran 34 tests in 29.063s
 
 FAILED (failures=1)

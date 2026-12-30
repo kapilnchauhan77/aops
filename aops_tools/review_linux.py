@@ -90,6 +90,21 @@ def source_search(lines, query):
             for offset, text in lines for match in pattern.finditer(text)]
 
 
+def related_matches(items):
+    """Keep up to three well-formed local code matches. Never raises on bad input."""
+    matches = []
+    for item in items if isinstance(items, list) else []:
+        if not isinstance(item, dict):
+            continue
+        path, line, name = item.get("path"), item.get("line"), item.get("name")
+        if not isinstance(path, str) or not path or type(line) is not int or line <= 0:
+            continue
+        matches.append({"path": path, "line": line,
+                        "name": name.strip() if isinstance(name, str) and name.strip()
+                        else path.rsplit("/", 1)[-1]})
+    return matches[:3]
+
+
 def chat_key_sends(key, modifiers, return_keys, shift_mask, control_mask, meta_mask):
     if key not in return_keys or modifiers & shift_mask:
         return False
@@ -340,6 +355,7 @@ def main():
             self.lookup_operator = None
             self.draft_versions = {}
             self.failed_chats = {}
+            self.open_related = set()
             self.builder = "codex"
             self.reviewer = ""
             self.busy = False
@@ -366,6 +382,7 @@ def main():
             self.load_failed = False
             self.action_button = None
             self.trace_button = None
+            self.callers_button = None
             self.composer = None
             self.retry_buttons = []
             self.review_file_button = None
@@ -683,6 +700,8 @@ def main():
             self.next.set_sensitive(bool(files) and self.index + 1 < len(files))
             if self.trace_button is not None:
                 self.trace_button.set_sensitive(ready)
+            if self.callers_button is not None:
+                self.callers_button.set_sensitive(ready)
             if getattr(self, "action_button", None) is not None:
                 can_explain = self.mode != "Walkthrough" or bool(self.file() and self.file().get("patch"))
                 self.action_button.set_sensitive(ready and can_explain)
@@ -769,6 +788,8 @@ def main():
             if interactive:
                 self.request_control = control
                 self.active_request = dict(payload, key=key, started=started)
+                if self.data and self.data.get("lookup_id"):
+                    payload = dict(payload, lookup_id=self.data["lookup_id"], lookup_files=self.data["files"])
                 self.request_phase = "Request in progress"
                 self.request_bar.set_visible(True)
                 self.update_request_status(0)
@@ -865,6 +886,7 @@ def main():
             self.lookup_operator = None
             self.draft_versions.clear()
             self.failed_chats.clear()
+            self.open_related.clear()
             self.explanations.clear()
             self.reviews.clear()
             self.finding_filter = "All"
@@ -1147,6 +1169,7 @@ def main():
                 self.tabs["Chat"].grab_focus()
             self.action_button = None
             self.trace_button = None
+            self.callers_button = None
             self.composer = None
             self.composing = False
             self.inline_status = None
@@ -1485,11 +1508,20 @@ def main():
                     suggestion.get_child().set_wrap(True)
                     suggestion.get_child().set_width_chars(1)
                     self.panel.append(suggestion)
-            for turn in turns:
+            for number, turn in enumerate(turns):
                 self.panel.append(Gtk.Separator())
                 self.panel.append(self.label(turn["role"].capitalize(), "heading"))
                 self.paragraph(turn["text"])
                 self.show_citations(turn.get("citations"))
+                self.show_related(turn.get("related"), (path, number))
+            if path and len(turns) > 1:
+                self.callers_button = self.button("Check callers and tests", lambda *_: self.check_callers(path))
+                self.callers_button.add_css_class("flat")
+                self.callers_button.set_halign(Gtk.Align.START)
+                self.callers_button.set_tooltip_text(
+                    "Prepare a draft in Whole PR chat that asks about callers and existing tests "
+                    "for your last question. Nothing is sent until you press Send.")
+                self.panel.append(self.callers_button)
             for question in self.failed_chats.get(path, {}):
                 if (self.active_request and self.active_request["action"] == "chat"
                         and self.active_request["path"] == path and self.active_request["question"] == question):
@@ -1505,6 +1537,41 @@ def main():
                 self.panel.append(self.label("You · Pending", "heading"))
                 self.paragraph(self.active_request["question"])
                 self.show_inline_status()
+
+        def show_related(self, matches, key):
+            if not matches:
+                return
+            links = self.box(True, 4)
+            for match in matches:
+                link = self.location_button(match)
+                link.get_child().set_text(f"{match['name']} · {match['path']}:{match['line']}")
+                link.add_css_class("flat")
+                links.append(link)
+            expander = Gtk.Expander(label="Related code and tests")
+            expander.set_child(links)
+            expander.set_expanded(key in self.open_related)
+            expander.connect("notify::expanded", lambda e, _: self.related_toggled(e, key))
+            self.panel.append(expander)
+
+        def related_toggled(self, expander, key):
+            if expander.get_expanded():
+                self.open_related.add(key)
+            else:
+                self.open_related.discard(key)
+
+        def check_callers(self, path):
+            turns = self.chats.get(path, [])
+            if (len(turns) < 2 or not path or self.chat_path() != path or not self.source_is_current()
+                    or self.busy or self.load_failed):
+                return
+            prepared = (f"My question about {path} was\n{turns[-2]['text']}\n\n"
+                        "Check the callers and existing tests across this PR. Cite the relevant lines "
+                        "and flag any missing evidence before suggesting a fix.")
+            existing = self.drafts.get("", "")
+            self.chat_scope = False
+            self.show_mode("Chat")
+            self.fill_draft(existing if prepared in existing else "\n\n".join(filter(None, (existing, prepared))))
+            GLib.idle_add(self.scroll_chat_end)
 
         def fill_draft(self, text):
             self.drafts[self.chat_path()] = text
@@ -1669,7 +1736,8 @@ def main():
                 answer = result["answer"]
                 self.chats.setdefault(path, []).extend([
                     {"role": "user", "text": question},
-                    {"role": "assistant", "text": answer, "citations": result.get("citations", [])}])
+                    {"role": "assistant", "text": answer, "citations": result.get("citations", []),
+                     "related": related_matches(result.get("related_lines"))}])
                 self.failed_chats.get(path, {}).pop(question, None)
                 if self.mode == "Chat" and self.chat_path() == path:
                     self.refresh_request_panel()

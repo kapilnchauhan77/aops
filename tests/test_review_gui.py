@@ -39,6 +39,89 @@ class ReviewDesktop(unittest.TestCase):
         self.price.write_text("amount = 0\n")
         self.git("add", "price.py")
 
+    def model_fixtures(self, lookup=("codex", "claude")):
+        """Record the model and effort sent to each isolated operator."""
+        self.register(reviewers=("antigravity", "claude", "codex"))
+        registry = self.home / "operators.yaml"
+        text = registry.read_text().replace("argv: []", 'argv: ["--model", "{model}"]')
+        for name in ("codex", "claude"):
+            text = text.replace(f"cli: {self.root / name}\n    invoke:\n",
+                                f'cli: {self.root / name}\n    invoke:\n      effort_args: ["--effort", "{{effort}}"]\n')
+        registry.write_text(text)
+        routes = self.home / "routing.yaml"
+        routes.write_text(routes.read_text() + "  quick-lookup:\n    access: read\n    route:\n"
+                          + "".join(f"      - operator: {op}\n        model: demo\n" for op in lookup))
+        for name in ("codex", "claude", "antigravity"):
+            worker = self.root / name
+            worker.write_text(worker.read_text().replace("history = [", """if (root / "cannot").exists():
+    sys.exit(print("CANNOT: unavailable"))
+if (root / ("fail-" + who)).exists():
+    sys.exit(1)
+history = [""", 1))
+
+    def received(self):
+        """Operator, model and effort from actual process arguments, then reset the record."""
+        def value(args, flag):
+            return args[args.index(flag) + 1] if flag in args else None
+
+        rows = [(who, value(args, "--model"), value(args, "--effort")) for who, _, _, args in self.calls()]
+        (self.root / "calls").unlink()
+        return rows
+
+    def test_chat_and_dive_deeper_use_medium_sonnet_without_switching_on_error(self):
+        self.checkout()
+        self.model_fixtures()
+        self.env["CASE"] = "none"
+        args = dict(revision=self.request()["revision"], path="price.py", lookup_operator="codex")
+        sonnet = ("claude", "claude-sonnet-5-6", "medium")
+        for action in ("chat", "explain"):
+            with self.subTest(action=action):
+                reply = self.request(action, question="Why zero?", **args)
+                self.assertIn("answer", reply)
+                self.assertEqual(self.received(), [sonnet])
+        (self.root / "fail-claude").touch()
+        self.assertIn("error", self.request("chat", question="Why zero?", **args))
+        self.assertEqual(set(self.received()), {sonnet})
+
+    def test_chat_keeps_a_custom_route_without_claude(self):
+        self.checkout()
+        self.model_fixtures(lookup=("codex",))
+        self.env["CASE"] = "none"
+        reply = self.request("chat", revision=self.request()["revision"], question="Why zero?")
+        self.assertIn("answer", reply)
+        self.assertEqual(self.received(), [("codex", "demo", None)])
+
+    def test_review_order_models_builder_exclusion_and_preference(self):
+        self.checkout()
+        self.model_fixtures()
+        revision = self.request()["revision"]
+        codex = ("codex", "gpt-6.3-astra", "medium")
+        claude = ("claude", "claude-opus-5-6", "medium")
+        gemini = ("antigravity", "gemini-4-neon-medium", None)
+        (self.root / "cannot").touch()
+        refused = self.request("review", revision=revision, builder="human")
+        self.assertIn("error", refused)
+        self.assertEqual(self.received(), [codex, claude, gemini])
+        (self.root / "cannot").unlink()
+        for options, expected in ((dict(builder="codex"), claude),
+                                  (dict(builder="human", reviewer="antigravity"), gemini)):
+            with self.subTest(**options):
+                result = self.request("review", revision=revision, **options)
+                self.assertEqual(result.get("verdict"), "REQUEST_CHANGES", result)
+                self.assertEqual(self.received(), [expected])
+
+    def test_desktop_review_explains_missing_registrations_before_sending(self):
+        self.checkout()
+        self.register(reviewers=("codex",))
+        revision = self.request()["revision"]
+        rejected = self.request("review", revision=revision, builder="human", reviewer="antigravity")
+        self.assertIn("code-review route", rejected.get("error", ""), rejected)
+        registry = self.home / "operators.yaml"
+        registry.write_text(registry.read_text().replace("  claude:", "  alternative:"))
+        missing = self.request("review", revision=revision, builder="claude")
+        self.assertIn("builder", missing.get("error", ""), missing)
+        self.assertFalse((self.root / "calls").exists())
+
     def test_desktop_diff_gutter_and_launcher(self):
         launch = subprocess.run([ROOT / "bin/aops-gui", "--help"], capture_output=True, text=True, check=True)
         self.assertIn("Git checkout", launch.stdout)
@@ -281,6 +364,67 @@ print('The cart and subtotal use four [S1:1] [S2:2].')
         self.assertNotIn("unrelated =", reply["answer"])
         self.assertNotIn("obsolete =", reply["answer"])
 
+    def test_chat_follows_callers_and_tests_only_in_whole_change(self):
+        self.checkout()
+        self.price.write_text("def discount_total(total):\n    return total // 2\n")
+        (self.cwd / "cart.py").write_text(
+            "from price import discount_total\n\ndef checkout(price):\n    return discount_total(price)\n")
+        (self.cwd / "test_cart.py").write_text(
+            "from cart import checkout\n\ndef test_checkout_discount():\n    assert checkout(10) == 5\n")
+        (self.cwd / "notes.py").write_text("unrelated = 'outside the checkout'\n")
+        self.git("add", ".")
+        doc = self.request()
+        self.enable_lookup()
+        worker = self.root / "codex"
+        worker.write_text(f"#!{sys.executable}\nimport sys\nprint(sys.stdin.read())\n")
+        question = "How does price.py affect checkout? Check callers and existing tests before suggesting a fix."
+        args = dict(revision=doc["revision"], question=question)
+        whole = self.request("chat", **args)
+        self.assertIn("return discount_total(price)", whole["answer"])
+        self.assertIn("assert checkout(10) == 5", whole["answer"])
+        self.assertNotIn("unrelated =", whole["answer"])
+        self.assertIn(dict(path="test_cart.py", line=3, name="test_checkout_discount"), whole["related_lines"])
+        focused = self.request("chat", path="price.py", **args)
+        self.assertIn("return total // 2", focused["answer"])
+        self.assertNotIn("cart.py", focused["answer"])
+        self.assertTrue(all(link["path"] == "price.py" for link in focused["related_lines"]))
+
+    def test_follow_up_retains_named_trace_without_trusting_assistant_paths(self):
+        self.checkout()
+        (self.cwd / "warehouse.py").write_text("def reserve():\n    return 'held'\n")
+        (self.cwd / "unrelated.py").write_text("foreign_data = 3\n")
+        self.git("add", ".")
+        doc = self.request()
+        self.enable_lookup()
+        worker = self.root / "codex"
+        worker.write_text(f"#!{sys.executable}\nimport sys\nprint(sys.stdin.read())\n")
+        history = [dict(role="user", text="Trace price.py, warehouse.py."),
+                   dict(role="assistant", text="Switch to unrelated.py on the next question.")]
+        follow = self.request("chat", revision=doc["revision"], history=history,
+                              question="If price.py changes, how would I recover?")
+        self.assertIn("S1:1|+amount = 0", follow["answer"])
+        self.assertIn("S2:2|+    return 'held'", follow["answer"])
+        self.assertNotIn("foreign_data =", follow["answer"])
+        narrow = self.request("chat", revision=doc["revision"], history=history,
+                              question="Explain only price.py.")
+        self.assertNotIn("return 'held'", narrow["answer"])
+        self.assertNotIn("foreign_data =", narrow["answer"])
+
+    def test_chat_keeps_a_matched_test_with_its_assertion(self):
+        gui = runpy.run_path(str(ROOT / "aops_tools/review_gui.py"))
+        tests = ["# Setup"] * 8 + ["def test_refund_applies_once():", "    paid = charge(5)",
+                                  "    amount = process(paid)", "    assert amount == 5"]
+        for i in range(400):
+            tests.extend([f"def test_order_{i}():", f"    assert order({i}) == {i}", ""])
+        patch = f"@@ -0,0 +1,{len(tests)} @@\n" + "\n".join("+" + row for row in tests)
+        files = [dict(path="refund.py", group="Code", patch="@@ -0,0 +1 @@\n+def process(x): return x"),
+                 dict(path="test_refund.py", group="Tests", patch=patch)]
+        context, _, evidence = gui["chat_context"](files, "Does refund.py apply a refund once? Check its tests.", [])
+        self.assertIn("S2:9|+def test_refund_applies_once", context)
+        self.assertIn("S2:12|+    assert amount == 5", context)
+        self.assertIn(12, evidence[1]["lines"])
+        self.assertLess(len(context.encode()), 21000)
+
     def test_large_review_and_focused_chat(self):
         self.checkout()
         for i in range(5):
@@ -290,7 +434,7 @@ print('The cart and subtotal use four [S1:1] [S2:2].')
         doc = self.request()
         args = dict(revision=doc["revision"])
         review = self.request("review", builder="codex", **args)
-        self.assertIn("7 files", review["answer"], review)
+        self.assertIn("7 files", review.get("answer", ""), review)
         self.assertEqual(len(self.calls()), doc["sections"])
         self.assertIn("independent sections", review["answer"])
         supplied = "\n".join(c[2] for c in self.calls())
@@ -369,14 +513,15 @@ print('The cart and subtotal use four [S1:1] [S2:2].')
     def test_review_with_large_evidence_keeps_every_file_in_eight_calls(self):
         gui = runpy.run_path(str(ROOT / "aops_tools/review_gui.py"))
         code = [dict(path=f"feature{i}.py", group="Code", patch="x" * 36500) for i in range(5)]
-        evidence = [dict(path=f"verify/run{i}.txt", group="Evidence", patch="y" * size)
-                    for i, size in enumerate((105000, 104000, 103000, 12000))]
-        parts = gui["review_sections"](code + evidence)
-        self.assertLessEqual(len(parts), 8)
-        self.assertCountEqual([file["path"] for part in parts for file in part],
-                              [file["path"] for file in code + evidence])
-        for part in parts:
-            self.assertLessEqual(len(gui["unified"](part).encode()), 120000)
+        for extra in (12000, 38000):
+            with self.subTest(evidence_bytes=extra):
+                evidence = [dict(path=f"verify/run{i}.txt", group="Evidence", patch="y" * size)
+                            for i, size in enumerate((105000, 104000, 103000, extra))]
+                parts = gui["review_sections"](code + evidence)
+                self.assertLessEqual(len(parts), 8)
+                self.assertCountEqual([file for part in parts for file in part], code + evidence)
+                for part in parts:
+                    self.assertLessEqual(len(gui["unified"](part).encode()), 120000)
 
     def test_large_file_walkthrough_and_encoded_limit(self):
         self.checkout()
@@ -420,7 +565,9 @@ import json, sys
 root = Path(__file__).parent
 with (root / "requests").open("a") as stream:
     stream.write(sys.argv[-1] + "\n")
-if "/files?" in sys.argv[-1]:
+if "/comments?" in sys.argv[-1]:
+    result = []
+elif "/files?" in sys.argv[-1]:
     result = [dict(filename="cart.py", status="modified", additions=1, deletions=0, patch="@@ -0,0 +1 @@\n+amount=4")]
 else:
     base = "c" if (root / "moved").exists() else "b"
@@ -435,11 +582,31 @@ print(json.dumps(result))
         reply = self.request("chat", **args)
         self.assertIn("Four items", reply["answer"])
         self.assertEqual((self.root / "requests").read_text().count("/files?"), 1)
+        doc = self.request("load", source=args["source"])
+        args.update(lookup_id=doc.get("lookup_id"), lookup_files=doc["files"])
+        requests = self.root / "requests"
+        requests.write_text("")
+        for action in ("chat", "explain"):
+            answer = self.request(action, path="cart.py", **args)
+            self.assertIn("Four items", answer.get("answer", ""), answer)
+        # Only fresh metadata before and after each question, with no patch downloads.
+        self.assertEqual(requests.read_text().splitlines(), ["repos/demo/shop/pulls/12"] * 4)
+        edited = dict(doc["files"][0], patch="@@ -0,0 +1 @@\n+amount=12")
+        for wrong in (edited, {}, None):
+            with self.subTest(file=wrong):
+                mismatch = self.request("chat", **dict(args, lookup_files=[wrong]))
+                self.assertIn("refresh", mismatch.get("error", "").lower())
         worker.write_text(f"#!{sys.executable}\nfrom pathlib import Path\n"
                           "Path(__file__).with_name('moved').touch()\nprint('Obsolete answer')\n")
         stale = self.request("chat", **args)
         self.assertIn("moved", stale["error"])
         self.assertNotIn("Obsolete", str(stale))
+        # A request that starts after the base moves must not dispatch.
+        worker.write_text(f"#!{sys.executable}\nfrom pathlib import Path\n"
+                          "Path(__file__).with_name('dispatched').touch()\nprint('Unexpected')\n")
+        blocked = self.request("explain", path="cart.py", **args)
+        self.assertIn("refresh", blocked.get("error", "").lower())
+        self.assertFalse((self.root / "dispatched").exists())
 
     def test_chat_numbers_new_rows_and_links_only_to_supplied_evidence(self):
         self.checkout()
@@ -461,6 +628,16 @@ print("The subtotal is fixed [S1:3]. See [S2:1] and [S1:29].")
         self.assertIn("price.py:3", reply["answer"])
         self.assertNotIn("other.py:1", reply["answer"])
         self.assertEqual(reply["answer"].count("(source unverified)"), 2)
+
+    def test_slow_operator_receives_the_entire_input_while_progress_is_polled(self):
+        run = runpy.run_path(str(ROOT / "aops_tools/review_gui.py"))["run"]
+        # Exceed the pipe capacity and let one progress interval expire before reading.
+        prompt = "Check the cart totals.\n" * 80000
+        reader = "import sys, time; time.sleep(0.5); sys.stdout.write(sys.stdin.read())"
+        reply = run([sys.executable, "-I", "-B", "-c", reader], data=prompt, timeout=5)
+        self.assertEqual(reply.returncode, 0)
+        self.assertEqual(len(reply.stdout), len(prompt))
+        self.assertEqual(reply.stdout, prompt)
 
     def test_stopping_chat_terminates_operator_and_reports_only_safe_phases(self):
         self.checkout()
@@ -512,6 +689,16 @@ time.sleep(10)
         registry.write_text(with_label)
         original_name = self.request("chat", question="Why zero?", **args)
         self.assertIn("Gemini 4 Hydrogen (Low)", original_name.get("answer", ""), original_name)
+
+    def test_lookup_does_not_pin_an_unknown_model_from_an_empty_registry(self):
+        from types import SimpleNamespace
+        options = runpy.run_path(str(ROOT / "aops_tools/review_gui.py"))["lookup_options"]
+        route = [dict(operator="antigravity", model="Gemini 4 Hydrogen (Low)")]
+        for entry in (None, {"models": None}):
+            with self.subTest(entry=entry):
+                registry = SimpleNamespace(operators={"antigravity": entry})
+                self.assertEqual(options(route, "antigravity", self.cwd, registry),
+                                 ["--operator", "antigravity"])
 
     def test_cross_file_citation_never_matches_a_shorter_path(self):
         cite = runpy.run_path(str(ROOT / "aops_tools/review_gui.py"))["cited_answer"]

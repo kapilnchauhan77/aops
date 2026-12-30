@@ -2,7 +2,7 @@ import SwiftUI
 import AppKit
 import UniformTypeIdentifiers
 
-private struct ReviewFile: Decodable, Identifiable {
+private struct ReviewFile: Codable, Identifiable {
     let path: String
     let additions: Int
     let deletions: Int
@@ -11,7 +11,7 @@ private struct ReviewFile: Decodable, Identifiable {
     let status: String
     let group: String?
     let related: [String]?
-    struct Landmark: Decodable {
+    struct Landmark: Codable {
         let name: String
         let line: Int
         let path: String?
@@ -47,6 +47,23 @@ private struct Finding: Decodable, Identifiable {
 private struct Citation: Decodable, Hashable {
     let path: String
     let line: Int
+}
+
+private struct RelatedLine: Decodable, Hashable {
+    let path: String
+    let line: Int
+    let name: String
+}
+
+// One malformed match must not discard the answer it arrived with.
+private struct LossyRelatedLine: Decodable {
+    let value: RelatedLine?
+    init(from decoder: Decoder) throws { value = try? RelatedLine(from: decoder) }
+}
+
+private func relatedMatches(_ lines: [LossyRelatedLine]?) -> [RelatedLine] {
+    Array((lines ?? []).compactMap(\.value)
+        .filter { $0.line > 0 && !$0.path.isEmpty && !$0.name.isEmpty }.prefix(3))
 }
 
 private struct SecurityFinding: Decodable, Identifiable {
@@ -91,11 +108,13 @@ private struct Response: Decodable {
     var overview: String?
     var sections: Int?
     var citations: [Citation]?
+    var related_lines: [LossyRelatedLine]?
     var error: String?
     var security: SecurityReport?
     var vapt: VAPTReport?
     var simulation: SimulationResponse?
     var lookup_operator: String?
+    var lookup_id: String?
 }
 
 private struct DiffLine: Identifiable {
@@ -276,6 +295,8 @@ private struct Request: Encodable {
     var acceptance_file: String? = nil
     var plan: SimulationPlan? = nil
     var lookup_operator: String? = nil
+    var lookup_id: String? = nil
+    var lookup_files: [ReviewFile]? = nil
 }
 
 private enum BackendError: LocalizedError {
@@ -593,7 +614,20 @@ private struct ChatEntry: Identifiable {
     let id = UUID()
     let message: Message
     var citations: [Citation] = []
+    var related: [RelatedLine] = []
     var delivery: Delivery? = nil
+}
+
+private struct CallerCheck {
+    let entry: UUID
+    let path: String
+    let question: String
+}
+
+private func callerCheckDraft(path: String, question: String) -> String {
+    "My question about \(path) was\n\(question)\n\n"
+        + "Check the callers and existing tests across this PR. Cite the relevant lines "
+        + "and flag any missing evidence before suggesting a fix."
 }
 
 private struct Activity {
@@ -748,6 +782,7 @@ private func summarizeReviews(_ reviews: [String: ReviewResult], fileCount: Int)
     @Published private(set) var activity: Activity?
     private var backendCall: BackendCall?
     private var lookupOperator: String?
+    private var lookupID: String?
     private var generation = 0
     private var pickerEpoch = 0
     private var started = false
@@ -831,6 +866,15 @@ private func summarizeReviews(_ reviews: [String: ReviewResult], fileCount: Int)
         }
     }
     var explanation: Response? { explanations[selected] }
+    // The latest completed file question, offered for a whole-PR follow-up.
+    var callerCheck: CallerCheck? {
+        let entries = messages
+        guard fileScope, current != nil,
+              let answer = entries.lastIndex(where: { $0.message.role == "assistant" }),
+              let question = entries[..<answer].last(where: { $0.message.role == "user" && $0.delivery == nil })
+        else { return nil }
+        return CallerCheck(entry: entries[answer].id, path: selected, question: question.message.text)
+    }
     var activeMatch: DiffMatch? { matches.indices.contains(matchIndex) ? matches[matchIndex] : nil }
     private func updateMatches() {
         matches = diffMatches(search, in: rows)
@@ -889,6 +933,7 @@ private func summarizeReviews(_ reviews: [String: ReviewResult], fileCount: Int)
         findingFilter = "All"
         chats = [:]
         lookupOperator = nil
+        lookupID = nil
         drafts = [:]
         draftVersions = [:]
         restoredEntries = [:]
@@ -941,6 +986,7 @@ private func summarizeReviews(_ reviews: [String: ReviewResult], fileCount: Int)
                 self.title = response.title ?? source
                 self.repo = response.repo ?? ""
                 self.revision = response.revision ?? ""
+                self.lookupID = response.lookup_id
                 self.overview = response.overview ?? ""
                 self.sections = response.sections ?? 1
                 self.files = files
@@ -1005,6 +1051,18 @@ private func summarizeReviews(_ reviews: [String: ReviewResult], fileCount: Int)
         chatFocus = UUID()
     }
 
+    func prepareCallerCheck() {
+        guard chatScopeReady, let check = callerCheck else { return }
+        let request = callerCheckDraft(path: check.path, question: check.question)
+        fileScope = false
+        tab = 2
+        inspector = true
+        if !draft.contains(request) {
+            draft = [draft, request].filter { !$0.isEmpty }.joined(separator: "\n\n")
+        }
+        chatFocus = UUID()
+    }
+
     func ask(_ action: String, fileReview: Bool = false, retry: UUID? = nil) {
         guard canAsk, action != "chat" || chatScopeReady else { return }
         let path = action == "review" ? (fileReview ? selected : "") : (action == "explain" ? selected : scope)
@@ -1015,10 +1073,12 @@ private func summarizeReviews(_ reviews: [String: ReviewResult], fileCount: Int)
         let question = action == "chat" ? (failed?.message.text ?? rawDraft.trimmingCharacters(in: .whitespacesAndNewlines)) : ""
         guard action != "chat" || !question.isEmpty else { return }
         let history = action == "chat" ? (chats[path] ?? []).filter { $0.delivery == nil }.map(\.message) : nil
+        let snapshotID = action == "review" ? nil : lookupID
         let request = Request(action: action, source: source, revision: revision, path: path,
                               question: question, history: history, builder: action == "review" ? builder : nil,
                               reviewer: action == "review" ? reviewer : nil,
-                              lookup_operator: action == "review" ? nil : lookupOperator)
+                              lookup_operator: action == "review" ? nil : lookupOperator,
+                              lookup_id: snapshotID, lookup_files: snapshotID == nil ? nil : files)
         let ticket = generation
         var next = Activity(action: action, path: path)
         if action == "chat" {
@@ -1068,7 +1128,8 @@ private func summarizeReviews(_ reviews: [String: ReviewResult], fileCount: Int)
                     }
                     self.chats[path, default: []].append(ChatEntry(
                         message: Message(role: "assistant", text: response.answer ?? ""),
-                        citations: response.citations ?? []))
+                        citations: response.citations ?? [],
+                        related: relatedMatches(response.related_lines)))
                 case "explain": self.explanations[path] = response
                 default: break
                 }
@@ -1340,10 +1401,7 @@ private struct SimulationWorkspace: View {
             header
             Divider()
             if simulation.info != nil {
-                Picker("View", selection: Binding(
-                    get: { simulation.showingResults },
-                    set: { if !$0 || simulation.report != nil { simulation.showingResults = $0 } }
-                )) {
+                Picker("View", selection: $simulation.showingResults) {
                     Text("Plan").tag(false)
                     Text("Results").tag(true)
                 }
@@ -1365,8 +1423,12 @@ private struct SimulationWorkspace: View {
                             Text("The local plan could not be loaded.")
                             Button("Try again") { simulation.open() }
                         }
-                    } else if simulation.showingResults, let report = simulation.report {
-                        results(report)
+                    } else if simulation.showingResults {
+                        if let report = simulation.report {
+                            results(report)
+                        } else {
+                            emptyResults
+                        }
                     } else {
                         planEditor
                     }
@@ -1521,6 +1583,22 @@ private struct SimulationWorkspace: View {
         if action == "reset" { simulation.resetPlan() }
         else if action == "reload" { simulation.request("simulation_plan", fresh: true) }
         else { simulation.request(action) }
+    }
+
+    private var emptyResults: some View {
+        VStack(spacing: 12) {
+            ContentUnavailableView {
+                Label("No results yet", systemImage: "list.bullet.clipboard")
+            } description: {
+                Text(simulation.busy == "simulation_run"
+                     ? "Results appear here when the simulation finishes."
+                     : "Review the plan, then run a simulation to see predicted user journeys here.")
+            }
+            if let validation = simulation.plan.validationError {
+                Text(validation).font(.callout).foregroundStyle(.orange)
+            }
+        }
+        .frame(maxWidth: .infinity)
     }
 
     private func results(_ report: SimulationReport) -> some View {
@@ -2353,11 +2431,39 @@ private struct InspectorView: View {
         }
     }
 
+    private func related(_ matches: [RelatedLine]) -> some View {
+        DisclosureGroup("Related code and tests") {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(matches, id: \.self) { match in
+                    let label = VStack(alignment: .leading, spacing: 1) {
+                        Text(verbatim: match.name)
+                        Text(verbatim: match.path + ":" + String(match.line))
+                            .font(.system(.caption2, design: .monospaced))
+                            .foregroundStyle(.secondary)
+                    }
+                    .multilineTextAlignment(.leading)
+                    if model.files.contains(where: { $0.path == match.path }) {
+                        Button { model.select(match.path, line: match.line) } label: { label }
+                            .buttonStyle(.link)
+                            .help("Open line \(match.line)")
+                    } else {
+                        label.help("This match is outside the loaded change.")
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 4)
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+    }
+
     private var chat: some View {
         VStack(alignment: .leading, spacing: 0) {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
+                        let callerCheck = model.callerCheck
                         if model.messages.isEmpty {
                             Text(model.fileScope ? "Ask about this file." : "Ask about the whole PR.")
                                 .foregroundStyle(.secondary)
@@ -2377,6 +2483,14 @@ private struct InspectorView: View {
                                     .textSelection(.enabled)
                                     .fixedSize(horizontal: false, vertical: true)
                                 citations(entry.citations)
+                                if !entry.related.isEmpty { related(entry.related) }
+                                if callerCheck?.entry == entry.id {
+                                    Button("Check callers and tests") { model.prepareCallerCheck() }
+                                        .buttonStyle(.link)
+                                        .controlSize(.small)
+                                        .disabled(!model.chatScopeReady)
+                                        .help("Prepares an unsent draft in All changes chat with this file and question. Review it, then send to check callers and tests across the PR.")
+                                }
                                 if entry.delivery == .failed {
                                     Text("Request did not complete.").font(.caption).foregroundStyle(.secondary)
                                     Button("Retry") { model.ask("chat", retry: entry.id) }
@@ -2610,6 +2724,12 @@ private func simulationSelfTest() -> Bool {
     let matches = diffMatches("a.b", in: rows)
     guard matches.map(\.row) == [1, 2, 2], matches.map(\.range.location) == [4, 4, 8],
           diffMatches("a*b", in: rows).isEmpty else { return false }
+    let reply = Data(#"{"answer":"ok","related_lines":[{"path":"t.py","line":5,"name":"test_a"},{"path":"t.py","line":"x","name":"bad"},{"path":"t.py","line":0,"name":"zero"},{"path":"u.py","line":2,"name":"test_b"},{"path":"u.py","line":3,"name":"test_c"},{"path":"u.py","line":4,"name":"test_d"}]}"#.utf8)
+    guard let decodedReply = try? JSONDecoder().decode(Response.self, from: reply),
+          relatedMatches(decodedReply.related_lines).map(\.name) == ["test_a", "test_b", "test_c"],
+          relatedMatches(nil).isEmpty else { return false }
+    let followUp = callerCheckDraft(path: "a/b.py", question: "Why?")
+    guard followUp.contains("a/b.py"), followUp.contains("Why?"), followUp.contains("callers") else { return false }
     let head = String(repeating: "a", count: 40), base = String(repeating: "b", count: 40)
     let remote = githubRevisions(source: "https://github.com/org/repo/pull/1", revision: head + ":" + base)
     return remote?.head == "aaaaaaaa" && remote?.base == "bbbbbbbb" &&

@@ -4189,3 +4189,248 @@ ts	id	event	commit	hash	note	result
 2026-12-29T17:14:47Z	review-gui	sync	e1a7997	6f9e1157bbf439f6	Verified executable settings in template expressions and Linux retry controls after switching back from a pending explanation. A newer draft survives retry.	holds
 2026-12-29T17:14:55Z	finding-filters	sync	e1a7997	4d211be90a090bf1	Verified executable settings in template expressions and Linux retry controls after switching back from a pending explanation. A newer draft survives retry.	holds
 2026-12-29T17:15:00Z	simulation-integration	sync	e1a7997	b1874aa4ec229241	Verified executable settings in template expressions and Linux retry controls after switching back from a pending explanation. A newer draft survives retry.	holds
+2026-12-30T05:39:56Z	review-gui	run	dbb9322	133bdbc82afc2b5b	exit 0, 55.5 s	holds
+2026-12-30T05:46:13Z	review-gui	mutate	dbb9322	133bdbc82afc2b5b	killed 5, survived 0, invalid 0. 5 planted. Report in verify/mutation/review-gui.txt	killed 5 of 5
+2026-12-30T05:46:14Z	security-desktop	run	dbb9322	6614d5670c17faa5	exit 0, 0.5 s	holds
+2026-12-30T05:46:15Z	finding-feed	run	dbb9322	d2ca49adde3cf558	exit 1, 0.3 s	broken
+2026-12-30T06:00:24Z	review-gui	run	dbb9322	7508e2d4e230c460	exit 1, 86 s	broken
+2026-12-30T06:11:29Z	desktop-models	add	dbb9322	ff9629d66d836648	Desktop chat and walkthroughs use medium Sonnet when configured. Automatic reviews try medium Astra, Opus and Gemini Neon in order, exclude the builder and never add a fourth operator.	unchecked
+2026-12-30T06:16:15Z	suite-state	run	dbb9322	053fddb0a4c1e6ac	exit 0, 3.2 s	holds
+2026-12-30T06:16:18Z	software-scope	run	dbb9322	b46107b698854663	exit 0, 10.4 s	holds
+2026-12-30T06:16:29Z	worker-result	run	dbb9322	d1f8ed2d436caf21	exit 0, 3.2 s	holds
+2026-12-30T06:16:32Z	checkpoint-resume	run	dbb9322	14fe0de7f38ca994	exit 0, 21.7 s	holds
+2026-12-30T06:16:54Z	named-files	run	dbb9322	f305a29cee8cac83	exit 0, 11.6 s	holds
+2026-12-30T06:17:05Z	editor-stop	run	dbb9322	b8425ab87e6b182f	exit 0, 23 s	holds
+2026-12-30T06:17:28Z	find-state	run	dbb9322	d9e16891d7ade438	exit 0, 10.8 s	holds
+2026-12-30T06:17:39Z	find-replace	run	dbb9322	99b0377ebf793983	exit 0, 5 s	holds
+2026-12-30T06:17:44Z	find-caller	run	dbb9322	b1b534ecc9abf733	exit 0, 4.1 s	holds
+2026-12-30T06:17:48Z	find-match	run	dbb9322	7c51ca287fff711a	exit 0, 16.2 s	holds
+2026-12-30T06:18:04Z	find-read	run	dbb9322	38a048b83ce26650	exit 0, 10.4 s	holds
+2026-12-30T06:18:15Z	find-clear	run	dbb9322	d6a066d2690cc43d	exit 0, 7 s	holds
+2026-12-30T06:18:22Z	demo-state	run	dbb9322	29f77cb57085f269	exit 0, 6.4 s	holds
+2026-12-30T06:18:28Z	demo-attempt	run	dbb9322	74baebc3baa846b3	exit 0, 11.4 s	holds
+2026-12-30T06:18:40Z	demo-caller	run	dbb9322	0fbdf24cb44dba4e	exit 0, 20.3 s	holds
+2026-12-30T06:19:00Z	demo-complete	run	dbb9322	5846d13b91a40eef	exit 0, 13.6 s	holds
+2026-12-30T06:19:14Z	demo-isolate	run	dbb9322	e63b4cf4720e9d23	exit 0, 22.1 s	holds
+2026-12-30T06:19:36Z	demo-time	run	dbb9322	428a4f9a9f7f4bee	exit 0, 9.2 s	holds
+2026-12-30T06:19:45Z	demo-receipt	run	dbb9322	c4cad28e48bfb7d8	exit 0, 18 s	holds
+2026-12-30T06:20:03Z	demo-router	run	dbb9322	2ed91f70613008e1	exit 0, 17.5 s	holds
+2026-12-30T06:20:20Z	price-session	run	dbb9322	59b4bfe286297ab6	exit 0, 10 s	holds
+2026-12-30T06:20:30Z	price-followup	run	dbb9322	ee796289aa170ef0	exit 0, 6.6 s	holds
+2026-12-30T06:20:37Z	price-native	run	dbb9322	2c44413852305ad1	exit 0, 2.9 s	holds
+2026-12-30T06:20:40Z	price-history	run	dbb9322	5cde5d876de6424f	exit 0, 3.5 s	holds
+2026-12-30T06:20:43Z	price-total	run	dbb9322	fa00a3400307cc9a	exit 0, 6.5 s	holds
+2026-12-30T06:20:50Z	price-timeout	run	dbb9322	2690605e481af04c	exit 0, 23.4 s	holds
+2026-12-30T06:21:13Z	output-state	run	dbb9322	5766549f0511aea9	exit 1, 7.4 s	broken
+2026-12-30T06:21:21Z	output-bound	run	dbb9322	cf50e959492d99d4	exit 0, 13.2 s	holds
+2026-12-30T06:21:34Z	output-next	run	dbb9322	5b861c46cb920881	exit 0, 5.9 s	holds
+2026-12-30T06:21:40Z	output-resume	run	dbb9322	668071845a747af1	exit 0, 13.2 s	holds
+2026-12-30T06:21:53Z	output-private	run	dbb9322	f4cff2efe9d07f41	exit 0, 3.6 s	holds
+2026-12-30T06:21:57Z	output-stop	run	dbb9322	b562adb43a7216fb	exit 0, 4.6 s	holds
+2026-12-30T06:22:01Z	report-state	run	dbb9322	408ecafe2be4c403	exit 0, 6.2 s	holds
+2026-12-30T06:22:07Z	report-mode	run	dbb9322	91afaa3188cc2b3a	exit 0, 34.7 s	holds
+2026-12-30T06:22:42Z	report-transfer	run	dbb9322	db222fffe8b1b977	exit 0, 2.1 s	holds
+2026-12-30T06:22:44Z	report-runs	run	dbb9322	4742fbeb7b0345fd	exit 0, 14 s	holds
+2026-12-30T06:22:58Z	report-privacy	run	dbb9322	f115cbacf4249a7a	exit 0, 17.6 s	holds
+2026-12-30T06:23:16Z	report-guard	run	dbb9322	f12ae280392af076	exit 0, 47.2 s	holds
+2026-12-30T06:24:03Z	report-ready	run	dbb9322	5ce8a429264e485f	exit 0, 4.4 s	holds
+2026-12-30T06:24:08Z	report-reset	run	dbb9322	ec8cee110c6810b2	exit 0, 3.3 s	holds
+2026-12-30T06:24:11Z	claude-reset-clock	run	dbb9322	d7edd935c10be6c5	exit 0, 1.4 s	holds
+2026-12-30T06:24:12Z	claude-reset-guard	run	dbb9322	c34c04fd07c324ec	exit 0, 1.6 s	holds
+2026-12-30T06:24:14Z	claude-reset-source	run	dbb9322	a546aa0072c09cc3	exit 0, 1.5 s	holds
+2026-12-30T06:24:15Z	claude-reset-health	run	dbb9322	f63f8849e11d21bf	exit 0, 5.9 s	holds
+2026-12-30T06:24:21Z	claude-reset-review	run	dbb9322	eab3bda4d6bc8fb8	exit 0, 9.9 s	holds
+2026-12-30T06:24:31Z	claude-reset-wait	run	dbb9322	962249f09b58b64f	exit 0, 13.7 s	holds
+2026-12-30T06:24:45Z	worktree-state	run	dbb9322	eb2214aa2c0b7c41	exit 0, 4.7 s	holds
+2026-12-30T06:24:50Z	worktree-preflight	run	dbb9322	304532da8871bff3	exit 0, 15.1 s	holds
+2026-12-30T06:25:05Z	worktree-unsafe	run	dbb9322	3f440e6f16924632	exit 0, 11.6 s	holds
+2026-12-30T06:25:16Z	worktree-failure	run	dbb9322	8df2ffe766c9e004	exit 0, 9.1 s	holds
+2026-12-30T06:25:25Z	worktree-change	run	dbb9322	67fd6f60ff36b688	exit 0, 34.2 s	holds
+2026-12-30T06:26:00Z	worktree-dispatch	run	dbb9322	ae54c77baf87b31f	exit 0, 11.9 s	holds
+2026-12-30T06:26:12Z	worktree-stable	run	dbb9322	654e5e4da4ad4266	exit 0, 17.9 s	holds
+2026-12-30T06:26:30Z	worktree-recheck	run	dbb9322	c1c9b83328ba83c9	exit 0, 10 s	holds
+2026-12-30T06:26:39Z	login-state	run	dbb9322	4ea902dbce3c2375	exit 0, 6.6 s	holds
+2026-12-30T06:26:46Z	login-envelope	run	dbb9322	578c800f9333e14b	exit 0, 45.4 s	holds
+2026-12-30T06:27:32Z	login-source	run	dbb9322	5a1a53e77bcc44de	exit 0, 9 s	holds
+2026-12-30T06:27:41Z	login-recovery	run	dbb9322	a2c6c72bedb68788	exit 0, 32.7 s	holds
+2026-12-30T06:28:13Z	login-race	run	dbb9322	399968851c9f27f6	exit 0, 8.3 s	holds
+2026-12-30T06:28:22Z	login-expiry	run	dbb9322	8142a9cf9c0368a0	exit 0, 5.2 s	holds
+2026-12-30T06:28:27Z	login-replace	run	dbb9322	68fff8d17f1d30c1	exit 0, 13.7 s	holds
+2026-12-30T06:28:40Z	tokens-state	run	dbb9322	095e8e2528e62c46	exit 0, 2.8 s	holds
+2026-12-30T06:28:43Z	tokens-input	run	dbb9322	395da4303901888e	exit 0, 2.6 s	holds
+2026-12-30T06:28:46Z	tokens-output	run	dbb9322	fbfb854741d3cacc	exit 0, 2.6 s	holds
+2026-12-30T06:28:49Z	tokens-filters	run	dbb9322	992b128d6268d00a	exit 0, 2.8 s	holds
+2026-12-30T06:28:51Z	tokens-compat	run	dbb9322	26e3c10c0a7feef8	exit 0, 3.4 s	holds
+2026-12-30T06:28:55Z	tokens-flags	run	dbb9322	ad8acd785e962534	exit 0, 5.5 s	holds
+2026-12-30T06:29:00Z	review-state	run	dbb9322	bbc30848b7a2e040	exit 0, 3.3 s	holds
+2026-12-30T06:29:04Z	review-scope	run	dbb9322	ee618a2647414244	exit 0, 9.3 s	holds
+2026-12-30T06:29:13Z	review-independent	run	dbb9322	ea2aa7644fcb50c1	exit 0, 6.9 s	holds
+2026-12-30T06:29:20Z	review-verdict	run	dbb9322	7541ed51c8987c1a	exit 0, 5.9 s	holds
+2026-12-30T06:29:26Z	review-limit	run	dbb9322	7f1db19e3b073271	exit 0, 8.5 s	holds
+2026-12-30T06:29:34Z	review-proof	run	dbb9322	7090aebb88b4faa8	exit 0, 30.9 s	holds
+2026-12-30T06:30:05Z	review-legacy	run	dbb9322	14b0465b4cf5732c	exit 0, 3.7 s	holds
+2026-12-30T06:30:09Z	review-format	run	dbb9322	d11675abd48a8379	exit 0, 3.4 s	holds
+2026-12-30T06:30:12Z	review-boundary	run	dbb9322	fc9ebdab29d61796	exit 0, 2.7 s	holds
+2026-12-30T06:30:15Z	review-resume	run	dbb9322	1b6367aefe0459d2	exit 0, 5 s	holds
+2026-12-30T06:30:20Z	ui-preferences	run	dbb9322	2e4b5b38bb567f69	exit 0, 23 s	holds
+2026-12-30T06:30:43Z	automatic-tools	run	dbb9322	f613af56374d222d	exit 0, 14 s	holds
+2026-12-30T06:30:57Z	installed-tools	run	dbb9322	449c53f74a2c7b81	exit 1, 90.9 s	broken
+2026-12-30T06:32:28Z	shipment-flags	run	dbb9322	796cde567aa49e7e	exit 0, 0.6 s	holds
+2026-12-30T06:32:29Z	model-evidence	run	dbb9322	48576270e8c5e59a	exit 0, 26.6 s	holds
+2026-12-30T06:32:55Z	release-journey	run	dbb9322	47017f52f339b574	exit 0, 25.1 s	holds
+2026-12-30T06:33:20Z	operator-results	run	dbb9322	48efbb6ca09d0902	exit 0, 3.4 s	holds
+2026-12-30T06:33:24Z	cache-codex	run	dbb9322	2234ded44c681628	exit 0, 0.5 s	holds
+2026-12-30T06:33:24Z	cache-claude	run	dbb9322	f90ef8298e5d5463	exit 0, 8.5 s	holds
+2026-12-30T06:33:33Z	cache-unknown	run	dbb9322	5689453cc035c854	exit 0, 4 s	holds
+2026-12-30T06:33:37Z	cache-totals	run	dbb9322	a55b04a0cd82421a	exit 0, 5.3 s	holds
+2026-12-30T06:33:42Z	cache-table	run	dbb9322	84e9386807c03500	exit 0, 2.7 s	holds
+2026-12-30T06:33:45Z	cache-cli	run	dbb9322	1d2e70825e038833	exit 0, 7.5 s	holds
+2026-12-30T06:33:52Z	timeout-classification	run	dbb9322	3f501def845a2ebb	exit 0, 0.8 s	holds
+2026-12-30T06:33:53Z	path-hints	run	dbb9322	19e6d195085f2c94	exit 0, 7.1 s	holds
+2026-12-30T06:34:00Z	path-limit	run	dbb9322	0b0dd828917cb86c	exit 0, 3.1 s	holds
+2026-12-30T06:34:03Z	fast-review-clock	run	dbb9322	1203e792c5242593	exit 0, 12.7 s	holds
+2026-12-30T06:34:16Z	fast-review-gate	run	dbb9322	8b2e5d30ef775729	exit 0, 0.5 s	holds
+2026-12-30T06:34:17Z	fast-review-progress	run	dbb9322	1203e792c5242593	exit 0, 25.2 s	holds
+2026-12-30T06:34:42Z	fast-review-parts	run	dbb9322	1203e792c5242593	exit 0, 2.2 s	holds
+2026-12-30T06:34:44Z	fast-review-checks	run	dbb9322	5392f9985df0842e	exit 0, 20.6 s	holds
+2026-12-30T06:35:05Z	ledger-update	run	dbb9322	3e4a8d2f1738960b	exit 0, 26.4 s	holds
+2026-12-30T06:35:31Z	ledger-refusal	run	dbb9322	3e4a8d2f1738960b	exit 0, 14.7 s	holds
+2026-12-30T06:35:46Z	ledger-race	run	dbb9322	3e4a8d2f1738960b	exit 0, 15.4 s	holds
+2026-12-30T06:36:01Z	quick-review	run	dbb9322	39642761a10c1066	exit 0, 23.7 s	holds
+2026-12-30T06:36:25Z	review-cleanup	run	dbb9322	2d41c1f1c6b42569	exit 0, 1.8 s	holds
+2026-12-30T06:36:27Z	quick-guidance	run	dbb9322	6283c23bfd4ff059	exit 0, 1.3 s	holds
+2026-12-30T06:36:28Z	learn-routing	run	dbb9322	ffac215267ba6d18	exit 0, 34.9 s	holds
+2026-12-30T06:37:03Z	project-checks	run	dbb9322	2a17517467000c06	exit 0, 14.3 s	holds
+2026-12-30T06:37:17Z	review-gui	run	dbb9322	059b39d59d1bef46	exit 0, 129.5 s	holds
+2026-12-30T06:39:27Z	security-release	run	dbb9322	c3d456a85413c1c4	exit 0, 5.6 s	holds
+2026-12-30T06:39:32Z	security-desktop	run	dbb9322	84d7fdf8e290bfca	exit 0, 4.5 s	holds
+2026-12-30T06:39:37Z	security-shipment	run	dbb9322	6931571306179578	exit 0, 25.1 s	holds
+2026-12-30T06:40:02Z	finding-feed	run	dbb9322	bb0d713e1673ec6f	exit 0, 0.5 s	holds
+2026-12-30T06:40:02Z	finding-filters	run	dbb9322	5f03b7a3cc0d4134	exit 0, 0.2 s	holds
+2026-12-30T06:40:03Z	simulation-integration	run	dbb9322	c632b820718976c7	exit 0, 38.9 s	holds
+2026-12-30T06:40:41Z	desktop-models	run	dbb9322	ff9629d66d836648	exit 0, 44 s	holds
+2026-12-30T06:47:48Z	output-state	run	dbb9322	5766549f0511aea9	exit 0, 1.8 s	holds
+2026-12-30T06:47:51Z	installed-tools	run	dbb9322	449c53f74a2c7b81	exit 1, 90.2 s	broken
+2026-12-30T07:02:24Z	installed-tools	run	dbb9322	449c53f74a2c7b81	exit 1, 90.1 s	broken
+2026-12-30T07:03:55Z	review-gui	run	dbb9322	69822d527dcc0719	exit 0, 66.7 s	holds
+2026-12-30T07:05:03Z	security-desktop	run	dbb9322	d36f3b100c1be22f	exit 0, 0.7 s	holds
+2026-12-30T07:05:04Z	finding-feed	run	dbb9322	62fc4c6decae8a7e	exit 0, 0.3 s	holds
+2026-12-30T07:05:06Z	simulation-integration	run	dbb9322	63cda9ccc2186e2a	exit 0, 16.2 s	holds
+2026-12-30T07:05:24Z	desktop-models	run	dbb9322	c5f4e1b6839452af	exit 0, 6 s	holds
+2026-12-30T07:06:03Z	desktop-models	mutate	dbb9322	c5f4e1b6839452af	killed 5, survived 0, invalid 0. 5 planted. Report in verify/mutation/desktop-models.txt	killed 5 of 5
+2026-12-30T07:09:49Z	review-gui	mutate	dbb9322	69822d527dcc0719	killed 4, survived 0, invalid 0. 4 planted. Report in verify/mutation/review-gui.txt	killed 4 of 4
+2026-12-30T07:31:49Z	installed-tools	run	dbb9322	449c53f74a2c7b81	exit 0, 116.9 s	holds
+2026-12-30T07:33:55Z	suite-state	sync	dbb9322	053fddb0a4c1e6ac	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:33:56Z	software-scope	sync	dbb9322	b46107b698854663	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:33:56Z	worker-result	sync	dbb9322	d1f8ed2d436caf21	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:33:56Z	checkpoint-resume	sync	dbb9322	14fe0de7f38ca994	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:33:57Z	named-files	sync	dbb9322	f305a29cee8cac83	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:33:57Z	editor-stop	sync	dbb9322	b8425ab87e6b182f	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:33:57Z	find-state	sync	dbb9322	d9e16891d7ade438	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:33:58Z	find-replace	sync	dbb9322	99b0377ebf793983	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:33:58Z	find-caller	sync	dbb9322	b1b534ecc9abf733	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:33:58Z	find-match	sync	dbb9322	7c51ca287fff711a	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:33:58Z	find-read	sync	dbb9322	38a048b83ce26650	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:33:58Z	find-clear	sync	dbb9322	d6a066d2690cc43d	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:33:59Z	demo-state	sync	dbb9322	29f77cb57085f269	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:33:59Z	demo-attempt	sync	dbb9322	74baebc3baa846b3	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:33:59Z	demo-caller	sync	dbb9322	0fbdf24cb44dba4e	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:33:59Z	demo-complete	sync	dbb9322	5846d13b91a40eef	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:33:59Z	demo-isolate	sync	dbb9322	e63b4cf4720e9d23	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:00Z	demo-time	sync	dbb9322	428a4f9a9f7f4bee	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:00Z	demo-receipt	sync	dbb9322	c4cad28e48bfb7d8	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:00Z	demo-router	sync	dbb9322	2ed91f70613008e1	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:00Z	price-session	sync	dbb9322	59b4bfe286297ab6	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:01Z	price-followup	sync	dbb9322	ee796289aa170ef0	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:01Z	price-native	sync	dbb9322	2c44413852305ad1	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:01Z	price-history	sync	dbb9322	5cde5d876de6424f	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:01Z	price-total	sync	dbb9322	fa00a3400307cc9a	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:01Z	price-timeout	sync	dbb9322	2690605e481af04c	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:01Z	output-state	sync	dbb9322	5766549f0511aea9	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:01Z	output-bound	sync	dbb9322	cf50e959492d99d4	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:02Z	output-next	sync	dbb9322	5b861c46cb920881	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:02Z	output-resume	sync	dbb9322	668071845a747af1	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:02Z	output-private	sync	dbb9322	f4cff2efe9d07f41	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:02Z	output-stop	sync	dbb9322	b562adb43a7216fb	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:02Z	report-state	sync	dbb9322	408ecafe2be4c403	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:02Z	report-mode	sync	dbb9322	91afaa3188cc2b3a	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:03Z	report-transfer	sync	dbb9322	db222fffe8b1b977	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:03Z	report-runs	sync	dbb9322	4742fbeb7b0345fd	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:03Z	report-privacy	sync	dbb9322	f115cbacf4249a7a	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:03Z	report-guard	sync	dbb9322	f12ae280392af076	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:03Z	report-ready	sync	dbb9322	5ce8a429264e485f	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:03Z	report-reset	sync	dbb9322	ec8cee110c6810b2	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:03Z	claude-reset-clock	sync	dbb9322	d7edd935c10be6c5	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:04Z	claude-reset-guard	sync	dbb9322	c34c04fd07c324ec	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:04Z	claude-reset-source	sync	dbb9322	a546aa0072c09cc3	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:04Z	claude-reset-health	sync	dbb9322	f63f8849e11d21bf	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:04Z	claude-reset-review	sync	dbb9322	eab3bda4d6bc8fb8	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:04Z	claude-reset-wait	sync	dbb9322	962249f09b58b64f	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:04Z	worktree-state	sync	dbb9322	eb2214aa2c0b7c41	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:04Z	worktree-preflight	sync	dbb9322	304532da8871bff3	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:05Z	worktree-unsafe	sync	dbb9322	3f440e6f16924632	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:05Z	worktree-failure	sync	dbb9322	8df2ffe766c9e004	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:05Z	worktree-change	sync	dbb9322	67fd6f60ff36b688	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:05Z	worktree-dispatch	sync	dbb9322	ae54c77baf87b31f	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:05Z	worktree-stable	sync	dbb9322	654e5e4da4ad4266	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:05Z	worktree-recheck	sync	dbb9322	c1c9b83328ba83c9	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:05Z	login-state	sync	dbb9322	4ea902dbce3c2375	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:06Z	login-envelope	sync	dbb9322	578c800f9333e14b	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:06Z	login-source	sync	dbb9322	5a1a53e77bcc44de	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:06Z	login-recovery	sync	dbb9322	a2c6c72bedb68788	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:06Z	login-race	sync	dbb9322	399968851c9f27f6	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:06Z	login-expiry	sync	dbb9322	8142a9cf9c0368a0	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:07Z	login-replace	sync	dbb9322	68fff8d17f1d30c1	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:07Z	tokens-state	sync	dbb9322	095e8e2528e62c46	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:07Z	tokens-input	sync	dbb9322	395da4303901888e	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:07Z	tokens-output	sync	dbb9322	fbfb854741d3cacc	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:07Z	tokens-filters	sync	dbb9322	992b128d6268d00a	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:07Z	tokens-compat	sync	dbb9322	26e3c10c0a7feef8	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:07Z	tokens-flags	sync	dbb9322	ad8acd785e962534	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:07Z	review-state	sync	dbb9322	bbc30848b7a2e040	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:08Z	review-scope	sync	dbb9322	ee618a2647414244	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:08Z	review-independent	sync	dbb9322	ea2aa7644fcb50c1	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:08Z	review-verdict	sync	dbb9322	7541ed51c8987c1a	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:08Z	review-limit	sync	dbb9322	7f1db19e3b073271	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:08Z	review-proof	sync	dbb9322	7090aebb88b4faa8	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:08Z	review-legacy	sync	dbb9322	14b0465b4cf5732c	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:09Z	review-format	sync	dbb9322	d11675abd48a8379	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:09Z	review-boundary	sync	dbb9322	fc9ebdab29d61796	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:09Z	review-resume	sync	dbb9322	1b6367aefe0459d2	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:09Z	ui-preferences	sync	dbb9322	2e4b5b38bb567f69	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:09Z	automatic-tools	sync	dbb9322	f613af56374d222d	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:10Z	installed-tools	sync	dbb9322	449c53f74a2c7b81	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:10Z	shipment-flags	sync	dbb9322	796cde567aa49e7e	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:10Z	model-evidence	sync	dbb9322	48576270e8c5e59a	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:11Z	release-journey	sync	dbb9322	47017f52f339b574	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:11Z	operator-results	sync	dbb9322	48efbb6ca09d0902	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:11Z	cache-codex	sync	dbb9322	2234ded44c681628	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:12Z	cache-claude	sync	dbb9322	f90ef8298e5d5463	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:12Z	cache-unknown	sync	dbb9322	5689453cc035c854	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:12Z	cache-totals	sync	dbb9322	a55b04a0cd82421a	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:12Z	cache-table	sync	dbb9322	84e9386807c03500	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:12Z	cache-cli	sync	dbb9322	1d2e70825e038833	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:13Z	timeout-classification	sync	dbb9322	3f501def845a2ebb	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:13Z	path-hints	sync	dbb9322	19e6d195085f2c94	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:13Z	path-limit	sync	dbb9322	0b0dd828917cb86c	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:13Z	fast-review-clock	sync	dbb9322	1203e792c5242593	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:13Z	fast-review-gate	sync	dbb9322	8b2e5d30ef775729	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:13Z	fast-review-progress	sync	dbb9322	1203e792c5242593	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:13Z	fast-review-parts	sync	dbb9322	1203e792c5242593	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:14Z	fast-review-checks	sync	dbb9322	5392f9985df0842e	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:14Z	ledger-update	sync	dbb9322	3e4a8d2f1738960b	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:14Z	ledger-refusal	sync	dbb9322	3e4a8d2f1738960b	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:14Z	ledger-race	sync	dbb9322	3e4a8d2f1738960b	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:14Z	quick-review	sync	dbb9322	39642761a10c1066	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:14Z	review-cleanup	sync	dbb9322	2d41c1f1c6b42569	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:14Z	quick-guidance	sync	dbb9322	6283c23bfd4ff059	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:15Z	learn-routing	sync	dbb9322	ffac215267ba6d18	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:15Z	project-checks	sync	dbb9322	2a17517467000c06	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:15Z	review-gui	sync	dbb9322	69822d527dcc0719	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:15Z	security-release	sync	dbb9322	c3d456a85413c1c4	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:15Z	security-desktop	sync	dbb9322	d36f3b100c1be22f	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:15Z	security-shipment	sync	dbb9322	6931571306179578	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:15Z	finding-feed	sync	dbb9322	62fc4c6decae8a7e	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:15Z	finding-filters	sync	dbb9322	5f03b7a3cc0d4134	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:15Z	simulation-integration	sync	dbb9322	63cda9ccc2186e2a	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T07:34:16Z	desktop-models	sync	dbb9322	c5f4e1b6839452af	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds

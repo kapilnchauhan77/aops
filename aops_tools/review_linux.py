@@ -15,7 +15,7 @@ PHASES = {
     b"AOPS_PHASE:loading": "Checking changes",
     b"AOPS_PHASE:operator": "Waiting for AOPS",
     b"AOPS_PHASE:checking": "Checking revision",
-    b"AOPS_PHASE:fallback": "Trying another operator",
+    b"AOPS_PHASE:fallback": "Retrying request",
     b"AOPS_PHASE:answer": "Preparing answer",
 }
 
@@ -1780,7 +1780,7 @@ def main():
                           b"AOPS_PHASE:fallback\nAOPS_PHASE:answer\n")
                 phase_lines(io.BufferedReader(io.BytesIO(stderr), buffer_size=3), phases.append)
                 assert phases == ["Checking changes", "Waiting for AOPS", "Checking revision",
-                                  "Trying another operator", "Preparing answer"]
+                                  "Retrying request", "Preparing answer"]
                 assert source_search([(10, "Old [A]"), (30, "new [a]")], "[a]") == [(14, 17), (34, 37)]
                 assert source_search([(0, "text")], "") == []
                 assert chat_key_sends(1, 0, (1, 2), 1, 2, 4)

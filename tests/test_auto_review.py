@@ -12,7 +12,7 @@ CLI = Path(__file__).resolve().parents[1] / "bin/aops"
 OPERATORS = ("codex", "claude", "antigravity")
 
 WORKER = r"""
-import json, os, sys
+import fcntl, json, os, sys
 from pathlib import Path
 
 root = Path(__file__).parent
@@ -21,9 +21,13 @@ who = Path(__file__).name
 role = os.environ["AOPS_ROLE"]
 prompt = sys.stdin.read()
 calls = root / "calls"
-with calls.open("a") as stream:
+with calls.open("a+") as stream:
+    # Parallel sections share this log. Keep each record and its history together.
+    fcntl.flock(stream, fcntl.LOCK_EX)
     print(json.dumps([who, role, prompt, sys.argv[1:]]), file=stream)
-history = [json.loads(line)[1] for line in calls.read_text().splitlines()]
+    stream.seek(0)
+    records = stream.readlines()
+history = [json.loads(line)[1] for line in records]
 target = Path("price.css" if case in ("css", "proof") else "price.py")
 if case == "legacy":
     print("VERDICT: APPROVE\nNo findings.")

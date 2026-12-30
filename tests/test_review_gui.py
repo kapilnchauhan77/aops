@@ -242,7 +242,6 @@ print(json.dumps(reply))
 
     def large_added_pr(self, text, *, diff_text=None, blob=None):
         """Serve a small PR whose added file is omitted from the files response."""
-        self.env["PATH"] = str(self.root) + os.pathsep + os.environ["PATH"]
         if blob is None:
             blob = subprocess.run(["git", "hash-object", "--stdin"], input=text, text=True,
                                   capture_output=True, check=True).stdout.strip()
@@ -258,13 +257,20 @@ print(json.dumps(reply))
                       patch="@@ -1 +1 @@\n-amount=3\n+amount=4"),
                  dict(filename="app.py", status="added", additions=len(text.splitlines()),
                       deletions=0, sha=blob)]
+        self.serve_pr(files, diff)
+
+    def serve_pr(self, files, diff):
+        """Serve omitted patches only from the comparison of the two pinned commits."""
+        self.env["PATH"] = str(self.root) + os.pathsep + os.environ["PATH"]
         info = dict(title="Change cart", number=12, head=dict(sha="a" * 40),
-                    base=dict(sha="b" * 40), changed_files=2)
+                    base=dict(sha="b" * 40), changed_files=len(files))
         gh = self.root / "gh"
         gh.write_text(f"#!{sys.executable}\n" + f"files = {files!r}\ninfo = {info!r}\ndiff = {diff!r}\n" + r"""
 import json, sys
 path = next(x for x in sys.argv if 'repos/' in x).split('?')[0]
 if any('application/vnd.github.diff' in arg for arg in sys.argv):
+    if path != f"repos/demo/shop/compare/{info['base']['sha']}...{info['head']['sha']}":
+        sys.exit(1)
     sys.stdout.write(diff)
 elif path.endswith('/files'):
     print(json.dumps(files))
@@ -319,6 +325,90 @@ print('The cart and subtotal use four [S1:1] [S2:2].')
                 self.assertIn("error", result, result)
                 self.assertNotIn("verdict", result)
                 self.assertFalse((self.root / "calls").exists())
+
+    CART_HUNKS = ("@@ -1,3 +1,3 @@\n def subtotal(items):\n-    rate = 3\n+    rate = 4\n"
+                  "     return rate * len(items)\n"
+                  "@@ -10,3 +10,3 @@\n def total(items):\n-    return subtotal(items)\n"
+                  "+    return subtotal(items) + 1\n # end")
+    PRICE_PATCH = "@@ -1 +1 @@\n-tax=1\n+tax=2"
+
+    def modified_pr(self, hunks, blob="2" * 40):
+        """Omit a modified file's patch and serve it only from the base...head comparison."""
+        diff = ("diff --git a/cart.py b/cart.py\nindex 1111111..2222222 100644\n"
+                f"--- a/cart.py\n+++ b/cart.py\n{hunks}\n"
+                "diff --git a/price.py b/price.py\nindex 3333333..4444444 100644\n"
+                f"--- a/price.py\n+++ b/price.py\n{self.PRICE_PATCH}\n")
+        files = [dict(filename="cart.py", status="modified", additions=2, deletions=2, sha=blob),
+                 dict(filename="price.py", status="modified", additions=1, deletions=1,
+                      sha="4" * 40, patch=self.PRICE_PATCH)]
+        self.serve_pr(files, diff)
+
+    def test_pr_compare_diff_restores_modified_hunks_for_load_and_chat(self):
+        self.modified_pr(self.CART_HUNKS)
+        self.enable_lookup()
+        source = "https://github.com/demo/shop/pull/12"
+        doc = self.request(source=source)
+        self.assertEqual({f["path"]: f["patch"] for f in doc["files"]},
+                         {"cart.py": self.CART_HUNKS, "price.py": self.PRICE_PATCH}, doc)
+        worker = self.root / "codex"
+        worker.write_text(f"#!{sys.executable}\n" + r"""
+import sys
+prompt = sys.stdin.read()
+assert 'S1:2|+    rate = 4' in prompt
+assert 'S1:11|+    return subtotal(items) + 1' in prompt
+assert 'S2:1|+tax=2' in prompt
+print('Rate [S1:2], total [S1:11] and tax [S2:1] changed.')
+""")
+        reply = self.request("chat", source=source, revision=doc["revision"],
+                             question="What changed in cart.py and price.py?")
+        self.assertEqual(reply.get("citations"), [dict(path="cart.py", line=2),
+                                                  dict(path="cart.py", line=11),
+                                                  dict(path="price.py", line=1)], reply)
+
+    def test_pr_compare_diff_rejects_unverified_or_sensitive_modified_text(self):
+        secret = "ghp_" + "x" * 24
+        hunks = self.CART_HUNKS
+        cases = [("mismatched index", hunks, dict(blob="3" * 40)),
+                 ("malformed hunk", hunks.replace("@@ -10,3 +10,3 @@", "@@ invalid @@"), {}),
+                 ("truncated hunk", hunks.removesuffix("\n # end"), {}),
+                 ("missing hunk", hunks.partition("\n@@ -10")[0], {}),
+                 ("sensitive", hunks.replace("rate = 4", f'rate = "{secret}"'), {})]
+        self.enable_lookup()
+        source = "https://github.com/demo/shop/pull/12"
+        for name, content, options in cases:
+            with self.subTest(name=name):
+                self.modified_pr(content, **options)
+                doc = self.request(source=source)
+                patches = {f["path"]: f["patch"] for f in doc["files"]}
+                self.assertEqual(patches, {"cart.py": "", "price.py": self.PRICE_PATCH}, doc)
+                self.assertNotIn(secret, str(doc))
+                chat = self.request("chat", source=source, revision=doc["revision"],
+                                    path="cart.py", question="What does cart.py do?")
+                self.assertIn("error", chat, chat)
+                result = self.request("review", source=source, revision=doc["revision"], builder="codex")
+                self.assertIn("error", result, result)
+                self.assertNotIn("verdict", result)
+                self.assertFalse((self.root / "calls").exists())
+
+    def test_pr_compare_handles_spaces_and_regular_mode_changes(self):
+        self.git("init", "-q")
+        name = "cart totals.py"
+        script = self.cwd / name
+        script.write_text("print(1)\n")
+        script.chmod(0o644)
+        self.git("add", name)
+        script.write_text("print(2)\n")
+        script.chmod(0o755)
+        diff = subprocess.check_output(["git", "-c", "core.filemode=true", "diff", "--no-ext-diff"],
+                                       cwd=self.cwd, env=self.env, text=True)
+        blob = subprocess.check_output(["git", "hash-object", name], cwd=self.cwd,
+                                       env=self.env, text=True).strip()
+        files = [dict(filename=name, status="modified", sha=blob, additions=1, deletions=1)]
+        source = "https://github.com/demo/shop/pull/12"
+        self.serve_pr(files, diff)
+        self.assertIn("+print(2)", self.request(source=source)["files"][0]["patch"])
+        self.serve_pr(files, diff.replace("new mode 100755", "new mode 120000"))
+        self.assertFalse(self.request(source=source)["files"][0]["patch"])
 
     def test_scope_groups_and_navigation(self):
         self.checkout()
@@ -424,6 +514,26 @@ print('The cart and subtotal use four [S1:1] [S2:2].')
         self.assertIn("S2:12|+    assert amount == 5", context)
         self.assertIn(12, evidence[1]["lines"])
         self.assertLess(len(context.encode()), 21000)
+
+    def test_chat_pairs_a_leading_test_with_its_implementation(self):
+        gui = runpy.run_path(str(ROOT / "aops_tools/review_gui.py"))
+
+        def added(path, group, rows):
+            patch = f"@@ -0,0 +1,{len(rows)} @@\n" + "\n".join("+" + row for row in rows)
+            return dict(path=path, group=group, patch=patch)
+
+        noise = ["discount = load_discount()"] * 300
+        files = [added(f"report_{i}.py", "Code", noise) for i in range(8)]
+        files += [added("voucher.py", "Code", ["def redeem(voucher, today):",
+                                               "    if voucher.expires < today:",
+                                               "        raise ValueError('discount expired')"]),
+                  added("test_voucher.py", "Tests",
+                        ["def test_expired_discount_is_rejected():",
+                         "    with pytest.raises(ValueError, match='discount expired'):",
+                         "        redeem(expired_discount, today)"])]
+        context, _, _ = gui["chat_context"](files, "Is an expired discount rejected?", [])
+        self.assertIn("raise ValueError('discount expired')", context)
+        self.assertIn("with pytest.raises(ValueError, match='discount expired')", context)
 
     def test_large_review_and_focused_chat(self):
         self.checkout()

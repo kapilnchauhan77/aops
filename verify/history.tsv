@@ -4434,3 +4434,40 @@ ts	id	event	commit	hash	note	result
 2026-12-30T07:34:15Z	finding-filters	sync	dbb9322	5f03b7a3cc0d4134	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
 2026-12-30T07:34:15Z	simulation-integration	sync	dbb9322	63cda9ccc2186e2a	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
 2026-12-30T07:34:16Z	desktop-models	sync	dbb9322	c5f4e1b6839452af	Checked routing and review coverage. Other CLI tasks keep their defaults.	holds
+2026-12-30T08:07:37Z	review-gui	run	689ffba	fd1b1232bd9c7b7a	exit 0, 70.3 s	holds
+2026-12-30T08:17:28Z	review-gui	mutate	689ffba	fd1b1232bd9c7b7a	killed 5, survived 0, invalid 0. 5 planted. Report in verify/mutation/review-gui.txt	killed 5 of 5
+2026-12-30T08:17:30Z	security-desktop	run	689ffba	694ad918bd1524f7	exit 0, 0.6 s	holds
+2026-12-30T08:17:32Z	finding-feed	run	689ffba	cbc8247ef0a1d6d8	exit 0, 0.4 s	holds
+2026-12-30T08:17:34Z	finding-filters	run	689ffba	fd050c48cfd745b5	exit 0, 0.1 s	holds
+2026-12-30T08:17:36Z	simulation-integration	run	689ffba	b5fcaa205e52007f	exit 0, 27.9 s	holds
+2026-12-30T08:18:06Z	desktop-models	run	689ffba	821e9616d9a89a95	exit 0, 7.1 s	holds
+2026-12-30T08:18:15Z	review-state	run	689ffba	33fae3a534137509	exit 0, 1.2 s	holds
+2026-12-30T08:18:17Z	review-scope	run	689ffba	5962056c3c2b0bf2	exit 0, 4.5 s	holds
+2026-12-30T08:18:23Z	review-independent	run	689ffba	c653ac64c65b78cd	exit 0, 2.8 s	holds
+2026-12-30T08:18:28Z	review-verdict	run	689ffba	85092d6e1493c5c7	exit 0, 2.4 s	holds
+2026-12-30T08:18:32Z	review-limit	run	689ffba	c643a38412033998	exit 0, 1.9 s	holds
+2026-12-30T08:18:35Z	review-proof	run	689ffba	d1ed69b55a5a14fb	exit 0, 7 s	holds
+2026-12-30T08:18:44Z	review-legacy	run	689ffba	48c056411757537a	exit 0, 1.4 s	holds
+2026-12-30T08:18:48Z	review-format	run	689ffba	d5b54165ef42023c	exit 0, 1.9 s	holds
+2026-12-30T08:18:51Z	review-boundary	run	689ffba	e42308748442f2ae	exit 0, 0.6 s	holds
+2026-12-30T08:18:52Z	review-resume	run	689ffba	e64f64a9b311717d	exit 0, 0.7 s	holds
+2026-12-30T08:18:54Z	release-journey	run	689ffba	a2553b39d20596f7	exit 0, 11.4 s	holds
+2026-12-30T08:19:07Z	operator-results	run	689ffba	f6dc6718adab17e9	exit 0, 1.7 s	holds
+2026-12-30T08:19:10Z	review-gui	sync	689ffba	fd1b1232bd9c7b7a	Verified pinned PR patches, implementation and test citations, retry status and concurrent mock review records.	holds
+2026-12-30T08:19:11Z	security-desktop	sync	689ffba	694ad918bd1524f7	Verified pinned PR patches, implementation and test citations, retry status and concurrent mock review records.	holds
+2026-12-30T08:19:13Z	finding-feed	sync	689ffba	cbc8247ef0a1d6d8	Verified pinned PR patches, implementation and test citations, retry status and concurrent mock review records.	holds
+2026-12-30T08:19:14Z	finding-filters	sync	689ffba	fd050c48cfd745b5	Verified pinned PR patches, implementation and test citations, retry status and concurrent mock review records.	holds
+2026-12-30T08:19:15Z	simulation-integration	sync	689ffba	b5fcaa205e52007f	Verified pinned PR patches, implementation and test citations, retry status and concurrent mock review records.	holds
+2026-12-30T08:19:16Z	desktop-models	sync	689ffba	821e9616d9a89a95	Verified pinned PR patches, implementation and test citations, retry status and concurrent mock review records.	holds
+2026-12-30T08:19:17Z	review-state	sync	689ffba	33fae3a534137509	Verified pinned PR patches, implementation and test citations, retry status and concurrent mock review records.	holds
+2026-12-30T08:19:18Z	review-scope	sync	689ffba	5962056c3c2b0bf2	Verified pinned PR patches, implementation and test citations, retry status and concurrent mock review records.	holds
+2026-12-30T08:19:19Z	review-independent	sync	689ffba	c653ac64c65b78cd	Verified pinned PR patches, implementation and test citations, retry status and concurrent mock review records.	holds
+2026-12-30T08:19:21Z	review-verdict	sync	689ffba	85092d6e1493c5c7	Verified pinned PR patches, implementation and test citations, retry status and concurrent mock review records.	holds
+2026-12-30T08:19:23Z	review-limit	sync	689ffba	c643a38412033998	Verified pinned PR patches, implementation and test citations, retry status and concurrent mock review records.	holds
+2026-12-30T08:19:24Z	review-proof	sync	689ffba	d1ed69b55a5a14fb	Verified pinned PR patches, implementation and test citations, retry status and concurrent mock review records.	holds
+2026-12-30T08:19:26Z	review-legacy	sync	689ffba	48c056411757537a	Verified pinned PR patches, implementation and test citations, retry status and concurrent mock review records.	holds
+2026-12-30T08:19:27Z	review-format	sync	689ffba	d5b54165ef42023c	Verified pinned PR patches, implementation and test citations, retry status and concurrent mock review records.	holds
+2026-12-30T08:19:28Z	review-boundary	sync	689ffba	e42308748442f2ae	Verified pinned PR patches, implementation and test citations, retry status and concurrent mock review records.	holds
+2026-12-30T08:19:30Z	review-resume	sync	689ffba	e64f64a9b311717d	Verified pinned PR patches, implementation and test citations, retry status and concurrent mock review records.	holds
+2026-12-30T08:19:31Z	release-journey	sync	689ffba	a2553b39d20596f7	Verified pinned PR patches, implementation and test citations, retry status and concurrent mock review records.	holds
+2026-12-30T08:19:32Z	operator-results	sync	689ffba	f6dc6718adab17e9	Verified pinned PR patches, implementation and test citations, retry status and concurrent mock review records.	holds

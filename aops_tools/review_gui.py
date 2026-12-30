@@ -388,15 +388,37 @@ def pr_revision(info):
     return info["head"]["sha"] + ":" + info["base"]["sha"]
 
 
-def missing_patches(repo, number, listed):
-    """Restore omitted new text files only when the complete contents match GitHub's blob."""
-    wanted = {f["filename"]: f["sha"] for f in listed if not f.get("patch")
-              and f["status"] == "added" and f["additions"] and not f["deletions"]
+def complete_hunks(patch):
+    """Check both sides of every hunk, including unchanged lines at the end."""
+    old = new = 0
+    for line in patch.split("\n"):
+        if line.startswith("@@ "):
+            header = re.fullmatch(r"@@ -\d+(?:,(\d{1,10}))? \+\d+(?:,(\d{1,10}))? @@.*", line)
+            if not header or old or new:
+                return False
+            old, new = int(header[1] or 1), int(header[2] or 1)
+        elif line == r"\ No newline at end of file":
+            continue
+        elif line.startswith((" ", "+", "-")):
+            if line[0] != "+":
+                old -= 1
+            if line[0] != "-":
+                new -= 1
+        else:
+            return False
+    return old == new == 0
+
+
+def missing_patches(repo, info, listed):
+    """Read omitted text patches from the exact base and head of this PR."""
+    wanted = {f["filename"]: f for f in listed if not f.get("patch")
+              and f["status"] in ("added", "modified") and (f["additions"] or f["deletions"])
               and re.fullmatch(r"[0-9a-f]{40}", f.get("sha") or "") and not PRIVATE.search(f["filename"])}
-    if not wanted:
+    base, head = info["base"]["sha"], info["head"]["sha"]
+    if not wanted or not all(re.fullmatch(r"[0-9a-f]{40}", sha) for sha in (base, head)):
         return {}
     try:
-        result = run(["gh", "api", "--hostname", "github.com", f"repos/{repo}/pulls/{number}",
+        result = run(["gh", "api", "--hostname", "github.com", f"repos/{repo}/compare/{base}...{head}",
                       "-H", "Accept:application/vnd.github.diff"])
     except subprocess.TimeoutExpired:
         return {}
@@ -408,8 +430,22 @@ def missing_patches(repo, number, listed):
         header, marker, body = block.partition("\n@@ ")
         if not marker or "\ufffd" in block or "\0" in block:
             continue
-        path = header.split("\n+++ b/")[-1]
+        # Git terminates the --- and +++ paths with a tab when they contain a space.
+        header = header.replace("\t\n", "\n").removesuffix("\t")
+        path = header.rsplit("\n+++ b/", 1)[-1]
         if path not in wanted or not header.startswith(f"a/{path} b/{path}\n"):
+            continue
+        expected = wanted[path]["sha"]
+        patch = "@@ " + body.removesuffix("\n")
+        if wanted[path]["status"] == "modified":
+            index = re.search(r"(?m)^index [0-9a-f]{7,40}\.\.([0-9a-f]{7,40})(?: (100644|100755))?$", header)
+            if not index or not expected.startswith(index[1]):
+                continue
+            if not index[2] and not re.search(r"(?m)^old mode 100(?:644|755)\nnew mode 100(?:644|755)$", header):
+                continue
+            if (header.endswith(f"\n--- a/{path}\n+++ b/{path}") and body.endswith("\n")
+                    and complete_hunks(patch)):
+                recovered[path] = patch
             continue
         hunk, _, changes = body.partition("\n")
         if not re.fullmatch(r"-0,0 \+1(?:,\d+)? @@", hunk):
@@ -423,9 +459,9 @@ def missing_patches(repo, number, listed):
             continue
         content = ("\n".join(line[1:] for line in lines) + newline).encode()
         git_blob = f"blob {len(content)}\0".encode() + content
-        if hashlib.sha1(git_blob, usedforsecurity=False).hexdigest() == wanted[path]:
+        if hashlib.sha1(git_blob, usedforsecurity=False).hexdigest() == expected:
             # file_row applies the same line count and sensitive-content checks as /files.
-            recovered[path] = "@@ " + body.removesuffix("\n")
+            recovered[path] = patch
     return recovered
 
 
@@ -446,7 +482,7 @@ def github(repo, number, comments):
         listed.append(f)
     if len(listed) != info["changed_files"]:
         raise ValueError("GitHub returned an incomplete file list. Refresh or open a smaller PR.")
-    recovered = missing_patches(repo, number, listed)
+    recovered = missing_patches(repo, info, listed)
     if size + sum(len(patch.encode()) for patch in recovered.values()) > MAX_PATCH:
         raise ValueError("This PR exceeds the 4 MB viewer limit.")
     files, aliases = [], {}
@@ -883,6 +919,14 @@ def chat_files(files, question, history, terms):
         return selected
 
     ordered = sorted(files, key=rank, reverse=True)
+    # A question can match a test name better than the code it exercises.
+    # Reserve space for its implementation before other suites fill the budget.
+    if ordered[0]["group"] == "Tests":
+        stem = file_stem(ordered[0]["path"])
+        matches = [f for f in ordered if f["group"] == "Code" and file_stem(f["path"]) == stem]
+        if len(matches) == 1:
+            ordered.remove(matches[0])
+            ordered.insert(1, matches[0])
     for group in ("Code", "Tests"):
         match = next((f for f in ordered if f["group"] == group), None)
         if match and match not in ordered[:3]:

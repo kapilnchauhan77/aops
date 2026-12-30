@@ -320,7 +320,7 @@ private enum BackendPhase: String {
         case .loading: return "Checking changes"
         case .operatorWork: return "Waiting for AOPS"
         case .checking: return "Checking revision"
-        case .fallback: return "Trying another operator"
+        case .fallback: return "Retrying request"
         case .answer: return "Preparing answer"
         }
     }

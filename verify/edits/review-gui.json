@@ -1,0 +1,50 @@
+[
+  {
+    "file": "aops_tools/review_gui.py",
+    "find": "if req[\"revision\"] != doc[\"revision\"]:",
+    "replace": "if False:",
+    "why": "Send an outdated change to chat before asking the user to refresh."
+  },
+  {
+    "file": "aops_tools/review_gui.py",
+    "find": "path, patch, status = safe_path, \"\", \"hidden\"",
+    "replace": "path, status = safe_path, \"hidden\"",
+    "why": "Keep a private file in the displayed patch after marking it hidden."
+  },
+  {
+    "file": "aops_tools/review_linux.py",
+    "find": "yield None, new, \"add\", line",
+    "replace": "yield None, old, \"add\", line",
+    "why": "Show the old line number for an insertion."
+  },
+  {
+    "file": "aops_tools/review_linux.py",
+    "find": "updated = dict(reviews) if path else {}",
+    "replace": "updated = {}",
+    "why": "Discard the incomplete whole PR result when reviewing one file."
+  },
+  {
+    "file": "aops_tools/review_gui.py",
+    "find": "if n in lines and link not in result:",
+    "replace": "if link not in result:",
+    "why": "Offer a link to a line missing from the loaded diff."
+  },
+  {
+    "file": "aops_tools/review_gui.py",
+    "find": "verdict = \"Incomplete \u00b7 No verdict\"",
+    "replace": "verdict = \"APPROVE\"",
+    "why": "Treat an unchecked section as approved."
+  },
+  {
+    "file": "aops_tools/review_gui.py",
+    "find": "code=indent + code, test=match[2]",
+    "replace": "code=fix, test=match[2]",
+    "why": "Copy the regression test and explanation into an editor as code."
+  },
+  {
+    "file": "aops_tools/review_gui.py",
+    "find": "if anchor:",
+    "replace": "if False:",
+    "why": "Ignore the quoted source line and highlight another valid line in the same hunk."
+  }
+]

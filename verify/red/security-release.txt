@@ -1,0 +1,27 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_security_checks
+# defect: aops_tools/security_checks.py:43 edit: Count a regex brace as the end of an executable template expression
+# exit: 1
+# digest: bbbddced70e07797
+FAIL  security-release. a planted defect made the check fail at aops_tools/security_checks.py:43: edit: Count a regex brace as the end of an executable template expression (exit 1)
+..............F....
+======================================================================
+FAIL: test_regex_in_multiline_template_interpolation (test_security_checks.SecurityRegressions.test_regex_in_multiline_template_interpolation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_security_checks.py", line 318, in test_regex_in_multiline_template_interpolation
+    self.assertEqual([(f["code"], f["line"]) for f in release["findings"]], [("SEC02", 2)])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != [('SEC02', 2)]
+
+Second list contains 1 additional elements.
+First extra element 0:
+('SEC02', 2)
+
+- []
++ [('SEC02', 2)]
+
+----------------------------------------------------------------------
+Ran 19 tests in 10.648s
+
+FAILED (failures=1)

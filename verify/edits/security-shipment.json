@@ -1,0 +1,8 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "public_plan = {key: value for key, value in plan.items() if key != \"vapt\"}",
+    "replace": "public_plan = plan",
+    "why": "Include the private assessment location in the simulated review request."
+  }
+]

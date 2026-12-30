@@ -1,0 +1,32 @@
+[
+  {
+    "file": "aops_tools/review_gui.py",
+    "find": "if acceptance_file is not None and \"://\" not in source:",
+    "replace": "if acceptance_file is not None:",
+    "why": "Open a local plan while viewing a remote change."
+  },
+  {
+    "file": "aops_tools/review_gui.py",
+    "find": "api[\"_validate_plan\"](plan, root)",
+    "replace": "pass",
+    "why": "Trust a plan with a missing or malformed acceptance contract."
+  },
+  {
+    "file": "aops_tools/review_gui.py",
+    "find": "status = evidence.get(\"issue\", evidence[\"status\"])",
+    "replace": "status = evidence[\"status\"]",
+    "why": "Hide the difference between missing and expired evidence."
+  },
+  {
+    "file": "aops_tools/review_gui.py",
+    "find": "kind = marker[1].title() if marker else \"Functional\"",
+    "replace": "kind = \"Functional\"",
+    "why": "Send security findings to the wrong filter."
+  },
+  {
+    "file": "aops_tools/review_gui.py",
+    "find": "if path == root or root in path.parents:",
+    "replace": "if False:",
+    "why": "Trust a plan from the reviewed checkout."
+  }
+]

@@ -1,0 +1,56 @@
+[
+  {
+    "file": "aops_tools/simulation.py",
+    "find": "if developer_score >= 2 and developer_score >= domain_score:",
+    "replace": "if developer_score >= 2 and domain_score < 2:",
+    "why": "Classify developer project terminology as e-commerce even with stronger Git evidence."
+  },
+  {
+    "file": "aops_tools/simulation.py",
+    "find": "not 1 <= value <= maximum",
+    "replace": "not 0 <= value <= maximum",
+    "why": "Allow an empty run or zero time horizon."
+  },
+  {
+    "file": "aops_tools/simulation.py",
+    "find": "pairs[i::count] or [pairs[i % len(pairs)]]",
+    "replace": "pairs[i::count]",
+    "why": "Leave extra agents unassigned."
+  },
+  {
+    "file": "aops_tools/simulation.py",
+    "find": "simulated_minutes=window, ratio=plan[\"ratio\"]",
+    "replace": "simulated_minutes=plan[\"minutes\"], ratio=plan[\"ratio\"]",
+    "why": "Drop the scale factor from the customer timeline."
+  },
+  {
+    "file": "aops_tools/simulation.py",
+    "find": "not previous <= minute <= window",
+    "replace": "not previous <= minute",
+    "why": "Accept steps beyond the selected timeline."
+  },
+  {
+    "file": "aops_tools/simulation.py",
+    "find": "if len(candidates) != 1:",
+    "replace": "if not candidates:",
+    "why": "Accept a duplicate result as a completed journey."
+  },
+  {
+    "file": "aops_tools/simulation.py",
+    "find": "if before and not data[\"comparison\"]:",
+    "replace": "if False:",
+    "why": "Attribute a previous outcome to code with no baseline."
+  },
+  {
+    "file": "aops_tools/simulation.py",
+    "find": "0 if side == \"-\" else number",
+    "replace": "number",
+    "why": "Attach a removed line to the wrong new source line."
+  },
+  {
+    "file": "aops_tools/simulation.py",
+    "find": "if data[\"comparison\"] and (issue or benefit) and (\"=\" in ref or before == after):",
+    "replace": "if False:",
+    "why": "Claim a change using only unchanged context."
+  }
+]

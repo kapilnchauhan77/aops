@@ -1,0 +1,34 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_review_gui.ReviewDesktop.test_chat_and_dive_deeper_use_medium_sonnet_without_switching_on_error test_review_gui.ReviewDesktop.test_chat_keeps_a_custom_route_without_claude test_review_gui.ReviewDesktop.test_review_order_models_builder_exclusion_and_preference test_review_gui.ReviewDesktop.test_desktop_review_explains_missing_registrations_before_sending
+# defect: bin/aops:7847 edit: Try Opus before Astra for automatic reviews.
+# exit: 1
+# digest: fd62aa01bc2d30ac
+FAIL  desktop-models. a planted defect made the check fail at bin/aops:7847: edit: Try Opus before Astra for automatic reviews. (exit 1)
+..F.
+======================================================================
+FAIL: test_review_order_models_builder_exclusion_and_preference (test_review_gui.ReviewDesktop.test_review_order_models_builder_exclusion_and_preference)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_review_gui.py", line 104, in test_review_order_models_builder_exclusion_and_preference
+    self.assertEqual(self.received(), [codex, claude, gemini])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [('claude', 'claude-opus-5-6', 'medium'), ('c[76 chars]one)] != [('codex', 'gpt-6.3-astra', 'medium'), ('clau[76 chars]one)]
+
+First differing element 0:
+('claude', 'claude-opus-5-6', 'medium')
+('codex', 'gpt-6.3-astra', 'medium')
+
+- [('claude', 'claude-opus-5-6', 'medium'),
+-  ('codex', 'gpt-6.3-astra', 'medium'),
+? ^
+
++ [('codex', 'gpt-6.3-astra', 'medium'),
+? ^
+
++  ('claude', 'claude-opus-5-6', 'medium'),
+   ('antigravity', 'gemini-4-neon-medium', None)]
+
+----------------------------------------------------------------------
+Ran 4 tests in 4.961s
+
+FAILED (failures=1)

@@ -1,0 +1,48 @@
+# made by 100x verify mutate
+# command: cd tests && python3 -B -m unittest test_finding_filters
+# defect: aops_tools/review_linux.py:72 edit: Group local and AI results before severity.
+# exit: 1
+# digest: d0f92525c9853108
+FAIL  finding-filters. a planted defect made the check fail at aops_tools/review_linux.py:72: edit: Group local and AI results before severity. (exit 1)
+...F
+======================================================================
+FAIL: test_mixed_sources_are_sorted_and_typed_without_changing_reviews (test_finding_filters.FindingFilters.test_mixed_sources_are_sorted_and_typed_without_changing_reviews)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tests/test_finding_filters.py", line 22, in test_mixed_sources_are_sorted_and_typed_without_changing_reviews
+    self.assertEqual([(r["severity"], r["kind"], r["source"]) for r in rows], [
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        ("Blocker", "Security", "Local check"), ("Blocker", "Security", "AI review"),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        ("Should fix", "Security", "Local check"), ("Should fix", "Functional", "AI review"),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        ("Nit", "Functional", "AI review")])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [('Should fix', 'Security', 'Local check'), [151 chars]ew')] != [('Blocker', 'Security', 'Local check'), ('B[151 chars]ew')]
+
+First differing element 0:
+('Should fix', 'Security', 'Local check')
+('Blocker', 'Security', 'Local check')
+
+- [('Should fix', 'Security', 'Local check'),
+-  ('Blocker', 'Security', 'Local check'),
+? ^
+
++ [('Blocker', 'Security', 'Local check'),
+? ^
+
+-  ('Nit', 'Functional', 'AI review'),
+   ('Blocker', 'Security', 'AI review'),
++  ('Should fix', 'Security', 'Local check'),
+-  ('Should fix', 'Functional', 'AI review')]
+?                                           ^
+
++  ('Should fix', 'Functional', 'AI review'),
+?                                           ^
+
++  ('Nit', 'Functional', 'AI review')]
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+FAILED (failures=1)

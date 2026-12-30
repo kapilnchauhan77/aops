@@ -1,0 +1,26 @@
+[
+  {
+    "file": "aops_tools/review_gui.py",
+    "find": "elif sensitive_text(path, patch):",
+    "replace": "elif False:",
+    "why": "Display removed credentials in the diff."
+  },
+  {
+    "file": "aops_tools/review_gui.py",
+    "find": "if sensitive_text(\"\", question) or contains_sensitive(history):",
+    "replace": "if sensitive_text(\"\", question):",
+    "why": "Send sensitive chat history to a reviewer."
+  },
+  {
+    "file": "aops_tools/review_gui.py",
+    "find": "if hidden or findings:",
+    "replace": "if findings:",
+    "why": "Ignore a sensitive file when another patch is unavailable."
+  },
+  {
+    "file": "aops_tools/review_gui.py",
+    "find": "security=security_report(doc[\"files\"])",
+    "replace": "security=security_report([])",
+    "why": "Display an empty report while a change has local findings."
+  }
+]

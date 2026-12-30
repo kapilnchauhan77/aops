@@ -1,0 +1,32 @@
+[
+  {
+    "file": "bin/aops",
+    "find": "(\"codex\", \"gpt-6.3-astra\"), (\"claude\", \"claude-opus-5-6\")",
+    "replace": "(\"claude\", \"claude-opus-5-6\"), (\"codex\", \"gpt-6.3-astra\")",
+    "why": "Try Opus before Astra for automatic reviews."
+  },
+  {
+    "file": "bin/aops",
+    "find": "if not no_fallback and not fixed_route:",
+    "replace": "if not no_fallback:",
+    "why": "Allow an unrelated fourth provider to see the code after all reviewers decline."
+  },
+  {
+    "file": "bin/aops",
+    "find": "dict(operator=name, model=model, effort=\"medium\")",
+    "replace": "dict(operator=name, model=model, effort=\"high\")",
+    "why": "Override the selected reasoning effort."
+  },
+  {
+    "file": "aops_tools/review_gui.py",
+    "find": "if any(step[\"operator\"] == \"claude\" for step in route):",
+    "replace": "if False:",
+    "why": "Reuse a stale operator hint when Sonnet is configured."
+  },
+  {
+    "file": "aops_tools/review_gui.py",
+    "find": "\"claude-sonnet-5-6\", \"--effort\", \"medium\", \"--no-fallback\"",
+    "replace": "\"claude-sonnet-5-6\", \"--effort\", \"medium\"",
+    "why": "Send a failed Sonnet request to another operator."
+  }
+]

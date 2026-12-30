@@ -1,5 +1,6 @@
 """A real 100x model and real CLI, with simulated operators and no provider calls."""
 
+import datetime
 import hashlib
 import itertools
 import json
@@ -215,7 +216,7 @@ assert.equal(deliver(ship(pay(pending, 2))).status, 'delivered');
         self.source.write_text(self.good + "\n")
         self.assertFalse(self.check(4)["evidence_ready"])
 
-    def test_routed_release_and_no_replay(self):
+    def configured_builder(self):
         fx = self.fixture
         (fx.root / "fixed").write_text(self.good)
         worker = fx.root / "codex"
@@ -225,6 +226,66 @@ assert.equal(deliver(ship(pay(pending, 2))).status, 'delivered');
                 'Path("orders.mjs").write_text((root / "fixed").read_text())',
             )
         )
+        return worker
+
+    def test_security_and_requested_assessment(self):
+        fx = self.fixture
+        self.configured_builder()
+        report = fx.root / "external-assessment.json"
+        now = datetime.datetime.now(datetime.timezone.utc)
+
+        def pin(expiry):
+            report.write_text(json.dumps({
+                "version": 1,
+                "checked_at": (now - datetime.timedelta(hours=1)).isoformat(),
+                "expires_at": expiry.isoformat(),
+                "files": {"orders.mjs": hashlib.sha256(self.good.encode()).hexdigest()},
+                "checks": [{"id": "access-control", "status": "passed"}],
+            }))
+            request = dict(report=str(report), sha256=hashlib.sha256(report.read_bytes()).hexdigest(),
+                           required=["access-control"])
+            self.spec.write_text(json.dumps({**self.plan, "vapt": request}))
+
+        def routed(code):
+            fx.reset()
+            self.source.write_text("broken")
+            result = fx.run_task("--acceptance-file", str(self.spec), prompt=TASK, case="nit", code=code)
+            self.assertEqual(result["review"]["status"], "approved")
+            self.assertEqual([call[1] for call in fx.calls()], ["build", "review"])
+            # A failure must not copy operator prompts or report details into verification logs.
+            calls = str(fx.calls())
+            self.assertFalse(report.name in calls or report.name in str(result),
+                             "AOPS disclosed the private report name.")
+            self.assertFalse("access-control" in calls, "AOPS disclosed the assessment checklist.")
+            return result["shipment"]
+
+        pin(now + datetime.timedelta(hours=1))
+        clean = routed(0)
+        self.assertTrue(clean["ready"])
+        self.assertEqual(clean["vapt"]["status"], "passed")
+        pin(now - datetime.timedelta(minutes=1))
+        expired = routed(4)
+        self.assertFalse(expired["ready"])
+        self.assertEqual(expired["vapt"]["status"], "blocked")
+        self.assertFalse(expired["replayed"])
+
+        # The order journey still passes with this inert option in the deliverable.
+        self.spec.write_text(json.dumps(self.plan))
+        source = self.good + "\nconst options = {rejectUnauthorized: false};\n"
+        self.source.write_text(source)
+        (fx.root / "fixed").write_text(source)
+        for key in (RULE["id"], JOURNEY["id"]):
+            self.call("tools", "verify", "run", key)
+            self.call("tools", "verify", "sync", key, "--note", "Order state and payment journey still hold.")
+        proof = self.check(4)
+        self.assertFalse(proof["evidence_ready"])
+        self.assertEqual(proof["vapt"]["status"], "not_requested")
+        self.assertEqual(proof["security"]["findings"][0]["code"], "SEC02")
+        self.assertFalse(routed(4)["ready"])
+
+    def test_routed_release_and_no_replay(self):
+        fx = self.fixture
+        worker = self.configured_builder()
         self.source.write_text("broken")
         args = ("--acceptance-file", str(self.spec))
         result = fx.run_task(*args, prompt=TASK, case="nit")
